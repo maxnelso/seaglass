@@ -445,7 +445,11 @@ def _mean(entries: list[dict[str, Any]], key: str) -> float:
 
 
 def _search_label(s: dict[str, Any]) -> str:
-    return f"search m={s['top_m']} sims={s['sims']} T={s['temperature']}" + (" gumbel" if s["gumbel_noise"] else "")
+    horizon = s.get("horizon", "end")
+    if horizon == "next_end":
+        horizon = f"{s.get('ahead', 1)} turn(s) on"
+    where = "" if horizon == "end" and s.get("value", "critic") == "critic" else f" scored by {s.get('value', 'critic')} at {horizon}"
+    return f"search m={s['top_m']} sims={s['sims']} T={s['temperature']}" + (" gumbel" if s["gumbel_noise"] else "") + where
 
 
 def _human_labels(meta: dict[str, Any]) -> list[str]:
@@ -805,10 +809,29 @@ def _search_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--search-temperature", type=float, default=defaults.temperature, help="the policy's temperature inside lines"
     )
+    parser.add_argument(
+        "--search-ahead",
+        type=int,
+        default=0,
+        help="the turns after this one that a line plays before it is scored (0: scored as this turn ends)",
+    )
+    parser.add_argument(
+        "--search-value",
+        choices=("critic", "strength"),
+        default=defaults.value,
+        help="what scores a line: the critic, or the measured strength of its last board (strength.py)",
+    )
 
 
 def _search_spec(args: argparse.Namespace) -> SearchSpec:
-    return SearchSpec(top_m=args.search_m, sims=args.search_sims, temperature=args.search_temperature)
+    return SearchSpec(
+        top_m=args.search_m,
+        sims=args.search_sims,
+        temperature=args.search_temperature,
+        horizon="next_end" if args.search_ahead else "end",
+        ahead=max(1, args.search_ahead),
+        value=args.search_value,
+    )
 
 
 def main(argv: list[str] | None = None) -> None:

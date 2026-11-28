@@ -148,6 +148,54 @@ fn damage_caps_follow_the_game_rules() {
 }
 
 #[test]
+fn a_flat_damage_cap_holds_on_every_turn_and_the_lobby_lasts_longer() {
+    // With four players the game has no cap from the first turn on. The flat cap holds there,
+    // with or without the game's caps.
+    for damage_caps in [true, false] {
+        let four = |flat_damage_cap| {
+            let mut game = LobbyGame::new(LobbyConfig {
+                players: 4,
+                heroes: false,
+                damage_caps,
+                flat_damage_cap,
+                ..Default::default()
+            })
+            .unwrap();
+            game.begin_phase().unwrap();
+            assert_eq!(game.context(0).damage_cap, game.damage_cap());
+            game.damage_cap()
+        };
+        assert_eq!(four(None), None);
+        assert_eq!(four(Some(5)), Some(5));
+    }
+    // The same bots and seeds play more turns under a flat cap of 5 than under the game's caps.
+    // `play` checks that no unit takes more than the cap in any turn, and the replay of the longer
+    // lobby re-simulates.
+    let turns = |flat_damage_cap: Option<u32>| -> u32 {
+        (0..3u64)
+            .map(|seed| {
+                let mut game = LobbyGame::new(LobbyConfig {
+                    seed,
+                    flat_damage_cap,
+                    ..Default::default()
+                })
+                .unwrap();
+                play(&mut game, &mut Rng::new(seed ^ 0xB07));
+                assert!(Timeline::new(&game.game().replay()).unwrap().is_faithful());
+                game.turn()
+            })
+            .sum()
+    };
+    let (game_caps, flat) = (turns(None), turns(Some(5)));
+    assert!(flat > game_caps, "{flat} turns against {game_caps}");
+    assert!(LobbyGame::new(LobbyConfig {
+        flat_damage_cap: Some(0),
+        ..Default::default()
+    })
+    .is_err());
+}
+
+#[test]
 fn solo_and_duos_lobbies_play_to_the_end_and_replay_faithfully() {
     for duos in [false, true] {
         for seed in 0..3u64 {

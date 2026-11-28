@@ -159,6 +159,9 @@ class LobbyConfig:
     avoid_recent: int = 3
     # The game's damage caps (`engine/docs/lobby_game.md` §5).
     damage_caps: bool = True
+    # This cap on every turn in place of the game's caps (same section): a lobby that lasts longer.
+    # Not a rule of the game. None: the game's caps.
+    flat_damage_cap: int | None = None
     # The simulated turn clock (`engine/docs/lobby_game.md` §2): each action costs `action_ms`, and a
     # player whose clock runs out has their turn ended for them.
     turn_timer: bool = True
@@ -192,6 +195,7 @@ class LobbyConfig:
             first_fighter_switch_chance=self.first_fighter_switch_chance,
             avoid_recent=self.avoid_recent,
             damage_caps=self.damage_caps,
+            flat_damage_cap=self.flat_damage_cap,
             turn_timer=self.turn_timer,
             action_ms=self.action_ms,
             tribes=self.tribes,
@@ -287,7 +291,8 @@ class PlayOptions:
     # turn and the Tavern upgrade is legal, the environment takes the upgrade. It is counted as
     # "forced_upgrade", is not one of the seat's decisions and is never recorded. Forced seats: the
     # model seats (never a rule bot) of `forced_controllers` (None: every model controller), except
-    # the units in `GameSpec.unforced_units`. Search lines (`search.py`) do not apply the curve.
+    # the units in `GameSpec.unforced_units`. A search line (`search.py`) that goes on to a later turn
+    # takes the curve's upgrades there.
     forced_curve: tuple[tuple[int, int], ...] | None = None
     forced_controllers: tuple[str, ...] | None = None
 
@@ -306,6 +311,17 @@ class GameSpec:
     tribes: int | None = None
     # The units left off type school's buy limit (`PlayOptions.school_buys`).
     free_units: tuple[int, ...] = ()
+    # This game's flat damage cap, in place of `LobbyConfig.flat_damage_cap` (None: the config's).
+    damage_cap: int | None = None
+
+    def config(self, config: LobbyConfig) -> LobbyConfig:
+        """`config` with this game's own settings."""
+        own: dict[str, int] = {}
+        if self.tribes is not None:
+            own["tribes"] = self.tribes
+        if self.damage_cap is not None:
+            own["flat_damage_cap"] = self.damage_cap
+        return replace(config, **own) if own else config
 
 
 @dataclass
@@ -542,9 +558,7 @@ def play_games(
     upgrade = action_from_index(UPGRADE_INDEX)
     stats: list[list[list[TurnStat]]] = [[[] for _ in range(config.players)] for _ in specs]
     games = [
-        (config if spec.tribes is None else replace(config, tribes=spec.tribes)).make(
-            spec.seed, meta={"source": "seaglass_rl.play", "controllers": ",".join(spec.controllers)}
-        )
+        spec.config(config).make(spec.seed, meta={"source": "seaglass_rl.play", "controllers": ",".join(spec.controllers)})
         for spec in specs
     ]
     seats: list[list[_Seat]] = []
@@ -810,6 +824,7 @@ def play_games(
                             np.random.default_rng(search.decision_seed(opts.search.seed, dseed, 1)),
                             dseed,
                             root=(enc, mask),
+                            curve=curve if st.forced else None,
                         )
                     )
                     continue
