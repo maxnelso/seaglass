@@ -1120,6 +1120,12 @@ impl PyTavernGame {
         PyTavernObservation::from(&self.state)
     }
 
+    /// The shopping Repositions per turn while the player holds a card that reads board order
+    /// (`TavernState::order_card_moves`).
+    fn order_card_moves(&self) -> usize {
+        self.state.order_card_moves()
+    }
+
     fn observe(&self) -> PyTavernObservation {
         PyTavernObservation::from(&self.state)
     }

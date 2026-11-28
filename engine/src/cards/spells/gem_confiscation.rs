@@ -13,7 +13,9 @@ use crate::tavern::{CardPool, MinionSlot, TavernState};
 
 /// Hooks registered for this spell in [`super::behaviors`].
 pub fn hooks() -> CardHooks {
-    targeted_minion(cast).with_flags(CardFlags::NOT_IN_POOL)
+    targeted_minion(cast)
+        .with_flags(CardFlags::NOT_IN_POOL)
+        .reads_board_order()
 }
 
 /// `Gem Confiscation`: play 3 Blood Gems on a minion and steal its neighbors' Blood Gems (its

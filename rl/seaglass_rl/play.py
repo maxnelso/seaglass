@@ -75,7 +75,8 @@ if TYPE_CHECKING:
 
 LEARNER = "learner"
 BOTS = ("heuristic", "random", "9kgamerbot", "9kgamerbot-tempo", "apex", "sovereign")
-# The Reposition actions: allowed only in the positioning step (`PlayOptions.positioning_phase`).
+# The Reposition actions: allowed only in the positioning step (`PlayOptions.positioning_phase`),
+# and while shopping with `PlayOptions.shop_reorder` (`shop_reorders_open`).
 REPOSITION = ACTION_KIND_IDS == ACTION_KINDS.index("reposition")
 # The Toggle Freeze action: with the positioning step, allowed only there, once a turn.
 FREEZE = ACTION_KIND_IDS == ACTION_KINDS.index("toggle_freeze")
@@ -88,6 +89,12 @@ SCHOOL_BUYS = ("minions", "own")
 TYPE_MINIONS = 4
 # Minions of this Tavern Tier or higher count as high-tier (`TurnStat.high`).
 HIGH_TIER = 5
+
+
+def shop_reorders_open(opts: "PlayOptions", shop_moves: int, order_moves: Callable[[], int]) -> bool:
+    """Whether the shopping step's Repositions are open under `opts.shop_reorder` (see PlayOptions).
+    `order_moves` is a callable, so that with the flag off the engine is never asked."""
+    return opts.shop_reorder and shop_moves < order_moves()
 
 
 def potential(obs: Any, board: float = 1.0, health: float = 0.0) -> float:
@@ -238,6 +245,11 @@ class PlayOptions:
     positioning_phase: bool = True
     allow_reposition: bool = True
     allow_freeze: bool = True
+    # Reposition while shopping while the seat holds a card that reads board order
+    # (`LobbyGame.order_card_moves`: a tagged spell in the hand or a tagged minion on the board), at most
+    # board size - 1 times a turn. Applies with or without `allow_reposition`; the end-of-turn step keeps
+    # its own Repositions.
+    shop_reorder: bool = False
     prune_dominated: bool = False
     deterministic: bool = False
     gamma: float = 0.99
@@ -464,6 +476,8 @@ class _Seat:
         self.arranging = False
         self.moves_left = 0
         self.froze = False
+        # The Repositions taken while shopping this turn (`PlayOptions.shop_reorder`).
+        self.shop_moves = 0
         # The actions taken this phase, by kind.
         self.kinds: dict[str, int] = {}
         # On the forced curve (`PlayOptions.forced_curve`), and still below it this turn.
@@ -598,12 +612,16 @@ def play_games(
         )
 
     def mask_for(seat: Seat, obs: Any, st: _Seat) -> np.ndarray:
+        def shop_open() -> bool:
+            return shop_reorders_open(opts, st.shop_moves, lambda: seat.game.order_card_moves(seat.player))
+
         if not opts.positioning_phase:
-            mask = base_mask(seat, obs, opts.allow_reposition, opts.allow_freeze)
+            mask = base_mask(seat, obs, opts.allow_reposition or shop_open(), opts.allow_freeze)
             if st.buy_limit is not None:
                 limit_buys(mask, seat, obs, st.buy_limit)
             return mask
-        mask = base_mask(seat, obs, st.arranging, opts.allow_freeze and st.arranging and not st.froze)
+        reposition = st.arranging or shop_open()
+        mask = base_mask(seat, obs, reposition, opts.allow_freeze and st.arranging and not st.froze)
         if st.buy_limit is not None:
             limit_buys(mask, seat, obs, st.buy_limit)
         if st.arranging:
@@ -649,7 +667,10 @@ def play_games(
             return
         if idx == END_TURN_INDEX:
             position(g, p)
+        shopping = not st.arranging
         _apply(games[g], p, st, idx, note)
+        if shopping and REPOSITION[idx]:
+            st.shop_moves += 1
         if st.arranging and idx != END_TURN_INDEX:
             if FREEZE[idx]:
                 st.froze = True
@@ -702,6 +723,7 @@ def play_games(
                 st.arranging = False
                 st.moves_left = 0
                 st.froze = False
+                st.shop_moves = 0
                 st.kinds = {}
                 st.behind = st.forced and games[g].phase == "turn"
         step = 0
@@ -810,6 +832,7 @@ def play_games(
                             np.random.default_rng(search.decision_seed(opts.search.seed, dseed, 1)),
                             dseed,
                             root=(enc, mask),
+                            shop_moves=st.shop_moves,
                         )
                     )
                     continue

@@ -18,6 +18,7 @@ pub fn template() -> CardTemplate {
     CardTemplate::new(ID, "Snarky Shark", 4, 5, 4)
         .with_tribe(Tribe::Beast)
         .on_sell(on_sell)
+        .reads_board_order()
 }
 
 pub fn on_sell(state: &mut TavernState, sold: &Unit, pool: &mut CardPool, rng: &mut Rng) {

@@ -38,7 +38,7 @@ import seaglass
 import torch
 
 from . import features
-from .actions import ACTION_SPACE_SIZE, END_TURN_INDEX, action_from_index, action_mask
+from .actions import ACTION_KIND_IDS, ACTION_KINDS, ACTION_SPACE_SIZE, END_TURN_INDEX, action_from_index, action_mask
 from .features import encode_observation
 
 if TYPE_CHECKING:
@@ -104,9 +104,13 @@ class SearchResult:
     v_mix: float = 0.0
 
 
+_REPOSITION = ACTION_KIND_IDS == ACTION_KINDS.index("reposition")
+
+
 def shopping_flags(opts: "PlayOptions") -> tuple[bool, bool]:
-    """`(allow_reposition, allow_freeze)` of a model's shopping step under `opts` (the same rules as
-    `play_games`'s `mask_for` outside the end-of-turn step)."""
+    """`(allow_reposition, allow_freeze)` of a model's shopping step under `opts`: the fixed part of the
+    rules of `play_games`'s `mask_for` outside the end-of-turn step. `opts.shop_reorder` adds Repositions
+    per state (`play.shop_reorders_open`), on top of this."""
     if opts.positioning_phase:
         return False, False
     return opts.allow_reposition, opts.allow_freeze
@@ -239,12 +243,14 @@ def _sample(logits: torch.Tensor, temperature: float, rng: np.random.Generator) 
 
 
 class _Line:
-    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead")
+    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead", "shop_moves")
 
-    def __init__(self, cand: int, tavern: Any, j: int = 0) -> None:
+    def __init__(self, cand: int, tavern: Any, j: int = 0, shop_moves: int = 0) -> None:
         self.cand = cand
         self.tavern = tavern
         self.steps = 0
+        # The Repositions the line has taken while shopping this turn (`PlayOptions.shop_reorder`).
+        self.shop_moves = shop_moves
         self.end_enc: tuple | None = None
         self.score = 0.0
         # The line's index among its candidate's lines (its belief seed and its opponent board).
@@ -291,6 +297,7 @@ def _turn_over(ln: _Line, rust: Any, ctx: Any, spec: SearchSpec, seed: int, ende
     else:
         ln.phase = 2
         ln.steps = 0
+        ln.shop_moves = 0
 
 
 def _death_value(ctx: Any) -> float:
@@ -316,6 +323,7 @@ def search_coroutine(
     rng: np.random.Generator,
     seed: int,
     root: tuple[tuple, np.ndarray] | None = None,
+    shop_moves: int = 0,
 ) -> SearchCoroutine:
     """A generator for `search_decision`: it yields `ForwardRequest`s (for the model `model_name`)
     and is sent `(logits, values)` for those rows; its return value is the `SearchResult`. Drive it
@@ -324,26 +332,30 @@ def search_coroutine(
     Choose player `p`'s next action in the shopping step by search. `seed` identifies the decision
     (the game's seed, the player, the turn and the decision index mixed); the belief seeds derive from
     it and `spec.seed`. `rng` draws the Gumbel noise and the policy's samples inside lines. `root` is
-    the root's `(encoding, mask)` if the caller has them (`play_games` does).
+    the root's `(encoding, mask)` if the caller has them (`play_games` does). `shop_moves` is the
+    Repositions the seat has taken while shopping this turn (`PlayOptions.shop_reorder`).
 
     The search is skipped, and the plain policy used (sampled at `spec.temperature`), if there are
     fewer than 2 legal actions or the lobby is not in a turn phase (the hero phase). The lines run
     at most `max(spec.sims, sum of candidates left per phase)`, see `line_budget`."""
     rust = features.rust_encoder() if opts.rust_encoder else None
+    from .play import shop_reorders_open
+
     reposition, freeze = shopping_flags(opts)
     in_turn = game.phase == "turn"
     ctx = game.context(p) if in_turn else None
     if root is None:
+        root_reposition = reposition or shop_reorders_open(opts, shop_moves, lambda: game.order_card_moves(p))
         if rust is not None:
             enc = features.fast_encode(rust, game, p, False, in_turn)
-            mask = features.fast_mask(rust, game, p, reposition, freeze, opts.prune_dominated)
+            mask = features.fast_mask(rust, game, p, root_reposition, freeze, opts.prune_dominated)
         else:
             enc = encode_observation(game.observe(p), ctx, arranging=False)
             from .play import Seat
 
             mask = action_mask(
                 Seat(game, p),
-                allow_reposition=reposition,
+                allow_reposition=root_reposition,
                 allow_freeze=freeze,
                 prune_dominated=opts.prune_dominated,
             )
@@ -398,7 +410,7 @@ def search_coroutine(
             for i in range(per):
                 j = visits[a] + i  # the same belief seed for every candidate's j-th line
                 tavern = game.belief_tavern(p, seed=_mix(spec.seed, seed, j) & (2**63 - 1))
-                line = _Line(a, tavern, j)
+                line = _Line(a, tavern, j, shop_moves + (1 if _REPOSITION[a] else 0))
                 if a == END_TURN_INDEX:
                     _turn_over(line, rust, ctx, spec, seed)
                 else:
@@ -445,9 +457,10 @@ def search_decision(
     rng: np.random.Generator,
     seed: int,
     root: tuple[tuple, np.ndarray] | None = None,
+    shop_moves: int = 0,
 ) -> SearchResult:
     """`search_coroutine` driven alone with `model` (see there for the arguments)."""
-    (res,) = run_searches({"": model}, [search_coroutine("", game, p, opts, spec, rng, seed, root)])
+    (res,) = run_searches({"": model}, [search_coroutine("", game, p, opts, spec, rng, seed, root, shop_moves)])
     return res
 
 
@@ -469,13 +482,16 @@ def _run_lines(
     """Play the lines to their ends in lockstep (one batched forward per step, yielded as a request);
     each line's `end_enc` is set when it ends (or it is marked dead, `spec.horizon`). Returns the
     forwards made."""
+    from .play import shop_reorders_open
+
     reposition, freeze = shopping_flags(opts)
     forwards = 0
     running = [ln for ln in lines if ln.end_enc is None and not ln.dead]
     while running:
         batch, encs, masks = [], [], []
         for ln in running:
-            mask = features.fast_mask_tavern(rust, ln.tavern, reposition, freeze, opts.prune_dominated)
+            line_reposition = reposition or shop_reorders_open(opts, ln.shop_moves, ln.tavern.order_card_moves)
+            mask = features.fast_mask_tavern(rust, ln.tavern, line_reposition, freeze, opts.prune_dominated)
             if ln.steps >= spec.max_line or not mask.any():
                 ln.end_enc = _end_enc(rust, ln.tavern, ctx)
                 continue
@@ -500,6 +516,8 @@ def _run_lines(
                     ln.end_enc = _end_enc(rust, ln.tavern, ctx)
                     continue
                 ln.steps += 1
+                if _REPOSITION[a]:
+                    ln.shop_moves += 1
                 if done:
                     _turn_over(ln, rust, ctx, spec, seed, ended=True)
             if ln.end_enc is None and not ln.dead:

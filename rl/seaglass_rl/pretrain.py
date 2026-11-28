@@ -24,7 +24,7 @@ epoch and 7.1 after twelve, against 2.08 for a uniform guess. It memorises each 
 and PPO then starts from confident wrong values. So its last layer is zeroed (a uniform guess)
 and PPO trains it from its own games.
 
-The move rules (`--no-reposition`, `--no-freeze`, `--no-positioning-phase`, `--prune`,
+The move rules (`--no-reposition`, `--shop-reorder`, `--no-freeze`, `--no-positioning-phase`, `--prune`,
 `--max-steps-per-turn`) apply to the recorded games and are saved in the checkpoint's arguments,
 so give the PPO run that starts from it the same ones.
 """
@@ -235,6 +235,7 @@ def main() -> None:
         "--max-steps-per-turn", type=int, default=None, help="as in train_lobby (default: none, the turn timer only)"
     )
     p.add_argument("--no-reposition", action="store_true")
+    p.add_argument("--shop-reorder", action="store_true", help="as in train_lobby (Reposition while shopping, for a few cards)")
     p.add_argument("--auto-position", action="store_true", help="recorded with the checkpoint; the bots do not use it")
     p.add_argument("--no-positioning-phase", action="store_true")
     p.add_argument("--no-freeze", action="store_true")
@@ -264,6 +265,7 @@ def main() -> None:
     rules = ["--max-steps-per-turn", str(args.max_steps_per_turn)] if args.max_steps_per_turn is not None else []
     rules += [f for f, on in (
         ("--no-reposition", args.no_reposition),
+        ("--shop-reorder", args.shop_reorder),
         ("--auto-position", args.auto_position),
         ("--no-positioning-phase", args.no_positioning_phase),
         ("--no-freeze", args.no_freeze),
