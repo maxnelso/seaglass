@@ -1,0 +1,33 @@
+runs/school/f/latest.pt (iteration 2400) | 37 boards at the start of turn 10 | curve standard | 2 samples a board | every board holds Turquoise Skitterer
+the baseline board, median stats and strength as each turn ends: +0: 507 / 826  +1: 601 / 980  +2: 712 / 1,316  +3: 774 / 1,498
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Ravaging Scorpid             T6 beast             25       -4%      +1%      +4%     +10%       -7%
+  Tyrael                       T6 none              28       +6%      +6%      +6%      +9%      +23%
+  Gatekeeper Amalgam           T6 all               27       -4%      -2%      -4%      +2%       +6%
+  Leeroy the Reckless          T5 none              28       +1%      +2%      -1%      +2%       -6%
+  Nadina the Red               T6 none              28       -2%      -4%      -4%      -1%       -6%
+  Nightmare Par-tea Guest      T5 all               28       -2%      -3%      -3%      -2%       +8%
+  Goldrinn, the Great Wolf     T5 beast             28       +6%      +1%      -2%      -2%       -6%
+  Ghastcoiler                  T5 beast             28       -5%      -5%      -5%      -2%       -1%
+  Balinda Stonehearth          T6 none              28       -5%      -6%      -5%      -4%       +1%
+  Cataclysmic Harbinger        T5 none              28       -7%      -7%      -7%      -4%       -3%
+  Lurking Leviathan            T5 beast             28       -8%      -7%      -8%      -4%       -5%
+  Deathstrider                 T6 beast             28       -7%      -8%      -7%      -4%       -5%
+  Titus Rivendare              T5 none              28       -8%      -9%      -7%      -4%       -6%
+  Brann Bronzebeard            T5 none              28       -8%      -9%      -9%      -5%       -6%
+  Drakkari Enchanter           T5 none              28       -9%      -9%      -8%      -5%       -6%
+  Sewer Lord                   T5 beast             28       -5%      -5%      -6%      -6%       -6%
+  Rodeo Performer              T5 none              28       -5%      -7%      -9%      -9%       -4%
+
+beast boards (28), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Ravaging Scorpid             T6 beast             19       -2%      +0%      +4%     +13%       -8%
+  Tyrael                       T6 none              22       +8%      +5%      +5%     +12%      +20%
+  Leeroy the Reckless          T5 none              22       +4%      +3%      -1%      +5%       -7%
+  Gatekeeper Amalgam           T6 all               21       -3%      -3%      -4%      +4%       +4%
+  Goldrinn, the Great Wolf     T5 beast             22       +8%      +0%      -3%      +1%       -8%
+  Ghastcoiler                  T5 beast             22       -4%      -5%      -4%      +0%       -1%
+  Nadina the Red               T6 none              22       -1%      -5%      -5%      -0%       -8%
+  Nightmare Par-tea Guest      T5 all               22       -0%      -4%      -4%      -1%       +6%

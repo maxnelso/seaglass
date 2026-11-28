@@ -1,0 +1,134 @@
+runs/school/f/latest.pt (iteration 2400) | 329 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 619 / 896  +1: 774 / 1,106  +2: 990 / 1,400  +3: 1,155 / 1,652
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Crimson Vindicator           T6 dragon           116      +33%     +32%     +32%     +29%       +9%
+  Utility Drone                T6 mech             156       +2%      +5%      +9%     +12%      +14%
+  Hopebringer                  T5 dragon           115       -2%      +2%      +8%      +9%       -3%
+  Charging Czarina             T5 mech             157       +5%      +7%      +8%      +9%       +4%
+  Bile Spitter                 T5 murloc           178       +5%      +4%      +5%      +4%       -5%
+  Resourceful Robot            T5 mech             156       -4%      -2%      +0%      +3%      +10%
+  Falling Sky Golem            T6 mech             155       +7%      +4%      +2%      +2%       -2%
+  Gatekeeper Amalgam           T6 all              276       -2%      -2%      +1%      +1%       +9%
+  Hackerfin                    T5 murloc           179       +9%      +5%      +2%      +0%       +3%
+  Tyrael                       T6 none             280       +3%      +2%      +1%      +0%       +6%
+  Forsaken Weaver              T6 undead           143       -5%      -5%      -2%      -0%       +2%
+  Firescale Hoarder            T5 dragon_naga      116       -2%      +0%      +1%      -1%       +7%
+  Dark Puppeteer               T6 aberration       144       -7%      -7%      -3%      -1%       +4%
+  Felfire Conjurer             T5 demon_dragon     224       -6%      -7%      -3%      -2%       -0%
+  Leeroy the Reckless          T5 none             280       +2%      +1%      -0%      -2%       -9%
+  Sanguine Champion            T6 quilboar         104       -5%      -5%      -4%      -2%       -0%
+  Ship Master Eudora           T5 pirate           132       +6%      +2%      -1%      -2%       -1%
+  Auto Reveille                T6 mech             156       -3%      -5%      -3%      -3%       +4%
+  Nightmare Par-tea Guest      T5 all              273       -3%      -2%      -2%      -3%       +4%
+  Spark Snapper                T5 mech             156       -4%      -5%      -3%      -3%       +5%
+  Veteran Brigand              T6 quilboar         104       +6%      +3%      -1%      -3%       +0%
+  Choral Mrrrglr               T6 murloc           179       -3%      -4%      -3%      -3%       -6%
+  Costume Enthusiast           T5 murloc           179       -2%      -4%      -4%      -3%       -5%
+  Sewer Escapee                T5 murloc           179       -6%      -7%      -5%      -4%       -5%
+  Heroic Broodmother           T6 dragon           116       -3%      -4%      -2%      -4%       -8%
+  Razorfen Vineweaver          T5 quilboar         104       -5%      -5%      -5%      -4%       -4%
+  Eternal Summoner             T5 undead           145       -2%      -3%      -4%      -5%       -6%
+  Elemental of Surprise        T6 elemental        112       -4%      -5%      -4%      -6%       -5%
+  Insatiable Ur'zul            T5 demon            163       -7%      -7%      -6%      -6%       -1%
+  Nadina the Red               T6 none             280       -2%      -4%      -5%      -6%       -8%
+  Drakkari Enchanter           T5 none             280       -7%      -7%      -6%      -6%       -4%
+  Victorious Geomant           T6 quilboar         104       -5%      -6%      -6%      -6%       -5%
+  Shamanic Tidecaller          T5 murloc           179       -7%      -8%      -7%      -6%       -2%
+  Sanguine Refiner             T5 quilboar         104       -7%      -8%      -7%      -7%       -4%
+  Balinda Stonehearth          T6 none             280       -6%      -7%      -6%      -7%       -3%
+  Air Revenant                 T5 elemental        120       -8%      -9%      -8%      -7%       -2%
+  Twisted Wrathguard           T6 demon            164       -7%      -8%      -7%      -7%       -2%
+  Felboar                      T5 demon_quilboar   218       -7%      -8%      -7%      -7%       -3%
+  Kalecgos, Arcane Aspect      T5 dragon           116       -7%      -8%      -6%      -8%       -1%
+  De-volition-ist              T5 aberration       144       -5%      -7%      -6%      -8%       -6%
+  Mysterious K'Thir            T5 aberration       144       -7%      -8%      -7%      -8%       -4%
+  N'raqi Frostcaller           T5 aberration       144       -7%      -8%      -7%      -8%       -4%
+  Rodeo Performer              T5 none             280       -3%      -6%      -7%      -8%       -5%
+  Barrier Banshee              T5 undead           145       -6%      -8%      -8%      -8%       -7%
+  Magicfin Mycologist          T6 murloc           179       -7%      -8%      -8%      -8%       -5%
+  Mindbender Ghur'sha          T5 aberration       144       -7%      -8%      -7%      -8%       -4%
+  Turbo Hogrider               T6 quilboar         104       -6%      -8%      -9%      -9%       -7%
+  Young Murk-Eye               T6 murloc           179       -8%      -9%      -9%      -9%       -6%
+  Ultraviolet Ascendant        T6 elemental        118       -7%      -9%      -8%      -9%       -7%
+  Ghastcoiler                  T5 beast            136       -4%      -7%      -7%      -9%       -8%
+  Snazzy Phantom               T6 undead           145       -7%      -9%      -9%      -9%       -6%
+  Cataclysmic Harbinger        T5 none             280       -8%      -7%      -8%      -9%       -5%
+  Shipwrecked Rascal           T5 pirate           132       -4%      -6%      -6%      -9%       -3%
+  Brann Bronzebeard            T5 none             280       -8%      -9%      -8%     -10%       -6%
+  Living Azerite               T5 elemental        120       -8%     -10%      -9%     -10%       -4%
+  Primalfin Lookout            T5 murloc           179       -7%      -9%      -9%     -10%       -7%
+  Devilish Distractor          T5 demon            164       -8%     -10%      -9%     -10%       -3%
+  Faceless Converter           T5 aberration       144       -7%      -9%      -9%     -10%       -6%
+  Deathly Striker              T6 undead           145       -7%      -9%     -10%     -10%       -7%
+  Firelands Fugitive           T5 elemental        120       -8%      -9%      -8%     -10%       -6%
+  The Shadow of Doubt          T6 aberration       144       -7%      -9%      -9%     -10%       -6%
+  Harbinger Aph'lass           T5 aberration       144       -8%      -9%      -9%     -10%       -6%
+  Eternal Tycoon               T5 undead           145       -8%     -10%     -10%     -10%       -7%
+  Hot-Air Surveyor             T5 quilboar         104       -7%      -9%     -10%     -10%       -8%
+  Unbound Tempest              T6 elemental        120       -9%     -10%      -9%     -10%       -7%
+  Proud Privateer              T5 pirate           132       -5%      -7%      -9%     -11%       -5%
+  Elite Navigator              T5 pirate           132       -5%      -8%      -9%     -11%       -6%
+  Deft Deserter                T5 demon            164       -8%     -10%      -9%     -11%       -5%
+  Lichling Hoarder             T5 undead           145       -7%      -9%     -10%     -11%       -8%
+  Ravaging Scorpid             T6 beast            134       -6%      -8%      -9%     -11%      -10%
+  Drustfallen Butcher          T5 undead           145       -8%     -10%     -11%     -11%       -8%
+  Sky Admiral Rogers           T6 pirate           132       -6%      -8%      -8%     -11%       -5%
+  Eredar Escapist              T6 demon            164       -8%     -10%     -10%     -11%       -5%
+  Turquoise Skitterer          T5 beast            136       -6%      -8%      -9%     -11%      -10%
+  Titus Rivendare              T5 none             280       -8%     -10%     -11%     -12%       -9%
+  Sewer Lord                   T5 beast            136       -5%      -8%      -9%     -12%       -9%
+  Tichondrius                  T5 demon            163       -9%     -10%     -10%     -12%       -6%
+  Goldrinn, the Great Wolf     T5 beast            136       -5%      -8%     -10%     -12%       -9%
+  N'raqi Sapper                T5 aberration       143       -7%      -9%     -10%     -12%       -9%
+  Draconic Warden              T5 dragon           116       -8%      -9%     -10%     -12%       -8%
+  Hooktusk, Master Marauder    T6 pirate           132       -6%     -10%     -11%     -12%       -7%
+  Deathstrider                 T6 beast            136       -6%      -9%     -11%     -13%       -9%
+  Enterprising Escapee         T5 pirate           132       -6%      -9%     -11%     -13%       -8%
+  Lurking Leviathan            T5 beast            136       -7%     -10%     -11%     -13%      -10%
+  Silent Deliverer             T6 pirate           131       -7%     -11%     -11%     -13%       -8%
+
+dragon boards (96), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Crimson Vindicator           T6 dragon            76      +41%     +42%     +41%     +39%      +15%
+  Hopebringer                  T5 dragon            75       -2%      +3%     +11%     +13%       -2%
+  Felfire Conjurer             T5 demon_dragon      76       -5%      -5%      -1%      +1%       -1%
+  Tyrael                       T6 none              78       +1%      +3%      +3%      +1%       +9%
+  Dark Puppeteer               T6 aberration        31       -8%      -4%      +0%      +1%       +2%
+  Charging Czarina             T5 mech              34       +4%      +3%      +5%      +0%       +2%
+  Hackerfin                    T5 murloc            50      +15%     +10%      +4%      +0%       +6%
+  Bile Spitter                 T5 murloc            50       +3%      +2%      +2%      -0%       -5%
+
+mech boards (68), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Utility Drone                T6 mech              61      +10%     +18%     +20%     +26%      +30%
+  Bile Spitter                 T5 murloc            38       +9%      +9%      +7%      +6%       -8%
+  Resourceful Robot            T5 mech              60       +0%      +3%      +4%      +6%      +16%
+  Charging Czarina             T5 mech              61       +7%      +8%      +4%      +6%       +3%
+  Falling Sky Golem            T6 mech              60      +16%     +10%      +4%      +6%       +1%
+  Spark Snapper                T5 mech              60       -0%      -2%      -0%      +1%      +11%
+  Leeroy the Reckless          T5 none              61       +7%      +3%      +2%      -0%      -10%
+  Hackerfin                    T5 murloc            38      +11%      +6%      -0%      -1%       -3%
+
+none boards (118), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Charging Czarina             T5 mech              47       +3%      +9%     +15%     +20%       +7%
+  Crimson Vindicator           T6 dragon            26      +24%     +23%     +22%     +18%       -0%
+  Utility Drone                T6 mech              46       -0%      +4%     +12%     +16%      +15%
+  Gatekeeper Amalgam           T6 all              101       -3%      +2%      +6%      +8%      +13%
+  Hopebringer                  T5 dragon            26       -2%      +3%      +6%      +7%       -4%
+  Resourceful Robot            T5 mech              47       -5%      -1%      +3%      +6%      +11%
+  Bile Spitter                 T5 murloc            66       +5%      +4%      +6%      +5%       -5%
+  Forsaken Weaver              T6 undead            53       -6%      -5%      +1%      +5%       +5%
+
+pirate boards (27), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Ship Master Eudora           T5 pirate            23       +9%      +8%      +8%      +7%       +4%
+  Charging Czarina             T5 mech              12       +3%      +3%      +5%      +5%       -3%
+  Bile Spitter                 T5 murloc            11       +5%      +2%      +3%      +4%       -0%
+  Choral Mrrrglr               T6 murloc            11       -5%      -5%      +2%      +3%       -0%
+  Gatekeeper Amalgam           T6 all               23       -1%      -0%      +2%      +3%       +6%
+  Nightmare Par-tea Guest      T5 all               23       -1%      +1%      -1%      +2%       +7%
+  Costume Enthusiast           T5 murloc            11       -2%      -3%      +1%      +2%       -0%
+  Hackerfin                    T5 murloc            11       +8%      +4%      +5%      +1%       +6%

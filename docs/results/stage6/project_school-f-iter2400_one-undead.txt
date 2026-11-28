@@ -1,0 +1,35 @@
+runs/school/f/latest.pt (iteration 2400) | 46 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 609 / 1,092  +1: 767 / 1,344  +2: 980 / 1,666  +3: 1,144 / 2,016
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Forsaken Weaver              T6 undead            38       -4%      -3%      +2%      +9%       +7%
+  Leeroy the Reckless          T5 none              41       +4%      +1%      +7%      +8%       -8%
+  Tyrael                       T6 none              41       -1%      -2%      +3%      +6%       +8%
+  Eternal Summoner             T5 undead            39       +4%      +1%      +2%      +5%       -1%
+  Nadina the Red               T6 none              41       -4%      -4%      +1%      +2%       -5%
+  Barrier Banshee              T5 undead            40       -4%      -7%      -3%      +1%       -3%
+  Snazzy Phantom               T6 undead            39       -6%      -7%      -3%      +1%       +4%
+  Nightmare Par-tea Guest      T5 all               40       -5%      -6%      -6%      -3%       +2%
+  Balinda Stonehearth          T6 none              41       -7%      -8%      -4%      -4%       -5%
+  Gatekeeper Amalgam           T6 all               40       -6%     -10%      -9%      -5%       +2%
+  Cataclysmic Harbinger        T5 none              41       -8%      -8%     -10%      -5%       -5%
+  Titus Rivendare              T5 none              41       -7%      -9%      -6%      -5%       -6%
+  Rodeo Performer              T5 none              40       -4%      -8%      -9%      -6%       -6%
+  Eternal Tycoon               T5 undead            40       -8%     -12%      -8%      -7%       -4%
+  Deathly Striker              T6 undead            40       -8%     -12%      -9%      -8%       -5%
+  Brann Bronzebeard            T5 none              41       -9%     -12%      -9%      -8%       -7%
+  Drustfallen Butcher          T5 undead            39       -8%     -12%     -11%     -10%       -4%
+  Lichling Hoarder             T5 undead            40       -8%     -12%     -10%     -10%       -3%
+  Drakkari Enchanter           T5 none              41       -9%     -11%     -10%     -12%      -10%
+
+undead boards (39), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Forsaken Weaver              T6 undead            31       -2%      -0%      +4%     +11%       +8%
+  Leeroy the Reckless          T5 none              34       +4%      +1%      +9%     +11%       -6%
+  Eternal Summoner             T5 undead            32       +6%      +3%      +5%      +9%       +0%
+  Tyrael                       T6 none              34       -1%      -2%      +3%      +8%       +8%
+  Barrier Banshee              T5 undead            33       -4%      -6%      -1%      +5%       -1%
+  Snazzy Phantom               T6 undead            32       -5%      -5%      +0%      +5%       +7%
+  Nadina the Red               T6 none              34       -4%      -5%      +2%      +4%       -4%
+  Balinda Stonehearth          T6 none              34       -7%      -8%      -3%      -2%       -4%
