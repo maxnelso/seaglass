@@ -843,6 +843,59 @@ The network saved at iteration 1,200, measured in the cloud as run E's last netw
 - **The free seats have pulled ahead of the limited seats again, by 0.7 places.** Run E ended with the two level. Since half the seats of a school lobby buy freely, the free seats win in nine of the ten types (all but Beast), and they do it without playing the type more: in Quilboar lobbies 62% of their boards are Quilboar boards (55% before), their median board holds 1,947 stats and they place 4.17, while the limited seats hold 3,690 and place 4.83.
 - **So a larger board on turn 13 still loses the lobby to a faster one.** It is the finding of run B again: places are decided by the board on turn 11. Seat by seat, the limit's lesson does not pay yet, and the free seat has no reason to take it up.
 
+**Run F's last network: the strongest one head to head and in lobbies of one and two types, and the five-type yardstick has not moved** (all 2,400 iterations, about ten hours of training in its two parts, no play lost after the resume; measured as run E's last network was, boards on turn 13):
+
+| The lobby's type | Board stats with no limit, run E's last network | Same, run F's | Win rate against human boards with no limit, run E's | Same, run F's | Board stats under the limit, run E's | Same, run F's | Place of four limited seats, and of four free seats, run F's |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Mech | 3,684 | 4,336 | 6.4% | 7.0% | 4,258 | 3,922 | 4.75, 4.25 |
+| Dragon | 2,053 | 2,305 | 5.9% | 6.0% | 1,656 | 1,993 | 5.01, 3.99 |
+| Pirate | 2,142 | 2,420 | 3.7% | 4.7% | 1,862 | 1,809 | 5.60, 3.40 |
+| Demon | 2,342 | 2,637 | 2.7% | 3.3% | 2,161 | 2,642 | 4.90, 4.10 |
+| Elemental | 1,756 | 1,940 | 2.7% | 2.4% | 1,601 | 1,748 | 4.86, 4.14 |
+| Aberration | 1,510 | 1,578 | 1.0% | 1.2% | 1,112 | 1,150 | 5.39, 3.61 |
+| Murloc | 1,646 | 1,715 | 2.0% | 1.7% | 1,213 | 1,347 | 4.97, 4.03 |
+| Quilboar | 2,505 | 3,510 | 3.3% | 4.6% | 4,430 | 5,362 | 4.51, 4.49 |
+| Undead | 1,241 | 1,335 | 0.6% | 0.2% | 1,016 | 986 | 4.67, 4.33 |
+| Beast | 960 | 1,262 | 1.7% | 1.8% | 687 | 872 | 4.56, 4.44 |
+| Mean over the types | 1,984 | 2,304 | 3.0% | 3.3% | 2,000 | 2,183 | 4.92, 4.08 |
+
+The three school runs side by side (run B had the leveling curve only, run E the one-type school under the limit, run F the limit on half the seats and two-type lobbies):
+
+| Measure | Run B's last network | Run E's | Run F's |
+| :--- | :--- | :--- | :--- |
+| One-type lobbies with no limit: median board stats, mean over the types | 1,588 | 1,984 | 2,304 |
+| The same: win rate against human boards | 2.1% | 3.0% | 3.3% |
+| One-type lobbies under the limit: median board stats, mean over the types | 1,293 | 2,000 | 2,183 |
+| Two-type lobbies with no limit: median board stats | 1,742 | 1,972 | 2,112 |
+| Five-type lobbies with no limit: median board stats | 1,798 | 1,764 | 1,852 |
+| One-type lobbies: place of four limited seats, and of four free seats | 5.43, 3.57 | 4.51, 4.49 | 4.92, 4.08 |
+| Two-type lobbies: the same | 5.24, 3.76 | 4.78, 4.22 | 5.00, 4.00 |
+| Five-type lobbies: the same | 5.28, 3.72 | 5.15, 3.85 | 5.15, 3.85 |
+| Weak types, no limit, from turn 9: share taken of the lobby's minions shown | 1.6% | 5.5% | 6.6% |
+| The same, Tier 5 and 6 minions | 3.7% | 10.9% | 14.6% |
+| Tier 5 and 6 cards of the weak types never bought | 43 of 78 | 22 of 76 | 15 of 77 |
+| Head to head against iteration 1870, four seats each over 400 lobbies (negative: the school network is ahead) | +0.07 ± 0.09 | +0.08 ± 0.09 | −0.20 ± 0.08 |
+
+On the five-type ladder (fast ladder, 500 lobbies):
+
+| Network | Curve | Place | Median board stats, turn 13 | Tier 5 and 6 minions, turn 13 | Win rate against human boards, turn 13 | Same, human stats at 10% |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Run E, iteration 1800 | standard | 1.73 ± 0.05 | 1,347 | 2.2 | 1.5% | 21.6% |
+| Run E, iteration 1800, another seed | standard | 1.78 ± 0.05 | 1,208 | 2.2 | 1.2% | 19.8% |
+| Run F, iteration 2400 | standard | 1.67 ± 0.04 | 1,295 | 2.6 | 1.5% | 22.0% |
+| Run F, iteration 2400, another seed | standard | 1.73 ± 0.05 | 1,318 | 2.6 | 1.6% | 22.3% |
+| Run E, iteration 1800 | none | 1.81 ± 0.05 | 1,137 | 0.8 | 0.8% | 16.4% |
+| Run F, iteration 2400 | none | 1.80 ± 0.05 | 1,144 | 0.9 | 0.8% | 16.4% |
+
+- **The cooling half delivered again.** At iteration 1,200 the one-type boards were still below run E's (1,933 against 1,984). At the end they are 16% above them, and 45% above run B's. Its own checks went from place 1.75 and 1.2% against human boards at iteration 1,200 to 1.67 and 1.55% at the end.
+- **It is the first school network that beats the network the school started from.** Head to head against iteration 1870 it is 0.20 ± 0.08 places ahead, where runs B and E were level. On the ladder it places 1.67 and 1.73, against run E's 1.73 and 1.78.
+- **With no limit it plays the weak types more and larger.** In Quilboar lobbies 73% of its boards are Quilboar boards (54% for run E's network) and the median board holds 3,510 stats (2,505). In two-type lobbies it plays Quilboar on 18% of the seats that could (11%) and Demon on 46% (38%). Elemental fell back from 35% to 21%, and Murloc and Aberration stay near nothing (2% and 5%).
+- **The five-type yardstick is where it was.** 1.5% and 1.6% against human boards on turn 13, and every school network so far is between 1.2% and 1.8%. In five-type lobbies it plays Dragon on 80% of the seats that could (66%), Mech on 54% (64%) and Pirate on 18% (28%); Demon and Undead are at 5% to 6% (3% to 4%) and Quilboar at 1%.
+- **Free seats beat limited seats at every lobby size, and by more as the lobby has more types:** 0.8 places with one type, 1.0 with two, 1.3 with five. In two-type lobbies the limited seats that reach turn 13 hold the larger board (2,134 stats against 1,878) and still finish a place behind. In Quilboar lobbies the two are level (4.51, 4.49) while the limited seats hold 4,792 against 3,307.
+- **So the limit teaches a type's late game, and the lobby does not pay for it.** The reason is the one found after run B: places are decided by the board on turn 11, and a lobby ends about five turns after Tier 6. A seat that gives up Tavern spells for scaling minions is behind for those turns and rarely lives to collect. Training the free seat next to the limited one (this run) did not change that, because the free seat's policy is the one that wins the lobby.
+
+**Run G puts the limit into the five-type lobby** (`runs/school/g` on the Mac mini, started 2026-11-28 at 11:59 AM Pacific from run F's last network: `--school-tribes 1:0.2,2:0.2,5:0.2 --school-buys own --school-buys-share 0.5 --seed 5`, 1,800 iterations, otherwise as run F). In a five-type school lobby the limited seats buy every minion of the lobby's five types and neither Tavern spells nor typeless minions, so the minion game is trained in the lobby that the yardstick is measured in. It is judged by the five-type row of the limited-against-free table (5.15, 3.85 for runs E and F), by the five-type ladder and by which types are played in five-type lobbies. If free seats still win by a place there, the lever left on the pure path is the length of the lobby itself.
+
 Results are in [`docs/results/stage6/`](results/stage6/). The baselines were written on the code of commit `ab5b139` with only documentation uncommitted, which the files record as a dirty tree.
 
 ### Not in This Sprint
