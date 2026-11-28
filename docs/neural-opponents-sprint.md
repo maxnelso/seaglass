@@ -980,6 +980,7 @@ The same on the boards of one-type lobbies (six lobbies and about 40 boards a ty
 *The solver choosing real moves* (`rl/scripts/review/solver.py`). The question changes from what a card would be worth to what the solver would do with the shops it is dealt. 96 Taverns from the start of turn 10 (two seats from each of 48 five-type lobbies) were each copied and played to the end of turn 13 by every arm, on the same seeds and against the same sparring boards:
 
 - **Plain**: the stand-in of the projection alone.
+- **Plain, with the solver**: at each step every move open to the stand-in, a refresh and stopping are each tried on a copy, the stand-in plays the copy on to the end of turn 13, and the move with the strongest board there is made.
 - **The net**: the network's own policy on the copy.
 - **Search, judged by the critic**: the Stage 4 search as it was left (8 candidates, 32 lines to the end of the turn, the network playing the lines).
 - **Search, judged by strength now**: the same search, each line scored by the measured strength of its board as the turn ends.
@@ -990,6 +991,7 @@ Strength of each arm's board over the network's own board, board by board (geome
 | Arm | As turn 10 ends | Turn 11 | Turn 12 | Turn 13 | Boards ahead of the network's on turn 13 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Plain stand-in | 0.91x | 0.85x | 0.74x | 0.66x ± 8% | 10% |
+| Plain stand-in, its moves chosen by projection to turn 13 | 0.88x | 0.87x | 0.84x | 0.94x ± 7% | 42% |
 | Search, judged by the critic | 1.02x | 1.04x | 1.09x | 1.08x ± 6% | 57% |
 | Search, judged by strength now | 1.14x | 1.14x | 1.19x | 1.21x ± 7% | 78% |
 | Search, judged by strength on turn 13 | 1.01x | 1.04x | 1.15x | 1.29x ± 8% | 75% |
@@ -997,9 +999,17 @@ Strength of each arm's board over the network's own board, board by board (geome
 
 - **With the network as its stand-in, the solver beats the network.** Three turns of moves chosen by measured strength leave a board 1.29 times as strong as the network's own play leaves (median strength 3,234 against 2,590), on three boards in four. The same search judged by the critic leaves 1.08 times. A measurement is the better judge of what makes a board strong.
 - **Looking three turns on gives up the present for it.** Judged by strength now, the search is 14% ahead at once and 21% ahead on turn 13. Judged on turn 13, it is level at once and 29% ahead there. The two differ by 1.08 ± 7% on turn 13, so most of the gain is the judge and a smaller part is the look-ahead.
-- **The stand-in matters more than the solver.** The plain stand-in is at 0.66 of the network after three turns. A first solver built on it (every move of the stand-in tried and projected to turn 13) was about 1.4 times its stand-in and no better than the network. The copy is a fair place to compare: the network's boards in the game itself are within 6% of its boards in the copies.
+- **The stand-in matters more than the solver.** The plain stand-in is at 0.66 of the network after three turns. A first solver built on it (every move open to the stand-in tried on a copy and projected to turn 13, two samples a move) is 1.44 ± 7% times its stand-in on turn 13 and still behind the network. The copy is a fair place to compare: the network's boards in the game itself are within 6% of its boards in the copies.
 - **The gain is in the kind of board more than in its stats.** In stats the solver's board is 1.13 ± 6% times the network's. By the board's type the gain in strength is 1.64 on Mech boards (14), 1.32 on boards of no type (30), 1.20 on Dragon boards (26) and 1.10 on Pirate boards (17).
-- **It builds on the engines the projection found, and starts no new one.** Hopebringer is on 24 of the solver's 96 last boards (20 of the network's own) and Resourceful Robot on 13 (7). No arm's board holds Titus, Brann or Drakkari on any of the 96.
+- **It builds on the engines the projection found, and starts no new one.** Hopebringer is on 24 of the solver's 96 last boards (20 of the network's own) and Resourceful Robot on 13 (7). The network and its three searches hold Titus, Brann or Drakkari on none of their 96 boards each.
+
+*A solver seat in real lobbies* (asked for the Mac mini once run G has finished; no result yet). The copies start on turn 10 and fight sparring boards. In a lobby the seat chooses by measured strength from turn 1, against boards that are not its own, and pays for a weaker turn with Health. Four searching seats play four plain seats of the same network (`ladder versus NET NET --search-a --search-sims 32 --search-temperature 0`), judged by place and by both sides' boards on turn 13: with `--search-value strength` (200 lobbies), with the critic as the judge (200), and with `--search-value strength --search-ahead 2` (100). In the cloud a searching seat costs about 30 s of one core a game, which is why it runs on the Mac.
+
+*What the tests say so far.*
+
+- **The measurement is a sound judge of a piece.** With nothing learned and no card named it tells an engine from one-shot power, credits an enabler next to its engine, and as the judge of the network's own search it leaves the stronger board (1.29 times the network's, against 1.08 for the critic).
+- **It does not judge a plan.** One-piece look-ahead adds to an engine that is on the board. It never starts one whose first piece pays only with a second: Titus, Brann and Drakkari are on none of the search's boards. That is James's early-game case, the stat pile with one engine card in the shop. The projection's stand-in does not go on to complete the engine, so the first piece is measured as a loss. Its worth has to be learned from boards that hold the second piece, or the look-ahead has to place two.
+- **One pass is 1.3 times, and the gap to a human board is 30 times.** The network's median board on the copies holds 1,711 stats on turn 13, and a human winner's 52,039. A gain of a third in three turns matters only if it is trained in and repeated: the solver judges, the policy is trained toward its choices (the Stage 4 distillation path), and the next round's stand-in then holds the engines the last round found, where the enablers start to measure positive. Whether that loop compounds is what the tests so far cannot say.
 
 Results are in [`docs/results/stage6/`](results/stage6/). The baselines were written on the code of commit `ab5b139` with only documentation uncommitted, which the files record as a dirty tree. The projection and solver tables (`project_*.txt`, `solver_*.txt`) are the scripts' printed summaries: their raw files are large, and the same command on the same seeds writes them again.
 
