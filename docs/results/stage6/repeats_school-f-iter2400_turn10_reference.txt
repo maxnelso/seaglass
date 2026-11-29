@@ -1,0 +1,33 @@
+# repeats.py --summary with --reference: run F's last network, 64 Taverns copied at the start of turn 10 (seeds 9300000 and 9301000, 16 lobbies each), 8 candidates, 32 lines
+# the reference is repeats.py --ahead 2 --reps 8 on the same seeds; the judge is the one trained on the lines of 120 cloud lobbies
+reference: 382 decisions, 8 look-ahead searches each; the judge is the mean of the last three
+   1 of its own first searches follows it: correlation 0.28 over 2932 candidates
+   2 of its own first searches follow it: correlation 0.38 over 2932 candidates
+   4 of its own first searches follow it: correlation 0.46 over 2932 candidates
+== turn 10, judged by strength as the turn ends: 382 decisions, 21.9 legal actions
+   the two searches pick the same action 84.0% | a search picks the network's first choice 85.6%
+   network's probability of its first choice in [0, 0.6): 113 decisions | same pick 63.7% | the network's first choice 63.7%
+   network's probability of its first choice in [0.6, 0.9): 71 decisions | same pick 80.3% | the network's first choice 85.9%
+   network's probability of its first choice in [0.9, 1]: 198 decisions | same pick 97.0% | the network's first choice 98.0%
+   noise in one candidate's score: 0.112 log2 (8%) | spread of the candidates' scores inside one search: sd 0.120
+   a candidate's score against its decision's mean, one search against the other: correlation 0.58 over 2932 candidates
+   one search's pick over the network's first choice, judged by the other search: +0.006 ± 0.004 log2 (+0.4%) over 764
+   against the reference: one search follows it 0.32, two searches 0.37 (correlation over 2932 candidates)
+== turn 10, judged by the strength the checkpoint's judge expects some turns on (its network's weight 1): 382 decisions, 21.9 legal actions
+   the two searches pick the same action 90.3% | a search picks the network's first choice 89.5%
+   network's probability of its first choice in [0, 0.6): 113 decisions | same pick 77.9% | the network's first choice 70.8%
+   network's probability of its first choice in [0.6, 0.9): 71 decisions | same pick 84.5% | the network's first choice 90.8%
+   network's probability of its first choice in [0.9, 1]: 198 decisions | same pick 99.5% | the network's first choice 99.7%
+   noise in one candidate's score: 0.076 log2 (5%) | spread of the candidates' scores inside one search: sd 0.080
+   a candidate's score against its decision's mean, one search against the other: correlation 0.61 over 2932 candidates
+   one search's pick over the network's first choice, judged by the other search: +0.003 ± 0.002 log2 (+0.2%) over 764
+   against the reference: one search follows it 0.37, two searches 0.42 (correlation over 2932 candidates)
+== turn 10, judged by strength 2 turns on: 382 decisions, 21.9 legal actions
+   the two searches pick the same action 67.0% | a search picks the network's first choice 76.2%
+   network's probability of its first choice in [0, 0.6): 113 decisions | same pick 42.5% | the network's first choice 55.8%
+   network's probability of its first choice in [0.6, 0.9): 71 decisions | same pick 69.0% | the network's first choice 73.9%
+   network's probability of its first choice in [0.9, 1]: 198 decisions | same pick 80.3% | the network's first choice 88.6%
+   noise in one candidate's score: 0.204 log2 (15%) | spread of the candidates' scores inside one search: sd 0.168
+   a candidate's score against its decision's mean, one search against the other: correlation 0.16 over 2932 candidates
+   one search's pick over the network's first choice, judged by the other search: -0.005 ± 0.010 log2 (-0.4%) over 764
+   against the reference: one search follows it 0.28, two searches 0.38 (correlation over 2932 candidates)

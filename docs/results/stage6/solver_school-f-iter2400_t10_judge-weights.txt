@@ -1,0 +1,42 @@
+Copies test of the search's judges and weights (rl/scripts/review/solver.py; run F's last network, iteration 2400, with the judge trained on the cloud's 554,502 lines).
+200 Taverns copied at the start of turn 10 from 100 lobbies (seeds 9980000, 9981000, 9982000, 9983000, 25 lobbies each); each arm plays its copy to the end of turn 13.
+Search: 8 candidates, 32 lines, line temperature 0. Weight is the search's c_scale (--judge-scale, --now-scale). now1 and judge1 search in turn 10 only.
+Each cell: strength of one arm's board over the other's on the same copy, geometric mean (a board's ratio at most 4 and at least 1/4), two sigma, the share of boards ahead, boards.
+
+Over the plain network (arm net):
+now, weight 1 over net: turn +0: 1.131x ±2.6% (70% ahead, 200) | turn +1: 1.158x ±3.5% (73% ahead, 199) | turn +2: 1.204x ±4.2% (77% ahead, 199) | turn +3: 1.221x ±5.0% (76% ahead, 198)
+now, weight 2 over net: turn +0: 1.162x ±2.9% (74% ahead, 200) | turn +1: 1.206x ±3.6% (79% ahead, 199) | turn +2: 1.255x ±4.1% (83% ahead, 199) | turn +3: 1.267x ±4.8% (77% ahead, 198)
+now, weight 4 over net: turn +0: 1.194x ±3.3% (78% ahead, 200) | turn +1: 1.231x ±3.7% (84% ahead, 199) | turn +2: 1.256x ±4.2% (86% ahead, 199) | turn +3: 1.243x ±5.0% (79% ahead, 199)
+judge, weight 1 over net: turn +0: 1.087x ±2.6% (58% ahead, 200) | turn +1: 1.137x ±3.3% (69% ahead, 198) | turn +2: 1.161x ±3.9% (70% ahead, 198) | turn +3: 1.197x ±4.6% (73% ahead, 198)
+judge, weight 2 over net: turn +0: 1.104x ±2.8% (66% ahead, 200) | turn +1: 1.175x ±3.6% (76% ahead, 199) | turn +2: 1.229x ±4.2% (83% ahead, 198) | turn +3: 1.269x ±5.0% (78% ahead, 198)
+judge, weight 4 over net: turn +0: 1.140x ±3.2% (71% ahead, 200) | turn +1: 1.217x ±4.2% (77% ahead, 199) | turn +2: 1.246x ±4.6% (78% ahead, 199) | turn +3: 1.302x ±5.1% (77% ahead, 198)
+judge, weight 8 over net: turn +0: 1.150x ±3.6% (72% ahead, 200) | turn +1: 1.221x ±3.8% (78% ahead, 199) | turn +2: 1.275x ±4.4% (81% ahead, 198) | turn +3: 1.347x ±5.2% (84% ahead, 196)
+now1, weight 1 over net: turn +0: 1.131x ±2.6% (70% ahead, 200) | turn +1: 1.086x ±3.2% (63% ahead, 199) | turn +2: 1.061x ±4.2% (58% ahead, 199) | turn +3: 1.058x ±5.0% (56% ahead, 198)
+judge1, weight 1 over net: turn +0: 1.087x ±2.6% (58% ahead, 200) | turn +1: 1.063x ±3.0% (58% ahead, 198) | turn +2: 1.042x ±3.9% (57% ahead, 198) | turn +3: 1.053x ±4.4% (52% ahead, 196)
+judge1, weight 2 over net: turn +0: 1.104x ±2.8% (66% ahead, 200) | turn +1: 1.074x ±3.3% (64% ahead, 199) | turn +2: 1.074x ±4.2% (61% ahead, 199) | turn +3: 1.077x ±4.7% (61% ahead, 198)
+
+Over the search by strength as the turn ends at weight 1:
+now, weight 2 over now: turn +0: 1.028x ±1.6% (38% ahead, 200) | turn +1: 1.041x ±2.3% (48% ahead, 199) | turn +2: 1.042x ±3.3% (52% ahead, 199) | turn +3: 1.035x ±4.1% (58% ahead, 198)
+now, weight 4 over now: turn +0: 1.056x ±2.2% (56% ahead, 200) | turn +1: 1.063x ±3.1% (60% ahead, 199) | turn +2: 1.043x ±4.0% (58% ahead, 199) | turn +3: 1.013x ±4.9% (56% ahead, 198)
+judge, weight 1 over now: turn +0: 0.961x ±2.4% (25% ahead, 200) | turn +1: 0.979x ±3.0% (37% ahead, 198) | turn +2: 0.964x ±3.4% (40% ahead, 198) | turn +3: 0.978x ±4.3% (43% ahead, 197)
+judge, weight 2 over now: turn +0: 0.976x ±2.2% (29% ahead, 200) | turn +1: 1.014x ±3.0% (50% ahead, 199) | turn +2: 1.022x ±3.5% (46% ahead, 198) | turn +3: 1.036x ±4.4% (49% ahead, 197)
+judge, weight 4 over now: turn +0: 1.008x ±2.5% (38% ahead, 200) | turn +1: 1.051x ±3.1% (52% ahead, 199) | turn +2: 1.034x ±3.9% (53% ahead, 199) | turn +3: 1.060x ±4.7% (58% ahead, 197)
+judge, weight 8 over now: turn +0: 1.017x ±2.8% (47% ahead, 200) | turn +1: 1.054x ±3.4% (57% ahead, 199) | turn +2: 1.058x ±3.9% (59% ahead, 198) | turn +3: 1.096x ±5.2% (64% ahead, 195)
+
+Over the search by strength as the turn ends at weight 2:
+judge, weight 2 over now: turn +0: 0.950x ±2.2% (24% ahead, 200) | turn +1: 0.974x ±2.8% (40% ahead, 199) | turn +2: 0.981x ±3.3% (45% ahead, 198) | turn +3: 1.002x ±4.1% (49% ahead, 197)
+judge, weight 4 over now: turn +0: 0.981x ±2.2% (36% ahead, 200) | turn +1: 1.010x ±3.0% (46% ahead, 199) | turn +2: 0.992x ±3.6% (49% ahead, 199) | turn +3: 1.022x ±4.1% (53% ahead, 197)
+judge, weight 8 over now: turn +0: 0.990x ±2.7% (41% ahead, 200) | turn +1: 1.012x ±3.2% (50% ahead, 199) | turn +2: 1.017x ±3.8% (50% ahead, 198) | turn +3: 1.059x ±4.5% (56% ahead, 195)
+
+Over the search by strength as the turn ends at weight 4:
+judge, weight 4 over now: turn +0: 0.955x ±2.3% (26% ahead, 200) | turn +1: 0.989x ±3.3% (39% ahead, 199) | turn +2: 0.992x ±3.8% (47% ahead, 199) | turn +3: 1.046x ±4.4% (51% ahead, 198)
+judge, weight 8 over now: turn +0: 0.964x ±2.7% (36% ahead, 200) | turn +1: 0.992x ±3.3% (43% ahead, 199) | turn +2: 1.015x ±3.8% (49% ahead, 198) | turn +3: 1.083x ±4.6% (56% ahead, 196)
+
+Over the judge's search at weight 1:
+judge, weight 2 over judge: turn +0: 1.016x ±1.9% (36% ahead, 200) | turn +1: 1.033x ±2.8% (46% ahead, 198) | turn +2: 1.059x ±3.4% (58% ahead, 197) | turn +3: 1.057x ±4.0% (56% ahead, 197)
+judge, weight 4 over judge: turn +0: 1.049x ±2.3% (52% ahead, 200) | turn +1: 1.073x ±3.2% (60% ahead, 198) | turn +2: 1.075x ±3.7% (63% ahead, 198) | turn +3: 1.086x ±4.5% (59% ahead, 197)
+judge, weight 8 over judge: turn +0: 1.059x ±2.8% (57% ahead, 200) | turn +1: 1.075x ±3.2% (63% ahead, 198) | turn +2: 1.098x ±3.9% (65% ahead, 197) | turn +3: 1.121x ±4.7% (64% ahead, 195)
+
+The one-turn arms, over now1 at weight 1:
+judge1, weight 1 over now1: turn +0: 0.961x ±2.4% (25% ahead, 200) | turn +1: 0.976x ±2.8% (35% ahead, 198) | turn +2: 0.979x ±3.1% (36% ahead, 198) | turn +3: 0.993x ±4.0% (40% ahead, 196)
+judge1, weight 2 over now1: turn +0: 0.976x ±2.2% (29% ahead, 200) | turn +1: 0.989x ±2.8% (38% ahead, 199) | turn +2: 1.012x ±3.3% (41% ahead, 199) | turn +3: 1.020x ±3.9% (44% ahead, 197)

@@ -1,0 +1,14 @@
+# the first judge (commit ae8a446): judge train --horizon 2 --epochs 10 on the turn ends of 3,000 lobbies (judge generate --seed 9400000), run F's last network; it predicted the growth over two turns
+299043 turn ends, 3000 games | horizon 2 turns
+238488 rows to train on, 12555 held out | growth mean +1.997, sd 1.474 log2
+epoch 0/10 | held-out rmse 2.218 log2 | explained -128.1% of the growth's variance (the turn alone 64.7%) | -545.5% of what the turn leaves | 2s
+epoch 1/10 | held-out rmse 0.764 log2 | explained 72.9% of the growth's variance (the turn alone 64.7%) | 23.5% of what the turn leaves | 82s
+epoch 2/10 | held-out rmse 0.752 log2 | explained 73.8% of the growth's variance (the turn alone 64.7%) | 25.7% of what the turn leaves | 158s
+epoch 3/10 | held-out rmse 0.708 log2 | explained 76.8% of the growth's variance (the turn alone 64.7%) | 34.3% of what the turn leaves | 233s
+epoch 4/10 | held-out rmse 0.685 log2 | explained 78.2% of the growth's variance (the turn alone 64.7%) | 38.4% of what the turn leaves | 313s
+epoch 5/10 | held-out rmse 0.683 log2 | explained 78.4% of the growth's variance (the turn alone 64.7%) | 38.8% of what the turn leaves | 391s
+epoch 6/10 | held-out rmse 0.675 log2 | explained 78.8% of the growth's variance (the turn alone 64.7%) | 40.1% of what the turn leaves | 467s
+epoch 7/10 | held-out rmse 0.670 log2 | explained 79.2% of the growth's variance (the turn alone 64.7%) | 41.1% of what the turn leaves | 544s
+epoch 8/10 | held-out rmse 0.656 log2 | explained 80.1% of the growth's variance (the turn alone 64.7%) | 43.6% of what the turn leaves | 618s
+epoch 9/10 | held-out rmse 0.657 log2 | explained 80.0% of the growth's variance (the turn alone 64.7%) | 43.4% of what the turn leaves | 694s
+epoch 10/10 | held-out rmse 0.656 log2 | explained 80.0% of the growth's variance (the turn alone 64.7%) | 43.5% of what the turn leaves | 770s

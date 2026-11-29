@@ -1080,6 +1080,108 @@ Strength of each arm's board over the network's own board, board by board (geome
 - **The gain in the lobby is real, and it is a small edge on many decisions.** The judge of this turn is worth 0.4% of strength a decision when a second search is the judge, and a seat makes about 20 decisions a turn from turn 8 on, which is the size of the gain on the copies (1.14 times in one turn). The look-ahead's edge is too small to see in 764 searches, and over a whole game its seats still hold boards 16% larger on turn 13. An edge of that size is found by averaging over many decisions. A student shown one noisy pick for each decision has nothing to average.
 - **Many of the differences are between plays that end the same.** Plays are 41% of the network's first choices, and the search's pick differs on 41% of those. Where it does, the search prefers another play 94% of the time. Playing a card costs nothing, so most of these are likely the same cards in another order, slot or target, and the lines cannot tell them apart.
 
+*A learned judge for the search* (2026-11-29, `rl/seaglass_rl/judge.py`; run F's last network throughout). The search stays on when the seat plays, and what is trained is the number its lines are scored by. The judge is a second network of the model's own shape with one output, read as a line's turn ends. The one-turn search scored by it (`--search-value judge`) costs what the search scored by strength as the turn ends costs, which is less than a quarter of the look-ahead's.
+
+**The first judge was trained on the turn ends of ordinary games, and as the search's judge it added nothing.** `judge generate` played 3,000 lobbies of eight plain seats and kept every seat's turn end with the measured strength of its board then and two turns later (299,043 turn ends, 11 minutes on four cloud cores). The judge learned the growth between the two. On held-out lobbies it explains 80% of the variance of the growth, where the turn number alone explains 65%. Scoring the lines of the search with the strength now plus that growth changed the pick on 8% of the turn-10 decisions of `repeats.py`, and its candidate scores follow the look-ahead reference below no better than the strength now alone does (0.34 against 0.32).
+
+**Inside one decision, most of a lead in strength now is gone two turns on.** `judge lines` plays ordinary lobbies and, at 15% of the seats' shopping decisions, copies the Tavern and runs the look-ahead search on the copy with every line traced: the state the line's first turn ended in, the strength measured then, and the strength measured two turns on. The lines of 120 lobbies (554,502 lines of 20,902 decisions, an hour on four cloud cores):
+
+| Turns | Share of a lead in strength now that is kept two turns on, between the lines of one decision | The same between all the lines of a turn | Spread of the strength two turns on between the lines of one decision (log2) | The same between lines that end the turn at once, which share one state |
+| :--- | :--- | :--- | :--- | :--- |
+| 3 to 4 | 0.09 | 0.13 | 0.45 | 0.46 |
+| 5 to 6 | 0.20 | 0.37 | 0.42 | 0.43 |
+| 7 to 8 | 0.25 | 0.53 | 0.43 | 0.46 |
+| 9 to 10 | 0.46 | 0.84 | 0.29 | 0.26 |
+| 11 to 12 | 0.41 | 1.01 | 0.25 | 0.24 |
+| 13 on | 0.51 | 1.08 | 0.21 | 0.19 |
+
+- **Between seats a stronger board stays as much stronger, and between the lines of one decision it keeps half of its lead at most.** From turn 11 two boards of different seats that differ by 10% now differ by 10% two turns on. Two lines of one decision differ in one move and the rest of that turn, and of a 10% lead one of them has now, 1% to 5% is left two turns on. The first judge learned the first relation from turn ends and the search asks about the second, so that judge kept the strength now at its full weight. The strength now is what a line bought this turn, and much of it is spent tempo.
+- **Most of the spread is the luck of two turns of shops.** Lines that end the turn at once all leave the same state behind, and two turns on their boards are spread as widely as the boards of all the lines of the decision. What a move changes about the board two turns on is small next to what the shops change, which is why one look-ahead search says so little.
+- **The measurement has noise of its own.** One measurement of a board's strength is off by 4% to 7% (the spread of the strength now between lines that share one state).
+
+**The judge as rebuilt predicts the strength two turns on from the strength now and the state** (`model.Judge`). Its prediction is a level for the turn, plus a share of the measured strength now for the turn, plus the network's value of the state the turn ended in. The shares start from the first column of the table. The loss is taken inside each decision (a line's strength two turns on against the mean of its decision's lines, plus a tenth of the plain loss to keep the level), because the search only ever compares the lines of one decision. Trained for four passes on the lines above with twelve lobbies held out (12 minutes on four cloud cores), on the held-out lobbies:
+
+| Turns | A line's strength two turns on follows its strength now (correlation inside a decision) | It follows the judge |
+| :--- | :--- | :--- |
+| 3 to 4 | 0.19 | 0.28 |
+| 5 to 6 | 0.13 | 0.24 |
+| 7 to 8 | 0.13 | 0.19 |
+| 9 to 10 | 0.27 | 0.39 |
+| 11 to 12 | 0.24 | 0.32 |
+| 13 on | 0.30 | 0.38 |
+| All | 0.16 | 0.28 |
+
+The judge also tells different states apart, which a longer horizon needs (below): of the differences between the held-out decisions of one turn it explains 56% (turns 3 to 4) to 93% (turn 13 on).
+
+**One search by the judge follows the true look-ahead value as well as two look-ahead searches.** The reference is the look-ahead search run eight times on each of the 382 turn-10 decisions of `repeats.py` (`--ahead 2 --reps 8`). The mean of its last three searches is the judge of everything else: a candidate's score against the mean of its decision's candidates, over the candidates every search looked at (`repeats.py --summary ... --reference`). Three searches are still a noisy judge, so the numbers are low for every row and only their order counts.
+
+| The search's judge | One search follows the reference | Two searches | The two searches pick the same action | A search picks the network's first choice |
+| :--- | :--- | :--- | :--- | :--- |
+| Measured strength two turns on (the look-ahead itself) | 0.28 | 0.38 (four: 0.46) | 67.0% | 76.2% |
+| Measured strength as the turn ends | 0.32 | 0.37 | 84.0% | 85.6% |
+| The first judge (turn ends) | 0.34 | 0.38 | 83.2% | 83.5% |
+| The judge trained on lines | 0.37 | 0.42 | 90.3% | 89.5% |
+
+- **One search by strength as the turn ends is already a better guide to the board two turns on than one look-ahead search.** The look-ahead asks the right question and drowns the answer in two turns of shops.
+- **The judge is the best of the three at one search's cost.** One search by it is worth two look-ahead searches, which cost nine times as much, and its pick repeats nine times in ten.
+- **Its scores are small, so its search stays close to the policy.** The judge's candidates differ by 0.08 log2 inside a search where strength now has 0.12, since it predicts an average, and the search adds a candidate's score to the policy's own preference. It picks the network's first choice on 89.5% of decisions. The copies test below runs it at the usual weight and at two, four and eight times the weight (`--search-c-scale`).
+- **More lines did not change this.** A trial judge on 231,000 of the lines scored the same against the reference (0.37 and 0.42). Two searches by the judge agree with each other on a candidate's score only as far as two searches by strength now do (correlation 0.61 and 0.58), so what limits one search is the handful of lines a candidate gets within this turn, and not the judge.
+
+**On the copies the judge's search builds the stronger board by turn 13 once the search gives its scores enough weight** (`solver.py --arms net,now,judge`: 200 Taverns copied at the start of turn 10 from 100 lobbies, each arm plays its copy to the end of turn 13; strength over the plain network playing the same copy, geometric mean, two sigma about 5%). The weight is the search's `c_scale` (`--search-c-scale`), which sets how far a candidate's score moves the pick away from the policy's own order. Every test before this one ran at weight 1.
+
+| The search's judge | Weight | Turn 10 | Turn 11 | Turn 12 | Turn 13 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Strength as the turn ends | 1 | 1.13 | 1.16 | 1.20 | 1.22 |
+| | 2 | 1.16 | 1.21 | 1.26 | 1.27 |
+| | 4 | 1.19 | 1.23 | 1.26 | 1.24 |
+| The judge | 1 | 1.09 | 1.14 | 1.16 | 1.20 |
+| | 2 | 1.10 | 1.18 | 1.23 | 1.27 |
+| | 4 | 1.14 | 1.22 | 1.25 | 1.30 |
+| | 8 | 1.15 | 1.22 | 1.28 | 1.35 |
+
+With the search on in turn 10 only and the plain network playing turns 11 to 13 (`--arms now1,judge1`), which is the judge's own question:
+
+| The search of turn 10 | Weight | Turn 10 | Turn 11 | Turn 12 | Turn 13 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Strength as the turn ends | 1 | 1.13 | 1.09 | 1.06 | 1.06 |
+| The judge | 1 | 1.09 | 1.06 | 1.04 | 1.05 |
+| The judge | 2 | 1.10 | 1.07 | 1.07 | 1.08 |
+
+- **A turn of search by strength now is worth 13% that turn and 6% two turns later.** This is the half that the lines kept, measured on whole turns.
+- **The judge does what it was trained for, by a margin too small to see.** At weight 2 its turn gives up 2% of strength now and holds its lead (10% that turn, 7% two and three turns on, where strength now holds 6%). Against strength now two turns on that is 1.01 ± 0.03 on 200 boards.
+- **Both searches were held too close to the policy.** At twice the weight the search by strength now builds boards 4% stronger from turn 11 (1.04 ± 0.02 on turn 11), and the judge's gains 6% by turn 12 (1.06 ± 0.03).
+- **More weight makes the search by strength now greedier, and makes the judge's a builder.** From weight 1 to 4 the search by strength now gains on the turn it plays (1.13, 1.16, 1.19 on turn 10) and stops gaining on turn 13 (1.22, 1.27, 1.24). The judge's search gains at every weight tried and most on the last turn (1.20, 1.27, 1.30, 1.35 on turn 13). Its scores are an average and therefore small, so it needs the weight to be heard over the policy.
+- **Each at its best weight, the judge's board is level on turn 10 and ahead on turn 13.** The judge at weight 8 against strength now at weight 2, board for board: 0.99 ± 0.03 on turn 10, 1.01 on turn 11, 1.02 on turn 12 and 1.06 ± 0.05 on turn 13 (against strength now at weight 4: 0.96 ± 0.03 on turn 10 and 1.08 ± 0.05 on turn 13). This is the shape the look-ahead search had at 4.5 times the cost (1.01 on turn 10 and 1.29 on turn 13 when it aimed every turn at turn 13). Seven settings were tried on the same 200 boards, so the 6% is a first reading until the lobbies confirm it.
+
+**In real lobbies the judge's search beats the search by strength as the turn ends, at the same cost** (Mac mini, 2026-11-29, 9:03 AM to 12:25 PM Pacific, code at `385a3cd`). The judge for this test was trained on the Mac: `judge lines` on six processes traced 2,752,084 lines of 600 lobbies in 88 minutes, and `judge train --within` made four passes over them in 11 minutes on the GPU. On its held-out lobbies a line's strength two turns on follows this judge 0.30 and the strength now 0.15, and the same on the cloud's 554,502 lines, none of which it saw (0.30 and 0.15, where the cloud's judge had 0.28 on its own held-out lobbies). Five times the lines added 0.02.
+
+Four seats search by the judge and four by strength as the turn ends, in the same 400 lobbies, with the same network, the same search (8 candidates, 32 lines, weight 1) and the standard curve on both sides (`ladder versus NET NET --search-a --search-b --search-value judge --search-b-set value=strength`). Every seat searches, so 4.5 is level. Boards are medians over the seats alive on that turn:
+
+| | The judge's search | The search by strength as the turn ends |
+| :--- | :--- | :--- |
+| Place | 4.38 ± 0.09 | 4.62 ± 0.09 |
+| Top four | 52% | 48% |
+| First, eighth | 15%, 14% | 10%, 11% |
+| Board stats on turn 7 | 159 | 152 |
+| Turn 10 | 694 | 628 |
+| Turn 13 | 1,934 | 1,731 |
+| Turn 15 | 3,434 | 3,177 |
+| Health on turn 7 | 31.6 | 33.1 |
+| Turn 10 | 20.7 | 21.3 |
+| Turn 13 | 18.0 | 17.0 |
+| Seats alive on turn 10 | 86.4% | 88.8% |
+| Turn 13 | 48.4% | 45.4% |
+| Turn 15 | 25.6% | 20.4% |
+| Win rate against human boards, turn 13 | 3.7% | 3.1% |
+| Against human boards at a tenth of their stats, turn 13 | 34.4% | 31.1% |
+| Actions a turn | 12.7 | 11.9 |
+
+- **The judge's search is a quarter of a place ahead of the search it replaces.** Its seats place 4.38 and the other four 4.62, which is 0.12 ± 0.09 from level for each side, and they finish first 15% of the time against 10%. The search by strength as the turn ends was the best one-turn search before it: against plain seats it placed 4.12, which is 0.76 places ahead of them, where the critic's search placed 4.32.
+- **It pays a little early and holds the larger board from turn 8.** Its boards are level to turn 6, 4% larger on turn 7, 9% on turn 8, 10% on turn 10 and 12% on turn 13. Its seats are 1.5 Health behind on turn 7 and fewer of them are alive on turn 10 (86.4% against 88.8%); from turn 12 more of them are alive, and on turn 15 a quarter are, against a fifth. They finish eighth more often as well (14% against 11%): the judge trades some safety for the board, and the trade pays on average.
+- **This is the look-ahead search's shape at less than a quarter of its cost.** The search by measured strength two turns on held boards 16% larger than the plain seats' on turn 13 and was level in place with the search by strength as the turn ends (+0.04 ± 0.24 on 100 lobbies). The judge is trained on that search's lines, costs what the one-turn search costs (15 seconds a lobby with all eight seats searching on six workers), and is ahead in place on 400 lobbies.
+- **Against human boards it is a step of the usual size.** On turn 13 its boards win 3.7% against 3.1%, and 34% against 31% when the human boards are cut to a tenth of their stats. One round of the judge moves the boards by a tenth where the gap is twenty to thirty times.
+- **The weights of the copies test go through the same lobbies next:** the judge at weight 8 against strength now at weight 2, and strength now at weight 2 against weight 1.
+
 *What the tests say so far.*
 
 - **The measurement is a sound judge of a piece.** With nothing learned and no card named it tells an engine from one-shot power, credits an enabler next to its engine, and as the judge of the network's own search it leaves the stronger board on the copies (1.29 times the network's, against 1.08 for the critic) and wins the real lobby by twice the critic's margin.
@@ -1087,7 +1189,8 @@ Strength of each arm's board over the network's own board, board by board (geome
 - **It does not judge a plan.** One-piece look-ahead adds to an engine that is on the board. It never starts one whose first piece pays only with a second: Titus, Brann and Drakkari are on none of the search's boards. That is James's early-game case, the stat pile with one engine card in the shop. The projection's stand-in does not go on to complete the engine, so the first piece is measured as a loss. Its worth has to be learned from boards that hold the second piece, or the look-ahead has to place two.
 - **One pass is small against the gap.** It is 1.3 times on the copies and 1.16 times on turn 13 of a real lobby, and a human winner's board holds 30 times the network's (52,039 stats against 1,711 on the copies). A gain of that size matters only if it is trained in and repeated: the solver judges, the policy is trained toward its choices (the Stage 4 distillation path), and the next round's search then starts from a network that holds the engines the last round found, where the enablers start to measure positive. The first round of that loop did not train in.
 - **One round does not train in from the search's picks.** Students of 480,000 searched decisions are worse than the network they started from when trained toward the search's policy, and level with it when trained toward a softer one. Two turns on, the search's pick repeats on two decisions in three, which is less often than it matches the network, so a single pick holds little for a policy to learn. The search's gain is a small edge on each of many decisions, and so far it shows only where the search itself plays. Stage 4's three distillations of the critic's search ended the same way.
-- **What follows is to train the search's judge and leave the policy as it is.** This is the shape of a chess engine with a learned evaluation: the search stays on when the seat plays, and what is trained is the number its lines are scored by. The look-ahead's lines are noisy because each one samples one future. A head on the network that predicts the measured strength of a seat's board two turns on, trained on ordinary games, is the average over those futures and costs one forward pass. As the judge of the one-turn search it would look ahead at that search's cost (6.9 seconds a lobby against 31), and its picks should repeat as that search's do. Games played with it then hold the boards it builds, the head is trained again on those games, and what it can see ahead grows with each round, which is how the worth of an engine's first piece could come to be learned. The network's auxiliary head (`--aux-coef`, `--aux-horizons`) is already trained this way toward the probe score. The first test is cheap: train the head on ordinary games of run F's last network, then put it through `repeats.py`, the copies and the lobby test above. The gain to expect from one round is the look-ahead's (boards 16% larger on turn 13), and the gap to human boards is 30 times, so it matters only if the rounds add up. The choice of this step against stopping the late-game work here was put to James on 2026-11-29.
+- **The search's judge trains where the policy did not.** This is the shape of a chess engine with a learned evaluation: the search stays on when the seat plays, and what is trained is the number its lines are scored by. A judge trained on the look-ahead search's own lines is the average over the futures that each of those lines samples once. One search by it orders a decision's candidates as well as two look-ahead searches, its pick repeats nine times in ten, and in 400 lobbies its seats place 4.38 against 4.62 for the search by strength as the turn ends, with boards 12% larger on turn 13, at that search's cost. The search's weight had also been too low in every earlier test: twice the weight is worth 4% of strength on the copies.
+- **What follows is a longer horizon and a second round.** Two turns on, most of what separates the lines of a decision is the luck of the shops, and an engine's first piece pays later than that. The judge's own value of the state a line reaches two turns on can stand in for the strength measured there (`judge train --bootstrap`), which makes a judge of four turns from lines of two. Games played with the judge's search hold the boards it builds, and the next judge is trained on those. A round is an afternoon on the Mac mini. One round moved the board by a tenth and the gap to human boards is twenty to thirty times, so the rounds have to add up. The first test of that is whether a four-turn judge beats the two-turn judge in the same lobbies.
 
 Results are in [`docs/results/stage6/`](results/stage6/). The baselines were written on the code of commit `ab5b139` with only documentation uncommitted, which the files record as a dirty tree. The projection, solver, repeat and target tables (`project_*.txt`, `solver_*.txt`, `repeats_*.txt`, `targets_*.txt`) are the scripts' printed summaries: their raw files are large, and the same command on the same seeds writes them again. The two partial-step students were trained and rated in the cloud with `--target-step` not yet committed, which their files record as a dirty tree.
 
