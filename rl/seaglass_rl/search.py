@@ -30,10 +30,11 @@ more turns, with a sparring combat between them, and is scored by the measured s
 board (`strength.py`) in place of the critic's value. That is exact projection of what a move does to
 the board some turns on, with the policy standing in for the player.
 
-Or the measurement now plus a learned look ahead (`SearchSpec.value = "judge"`): a line ends with its
-turn, its board's strength is measured, and the model's judge (`judge.py`, `model.judge`) adds the
-growth it expects of that state over the turns to come. The lines of the look-ahead each sample one
-future; the judge is trained on many, so it scores a state the same way every time.
+Or the measurement now and a learned look ahead (`SearchSpec.value = "judge"`): a line ends with its
+turn, its board's strength is measured, and the model's judge (`judge.py`, `model.judge`) turns that
+and the state the turn ended in into the strength it expects some turns on. The lines of the
+look-ahead each sample one future; the judge is trained on many, so it scores a state the same way
+every time.
 """
 
 from __future__ import annotations
@@ -94,8 +95,9 @@ class SearchSpec:
     # as strong as their geometric mean is worth +1, one half as strong -1. Its combats are against
     # a sparring board at `strength.SPAR` of the board's own strength (`opponents` is not used), and a
     # line that is knocked out is worth -1. With the horizon "end" this is the strongest board now.
-    # "judge": the same measurement as the turn ends (the horizon "end"), plus `judge_weight` times
-    # the growth in log2 that the model's judge (`judge.py`) predicts for the state the turn ended in.
+    # "judge": the strength the model's judge (`judge.py`, `model.Judge`) expects some turns on, from
+    # the same measurement as the turn ends (the horizon "end") and the state the turn ended in: the
+    # judge's share of the strength now for that turn, plus `judge_weight` times its network's value.
     value: str = "critic"
     judge_weight: float = 1.0
     # With lines scored by strength some turns on ("strength" with "next_end"): keep every line's
@@ -554,9 +556,9 @@ def search_coroutine(
             if spec.value == "judge":
                 only_end = np.zeros(ACTION_SPACE_SIZE, dtype=np.bool_)
                 only_end[END_TURN_INDEX] = True
-                _, growth = yield _request(model_name + JUDGE, [ln.end_enc for ln in scored], [only_end] * len(scored))
+                share, rest = yield _request(model_name + JUDGE, [ln.end_enc for ln in scored], [only_end] * len(scored))
                 forwards += 1
-                logs = [x + spec.judge_weight * float(g) for x, g in zip(logs, growth.numpy())]
+                logs = [float(w) * x + spec.judge_weight * float(h) for x, w, h in zip(logs, share.numpy(), rest.numpy())]
             if par is None:
                 par = sum(logs) / len(logs)
             for ln, x in zip(scored, logs):

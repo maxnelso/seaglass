@@ -1,46 +1,58 @@
-"""A learned judge for the search: how much stronger a board will be some turns on.
+"""A learned judge for the search: how strong a board will be some turns on.
 
-    python -m seaglass_rl.judge generate --model NET --lobbies 4000 --out DATA --workers 6
-    python -m seaglass_rl.judge train --init NET --data DATA --out NET_WITH_JUDGE --horizon 2
-    # the search of one turn, its lines scored by the strength measured now plus the judge's growth
+    python -m seaglass_rl.judge lines --model NET --lobbies 200 --out LINES --seed 9500000
+    python -m seaglass_rl.judge train --init NET --data LINES --out NET_WITH_JUDGE --within
+    # the search of one turn, its lines scored by the strength the judge expects two turns on
     python -m seaglass_rl.ladder versus NET_WITH_JUDGE NET_WITH_JUDGE --search-a --search-value judge
 
 The search scored by measured strength some turns on (`SearchSpec.value = "strength"` with `ahead`)
 plays every line through shops that nobody has seen yet, and a candidate gets a handful of lines, so
 most of what separates the candidates is the shops their lines drew (`scripts/review/repeats.py`).
-The judge is the average over those futures, learned. It is a second network of the model's own
-architecture with one output: read at the end of a turn, how many times stronger (log2) the seat's
-board will be `horizon` turns on than it is now. The strength now is measured exactly at search time
-(`strength.py`), so the judge only has to learn the growth.
+The judge is the average over those futures, learned (`model.Judge`). Read as a turn ends, it says
+how strong (log2) the seat's board will be `horizon` turns on:
 
-`generate` plays Solo lobbies of eight seats of the checkpoint under its own move rules, with no
-search, and keeps the last decision of each seat's turn (the state the turn ends in) with the measured
-strength of the board then and `--horizons` turns later (`PlayOptions.aux_strength`). One `.npz` shard
-per `--chunk` lobbies, plus `meta.json`.
+    level of the turn + share of the turn * the strength now + the network's value of the state
 
-`train` starts the judge from the checkpoint's own weights (its critic head is new) and fits the
-growth over `--horizon` turns by a Huber loss, on the rows whose seat is alive then. Whole games are
-held out, and every epoch reports on them the error next to two plain predictors (the mean growth,
-and the mean growth of the row's turn) as the share of the variance explained. The output is the
-checkpoint itself, untouched, with the judge in `extra["judge"]`: `checkpoint.load` hangs it on the
-model as `model.judge`, and the search asks it for a line's growth (`SearchSpec.value = "judge"`).
+The strength now is measured exactly at search time (`strength.py`), so it is not left to the
+network. The share is how much of a difference in strength now is still there at the horizon, one
+number a turn. The network is a second one of the model's own architecture with one output, started
+from the model's weights, and learns what the strength now does not say.
 
-A seat that is knocked out before the horizon has no growth and its rows are left out, so the judge
-says what a board becomes if the seat lives. Staying alive is the business of the strength now.
+`lines` makes the data. It plays Solo lobbies of eight seats of the checkpoint under its own move
+rules and, at a share `--rate` of the seats' shopping decisions, copies the seat's Tavern and runs
+the look-ahead search on the copy with its lines traced (`SearchSpec.trace`): each line gives the
+state its first turn ended in, the strength measured then, and the strength measured `--ahead` turns
+on. Nothing is played from the copies. It runs in one process: start several on different seeds and
+give `train` their directories, comma-separated.
 
-    python -m seaglass_rl.judge lines --model NET --lobbies 200 --out LINES --seed 9500000
-    python -m seaglass_rl.judge train --init NET --data LINES --out NET_WITH_JUDGE --within
+`train --within` fits the judge with the loss taken inside each decision (a line's strength ahead
+against the mean of its decision's lines, plus a tenth of the plain loss to keep the level): the
+search only ever compares the lines of one decision. The levels and shares start from a least-squares
+fit on the training rows. Whole lobbies are held out, and every epoch reports on them how well the
+judge orders the lines of one decision next to the strength now alone. The output is the checkpoint
+itself, untouched, with the judge in `extra["judge"]`: `checkpoint.load` hangs it on the model as
+`model.judge`, and the search asks it about a line (`SearchSpec.value = "judge"`).
 
-Turn ends of ordinary games differ from each other in everything at once, and the search asks the
-judge about states that differ in one move. `lines` makes data of that kind. It plays ordinary lobbies
-and, at a share `--rate` of the seats' shopping decisions, copies the seat's Tavern and runs the
-look-ahead search on the copy with its lines traced (`SearchSpec.trace`): each line gives the state
-its first turn ended in, the strength measured then, and the strength measured `--ahead` turns on.
-Nothing is played from the copies. It runs in one process: start several on different seeds and
-give `train` their directories, comma-separated. `train --within` fits the same growth with the loss
-taken inside each decision (a line's growth against the mean of its decision's lines, plus a tenth
-of the plain loss to keep the level), and reports on held-out lobbies how well the strength now plus
-the judge's growth orders the lines of one decision, next to the strength now alone.
+    python -m seaglass_rl.judge now --init NET --out NET_NOW
+    python -m seaglass_rl.ladder versus NET_WITH_JUDGE NET_NOW --search-a --search-b --search-value judge
+
+`now` saves the checkpoint with the judge that says the strength now and nothing more, which is the
+search scored by strength as the turn ends. Both sides of `ladder versus` search under one
+`SearchSpec`, so this is how a trained judge meets that search head to head.
+
+A line that is knocked out before the horizon is left out, so the judge says what a board becomes if
+the seat lives. The search counts a knocked-out line itself.
+
+    python -m seaglass_rl.judge generate --model NET --lobbies 4000 --out DATA --workers 6
+    python -m seaglass_rl.judge train --init NET --data DATA --out NET_WITH_JUDGE --horizon 2
+
+The first data tried: `generate` plays the lobbies with no search and keeps the last decision of each
+seat's turn (the state the turn ends in) with the measured strength of the board then and
+`--horizons` turns later (`PlayOptions.aux_strength`), and `train` without `--within` fits the same
+judge to them by a plain Huber loss. Turn ends of ordinary games differ from each other in everything
+at once (a stronger seat is as much stronger two turns on), and the search asks about states that
+differ in one move, where most of a lead in strength now is gone two turns on. A judge trained this
+way keeps the wrong share of the strength now.
 """
 
 from __future__ import annotations
@@ -63,6 +75,7 @@ from .actions import ACTION_SPACE_SIZE, END_TURN_INDEX
 from .device import add_device_arg, default_threads, default_workers, pick_device
 from .distill import load_data, split_games
 from .ladder import _commit_info, _engine_fingerprint, checkpoint_options
+from .model import Judge
 from .play import GameSpec, LobbyConfig, Player, play_games
 from .search import SearchSpec
 
@@ -292,17 +305,38 @@ def generate_lines(
 # -- Training -------------------------------------------------------------------------------------
 
 
-def judge_from(model: torch.nn.Module, seed: int = 0) -> torch.nn.Module:
-    """A judge for `model`: its architecture with a scalar critic, started from its weights (the
-    critic's last layer, whose shape changes, is new)."""
+def judge_from(model: torch.nn.Module, seed: int = 0) -> Judge:
+    """A judge for `model`: a network of its architecture with a scalar critic, started from its
+    weights (the critic's last layer, whose shape changes, is new), with every turn's share of the
+    strength now at 1 and its level at 0."""
     cfg = dict(model.config)
     cfg.update(value_places=0, aux_heads=0)
     torch.manual_seed(seed)
-    judge = checkpoint.model_from_config(cfg)
-    own = judge.state_dict()
+    net = checkpoint.model_from_config(cfg)
+    own = net.state_dict()
     state = {k: v for k, v in model.state_dict().items() if k in own and v.shape == own[k].shape}
-    judge.load_state_dict(state, strict=False)
+    net.load_state_dict(state, strict=False)
+    return Judge(net)
+
+
+def now_judge(model: torch.nn.Module) -> Judge:
+    """The judge that says the strength now and nothing more: every turn's share 1, and a network
+    of zeros. The search scored by it is the search scored by strength as the turn ends
+    (`SearchSpec.value = "strength"`), so a checkpoint that carries it can meet one with a trained
+    judge in `ladder versus`, where both sides search under one `SearchSpec`."""
+    judge = judge_from(model)
+    with torch.no_grad():
+        for p in judge.net.parameters():
+            p.zero_()
     return judge
+
+
+def save_with(out: str, model: torch.nn.Module, ckpt: dict[str, Any], judge: Judge, **about: Any) -> None:
+    """Save the checkpoint `(model, ckpt)` unchanged to `out`, with `judge` in `extra["judge"]`."""
+    extra = dict(ckpt.get("extra") or {})
+    extra["judge"] = {"config": dict(judge.config), "state": {k: v.detach().cpu() for k, v in judge.state_dict().items()}, **about}
+    checkpoint.save(out, model, iteration=int(ckpt.get("iteration", 0)), args=dict(ckpt.get("args") or {}), extra=extra)
+    print(f"saved {out}", flush=True)
 
 
 def _batch(data: dict[str, np.ndarray], idx: np.ndarray, device: torch.device) -> tuple[torch.Tensor, ...]:
@@ -317,12 +351,17 @@ def _batch(data: dict[str, np.ndarray], idx: np.ndarray, device: torch.device) -
 
 
 @torch.no_grad()
-def predict(judge: torch.nn.Module, data: dict[str, np.ndarray], rows: np.ndarray, minibatch: int, device: torch.device) -> np.ndarray:
+def predict(judge: Judge, data: dict[str, np.ndarray], rows: np.ndarray, minibatch: int, device: torch.device) -> np.ndarray:
+    """The strength (log2) the judge expects at its horizon for `rows` of `data`."""
     was = judge.training
     judge.eval()
-    out = [judge(*_batch(data, rows[i : i + minibatch], device))[1].float().cpu().numpy() for i in range(0, len(rows), minibatch)]
+    out = []
+    for i in range(0, len(rows), minibatch):
+        idx = rows[i : i + minibatch]
+        share, rest = judge(*_batch(data, idx, device))
+        out.append(share.float().cpu().numpy() * data["now"][idx] + rest.float().cpu().numpy())
     judge.train(was)
-    return np.concatenate(out) if out else np.zeros(0, dtype=np.float32)
+    return np.concatenate(out).astype(np.float32) if out else np.zeros(0, dtype=np.float32)
 
 
 def _explained(target: np.ndarray, pred: np.ndarray) -> float:
@@ -342,6 +381,13 @@ def _schedule(opt: torch.optim.Optimizer, steps: int) -> torch.optim.lr_schedule
     return torch.optim.lr_scheduler.LambdaLR(opt, scale)
 
 
+def _optimizer(judge: Judge, lr: float) -> torch.optim.Optimizer:
+    """Adam; the per-turn numbers, which few rows of a batch touch, step ten times as far."""
+    return torch.optim.Adam(
+        [{"params": list(judge.net.parameters()), "lr": lr}, {"params": [judge.now_weight, judge.level], "lr": 10.0 * lr}]
+    )
+
+
 def decision_ids(data: dict[str, np.ndarray]) -> np.ndarray:
     """Each row's decision, unique over several `lines` directories (`load_data` offsets their games)."""
     return data["game"].astype(np.int64) * 4096 + data["decision"].astype(np.int64) % 4096
@@ -353,28 +399,74 @@ def _center(x: np.ndarray, group: np.ndarray) -> np.ndarray:
     return x - (sums / np.maximum(1, np.bincount(group)))[group]
 
 
-def within_report(now: np.ndarray, ahead: np.ndarray, growth_pred: np.ndarray, decision: np.ndarray) -> dict[str, float]:
+def fit_now(
+    now: np.ndarray, ahead: np.ndarray, turn: np.ndarray, decision: np.ndarray | None = None, floor: int = 200
+) -> tuple[np.ndarray, np.ndarray]:
+    """The least-squares start of a judge's per-turn numbers, `(share, level)` with `Judge.TURNS`
+    entries each (the last for every later turn): the slope of the strength `ahead` on the strength
+    `now` among the rows of a turn, and the mean of what that leaves. With `decision`, the slope is
+    taken inside each decision (both against the mean of the decision's rows). A turn with fewer than
+    `floor` rows gets the slope of all rows."""
+    t = np.clip(turn.astype(np.int64), 0, Judge.TURNS - 1)
+    group = np.unique(t if decision is None else decision, return_inverse=True)[1]
+    n, a = _center(now.astype(np.float64), group), _center(ahead.astype(np.float64), group)
+    slope = lambda m: float(n[m] @ a[m]) / max(1e-9, float(n[m] @ n[m]))
+    share = np.full(Judge.TURNS, slope(np.ones(len(n), dtype=bool)))
+    level = np.zeros(Judge.TURNS)
+    for k in range(Judge.TURNS):
+        m = t == k
+        if int(m.sum()) >= floor:
+            share[k] = slope(m)
+        if m.any():
+            level[k] = float(np.mean(ahead[m] - share[k] * now[m]))
+    return share.astype(np.float32), level.astype(np.float32)
+
+
+def _start(judge: Judge, share: np.ndarray, level: np.ndarray) -> None:
+    with torch.no_grad():
+        judge.now_weight.copy_(torch.from_numpy(share))
+        judge.level.copy_(torch.from_numpy(level))
+
+
+def within_report(now: np.ndarray, ahead: np.ndarray, pred: np.ndarray, decision: np.ndarray) -> dict[str, float]:
     """How well a judge orders the lines of one decision. Everything is taken against the mean of
-    the line's decision: the correlation of the strength `ahead` with the strength `now` alone
-    (`now`), with `now` plus the predicted growth (`judge`), and with their best mix (`mix`, the
-    weights `w_now` and `w_growth` by least squares on these same rows)."""
+    the line's decision: the correlation of the strength `ahead` with the strength `now` (`now`),
+    with the judge's `pred`iction (`judge`), and with their best mix (`mix`, the weights `w_now` and
+    `w_judge` by least squares on these same rows: 0 and 1 for a judge that uses the strength now as
+    it should). `r2` is the share of the variance of the strength ahead that the judge explains, and
+    `sd_now`, `sd_judge` and `sd_ahead` are the spreads inside a decision."""
     _, group = np.unique(decision, return_inverse=True)
-    n, a, g = (_center(v.astype(np.float64), group) for v in (now, ahead, growth_pred))
+    n, a, j = (_center(v.astype(np.float64), group) for v in (now, ahead, pred))
     corr = lambda x: float(np.corrcoef(x, a)[0, 1]) if x.std() > 0 and a.std() > 0 else 0.0
-    w = np.linalg.lstsq(np.stack([n, g], axis=1), a, rcond=None)[0]
+    w = np.linalg.lstsq(np.stack([n, j], axis=1), a, rcond=None)[0]
     return {
         "now": corr(n),
-        "judge": corr(n + g),
-        "mix": corr(w[0] * n + w[1] * g),
+        "judge": corr(j),
+        "mix": corr(w[0] * n + w[1] * j),
         "w_now": float(w[0]),
-        "w_growth": float(w[1]),
+        "w_judge": float(w[1]),
+        "r2": 1.0 - float(np.mean((a - j) ** 2)) / max(1e-12, float(np.mean(a**2))),
         "sd_now": float(n.std()),
-        "sd_growth": float(g.std()),
+        "sd_judge": float(j.std()),
+        "sd_ahead": float(a.std()),
     }
 
 
+TURN_BANDS = ((3, 4), (5, 6), (7, 8), (9, 10), (11, 12), (13, 99))
+
+
+def within_by_turn(now: np.ndarray, ahead: np.ndarray, pred: np.ndarray, decision: np.ndarray, turn: np.ndarray) -> list[dict[str, float]]:
+    """`within_report` for the rows of each of `TURN_BANDS` (those with at least 50 rows)."""
+    out = []
+    for lo, hi in TURN_BANDS:
+        m = (turn >= lo) & (turn <= hi)
+        if int(m.sum()) >= 50:
+            out.append({"from": lo, "to": hi, "rows": int(m.sum()), **within_report(now[m], ahead[m], pred[m], decision[m])})
+    return out
+
+
 def _train_within(
-    judge: torch.nn.Module,
+    judge: Judge,
     data: dict[str, np.ndarray],
     column: int,
     epochs: int,
@@ -383,46 +475,56 @@ def _train_within(
     holdout: float,
     seed: int,
     min_turn: int,
+    start: bool,
     level: float = 0.1,
-) -> list[dict[str, float]]:
+) -> list[dict[str, Any]]:
     """`train` on line data, with the loss inside each decision (see the module docstring)."""
     device = next(judge.parameters()).device
-    growth = (data["ahead"][:, column] - data["now"]).astype(np.float32)
+    now = data["now"].astype(np.float32)
+    ahead = data["ahead"][:, column].astype(np.float32)
+    turns = data["turn"].astype(np.int64)
     dec = decision_ids(data)
     ok = data["ahead_ok"][:, column] & (data["turn"] >= min_turn)
     train_idx, val_idx = split_games(data["game"], holdout, seed)
     train_idx, val_idx = train_idx[ok[train_idx]], val_idx[ok[val_idx]]
     if len(train_idx) == 0 or len(val_idx) == 0:
         raise ValueError("no rows to train on, or none held out")
+    if start:
+        _start(judge, *fit_now(now[train_idx], ahead[train_idx], turns[train_idx], dec[train_idx]))
     # Whole decisions go into a batch together: the rows sorted by decision, cut where one ends.
     train_idx = train_idx[np.argsort(dec[train_idx], kind="stable")]
     cuts = np.flatnonzero(np.diff(dec[train_idx])) + 1
     groups = np.split(train_idx, cuts)
     steps = max(1, epochs * max(1, len(train_idx) // minibatch))
-    opt = torch.optim.Adam(judge.parameters(), lr=lr)
+    opt = _optimizer(judge, lr)
     sched = _schedule(opt, steps)
     rng = np.random.default_rng(seed)
-    history: list[dict[str, float]] = []
+    history: list[dict[str, Any]] = []
     t0 = time.time()
 
     def report(epoch: int) -> None:
         pred = predict(judge, data, val_idx, 4096, device)
-        row = {"epoch": epoch, **within_report(data["now"][val_idx], data["ahead"][val_idx, column], pred, dec[val_idx])}
-        row["rmse"] = float(np.sqrt(np.mean((growth[val_idx] - pred) ** 2)))
+        row: dict[str, Any] = {"epoch": epoch, **within_report(now[val_idx], ahead[val_idx], pred, dec[val_idx])}
+        row["rmse"] = float(np.sqrt(np.mean((ahead[val_idx] - pred) ** 2)))
         row["seconds"] = round(time.time() - t0, 1)
+        if epoch == epochs:
+            row["by_turn"] = within_by_turn(now[val_idx], ahead[val_idx], pred, dec[val_idx], turns[val_idx])
+            row["now_weight"] = [round(float(x), 4) for x in judge.now_weight.detach().cpu()]
         history.append(row)
         print(
             f"epoch {epoch}/{epochs} | inside a decision, held-out: the strength ahead follows the strength now {row['now']:.3f},"
-            f" now plus the judge's growth {row['judge']:.3f}, their best mix {row['mix']:.3f}"
-            f" ({row['w_now']:.2f} now + {row['w_growth']:.2f} growth) | growth sd {row['sd_growth']:.3f} | rmse {row['rmse']:.3f} | {row['seconds']:.0f}s",
+            f" the judge {row['judge']:.3f}, their best mix {row['mix']:.3f} ({row['w_now']:+.2f} now, {row['w_judge']:+.2f} judge)"
+            f" | spread: now {row['sd_now']:.3f}, judge {row['sd_judge']:.3f}, ahead {row['sd_ahead']:.3f} | rmse {row['rmse']:.3f} | {row['seconds']:.0f}s",
             flush=True,
         )
+        for band in row.get("by_turn", ()):
+            print(
+                f"  turns {band['from']}-{band['to'] if band['to'] < 99 else 'on'}: now {band['now']:.3f}, the judge {band['judge']:.3f},"
+                f" best mix {band['mix']:.3f} | {band['rows']} lines",
+                flush=True,
+            )
 
-    print(
-        f"{len(train_idx)} lines of {len(groups)} decisions to train on, {len(val_idx)} lines held out"
-        f" | growth mean {float(growth[train_idx].mean()):+.3f}, sd {float(growth[train_idx].std()):.3f} log2",
-        flush=True,
-    )
+    print(f"{len(train_idx)} lines of {len(groups)} decisions to train on, {len(val_idx)} lines held out", flush=True)
     report(0)
     for epoch in range(1, epochs + 1):
         judge.train()
@@ -436,9 +538,10 @@ def _train_within(
                 at += 1
             idx = np.concatenate(take)
             group = torch.from_numpy(np.repeat(np.arange(len(take)), [len(t) for t in take])).to(device)
-            pred = judge(*_batch(data, idx, device))[1]
-            target = torch.from_numpy(growth[idx]).to(device)
-            count = torch.zeros(len(take), device=device).index_add_(0, group, torch.ones_like(pred))
+            share, rest = judge(*_batch(data, idx, device))
+            pred = share * torch.from_numpy(now[idx]).to(device) + rest
+            target = torch.from_numpy(ahead[idx]).to(device)
+            count = torch.zeros(len(take), device=device).index_add_(0, group, torch.ones_like(target))
             mean = lambda x: (torch.zeros(len(take), device=device).index_add_(0, group, x) / count)[group]
             inside = F.huber_loss(pred - mean(pred), target - mean(target), delta=1.0)
             loss = inside + level * F.huber_loss(pred, target, delta=1.0)
@@ -453,7 +556,7 @@ def _train_within(
 
 
 def train(
-    judge: torch.nn.Module,
+    judge: Judge,
     data: dict[str, np.ndarray],
     column: int,
     epochs: int = 8,
@@ -463,48 +566,54 @@ def train(
     seed: int = 0,
     min_turn: int = 1,
     within: bool = False,
-) -> list[dict[str, float]]:
-    """Fit `judge`'s value to the growth of `data`'s column `column` (see the module docstring), in
-    place. Returns one entry per epoch (epoch 0 is before training) with the held-out numbers: the
-    root-mean-square error in log2, and the variance explained next to the mean growth (`r2`) and next
-    to the mean growth of each turn (`r2_turn`). With `within` (line data): the loss inside each
-    decision, and `within_report`'s numbers."""
+    start: bool = True,
+) -> list[dict[str, Any]]:
+    """Fit `judge` to the strength in `data`'s column `column` (see the module docstring), in place.
+    With `start`, its per-turn numbers first take their least-squares values on the training rows
+    (`fit_now`). Returns one entry per epoch (epoch 0 is before training) with the held-out numbers.
+    With `within` (line data): the loss inside each decision, and `within_report`'s numbers.
+    Without: the root-mean-square error in log2, and the share explained of the variance of the
+    growth (the strength then over the strength now), next to its mean (`r2`) and next to the mean
+    growth of each turn (`r2_turn`)."""
     if within:
         if "decision" not in data:
             raise ValueError("--within is for line data (`judge lines`)")
-        return _train_within(judge, data, column, epochs, lr, minibatch, holdout, seed, min_turn)
+        return _train_within(judge, data, column, epochs, lr, minibatch, holdout, seed, min_turn, start)
     device = next(judge.parameters()).device
-    growth = (data["ahead"][:, column] - data["now"]).astype(np.float32)
     # A board that measures nothing (empty, or weaker than seven 1/1 minions) counts as strength 1,
-    # log2 0, as the search counts it: its growth is the log2 of what it becomes.
+    # log2 0, as the search counts it.
+    now = data["now"].astype(np.float32)
+    ahead = data["ahead"][:, column].astype(np.float32)
+    growth = ahead - now
     ok = data["ahead_ok"][:, column] & (data["turn"] >= min_turn)
     train_idx, val_idx = split_games(data["game"], holdout, seed)
     train_idx, val_idx = train_idx[ok[train_idx]], val_idx[ok[val_idx]]
     if len(train_idx) == 0 or len(val_idx) == 0:
         raise ValueError("no rows to train on, or none held out")
-    # The plain predictors, from the training rows.
-    mean = float(growth[train_idx].mean())
     turns = data["turn"].astype(np.int64)
+    if start:
+        _start(judge, *fit_now(now[train_idx], ahead[train_idx], turns[train_idx]))
+    # The plain predictors of the growth, from the training rows.
+    mean = float(growth[train_idx].mean())
     by_turn = np.full(int(turns.max()) + 1, mean, dtype=np.float32)
     for t in np.unique(turns[train_idx]):
         by_turn[t] = growth[train_idx][turns[train_idx] == t].mean()
     target_val = growth[val_idx]
     base_turn = by_turn[turns[val_idx]]
     r2_of_turn = _explained(target_val, base_turn)
-    opt = torch.optim.Adam(judge.parameters(), lr=lr)
+    opt = _optimizer(judge, lr)
     steps = max(1, epochs * ((len(train_idx) + minibatch - 1) // minibatch))
     sched = _schedule(opt, steps)
     rng = np.random.default_rng(seed)
-    history: list[dict[str, float]] = []
+    history: list[dict[str, Any]] = []
     t0 = time.time()
 
     def report(epoch: int) -> None:
-        pred = predict(judge, data, val_idx, 4096, device)
-        resid = target_val - pred
+        resid = ahead[val_idx] - predict(judge, data, val_idx, 4096, device)
         row = {
             "epoch": epoch,
             "rmse": float(np.sqrt(np.mean(resid**2))),
-            "r2": _explained(target_val, pred),
+            "r2": 1.0 - float(np.mean(resid**2)) / max(1e-12, float(np.var(target_val))),
             "r2_turn": 1.0 - float(np.mean(resid**2)) / max(1e-12, float(np.mean((target_val - base_turn) ** 2))),
             "seconds": round(time.time() - t0, 1),
         }
@@ -523,10 +632,11 @@ def train(
     for epoch in range(1, epochs + 1):
         judge.train()
         order = rng.permutation(train_idx)
-        for start in range(0, len(order), minibatch):
-            idx = np.sort(order[start : start + minibatch])
-            pred = judge(*_batch(data, idx, device))[1]
-            loss = F.huber_loss(pred, torch.from_numpy(growth[idx]).to(device), delta=1.0)
+        for at in range(0, len(order), minibatch):
+            idx = np.sort(order[at : at + minibatch])
+            share, rest = judge(*_batch(data, idx, device))
+            pred = share * torch.from_numpy(now[idx]).to(device) + rest
+            loss = F.huber_loss(pred, torch.from_numpy(ahead[idx]).to(device), delta=1.0)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(judge.parameters(), 1.0)
@@ -550,7 +660,7 @@ def run_train(
     seed: int = 0,
     min_turn: int = 1,
     within: bool = False,
-) -> list[dict[str, float]]:
+) -> list[dict[str, Any]]:
     """Train a judge for `init_path` on `data_dir` and save the checkpoint with it to `out`. If
     `init_path` has a judge already, that one is trained on."""
     model, ckpt = checkpoint.load(init_path)
@@ -562,29 +672,29 @@ def run_train(
     data = load_data(data_dir)
     dev = pick_device(device)
     judge = getattr(model, "judge", None)
-    if judge is None:
+    new = judge is None
+    if new:
         judge = judge_from(model, seed)
     judge = judge.to(dev)
     print(f"{len(data['now'])} rows, {len(np.unique(data['game']))} games | horizon {horizon} turns", flush=True)
-    history = train(judge, data, horizons.index(horizon), epochs, lr, minibatch, holdout, seed, min_turn, within)
-    extra = dict(ckpt.get("extra") or {})
-    extra["judge"] = {
-        "config": dict(judge.config),
-        "state": {k: v.detach().cpu() for k, v in judge.state_dict().items()},
-        "horizon": horizon,
-        "data": str(data_dir),
-        "data_meta": {k: v for k, v in meta.items() if k != "shards"},
-        "epochs": epochs,
-        "lr": lr,
-        "minibatch": minibatch,
-        "holdout": holdout,
-        "min_turn": min_turn,
-        "within": within,
-        "history": history,
-        "metrics": history[-1] if history else {},
-    }
-    checkpoint.save(out, model, iteration=int(ckpt.get("iteration", 0)), args=dict(ckpt.get("args") or {}), extra=extra)
-    print(f"saved {out}", flush=True)
+    history = train(judge, data, horizons.index(horizon), epochs, lr, minibatch, holdout, seed, min_turn, within, start=new)
+    save_with(
+        out,
+        model,
+        ckpt,
+        judge,
+        horizon=horizon,
+        data=str(data_dir),
+        data_meta={k: v for k, v in meta.items() if k != "shards"},
+        epochs=epochs,
+        lr=lr,
+        minibatch=minibatch,
+        holdout=holdout,
+        min_turn=min_turn,
+        within=within,
+        history=history,
+        metrics=history[-1] if history else {},
+    )
     return history
 
 
@@ -610,7 +720,7 @@ def main(argv: list[str] | None = None) -> None:
     n.add_argument("--search-m", type=int, default=8)
     n.add_argument("--search-sims", type=int, default=32)
     n.add_argument("--chunk", type=int, default=10, help="lobbies per shard")
-    t = sub.add_parser("train", help="fit a judge to the growth and save the checkpoint with it")
+    t = sub.add_parser("train", help="fit a judge to the strength some turns on and save the checkpoint with it")
     t.add_argument("--init", required=True, help="the checkpoint the judge is for (it is saved unchanged, with the judge)")
     t.add_argument("--data", required=True, help="a data directory, or several, comma-separated")
     t.add_argument("--out", required=True)
@@ -620,12 +730,18 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--minibatch", type=int, default=1024)
     t.add_argument("--holdout", type=float, default=0.05)
     t.add_argument("--min-turn", type=int, default=1, help="leave out the turn ends before this turn")
-    t.add_argument("--within", action="store_true", help="line data: the loss inside each decision")
+    t.add_argument("--within", action="store_true", help="line data (`lines`): the loss inside each decision")
     t.add_argument("--threads", type=int, default=default_threads())
     t.add_argument("--seed", type=int, default=0)
     add_device_arg(t)
+    w = sub.add_parser("now", help="save a checkpoint with the judge that says the strength now and nothing more")
+    w.add_argument("--init", required=True)
+    w.add_argument("--out", required=True)
     args = p.parse_args(argv)
-    if args.cmd == "generate":
+    if args.cmd == "now":
+        model, ckpt = checkpoint.load(args.init)
+        save_with(args.out, model, ckpt, now_judge(model), now=True)
+    elif args.cmd == "generate":
         horizons = tuple(int(x) for x in args.horizons.split(",") if x.strip())
         generate(args.model, args.out, args.lobbies, args.workers, args.seed, args.chunk, horizons)
     elif args.cmd == "lines":

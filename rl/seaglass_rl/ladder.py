@@ -820,10 +820,17 @@ def _search_args(parser: argparse.ArgumentParser) -> None:
         choices=("critic", "strength", "judge"),
         default=defaults.value,
         help="what scores a line: the critic, the measured strength of its last board (strength.py), or the strength "
-        "as this turn ends plus the growth the checkpoint's judge predicts (judge.py; not with --search-ahead)",
+        "the checkpoint's judge expects some turns on, from the strength as this turn ends and the state (judge.py; "
+        "not with --search-ahead)",
     )
     parser.add_argument(
-        "--search-judge-weight", type=float, default=defaults.judge_weight, help="the weight of the judge's growth"
+        "--search-judge-weight", type=float, default=defaults.judge_weight, help="the weight of the judge's network next to the strength now"
+    )
+    parser.add_argument(
+        "--search-c-scale",
+        type=float,
+        default=defaults.c_scale,
+        help="how far a candidate's score moves the pick from the policy's own order (SearchSpec.c_scale)",
     )
 
 
@@ -836,6 +843,7 @@ def _search_spec(args: argparse.Namespace) -> SearchSpec:
         ahead=max(1, args.search_ahead),
         value=args.search_value,
         judge_weight=args.search_judge_weight,
+        c_scale=args.search_c_scale,
     )
 
 

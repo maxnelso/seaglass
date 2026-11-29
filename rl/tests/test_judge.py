@@ -9,6 +9,7 @@ import pytest
 import torch
 
 from seaglass_rl import checkpoint, judge, ladder, search
+from seaglass_rl.model import Judge
 from seaglass_rl.play import GameSpec, LobbyConfig, PlayOptions, play_games
 from seaglass_rl.probe import ProbeSpec
 from seaglass_rl.search import SearchSpec
@@ -90,7 +91,8 @@ def test_train_saves_the_checkpoint_unchanged_with_its_judge(trained) -> None:
     saved = ckpt["extra"]["judge"]
     assert saved["horizon"] == 1 and saved["config"]["value_places"] == 0 and saved["metrics"] == history[-1]
     # The judge is a network of the model's shape with one output, and no parameter of the model.
-    assert isinstance(model.judge, EntityTransformer) and not model.judge.training
+    assert isinstance(model.judge, Judge) and isinstance(model.judge.net, EntityTransformer) and not model.judge.training
+    assert set(saved["state"]) == set(model.judge.state_dict()) and {"now_weight", "level"} < set(saved["state"])
     assert sum(p.numel() for p in model.parameters()) == sum(p.numel() for p in before.parameters())
     with pytest.raises(ValueError):
         judge.run_train(str(init), str(trained[1]), str(out) + ".x", horizon=4, epochs=1, device="cpu")
@@ -100,9 +102,28 @@ def test_a_judge_starts_from_the_models_own_weights() -> None:
     model = _model()
     j = judge.judge_from(model)
     assert j.config["value_places"] == 0
-    own, theirs = j.state_dict(), model.state_dict()
+    own, theirs = j.net.state_dict(), model.state_dict()
     same = [k for k in own if k in theirs and own[k].shape == theirs[k].shape]
     assert len(same) > len(own) - 4 and all(torch.equal(own[k], theirs[k]) for k in same)
+    # Before any training it keeps all of the strength now, at every turn.
+    assert torch.equal(j.now_weight, torch.ones(Judge.TURNS)) and torch.equal(j.level, torch.zeros(Judge.TURNS))
+
+
+def test_a_judge_returns_its_share_of_the_strength_now_and_the_rest_by_turn() -> None:
+    from seaglass_rl.features import NUM_SLOTS, PLAYER_DIM, SLOT_NUM_DIM
+
+    j = judge.judge_from(_model()).eval()
+    with torch.no_grad():
+        j.now_weight.copy_(torch.arange(Judge.TURNS) / 10.0)
+        j.level.copy_(torch.arange(Judge.TURNS) * 1.0)
+    pv = torch.zeros(3, PLAYER_DIM)
+    pv[:, 0] = torch.tensor([4, 11, 19]) / 20.0  # the turn is the player vector's first entry
+    rows = (pv, torch.zeros(3, NUM_SLOTS, dtype=torch.long), torch.zeros(3, NUM_SLOTS, SLOT_NUM_DIM))
+    with torch.no_grad():
+        share, rest = j(*rows)
+        _, value = j.net(*rows)
+    assert share.tolist() == pytest.approx([0.4, 1.1, 1.5])  # turns from 15 on share their numbers
+    assert (rest - value).tolist() == pytest.approx([4.0, 11.0, 15.0], abs=1e-5)
 
 
 def test_the_search_scored_by_the_judge_runs_and_is_deterministic(trained) -> None:
@@ -147,18 +168,38 @@ def _shopping_game(seed: int = 3, turn: int = 3):
     raise AssertionError("no such turn")
 
 
-def test_the_judges_growth_is_added_to_the_strength_now(trained) -> None:
-    """With the weight 0 the judge's search is the search by strength as the turn ends."""
+def test_the_judge_scores_a_line_from_its_strength_now_and_its_network(trained) -> None:
+    """A judge that keeps all of the strength now, with its network's weight 0, is the search by
+    strength as the turn ends."""
     model, _ = checkpoint.load(trained[3])
     game = _shopping_game(seed=3, turn=5)
     p = game.active_players()[0]
     run = lambda spec: search.search_decision(model, game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
     plain = run(SearchSpec(top_m=4, sims=8, value="strength", temperature=0.0))
+    full = run(SearchSpec(top_m=4, sims=8, value="judge", temperature=0.0))
+    assert all(-1.0 <= q <= 1.0 for q in full.q.values()) and min(full.q.values()) <= 0.0 <= max(full.q.values())
+    object.__setattr__(model, "judge", judge.judge_from(model).eval())
     zero = run(SearchSpec(top_m=4, sims=8, value="judge", judge_weight=0.0, temperature=0.0))
     assert zero.action == plain.action and zero.q == pytest.approx(plain.q)
     assert zero.forwards > plain.forwards
-    full = run(SearchSpec(top_m=4, sims=8, value="judge", temperature=0.0))
-    assert all(-1.0 <= q <= 1.0 for q in full.q.values()) and min(full.q.values()) <= 0.0 <= max(full.q.values())
+    # The judge of the strength now alone (`judge now`), at the full weight, is that search too.
+    object.__setattr__(model, "judge", judge.now_judge(model).eval())
+    now = run(SearchSpec(top_m=4, sims=8, value="judge", temperature=0.0))
+    assert now.action == plain.action and now.q == pytest.approx(plain.q)
+    # With no share of the strength now and no network, nothing tells the lines apart.
+    with torch.no_grad():
+        model.judge.now_weight.zero_()
+    flat = run(SearchSpec(top_m=4, sims=8, value="judge", judge_weight=0.0, temperature=0.0))
+    assert all(q == pytest.approx(0.0, abs=1e-6) or q == -1.0 for q in flat.q.values())
+
+
+def test_now_saves_the_checkpoint_with_the_judge_of_the_strength_now(trained, tmp_path) -> None:
+    out = tmp_path / "now.pt"
+    judge.main(["now", "--init", str(trained[0]), "--out", str(out)])
+    before, _ = checkpoint.load(trained[0])
+    model, ckpt = checkpoint.load(out)
+    assert ckpt["extra"]["judge"]["now"] is True and all(torch.equal(v, model.state_dict()[k]) for k, v in before.state_dict().items())
+    assert torch.equal(model.judge.now_weight, torch.ones(Judge.TURNS)) and not any(p.any() for p in model.judge.net.parameters())
 
 
 def test_the_judge_looks_ahead_itself() -> None:
@@ -168,8 +209,8 @@ def test_the_judge_looks_ahead_itself() -> None:
 
     parser = argparse.ArgumentParser()
     ladder._search_args(parser)
-    spec = ladder._search_spec(parser.parse_args(["--search-value", "judge", "--search-judge-weight", "0.5"]))
-    assert (spec.horizon, spec.value, spec.judge_weight) == ("end", "judge", 0.5)
+    spec = ladder._search_spec(parser.parse_args(["--search-value", "judge", "--search-judge-weight", "0.5", "--search-c-scale", "3"]))
+    assert (spec.horizon, spec.value, spec.judge_weight, spec.c_scale) == ("end", "judge", 0.5, 3.0)
 
 
 def test_the_look_ahead_search_can_trace_its_lines() -> None:
@@ -214,7 +255,8 @@ def test_lines_are_traced_at_decisions_of_ordinary_games(tmp_path) -> None:
     history = judge.run_train(str(init), str(tmp_path / "lines"), str(out), horizon=1, epochs=1, minibatch=64, holdout=0.5, device="cpu", within=True)
     assert [h["epoch"] for h in history] == [0, 1] and all(-1.0 <= h[k] <= 1.0 for h in history for k in ("now", "judge", "mix"))
     model, ckpt = checkpoint.load(out)
-    assert ckpt["extra"]["judge"]["within"] is True and isinstance(model.judge, EntityTransformer)
+    assert ckpt["extra"]["judge"]["within"] is True and isinstance(model.judge, Judge)
+    assert "by_turn" in history[-1] and len(history[-1]["now_weight"]) == Judge.TURNS
 
 
 def test_training_inside_decisions_needs_line_data(trained) -> None:
@@ -224,14 +266,37 @@ def test_training_inside_decisions_needs_line_data(trained) -> None:
         judge.train(model.judge, judge.load_data(data_dir), 0, within=True)
 
 
-def test_within_report_credits_a_growth_that_orders_a_decisions_lines() -> None:
-    rng = np.random.default_rng(0)
+def _lines(share: float, seed: int = 0) -> tuple[np.ndarray, ...]:
+    """200 decisions of 10 lines at turn 6: decisions differ far more than the lines inside one, and
+    inside a decision the strength ahead keeps `share` of a line's strength now."""
+    rng = np.random.default_rng(seed)
     decision = np.repeat(np.arange(200), 10)
-    level = np.repeat(rng.normal(0, 2, 200), 10)  # decisions differ far more than the lines inside one
-    now = level + rng.normal(0, 0.2, 2000)
+    level = np.repeat(rng.normal(5, 2, 200), 10)
+    inside = rng.normal(0, 0.2, 2000)
     growth = rng.normal(0, 0.2, 2000)
-    ahead = now + growth + rng.normal(0, 0.1, 2000)
-    good = judge.within_report(now, ahead, growth, decision)
-    none = judge.within_report(now, ahead, np.zeros(2000), decision)
+    ahead = level + 1.0 + share * inside + growth + rng.normal(0, 0.05, 2000)
+    return decision, level + inside, growth, ahead
+
+
+def test_within_report_credits_a_judge_that_orders_a_decisions_lines() -> None:
+    decision, now, growth, ahead = _lines(share=1.0)
+    good = judge.within_report(now, ahead, now + growth, decision)
+    none = judge.within_report(now, ahead, now, decision)
     assert good["judge"] > 0.9 > none["judge"] > 0.5 and none["judge"] == pytest.approx(none["now"]) == pytest.approx(good["now"])
-    assert good["w_now"] == pytest.approx(1.0, abs=0.1) and good["w_growth"] == pytest.approx(1.0, abs=0.1)
+    # Nothing is left for the strength now to add to a judge that uses it as it should.
+    assert good["w_now"] == pytest.approx(0.0, abs=0.1) and good["w_judge"] == pytest.approx(1.0, abs=0.1)
+    assert good["r2"] > 0.9 > none["r2"] and good["sd_judge"] > good["sd_now"]
+
+
+def test_the_share_of_the_strength_now_is_fitted_inside_decisions() -> None:
+    decision, now, _, ahead = _lines(share=0.4)
+    turn = np.full(2000, 6)
+    # Between decisions a stronger board stays as much stronger; inside one, 40% of a lead is kept.
+    share, level = judge.fit_now(now, ahead, turn, decision)
+    assert share[6] == pytest.approx(0.4, abs=0.08) and level[6] == pytest.approx(float(np.mean(ahead - share[6] * now)), abs=1e-4)
+    between, _ = judge.fit_now(now, ahead, turn)
+    assert between[6] == pytest.approx(1.0, abs=0.05)
+    # A turn with too few rows takes the slope of all the rows.
+    turn[:50] = 9
+    share, _ = judge.fit_now(now, ahead, turn, decision)
+    assert share[9] == share[0] and share[9] == pytest.approx(0.4, abs=0.08) and share[6] != share[9]

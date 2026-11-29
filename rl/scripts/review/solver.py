@@ -15,9 +15,9 @@ seeds:
     now        the same search scored by the measured strength of the board as the turn ends
     strength   the same search with lines that play on to the end of the last turn (at most
                `--horizon` turns on), scored by the measured strength of the board there
-    judge      the search of `now` with the growth that the checkpoint's judge predicts added to each
-               line's score (`seaglass_rl.judge`; NET is then a checkpoint with a judge, and
-               `--judge-weight` weights the growth)
+    judge      the search of `now` with each line scored by the strength the checkpoint's judge
+               expects some turns on (`seaglass_rl.judge`; NET is then a checkpoint with a judge,
+               `--judge-weight` weights its network and `--judge-scale` is the search's `c_scale`)
 
 Combats on the way are `project.py`'s sparring combats, and a board's strength is its measure (the
 total stats of the sparring board it beats half the time, `seaglass_rl.strength`). The net's own
@@ -33,7 +33,7 @@ search do, and it reads the lobby as it stood when the copy was made.
 
     python solver.py SEED0 N OUT.json [--arms plain,net,critic,strength] [--turn 10] [--ahead 3] [--horizon H]
                      [--samples 2] [--boards 2] [--top 8] [--sims 32] [--line-temperature 0] [--curve standard|off] [--cap 80]
-                     [--judge-weight 1]
+                     [--judge-weight 1] [--judge-scale 1]
     python solver.py --summary A.json [B.json ...]
 
 `--boards` is the number of seats taken from each lobby (the first ones alive). `--top`, `--sims` and
@@ -157,6 +157,7 @@ def run(argv: list[str]) -> dict:
         raise SystemExit(f"--arms: a comma-separated list of {', '.join(ARMS)}")
     top, sims, line_t = int(opt("--top", 8)), int(opt("--sims", 32)), float(opt("--line-temperature", 0))
     judge_weight = float(opt("--judge-weight", 1))
+    judge_scale = float(opt("--judge-scale", 1))
     model, _ = checkpoint.load(NET)
     opts = checkpoint_options(NET)
     curve = opt("--curve", "checkpoint")
@@ -184,7 +185,7 @@ def run(argv: list[str]) -> dict:
     def searching(k: int, value: str) -> SearchSpec:
         """The search of the k-th projected turn: `strength` looks to the last turn, or `horizon` on."""
         if value == "judge":
-            return SearchSpec(top_m=top, sims=sims, temperature=line_t, value="judge", judge_weight=judge_weight)
+            return SearchSpec(top_m=top, sims=sims, temperature=line_t, value="judge", judge_weight=judge_weight, c_scale=judge_scale)
         on = min(ahead - k, horizon or ahead) if value == "strength" else 0
         return SearchSpec(top_m=top, sims=sims, temperature=line_t, horizon="next_end" if on else "end", ahead=max(1, on), value="critic" if value == "critic" else "strength")
 

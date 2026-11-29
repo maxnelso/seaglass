@@ -5,9 +5,10 @@ A checkpoint is one `torch.save` file holding:
 - the feature spec it was trained on (`FEATURE_SPEC`);
 - optionally, the optimizer state, the iteration, the training arguments and any extras.
 
-A checkpoint may carry a judge for the search in `extra["judge"]` (`judge.py`): a second network that
-predicts how much a board grows. `load` builds it and hangs it on the model as `model.judge` (outside
-its parameters and its `state_dict`, so the model trains and saves as it did without one).
+A checkpoint may carry a judge for the search in `extra["judge"]` (`judge.py`, `model.Judge`): a second
+network that predicts how strong a board will be some turns on. `load` builds it and hangs it on the
+model as `model.judge` (outside its parameters and its `state_dict`, so the model trains and saves as
+it did without one).
 
 `load` refuses a checkpoint whose feature spec doesn't match this code's, because its inputs or
 actions would mean something else.
@@ -25,7 +26,7 @@ from .actions import ACTION_SPACE_SIZE
 from .card_features import STATIC_DIM
 from .device import cpu_state_dict, to_cpu
 from .features import NUM_SLOTS, PLAYER_DIM, SLOT_NUM_DIM, VOCAB_SIZE
-from .model import BattlegroundsMLP
+from .model import BattlegroundsMLP, Judge
 from .transformer import EntityTransformer
 
 # What a model's inputs and outputs mean. A model only works with the code that encodes them.
@@ -95,7 +96,7 @@ def load(path: str | os.PathLike[str]) -> tuple[BattlegroundsMLP, dict[str, Any]
     model.eval()
     saved = (ckpt.get("extra") or {}).get("judge")
     if saved:
-        judge = model_from_config(saved["config"])
+        judge = Judge(model_from_config(saved["config"]))
         judge.load_state_dict(saved["state"])
         judge.eval()
         # Not a submodule: `object.__setattr__` keeps it out of the model's parameters.

@@ -5,9 +5,9 @@ living seats' Taverns are copied as the seat knows them (as `solver.py` takes th
 the copy's next `--decisions` decisions the search judged by measured strength is run twice, on two
 seeds of its own: 8 candidates, 32 lines, the policy's first choice inside lines, no noise at the
 root. `--ahead 0` judges the board as the turn ends and `--ahead K` judges it K turns on. With
-`--value judge` the board is judged as the turn ends with the growth that the checkpoint's judge
-predicts added (`seaglass_rl.judge`, weighted by `--judge-weight`). The network's own first choice is
-played between the decisions.
+`--value judge` the board is judged as the turn ends by the strength that the checkpoint's judge
+expects of it some turns on (`seaglass_rl.judge`; `--judge-weight` weights its network). The
+network's own first choice is played between the decisions.
 
 A search's pick is worth learning from only as far as a second search of the same decision makes it
 again. The summary prints how often the two searches pick the same action, how often a search picks
@@ -150,7 +150,7 @@ def summary(paths):
     for (turn, ahead, weight), rows in sorted(groups.items()):
         judge = f"strength {ahead} turns on" if ahead else "strength as the turn ends"
         if weight:
-            judge += f" plus the judge's growth (weight {weight:g})"
+            judge = f"the strength the checkpoint's judge expects some turns on (its network's weight {weight:g})"
         print(f"== turn {turn}, judged by {judge}: {len(rows)} decisions, {st.mean(r['legal'] for r in rows):.1f} legal actions")
         print(f"   the two searches pick the same action {_same(rows):.1%} | a search picks the network's first choice {_first(rows):.1%}")
         for lo, hi in ((0, 0.6), (0.6, 0.9), (0.9, 1.01)):

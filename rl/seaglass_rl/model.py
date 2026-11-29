@@ -229,3 +229,38 @@ class BattlegroundsMLP(nn.Module):
         )
         return int(acts[0]), float(lps[0]), float(vals[0])
 
+
+class Judge(nn.Module):
+    """The search's learned judge (`judge.py`): how strong a board will be some turns on, read as a
+    turn ends. The prediction, in log2 of strength, is
+
+        level[turn] + now_weight[turn] * the board's measured strength now + net's value
+
+    `net` is a model with a scalar value. `now_weight` is, by turn, the share of a difference in
+    strength now that is still there at the horizon, and `level` is the turn's constant. The strength
+    now is not an input: the search measures it, so `forward` returns the two parts, `(now_weight of
+    each row's turn, level of the turn + net's value)`."""
+
+    TURNS = 16  # turns from 15 on share their numbers
+
+    def __init__(self, net: nn.Module) -> None:
+        super().__init__()
+        self.net = net
+        self.config = dict(net.config)
+        self.now_weight = nn.Parameter(torch.ones(self.TURNS))
+        self.level = nn.Parameter(torch.zeros(self.TURNS))
+
+    def turns(self, player_vec: torch.Tensor) -> torch.Tensor:
+        """Each row's turn, from the player vector (`features.encode_observation`: turn / 20 first)."""
+        return torch.round(player_vec[:, 0] * 20.0).long().clamp(0, self.TURNS - 1)
+
+    def forward(
+        self,
+        player_vec: torch.Tensor,
+        slot_card_ids: torch.Tensor,
+        slot_num_feats: torch.Tensor,
+        action_mask: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        _, value = self.net(player_vec, slot_card_ids, slot_num_feats, action_mask)
+        turn = self.turns(player_vec)
+        return self.now_weight[turn], self.level[turn] + value
