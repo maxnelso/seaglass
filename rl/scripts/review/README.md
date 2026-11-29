@@ -32,6 +32,7 @@ python scripts/review/project.py 9960000 6 $REVIEW_DIR/project_mech.json --tribe
 python scripts/review/solver.py 9970000 12 $REVIEW_DIR/solver.json --arms plain,net,critic,now,strength
 python scripts/review/repeats.py 9990000 16 $REVIEW_DIR/repeats.json --turn 10 --ahead 2
 python scripts/review/targets.py DATA $NET STUDENT.pt
+python scripts/review/engines.py LINES_A,LINES_B --pairs 800                    # the output folders of `judge lines`
 ```
 
 `watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
@@ -55,6 +56,7 @@ python scripts/review/targets.py DATA $NET STUDENT.pt
 | `solver.py` | How much stronger a board gets when projection picks the moves: the same Tavern copies are played three turns on by the stand-in, by the stand-in with every move chosen by projection, by the net, and by the net with the search of `search.py` scored by the critic or by the measured strength of the board now or some turns on. The net's own boards in the game are measured next to them. |
 | `repeats.py` | Whether the search's pick repeats: the same decisions of the net's Tavern copies are searched twice on different seeds, judged by measured strength as the turn ends (`--ahead 0`) or some turns on. It prints how often the two searches pick the same action, how often a search picks the net's first choice, the noise in a candidate's score, and what one search's pick is worth when the other is the judge. |
 | `targets.py` | What a `distill generate` data set's targets look like on its held-out games, next to the net the search started from and the students trained on it: how sharp each distribution is, how often its first choice is the search's, and which kinds of action the search prefers where it differs. |
+| `engines.py` | What each card on the board as the turn ends adds to the board's strength now and some turns on, read from the look-ahead search's traced lines (`judge lines`). The lines of one decision start from the same Tavern, so both strengths are regressed on the count of each card inside each decision, with errors clustered by lobby. `--turns LO-HI` reads a part of the game, `--cards NAME,...` prints the cards asked for, `--with NAME` reads each card with and without NAME beside it, and `--pairs N` adds a term for every pair that is together in some lines and not in others of N decisions or more. The futures are played by the network the lines were traced with, so a card it cannot use shows nothing. |
 | `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
 | `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
 

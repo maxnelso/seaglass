@@ -53,3 +53,7 @@ two-turn judge (cloud), weight 8 over judge: turn +0: 1.008x ±2.5% (37% ahead, 
 
 The two-turn judge (Mac) at weight 8 over the search by strength as the turn ends at weight 2:
 two-turn judge (Mac), weight 8 over now: turn +0: 0.982x ±2.4% (40% ahead, 200) | turn +1: 1.006x ±3.3% (50% ahead, 199) | turn +2: 1.042x ±3.5% (55% ahead, 198) | turn +3: 1.093x ±4.3% (64% ahead, 195)
+
+The two-turn judge (Mac) at weight 8 with 64 lines a search (--sims 64), over the plain network and over the same judge with 32 lines:
+two-turn judge (Mac), weight 8, 64 lines over net: turn +0: 1.161x ±3.4% (74% ahead, 200) | turn +1: 1.240x ±4.1% (78% ahead, 199) | turn +2: 1.353x ±4.7% (85% ahead, 199) | turn +3: 1.405x ±5.4% (82% ahead, 197)
+two-turn judge (Mac), weight 8, 64 lines over judge: turn +0: 1.018x ±2.4% (42% ahead, 200) | turn +1: 1.022x ±3.1% (46% ahead, 199) | turn +2: 1.031x ±3.9% (47% ahead, 198) | turn +3: 1.011x ±4.7% (50% ahead, 195)

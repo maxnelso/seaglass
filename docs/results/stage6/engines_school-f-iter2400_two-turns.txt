@@ -1,0 +1,300 @@
+What each card on the board as the turn ends adds to the board's strength, between the lines of one decision
+(rl/scripts/review/engines.py; run F's last network, iteration 2400).
+
+The lines: every traced line of the look-ahead search by measured strength two turns on, from
+`judge lines`: the Mac mini's six runs of 100 lobbies (2,752,084 lines), the cloud's four runs of 30
+(554k lines) and its two later runs of 30 (279k lines). A line with no board two turns on is left out.
+Each percentage is the change in strength for one more copy of the card on the board as the turn ends,
+with every other card, the Tavern Tier and the Gold left held the same, and ± is two standard errors
+clustered by lobby.
+
+== All turns: python engines.py LINES --top 30
+3575289 lines of 135122 decisions in 780 lobbies, turns 3 to 26, strength 2 turns on
+236 cards differ between the lines of 150 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.16 of itself
+
+Adds most 2 turns on
+card                                         Tier type             decisions      now        2 turns on        on less now       
+The Last One Standing                           7 all                   1807   +30.7%   ±2.5     +54.7%   ±4.2      +18.4%   ±2.5
+Hopebringer                                     5 dragon               14870   +10.6%   ±0.5     +20.5%   ±0.7       +9.0%   ±0.7
+Crimson Vindicator                              6 dragon               11352   +31.5%   ±0.9     +19.7%   ±0.8       -9.0%   ±0.6
+Sha of Fear                                     7 aberration             453   +18.9%   ±2.7     +19.6%   ±3.4       +0.5%   ±2.7
+Charging Czarina                                5 mech                 11743   +13.7%   ±0.6     +15.4%   ±0.6       +1.5%   ±0.7
+Utility Drone                                   6 mech                  6348   +14.8%   ±0.7     +14.6%   ±0.8       -0.2%   ±0.6
+Timecap'n Hooktail                              3 dragon_pirate        21745    +9.7%   ±0.4     +10.7%   ±0.4       +0.9%   ±0.5
+Auto Reveille                                   6 mech                  2341    +7.4%   ±0.8     +10.3%   ±0.9       +2.8%   ±0.9
+Imp-lusionist                                   4 demon                 3168    +4.0%   ±0.8     +10.3%   ±1.1       +6.1%   ±1.2
+Resourceful Robot                               5 mech                  8158    +7.7%   ±0.5     +10.3%   ±0.7       +2.4%   ±0.7
+Rescue Bot                                      3 mech                  7188    +2.9%   ±0.6      +9.3%   ±0.6       +6.3%   ±0.8
+Wolf Pup                                        3 beast                 4329   +28.5%   ±1.6      +9.3%   ±1.0      -15.0%   ±1.2
+Forsaken Weaver                                 6 undead                1044    +8.8%   ±1.2      +9.1%   ±1.6       +0.2%   ±1.5
+Obsidian Ravager                                7 dragon                 498   +19.0%   ±2.9      +8.7%   ±2.9       -8.6%   ±2.3
+Falling Sky Golem                               6 mech                  8831   +18.2%   ±0.6      +8.6%   ±0.6       -8.1%   ±0.6
+Gunpowder Courier                               4 pirate                9401    +7.0%   ±0.5      +8.6%   ±0.6       +1.5%   ±0.7
+Runic Arcanist                                  4 dragon               22348   +24.5%   ±0.6      +8.5%   ±0.4      -12.9%   ±0.5
+Humon'gozz                                      4 none                 23487   +13.7%   ±0.5      +8.2%   ±0.4       -4.8%   ±0.5
+Champion of Sargeras                            7 demon                  907    +6.3%   ±1.4      +8.0%   ±1.8       +1.6%   ±1.6
+Spark Snapper                                   5 mech                  5888    +7.0%   ±0.5      +7.6%   ±0.9       +0.6%   ±0.9
+Gormling Gourmet                                4 murloc               12211    +8.8%   ±0.4      +7.2%   ±0.5       -1.5%   ±0.5
+Bigwig Bandit                                   4 pirate                5018    +6.3%   ±0.8      +7.2%   ±0.7       +0.9%   ±0.9
+Bronze Warden                                   2 dragon               15475   +25.6%   ±1.0      +7.2%   ±0.5      -14.7%   ±1.0
+Razorfen Flapper                                4 quilboar             14011    +4.8%   ±0.4      +7.1%   ±0.7       +2.2%   ±0.7
+Eternal Knight                                  2 undead               12892   +13.7%   ±1.0      +6.8%   ±0.6       -6.1%   ±1.0
+Sanguine Champion                               6 quilboar              1719    +5.8%   ±0.7      +6.7%   ±1.4       +0.8%   ±1.4
+Trapped Clapper                                 3 demon                 6027    +3.9%   ±0.7      +6.6%   ±0.9       +2.6%   ±1.0
+Heroic Broodmother                              6 dragon                5814   +13.3%   ±0.6      +6.6%   ±0.6       -5.9%   ±0.6
+Flaming Enforcer                                4 elemental_demon      15508   +11.6%   ±0.5      +6.5%   ±0.5       -4.6%   ±0.5
+Fruit Vendor                                    3 none                 12745   +11.7%   ±0.6      +6.4%   ±0.5       -4.7%   ±0.6
+
+Grows most past its strength now (2 turns on less now)
+card                                         Tier type             decisions      now        2 turns on        on less now       
+Patient Scout                                   2 none                  3434   -22.2%   ±2.8      -1.0%   ±0.8      +27.4%   ±2.6
+The Last One Standing                           7 all                   1807   +30.7%   ±2.5     +54.7%   ±4.2      +18.4%   ±2.5
+Wandering Willbreaker                           2 aberration             353    -4.9%   ±3.3      +5.0%   ±2.5      +10.4%   ±3.7
+Hopebringer                                     5 dragon               14870   +10.6%   ±0.5     +20.5%   ±0.7       +9.0%   ±0.7
+Rescue Bot                                      3 mech                  7188    +2.9%   ±0.6      +9.3%   ±0.6       +6.3%   ±0.8
+Imp-lusionist                                   4 demon                 3168    +4.0%   ±0.8     +10.3%   ±1.1       +6.1%   ±1.2
+Auto Reveille                                   6 mech                  2341    +7.4%   ±0.8     +10.3%   ±0.9       +2.8%   ±0.9
+Trapped Clapper                                 3 demon                 6027    +3.9%   ±0.7      +6.6%   ±0.9       +2.6%   ±1.0
+Resourceful Robot                               5 mech                  8158    +7.7%   ±0.5     +10.3%   ±0.7       +2.4%   ±0.7
+Razorfen Flapper                                4 quilboar             14011    +4.8%   ±0.4      +7.1%   ±0.7       +2.2%   ±0.7
+Highkeeper Ra                                   7 none                   325    +0.8%   ±2.1      +2.6%   ±3.5       +1.8%   ±3.2
+Champion of Sargeras                            7 demon                  907    +6.3%   ±1.4      +8.0%   ±1.8       +1.6%   ±1.6
+Bronze Timewalker                               4 dragon               10735    +4.5%   ±0.6      +6.1%   ±0.6       +1.5%   ±0.8
+Charging Czarina                                5 mech                 11743   +13.7%   ±0.6     +15.4%   ±0.6       +1.5%   ±0.7
+Gunpowder Courier                               4 pirate                9401    +7.0%   ±0.5      +8.6%   ±0.6       +1.5%   ±0.7
+Conveyor Construct                              4 mech                 10225    +4.4%   ±0.5      +5.4%   ±0.5       +1.0%   ±0.6
+Timecap'n Hooktail                              3 dragon_pirate        21745    +9.7%   ±0.4     +10.7%   ±0.4       +0.9%   ±0.5
+Drakkari Enchanter                              5 none                   159    +3.7%   ±2.7      +4.6%   ±3.8       +0.9%   ±4.2
+Bigwig Bandit                                   4 pirate                5018    +6.3%   ±0.8      +7.2%   ±0.7       +0.9%   ±0.9
+Sanguine Champion                               6 quilboar              1719    +5.8%   ±0.7      +6.7%   ±1.4       +0.8%   ±1.4
+Mechagnome Interpreter                          2 mech                  7869    +4.6%   ±1.2      +5.4%   ±0.5       +0.8%   ±1.2
+Felboar                                         5 demon_quilboar        4271    +5.3%   ±0.7      +6.0%   ±1.1       +0.7%   ±1.1
+Nightmare Corroder                              4 aberration            5248    +5.0%   ±0.5      +5.7%   ±0.8       +0.6%   ±0.8
+Spark Snapper                                   5 mech                  5888    +7.0%   ±0.5      +7.6%   ±0.9       +0.6%   ±0.9
+Tad                                             2 murloc                 705    -1.6%   ±3.7      -1.0%   ±1.8       +0.6%   ±3.9
+Sha of Fear                                     7 aberration             453   +18.9%   ±2.7     +19.6%   ±3.4       +0.5%   ±2.7
+Forsaken Weaver                                 6 undead                1044    +8.8%   ±1.2      +9.1%   ±1.6       +0.2%   ±1.5
+Dark Puppeteer                                  6 aberration            1327    +5.1%   ±1.0      +5.3%   ±1.3       +0.2%   ±1.3
+Utility Drone                                   6 mech                  6348   +14.8%   ±0.7     +14.6%   ±0.8       -0.2%   ±0.6
+Trench Fighter                                  3 quilboar              4648    +5.6%   ±0.9      +5.3%   ±0.8       -0.2%   ±1.0
+
+Fades most (2 turns on less now)
+card                                         Tier type             decisions      now        2 turns on        on less now       
+Tusked Camper                                   1 quilboar              1491   +31.0%   ±4.3      +0.5%   ±1.3      -23.3%   ±4.1
+Prodigious Tusker                               2 quilboar              2867   +34.1%   ±2.4      +4.1%   ±0.9      -22.4%   ±2.3
+Bubble Gunner                                   1 murloc                1376   +26.7%   ±4.2      +1.0%   ±1.4      -20.3%   ±4.3
+Very Hungry Winterfinner                        2 murloc                 694   +26.3%   ±4.5      +0.9%   ±1.8      -20.1%   ±4.6
+Lullabot                                        1 mech                  2467   +26.7%   ±2.6      +2.4%   ±0.9      -19.2%   ±2.6
+Decoy Conjurer                                  2 none                  2770   +23.0%   ±2.3      +0.5%   ±0.9      -18.3%   ±2.2
+Lurking Lionfish                                2 beast                 4428   +28.2%   ±2.2      +4.8%   ±0.9      -18.3%   ±2.2
+Flittering Bat                                  1 beast                 1110   +20.1%   ±3.5      -0.6%   ±1.7      -17.3%   ±4.0
+Nerubian Deathswarmer                           2 undead                 654   +19.9%   ±4.7      -0.5%   ±1.7      -17.0%   ±4.9
+Brain Rotter                                    2 aberration             628   +17.7%   ±4.8      -1.9%   ±1.9      -16.6%   ±4.9
+Forest Rover                                    2 beast                  579   +21.7%   ±3.3      +1.7%   ±2.5      -16.4%   ±4.2
+Razorfen Geomancer                              1 quilboar              1786   +21.7%   ±3.1      +1.7%   ±1.1      -16.4%   ±3.1
+Suspicious Prisonguard                          1 none                  6741   +23.0%   ±1.6      +3.7%   ±0.6      -15.7%   ±1.5
+Glim Guardian                                   1 dragon                3517   +20.0%   ±1.8      +1.5%   ±0.8      -15.4%   ±1.8
+Fetid Corroder                                  3 aberration            1559   +19.5%   ±1.4      +1.4%   ±1.1      -15.1%   ±1.6
+Humming Bird                                    2 beast                 1407   +16.3%   ±2.6      -1.1%   ±1.2      -15.0%   ±2.7
+Wolf Pup                                        3 beast                 4329   +28.5%   ±1.6      +9.3%   ±1.0      -15.0%   ±1.2
+Dune Dweller                                    1 elemental              892   +17.5%   ±3.5      +0.2%   ±1.5      -14.7%   ±3.8
+Bronze Warden                                   2 dragon               15475   +25.6%   ±1.0      +7.2%   ±0.5      -14.7%   ±1.0
+Heroic Underdog                                 4 none                  1818   +20.0%   ±2.2      +2.5%   ±1.5      -14.6%   ±2.4
+Bonker                                          4 quilboar              2086   +17.5%   ±1.6      +0.3%   ±1.1      -14.6%   ±1.6
+Stalwart Kodo                                   7 beast                  329   +22.9%   ±4.7      +5.0%   ±3.2      -14.6%   ±3.8
+Laboratory Assistant                            2 demon                 4138   +21.4%   ±1.7      +3.7%   ±0.7      -14.6%   ±1.7
+Electric Synthesizer                            2 dragon                8399   +19.2%   ±0.9      +2.9%   ±0.5      -13.7%   ±0.9
+Roaring Recruiter                               3 dragon                4704   +19.3%   ±0.8      +3.1%   ±0.7      -13.6%   ±0.9
+Scarlet Survivor                                1 dragon                8387   +20.0%   ±1.3      +3.8%   ±0.5      -13.5%   ±1.2
+Wrath Weaver                                    1 demon                 1353   +15.8%   ±2.8      +0.2%   ±1.2      -13.5%   ±2.8
+Tarecgosa                                       2 dragon                8533   +20.8%   ±1.1      +5.0%   ±0.6      -13.1%   ±1.2
+Buzzing Vermin                                  1 beast                 1579   +16.0%   ±2.6      +1.0%   ±1.2      -12.9%   ±2.6
+Runic Arcanist                                  4 dragon               22348   +24.5%   ±0.6      +8.5%   ±0.4      -12.9%   ±0.5
+
+Tavern Tier as the turn ends   now -19.8% ±0.8 | 2 turns on +3.2% ±0.5 | on less now +28.6% ±0.9
+Gold left as the turn ends     now -2.2% ±0.1 | 2 turns on -0.9% ±0.0 | on less now +1.4% ±0.1
+
+== Turns 3-5: python engines.py LINES --turns 3-5 --top 8
+472657 lines of 17374 decisions in 780 lobbies, turns 3 to 5, strength 2 turns on
+87 cards differ between the lines of 150 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.09 of itself
+
+Adds most 2 turns on
+card                                         Tier type             decisions      now        2 turns on        on less now       
+Rescue Bot                                      3 mech                  1197   +14.5%   ±2.6     +35.6%   ±1.4      +18.5%   ±2.9
+Wolf Pup                                        3 beast                 1246   +90.0%   ±3.1     +29.8%   ±1.7      -31.6%   ±2.8
+Timecap'n Hooktail                              3 dragon_pirate         2085   +27.8%   ±2.1     +25.9%   ±1.4       -1.5%   ±2.4
+Fruit Vendor                                    3 none                  1614   +52.4%   ±2.7     +23.1%   ±1.5      -19.3%   ±2.5
+Bronze Warden                                   2 dragon                2943  +112.3%   ±4.2     +21.7%   ±1.0      -42.7%   ±4.1
+Eternal Knight                                  2 undead                2831   +33.8%   ±3.8     +18.7%   ±1.1      -11.3%   ±3.8
+Amber Guardian                                  3 dragon                1284   +52.2%   ±2.7     +18.3%   ±1.6      -22.2%   ±2.8
+Relentless Deflector                            3 mech                  1003   +57.6%   ±2.6     +17.5%   ±1.7      -25.4%   ±2.7
+Tavern Tier as the turn ends   now -5.5% ±5.9 | 2 turns on +10.6% ±1.6 | on less now +17.0% ±6.0
+Gold left as the turn ends     now -10.5% ±0.9 | 2 turns on -3.4% ±0.3 | on less now +8.0% ±0.8
+
+== Turns 6-7: python engines.py LINES --turns 6-7 --top 8
+616078 lines of 22975 decisions in 780 lobbies, turns 6 to 7, strength 2 turns on
+154 cards differ between the lines of 150 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.22 of itself
+
+Adds most 2 turns on
+card                                         Tier type             decisions      now        2 turns on        on less now       
+Hopebringer                                     5 dragon                 193   +27.8%   ±2.2     +44.5%   ±5.4      +13.1%   ±5.1
+Charging Czarina                                5 mech                   244   +16.1%   ±3.2     +39.4%   ±4.4      +20.1%   ±4.8
+Runic Arcanist                                  4 dragon                3587   +32.1%   ±1.1     +16.0%   ±0.9      -12.2%   ±1.1
+Resourceful Robot                               5 mech                   224   +10.5%   ±2.6     +16.0%   ±3.8       +5.0%   ±4.3
+Gunpowder Courier                               4 pirate                2402    -0.5%   ±0.9     +14.8%   ±1.1      +15.4%   ±1.1
+Spark Snapper                                   5 mech                   232    +4.5%   ±2.6     +14.7%   ±5.0       +9.8%   ±5.1
+Humon'gozz                                      4 none                  3159   +10.9%   ±0.8     +14.3%   ±1.0       +3.0%   ±1.1
+Timecap'n Hooktail                              3 dragon_pirate         6207    +1.0%   ±0.6     +14.1%   ±0.7      +12.9%   ±0.8
+Tavern Tier as the turn ends   now -29.9% ±1.8 | 2 turns on +3.5% ±1.4 | on less now +47.6% ±2.3
+Gold left as the turn ends     now -4.1% ±0.1 | 2 turns on -2.0% ±0.1 | on less now +2.2% ±0.2
+
+== Turns 8-9: python engines.py LINES --turns 8-9 --top 8
+931182 lines of 35160 decisions in 780 lobbies, turns 8 to 9, strength 2 turns on
+183 cards differ between the lines of 150 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.34 of itself
+
+Adds most 2 turns on
+card                                         Tier type             decisions      now        2 turns on        on less now       
+The Last One Standing                           7 all                    481   +20.5%   ±3.4     +61.2%   ±4.6      +33.8%   ±4.4
+Crimson Vindicator                              6 dragon                 985   +60.1%   ±2.9     +42.6%   ±2.9      -10.9%   ±2.2
+Hopebringer                                     5 dragon                2863    +9.8%   ±0.7     +35.1%   ±1.7      +23.0%   ±1.5
+Sha of Fear                                     7 aberration             178   +21.8%   ±4.2     +28.8%   ±5.9       +5.7%   ±4.9
+Charging Czarina                                5 mech                  2416   +14.9%   ±1.0     +26.1%   ±1.3       +9.7%   ±1.3
+Utility Drone                                   6 mech                   715   +10.4%   ±1.6     +15.0%   ±2.4       +4.2%   ±1.8
+Resourceful Robot                               5 mech                  2085    +2.4%   ±0.8     +14.8%   ±1.3      +12.1%   ±1.2
+Falling Sky Golem                               6 mech                   848   +18.7%   ±1.7     +13.1%   ±2.3       -4.7%   ±1.9
+Tavern Tier as the turn ends   now -19.1% ±0.7 | 2 turns on +3.6% ±0.8 | on less now +28.1% ±1.1
+Gold left as the turn ends     now -2.8% ±0.1 | 2 turns on -1.2% ±0.1 | on less now +1.6% ±0.1
+
+== Turns 10-12: python engines.py LINES --turns 10-12 --top 8
+959279 lines of 36713 decisions in 780 lobbies, turns 10 to 12, strength 2 turns on
+147 cards differ between the lines of 150 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.43 of itself
+
+Adds most 2 turns on
+card                                         Tier type             decisions      now        2 turns on        on less now       
+The Last One Standing                           7 all                    697   +22.1%   ±4.6     +45.2%   ±6.8      +18.9%   ±3.1
+Crimson Vindicator                              6 dragon                5247   +28.9%   ±0.9     +20.0%   ±1.0       -6.9%   ±0.8
+Hopebringer                                     5 dragon                7415    +3.9%   ±0.5     +17.5%   ±0.8      +13.1%   ±0.8
+Imp-lusionist                                   4 demon                  578    +2.6%   ±1.5     +14.2%   ±3.0      +11.3%   ±3.1
+Sha of Fear                                     7 aberration             166    +4.8%   ±2.3     +14.0%   ±4.1       +8.8%   ±4.6
+Utility Drone                                   6 mech                  2968    +9.9%   ±0.9     +13.4%   ±1.1       +3.2%   ±0.8
+Charging Czarina                                5 mech                  5602    +5.9%   ±0.6     +12.7%   ±0.7       +6.4%   ±0.8
+Obsidian Ravager                                7 dragon                 198   +12.7%   ±3.6      +9.9%   ±3.6       -2.5%   ±2.6
+Tavern Tier as the turn ends   now -11.6% ±0.6 | 2 turns on +2.1% ±0.6 | on less now +15.5% ±0.9
+Gold left as the turn ends     now -1.4% ±0.0 | 2 turns on -0.6% ±0.0 | on less now +0.8% ±0.1
+
+== Turns 13-99: python engines.py LINES --turns 13-99 --top 8
+596093 lines of 22900 decisions in 777 lobbies, turns 13 to 26, strength 2 turns on
+94 cards differ between the lines of 150 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.52 of itself
+
+Adds most 2 turns on
+card                                         Tier type             decisions      now        2 turns on        on less now       
+The Last One Standing                           7 all                    592   +24.6%   ±4.8     +43.2%   ±7.5      +14.9%   ±3.6
+Soulkeeping Jailer                              4 demon                  232    +6.9%   ±2.6     +11.1%   ±4.1       +3.9%   ±2.9
+Trapped Clapper                                 3 demon                  636    +5.0%   ±1.6     +10.9%   ±2.3       +5.7%   ±2.4
+Tarecgosa                                       2 dragon                 581   +14.6%   ±3.2     +10.1%   ±2.7       -3.9%   ±2.0
+Persistent Poet                                 4 dragon                3458    +2.9%   ±0.7      +9.7%   ±1.0       +6.6%   ±0.9
+Utility Drone                                   6 mech                  2657    +6.6%   ±0.9      +9.2%   ±1.1       +2.4%   ±0.8
+Crimson Vindicator                              6 dragon                5100   +12.5%   ±0.9      +8.9%   ±0.9       -3.2%   ±0.7
+Hopebringer                                     5 dragon                4399    +0.5%   ±0.9      +7.7%   ±1.1       +7.1%   ±0.9
+Tavern Tier as the turn ends   now +0.0% ±0.0 | 2 turns on +0.0% ±0.0 | on less now +0.0% ±0.0
+Gold left as the turn ends     now -0.6% ±0.0 | 2 turns on -0.3% ±0.0 | on less now +0.3% ±0.0
+
+== The cards people build around: python engines.py LINES --min-decisions 40 --cards ...
+3575289 lines of 135122 decisions in 780 lobbies, turns 3 to 26, strength 2 turns on
+252 cards differ between the lines of 40 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.16 of itself
+
+The cards asked for
+card                                         Tier type             decisions      now        2 turns on        on less now       
+Brann Bronzebeard                               5 none                   106    +2.0%   ±2.6      +5.7%   ±5.9       +3.7%   ±5.3
+Polarizing Beatboxer                            7 mech                   519    +9.1%   ±2.3      +5.6%   ±3.1       -3.2%   ±2.3
+Titus Rivendare                                 5 none                   270    +6.2%   ±1.8      +5.3%   ±2.7       -0.9%   ±2.9
+Drakkari Enchanter                              5 none                   159    +3.9%   ±2.7      +4.6%   ±3.8       +0.7%   ±4.2
+Young Murk-Eye                                  6 murloc                 724    +5.7%   ±1.2      +2.0%   ±1.5       -3.5%   ±1.6
+Choral Mrrrglr                                  6 murloc                 326    +8.3%   ±1.6      +1.9%   ±1.9       -5.9%   ±1.9
+Kalecgos, Arcane Aspect                         5 dragon                1053    +6.2%   ±0.9      +1.0%   ±1.3       -4.9%   ±1.4
+Bream Counter                                   4 murloc                 757    +8.3%   ±1.2      -0.9%   ±1.8       -8.5%   ±2.2
+Goldrinn, the Great Wolf                        5 beast                  573    +8.6%   ±1.7      -1.3%   ±1.8       -9.1%   ±2.1
+Tyrael                                          6 none                  1035    +8.7%   ±1.1      -2.8%   ±1.8      -10.6%   ±1.9
+
+Tavern Tier as the turn ends   now -19.7% ±0.7 | 2 turns on +3.2% ±0.5 | on less now +28.6% ±0.9
+Gold left as the turn ends     now -2.2% ±0.1 | 2 turns on -0.9% ±0.0 | on less now +1.4% ±0.1
+
+== Four turns on (the cloud's 138,270 lines of `judge lines --ahead 4`): python engines.py LINES4 --min-decisions 60 --top 12
+137668 lines of 5205 decisions in 30 lobbies, turns 3 to 19, strength 4 turns on
+131 cards differ between the lines of 60 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.06 of itself
+
+Adds most 4 turns on
+card                                         Tier type             decisions      now        4 turns on        on less now       
+The Last One Standing                           7 all                     95   +22.1%   ±9.6     +50.5%  ±21.7      +23.3%  ±12.5
+Hopebringer                                     5 dragon                 518   +10.3%   ±2.4     +26.2%   ±4.0      +14.4%   ±4.1
+Resourceful Robot                               5 mech                   230    +7.9%   ±1.7     +19.5%   ±4.0      +10.8%   ±3.7
+Utility Drone                                   6 mech                   186   +14.4%   ±3.0     +18.5%   ±5.0       +3.6%   ±3.5
+Auto Reveille                                   6 mech                    69    +6.0%   ±3.3     +17.6%   ±8.3      +11.0%   ±7.7
+Charging Czarina                                5 mech                   328   +13.6%   ±3.7     +17.2%   ±6.3       +3.2%   ±7.3
+Spark Snapper                                   5 mech                   170    +6.1%   ±1.6     +16.7%   ±5.8      +10.0%   ±6.0
+Crimson Vindicator                              6 dragon                 386   +25.9%   ±4.7     +13.4%   ±3.5       -9.9%   ±4.5
+Razorfen Flapper                                4 quilboar               589    +4.4%   ±1.6     +12.3%   ±3.2       +7.5%   ±3.6
+Felfire Conjurer                                5 demon_dragon           541    +4.8%   ±2.2      +8.7%   ±2.5       +3.7%   ±2.5
+Proud Privateer                                 5 pirate                  62    +7.3%   ±3.4      +8.7%   ±6.7       +1.3%   ±5.7
+Persistent Poet                                 4 dragon                 709    +5.8%   ±2.2      +8.0%   ±2.6       +2.1%   ±3.0
+
+Grows most past its strength now (4 turns on less now)
+card                                         Tier type             decisions      now        4 turns on        on less now       
+Patient Scout                                   2 none                   163   -20.9%   ±9.8      +5.4%   ±2.2      +33.2%  ±10.2
+The Last One Standing                           7 all                     95   +22.1%   ±9.6     +50.5%  ±21.7      +23.3%  ±12.5
+Hopebringer                                     5 dragon                 518   +10.3%   ±2.4     +26.2%   ±4.0      +14.4%   ±4.1
+Auto Reveille                                   6 mech                    69    +6.0%   ±3.3     +17.6%   ±8.3      +11.0%   ±7.7
+Resourceful Robot                               5 mech                   230    +7.9%   ±1.7     +19.5%   ±4.0      +10.8%   ±3.7
+Spark Snapper                                   5 mech                   170    +6.1%   ±1.6     +16.7%   ±5.8      +10.0%   ±6.0
+Razorfen Flapper                                4 quilboar               589    +4.4%   ±1.6     +12.3%   ±3.2       +7.5%   ±3.6
+Rescue Bot                                      3 mech                   235    +1.1%   ±2.7      +7.6%   ±2.0       +6.5%   ±3.9
+Imp-lusionist                                   4 demon                  121    +2.8%   ±4.2      +7.6%   ±3.1       +4.7%   ±5.3
+Sanguine Champion                               6 quilboar                74    +3.6%   ±2.7      +7.6%   ±6.3       +3.9%   ±7.6
+Felfire Conjurer                                5 demon_dragon           541    +4.8%   ±2.2      +8.7%   ±2.5       +3.7%   ±2.5
+Utility Drone                                   6 mech                   186   +14.4%   ±3.0     +18.5%   ±5.0       +3.6%   ±3.5
+
+Fades most (4 turns on less now)
+card                                         Tier type             decisions      now        4 turns on        on less now       
+Prodigious Tusker                               2 quilboar               134   +63.8%  ±17.4      -1.7%   ±3.6      -40.0%  ±18.1
+Decoy Conjurer                                  2 none                   106   +31.5%  ±14.4      -4.8%   ±5.8      -27.7%  ±14.4
+Glim Guardian                                   1 dragon                 102   +30.7%  ±17.1      -1.6%   ±2.8      -24.7%  ±18.5
+Heroic Underdog                                 4 none                    98   +26.9%  ±16.2      -1.0%   ±7.4      -22.0%  ±15.8
+Suspicious Prisonguard                          1 none                   255   +26.6%   ±7.1      +0.3%   ±2.8      -20.8%   ±8.6
+Razorfen Geomancer                              1 quilboar                64   +26.8%  ±29.6      +1.3%   ±4.4      -20.1%  ±30.8
+Lullabot                                        1 mech                    75   +28.0%  ±18.1      +4.9%   ±5.5      -18.1%  ±22.1
+Wolf Pup                                        3 beast                  136   +30.4%   ±8.4      +6.8%   ±4.8      -18.1%  ±10.0
+Blue Volumizer                                  2 mech                   185   +24.1%   ±6.7      +2.1%   ±2.7      -17.7%   ±7.2
+Cadaver Caretaker                               3 undead                  94   +13.3%   ±3.9      -6.0%   ±7.8      -17.0%   ±9.8
+Roadboar                                        2 quilboar               118   +26.2%  ±11.6      +4.8%   ±4.1      -16.9%   ±9.6
+Bronze Warden                                   2 dragon                 459   +24.9%   ±5.7      +3.9%   ±3.2      -16.8%   ±5.0
+
+Tavern Tier as the turn ends   now -20.3% ±3.6 | 4 turns on +6.7% ±2.6 | on less now +33.9% ±4.5
+Gold left as the turn ends     now -2.7% ±0.4 | 4 turns on -0.6% ±0.2 | on less now +2.1% ±0.3
+
+== Four turns on, turns 3-5
+17729 lines of 651 decisions in 30 lobbies, turns 3 to 5, strength 4 turns on
+Gold left as the turn ends     now -19.1% ±5.7 | 4 turns on -2.3% ±0.9 | on less now +20.8% ±5.6
+Tavern Tier as the turn ends   now -33.1% ±23.3 | 4 turns on +8.4% ±7.6 | on less now +61.9% ±23.6
+
+== Four turns on, turns 6-7
+24338 lines of 905 decisions in 30 lobbies, turns 6 to 7, strength 4 turns on
+Gold left as the turn ends     now -5.2% ±1.1 | 4 turns on -1.2% ±0.8 | on less now +4.3% ±1.1
+Tavern Tier as the turn ends   now -36.0% ±18.9 | 4 turns on +11.8% ±8.6 | on less now +74.6% ±21.2
+
+== Four turns on, turns 8-9
+36915 lines of 1393 decisions in 30 lobbies, turns 8 to 9, strength 4 turns on
+Gold left as the turn ends     now -2.8% ±0.3 | 4 turns on -0.9% ±0.4 | on less now +1.9% ±0.4
+Tavern Tier as the turn ends   now -19.2% ±2.9 | 4 turns on +6.4% ±3.5 | on less now +31.7% ±5.4
+
+== Four turns on, turns 10-99
+58686 lines of 2256 decisions in 30 lobbies, turns 10 to 19, strength 4 turns on
+Gold left as the turn ends     now -1.1% ±0.2 | 4 turns on -0.4% ±0.2 | on less now +0.7% ±0.2
+Tavern Tier as the turn ends   now -11.6% ±2.9 | 4 turns on +3.7% ±5.0 | on less now +17.3% ±5.0
