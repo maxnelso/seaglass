@@ -38,6 +38,13 @@ itself, untouched, with the judge in `extra["judge"]`: `checkpoint.load` hangs i
 The test in lobbies: four seats whose search is scored by the judge against four whose search is
 scored by the strength as the turn ends, which is what the judge has to beat.
 
+    python -m seaglass_rl.judge train --init NET_WITH_JUDGE --data LINES --out NET_WITH_JUDGE_4 --within --bootstrap
+
+A longer horizon without longer lines: `lines` also keeps the state each line's last turn ended in,
+and with `--bootstrap` the init checkpoint's own judge scores that state. Those scores are the
+targets, so a judge of two turns trained again on lines of two turns looks four turns on, with the
+luck of the last two averaged out by the first judge.
+
 A line that is knocked out before the horizon is left out, so the judge says what a board becomes if
 the seat lives. The search counts a knocked-out line itself.
 
@@ -195,8 +202,9 @@ def generate_lines(
     """Play `lobbies` Solo lobbies of the checkpoint and trace the look-ahead search's lines at a
     share `rate` of the shopping decisions from turn `min_turn` on (see the module docstring). One
     row per line: the state its first turn ended in, `now` and `ahead` (log2 of the strength then
-    and `ahead` turns on; `ahead_ok` is False for a line knocked out on the way), its `decision`
-    (unique in the directory), its `cand`idate action and its `turn`."""
+    and `ahead` turns on; `ahead_ok` is False for a line knocked out on the way), the state its last
+    turn ended in (`last_*`), its `decision` (unique in the directory), its `cand`idate action and
+    its `turn`."""
     config = config or LobbyConfig()
     if config.duos:
         raise ValueError("the judge's data is from Solo lobbies")
@@ -221,8 +229,9 @@ def generate_lines(
         nonlocal parts
         if not parts:
             return
-        shard = {k: np.concatenate([p[k] for p in parts]) for k in parts[0] if k != "_packed"}
-        shard["num_ptr"], shard["num_idx"], shard["num_val"] = packing.concat_packed([p["_packed"] for p in parts])  # type: ignore[misc]
+        shard = {k: np.concatenate([p[k] for p in parts]) for k in parts[0] if not k.startswith("_")}
+        for pre, key in (("", "_packed"), ("last_", "_last_packed")):
+            shard[pre + "num_ptr"], shard[pre + "num_idx"], shard[pre + "num_val"] = packing.concat_packed([p[key] for p in parts])  # type: ignore[misc]
         name = f"shard_{len(shards):05d}.npz"
         np.savez_compressed(out / name, **shard)
         shards.append(name)
@@ -257,6 +266,9 @@ def generate_lines(
                 continue
             n = len(trace)
             last = np.array([0.0 if x[3] is None else np.log2(max(1.0, x[3])) for x in trace], dtype=np.float32)
+            # The state a line's last turn ended in (zeros for a line knocked out on the way).
+            none = tuple(np.zeros_like(part) for part in trace[0][1])
+            ends = [x[4] if x[4] is not None else none for x in trace]
             part = {
                 "player_vec": np.stack([x[1][0] for x in trace]).astype(np.float32),
                 "slot_card_ids": np.stack([x[1][1] for x in trace]).astype(np.uint16),
@@ -268,7 +280,10 @@ def generate_lines(
                 "cand": np.array([x[0] for x in trace], dtype=np.int16),
                 "decision": np.full(n, g * 4096 + k, dtype=np.int64),
                 "game": np.full(n, g, dtype=np.int32),
+                "last_player_vec": np.stack([e[0] for e in ends]).astype(np.float32),
+                "last_slot_card_ids": np.stack([e[1] for e in ends]).astype(np.uint16),
                 "_packed": packing.pack_rows(np.stack([x[1][2] for x in trace])),  # type: ignore[dict-item]
+                "_last_packed": packing.pack_rows(np.stack([e[2] for e in ends])),  # type: ignore[dict-item]
             }
             parts.append(part)
             rows += n
@@ -436,6 +451,20 @@ def within_report(now: np.ndarray, ahead: np.ndarray, pred: np.ndarray, decision
         "sd_judge": float(j.std()),
         "sd_ahead": float(a.std()),
     }
+
+
+def bootstrapped(judge: Judge, data: dict[str, np.ndarray], column: int, device: torch.device) -> dict[str, np.ndarray]:
+    """Line `data` with one column of strength ahead: what `judge` expects of the state each line's
+    last turn ended in, which is that judge's horizon further on than the line played."""
+    if "last_player_vec" not in data:
+        raise ValueError("this line data holds no last states (it was made before they were traced)")
+    last = {"player_vec": data["last_player_vec"], "slot_card_ids": data["last_slot_card_ids"], "mask_bits": data["mask_bits"]}
+    last.update({k: data["last_" + k] for k in ("num_ptr", "num_idx", "num_val")})
+    last["now"] = data["ahead"][:, column]
+    rows = np.flatnonzero(data["ahead_ok"][:, column])
+    ahead = np.zeros((len(data["now"]), 1), dtype=np.float32)
+    ahead[rows, 0] = predict(judge, last, rows, 4096, device)
+    return {**data, "ahead": ahead, "ahead_ok": data["ahead_ok"][:, [column]]}
 
 
 TURN_BANDS = ((3, 4), (5, 6), (7, 8), (9, 10), (11, 12), (13, 99))
@@ -646,9 +675,12 @@ def run_train(
     seed: int = 0,
     min_turn: int = 1,
     within: bool = False,
+    bootstrap: bool = False,
 ) -> list[dict[str, Any]]:
     """Train a judge for `init_path` on `data_dir` and save the checkpoint with it to `out`. If
-    `init_path` has a judge already, that one is trained on."""
+    `init_path` has a judge already, that one is trained on. With `bootstrap` (line data), that
+    judge first scores the state each line's last turn ended in, and those scores are the targets:
+    the judge that comes out looks its own horizon further than the lines played."""
     model, ckpt = checkpoint.load(init_path)
     meta_path = Path(str(data_dir).split(",")[0]) / "meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
@@ -662,14 +694,22 @@ def run_train(
     if new:
         judge = judge_from(model, seed)
     judge = judge.to(dev)
+    column, played = horizons.index(horizon), horizon
+    if bootstrap:
+        if new:
+            raise ValueError("--bootstrap: the init checkpoint has no judge to score the lines' last states")
+        data, column = bootstrapped(judge, data, column, dev), 0
+        horizon += int(ckpt["extra"]["judge"]["horizon"])
     print(f"{len(data['now'])} rows, {len(np.unique(data['game']))} games | horizon {horizon} turns", flush=True)
-    history = train(judge, data, horizons.index(horizon), epochs, lr, minibatch, holdout, seed, min_turn, within, start=new)
+    # A judge with a new horizon takes its per-turn numbers afresh.
+    history = train(judge, data, column, epochs, lr, minibatch, holdout, seed, min_turn, within, start=new or bootstrap)
     save_with(
         out,
         model,
         ckpt,
         judge,
         horizon=horizon,
+        played=played,
         data=str(data_dir),
         data_meta={k: v for k, v in meta.items() if k != "shards"},
         epochs=epochs,
@@ -717,6 +757,12 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--holdout", type=float, default=0.05)
     t.add_argument("--min-turn", type=int, default=1, help="leave out the turn ends before this turn")
     t.add_argument("--within", action="store_true", help="line data (`lines`): the loss inside each decision")
+    t.add_argument(
+        "--bootstrap",
+        action="store_true",
+        help="line data: the targets are what the init checkpoint's own judge expects of each line's last state, so "
+        "the new judge looks that judge's horizon further than the lines played",
+    )
     t.add_argument("--threads", type=int, default=default_threads())
     t.add_argument("--seed", type=int, default=0)
     add_device_arg(t)
@@ -733,7 +779,7 @@ def main(argv: list[str] | None = None) -> None:
         torch.set_num_threads(args.threads)
         run_train(
             args.init, args.data, args.out, args.horizon, args.epochs, args.lr, args.minibatch, args.holdout,
-            args.device, args.seed, args.min_turn, args.within,
+            args.device, args.seed, args.min_turn, args.within, args.bootstrap,
         )
 
 

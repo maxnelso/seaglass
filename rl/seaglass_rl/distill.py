@@ -190,10 +190,14 @@ def load_data(data_dir: str | Path) -> dict[str, np.ndarray]:
             top = max(top, int(part["game"].max()) + 1) if len(part["game"]) else top
             parts.append(part)
         offset = top
-    data = {k: np.concatenate([p[k] for p in parts]) for k in parts[0] if not k.startswith("num_")}
-    data["num_ptr"], data["num_idx"], data["num_val"] = packing.concat_packed(
-        [(p["num_ptr"], p["num_idx"], p["num_val"]) for p in parts]
-    )
+    # Only what every shard holds; packed rows (`num_*`, or `X_num_*` for a second set) keep their packing.
+    keys = [k for k in parts[0] if all(k in p for p in parts)]
+    packed = [k[: -len("num_ptr")] for k in keys if k.endswith("num_ptr")]
+    data = {k: np.concatenate([p[k] for p in parts]) for k in keys if not any(k.startswith(pre + "num_") for pre in packed)}
+    for pre in packed:
+        data[pre + "num_ptr"], data[pre + "num_idx"], data[pre + "num_val"] = packing.concat_packed(
+            [(p[pre + "num_ptr"], p[pre + "num_idx"], p[pre + "num_val"]) for p in parts]
+        )
     return data
 
 

@@ -101,8 +101,9 @@ class SearchSpec:
     value: str = "critic"
     judge_weight: float = 1.0
     # With lines scored by strength some turns on ("strength" with "next_end"): keep every line's
-    # state and measured strength as its first turn ended, next to the strength it is scored by, in
-    # `SearchResult.trace`. They are what a judge is trained on (`judge.py`).
+    # state and measured strength as its first turn ended, next to the strength it is scored by and
+    # the state its last turn ended in, in `SearchResult.trace`. They are what a judge is trained on
+    # (`judge.py`).
     trace: bool = False
 
     def __post_init__(self) -> None:
@@ -137,10 +138,10 @@ class SearchResult:
     log_prob: float = 0.0
     # The mixed value `v_mix` of the completed Q.
     v_mix: float = 0.0
-    # With `SearchSpec.trace`: one `(candidate, encoding, strength, last strength)` per line that
-    # reached the end of its first turn: the state it ended that turn in (the end-of-turn
-    # observation), the board's measured strength then, and the strength it was scored by (None for a
-    # line knocked out on the way).
+    # With `SearchSpec.trace`: one `(candidate, encoding, strength, last strength, last encoding)`
+    # per line that reached the end of its first turn: the state it ended that turn in (the
+    # end-of-turn observation), the board's measured strength then, the strength it was scored by and
+    # the state its last turn ended in (both None for a line knocked out on the way).
     trace: list[tuple] | None = None
 
 
@@ -292,7 +293,7 @@ def _sample(logits: torch.Tensor, temperature: float, rng: np.random.Generator) 
 
 
 class _Line:
-    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead", "strength", "first")
+    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead", "strength", "first", "last_enc")
 
     def __init__(self, cand: int, tavern: Any, j: int = 0) -> None:
         self.cand = cand
@@ -310,6 +311,8 @@ class _Line:
         self.strength = 0.0
         # With `SearchSpec.trace`: (the encoding, the measured strength) as the line's first turn ended.
         self.first: tuple | None = None
+        # With `SearchSpec.trace`: the encoding as the line's last turn ended.
+        self.last_enc: tuple | None = None
 
 
 def _opponent_library(spec: SearchSpec) -> dict:
@@ -351,7 +354,9 @@ def _turn_over(
         ln.end_enc = enc
         return
     if spec.value == "strength":
-        enc = _end_enc(rust, ln.tavern, ctx) if spec.trace and ln.phase == 1 and not last else None
+        # Traced: the state as the first turn ends and as the last one does (a line of one turn has
+        # nothing ahead of it to trace).
+        enc = _end_enc(rust, ln.tavern, ctx) if spec.trace and (ln.phase == 1) != last else None
         if not ended:
             try:
                 ln.tavern.end_turn()
@@ -359,9 +364,10 @@ def _turn_over(
                 pass
         obs = ln.tavern.observe()
         x = strength.strength(ln.tavern, obs.tavern_tier, _mix(seed, ln.j, ln.phase, 107) & (2**63 - 1))
-        if enc is not None:
+        if enc is not None and not last:
             ln.first = (enc, 14.0 * x)
         if last:
+            ln.last_enc = enc
             ln.strength = 14.0 * x
             ln.end_enc = ()
             return
@@ -571,7 +577,11 @@ def search_coroutine(
             for ln, v in zip(scored, vals.numpy()):
                 ln.score = float(v)
         if trace is not None:
-            trace.extend((ln.cand, *ln.first, None if ln.dead else ln.strength) for ln in lines if ln.first is not None)
+            trace.extend(
+                (ln.cand, *ln.first, None if ln.dead else ln.strength, None if ln.dead else ln.last_enc)
+                for ln in lines
+                if ln.first is not None
+            )
         dead_v = -1.0 if measured else _death_value(ctx)
         for ln in lines:
             if ln.dead:

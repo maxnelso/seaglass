@@ -226,8 +226,12 @@ def test_the_look_ahead_search_can_trace_its_lines() -> None:
     # Tracing changes nothing about the search.
     assert plain.trace is None and traced.action == plain.action and traced.q == plain.q
     assert 0 < len(traced.trace) <= traced.lines
-    for cand, enc, now, last in traced.trace:
-        assert cand in traced.q and len(enc) == 3 and now >= 0 and (last is None or last >= 0)
+    for cand, enc, now, last, end in traced.trace:
+        assert cand in traced.q and len(enc) == 3 and now >= 0
+        # A line that lived has the strength it was scored by and the state its last turn ended in.
+        assert (last is None) == (end is None) and (last is None or (last >= 0 and len(end) == 3))
+        if end is not None:  # two turns on
+            assert round(float(end[0][0]) * 20) == round(float(enc[0][0]) * 20) + 2
     # A line scored as its first turn ends has no later strength to trace.
     assert run(SearchSpec(top_m=4, sims=8, value="strength", temperature=0.0, trace=True)).trace == []
 
@@ -260,6 +264,20 @@ def test_lines_are_traced_at_decisions_of_ordinary_games(tmp_path) -> None:
     model, ckpt = checkpoint.load(out)
     assert ckpt["extra"]["judge"]["within"] is True and isinstance(model.judge, Judge)
     assert "by_turn" in history[-1] and len(history[-1]["now_weight"]) == Judge.TURNS
+    # The lines keep their last states, one turn on here, and a line knocked out has none.
+    alive = data["ahead_ok"][:, 0]
+    turns = np.round(data["last_player_vec"][:, 0] * 20)
+    assert np.array_equal(turns[alive], data["turn"][alive] + 1) and not data["last_player_vec"][~alive].any()
+    # Bootstrapping: the judge of one turn scores those states, and the judge trained on its scores
+    # looks two turns on.
+    scored = judge.bootstrapped(model.judge, data, 0, torch.device("cpu"))
+    assert scored["ahead"].shape == (len(alive), 1) and np.isfinite(scored["ahead"]).all() and not scored["ahead"][~alive].any()
+    two = tmp_path / "two.pt"
+    judge.run_train(str(out), str(tmp_path / "lines"), str(two), horizon=1, epochs=1, minibatch=64, holdout=0.5, device="cpu", within=True, bootstrap=True)
+    saved = checkpoint.load(two)[1]["extra"]["judge"]
+    assert (saved["horizon"], saved["played"]) == (2, 1)
+    with pytest.raises(ValueError, match="no judge"):
+        judge.run_train(str(init), str(tmp_path / "lines"), str(two), horizon=1, epochs=1, device="cpu", within=True, bootstrap=True)
 
 
 def test_training_inside_decisions_needs_line_data(trained) -> None:
