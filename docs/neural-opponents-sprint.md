@@ -1180,7 +1180,57 @@ Four seats search by the judge and four by strength as the turn ends, in the sam
 - **It pays a little early and holds the larger board from turn 8.** Its boards are level to turn 6, 4% larger on turn 7, 9% on turn 8, 10% on turn 10 and 12% on turn 13. Its seats are 1.5 Health behind on turn 7 and fewer of them are alive on turn 10 (86.4% against 88.8%); from turn 12 more of them are alive, and on turn 15 a quarter are, against a fifth. They finish eighth more often as well (14% against 11%): the judge trades some safety for the board, and the trade pays on average.
 - **This is the look-ahead search's shape at less than a quarter of its cost.** The search by measured strength two turns on held boards 16% larger than the plain seats' on turn 13 and was level in place with the search by strength as the turn ends (+0.04 ± 0.24 on 100 lobbies). The judge is trained on that search's lines, costs what the one-turn search costs (15 seconds a lobby with all eight seats searching on six workers), and is ahead in place on 400 lobbies.
 - **Against human boards it is a step of the usual size.** On turn 13 its boards win 3.7% against 3.1%, and 34% against 31% when the human boards are cut to a tenth of their stats. One round of the judge moves the boards by a tenth where the gap is twenty to thirty times.
-- **The weights of the copies test go through the same lobbies next:** the judge at weight 8 against strength now at weight 2, and strength now at weight 2 against weight 1.
+
+**The weight's gain on the copies does not show in the lobbies.** The same 400 lobbies again, with each search at its best weight on the copies: the judge at weight 8 against strength as the turn ends at weight 2 (`--search-c-scale 8 --search-b-set value=strength,c_scale=2`).
+
+| | The judge's search, weight 8 | The search by strength as the turn ends, weight 2 |
+| :--- | :--- | :--- |
+| Place | 4.42 ± 0.09 | 4.58 ± 0.09 |
+| First, eighth | 15%, 13% | 10%, 12% |
+| Board stats on turn 7 | 167 | 152 |
+| Turn 10 | 674 | 595 |
+| Turn 13 | 1,809 | 1,615 |
+| Seats alive on turn 10 | 85.3% | 87.5% |
+| Turn 13 | 47.8% | 44.2% |
+| Gold left as a turn ends | 0.54 | 0.32 |
+
+- **The judge is ahead again, by as much as before within the noise:** 0.16 places between the two sides, where it was 0.24 at weight 1, and each number is good to 0.18. Its boards are 13% larger on turn 10 and 12% on turn 13.
+- **At weight 8 the search starts to follow the noise of its lines.** Its seats leave 0.54 gold unspent a turn, where the same judge at weight 1 left 0.20: a search that follows its scores this far ends some turns early on what a handful of lines happened to draw. The copies have no opponents and no Health, and a gain of 4% to 6% on them is not a gain in places.
+
+**A judge of four turns, made from lines of two, predicts better and builds the weaker board from turn 10** (`judge train --bootstrap`). Each traced line keeps the state it reached two turns on. The two-turn judge scores that state, and a new judge learns to predict the score from the state the line's first turn ended in. It looks four turns ahead with no line played past two, and the luck of the last two turns is already averaged out of its targets. It was trained in the cloud on 279,204 lines of 60 lobbies (four passes, four minutes) and checked against 138,270 lines of 30 other lobbies that were played four turns on (`judge lines --ahead 4`, `judge check`):
+
+| Turns | A line's strength four turns on follows its strength now (correlation inside a decision) | It follows the two-turn judge | It follows the four-turn judge |
+| :--- | :--- | :--- | :--- |
+| 3 to 4 | 0.033 | 0.110 | 0.140 |
+| 5 to 6 | 0.020 | 0.149 | 0.175 |
+| 7 to 8 | 0.051 | 0.166 | 0.180 |
+| 9 to 10 | 0.123 | 0.282 | 0.311 |
+| 11 to 12 | 0.178 | 0.269 | 0.284 |
+| 13 on | 0.218 | 0.337 | 0.356 |
+| All | 0.051 | 0.202 | 0.227 |
+
+- **Four turns on, the strength now says almost nothing about which line of a decision is ahead** (0.05, against 0.15 two turns on).
+- **Bootstrapping works as a way to look further.** The four-turn judge is ahead of the two-turn judge in every band. A judge trained directly on half of the four-turn lines reaches 0.215 on the other half, where the bootstrapped judge has 0.230 and the two-turn judge 0.204, and a line of four turns costs twice a line of two to play.
+- **On the copies its board is the weaker one through turn 13.** At weight 8, over the plain network on turns 10 to 13: the two-turn judge 1.14, 1.21, 1.31, 1.39 and the four-turn judge 1.05, 1.15, 1.22, 1.29, which is 0.92 ± 0.03 to 0.93 ± 0.05 of the two-turn judge's board on the same copy. A judge that looks four turns on from turn 10 builds for turn 14. The copies end on turn 13, and in a lobby half the seats are out by then.
+
+**What a place owes to the board now and to the board ahead** (`judge place`). The two results above ask the same question: how much of the board now should a seat give up for the board later. The answer is in the final places of ordinary games. `judge generate` had played 3,000 lobbies of plain seats and kept every turn end with the strength measured then, two turns on and four turns on, and the seat's final place (299,043 turn ends). All eight seats are the same network, so what differs between them is luck. For the seats of one turn and Health band, `place_fit` takes the worth of the strength now as what it changes before the horizon (the chance of being knocked out, or of winning, times the places that means, plus its slope among the seats alive at the horizon), and the worth of the strength at the horizon as its slope among those seats times the share alive. Both are places per doubling of strength. The table is the first as a share of their sum, for the two-turn horizon (Health includes Armor; an empty cell has under 600 seats):
+
+| Turn | Health to 10 | 11 to 20 | 21 to 30 | Above 30 |
+| :--- | :--- | :--- | :--- | :--- |
+| 5 | | | 0.12 | 0.06 |
+| 6 | | | 0.16 | 0.06 |
+| 7 | | 0.37 | 0.23 | 0.12 |
+| 8 | 0.60 | 0.46 | 0.36 | 0.16 |
+| 9 | 0.66 | 0.54 | 0.40 | 0.13 |
+| 10 | 0.72 | 0.62 | 0.46 | 0.24 |
+| 11 | 0.76 | 0.65 | 0.49 | 0.26 |
+| 12 | 0.80 | 0.66 | 0.47 | 0.31 |
+| 13 | 0.80 | 0.71 | 0.48 | 0.45 |
+
+- **A healthy seat should play for the board two turns on, and a seat low on Health for the board it has.** Above 30 Health on turn 9 nobody is knocked out within two turns: a doubling of strength two turns on is worth 1.48 places and a doubling now 0.23. At 10 Health or less on the same turn, 65% are knocked out within two turns, a doubling now is worth 1.24 places and a doubling two turns on 0.63.
+- **This is the judge's record in the lobbies.** Its seats hold the larger board and finish first half again as often, and they also finish eighth more often (14% against 11%). The judge plays for turn 12 with 8 Health left on turn 10.
+- **Four turns on, the board now counts for half or more from turn 8 at any Health** (0.49 to 1.0 in the same fit for the four-turn horizon, and 0.04 to 0.34 through turn 6). A four-turn judge has something to add in the first six turns only, which is what the copies from turn 10 showed.
+- **The judge now carries the table** (`Judge.tempo`, `Judge.scoring`): the search scores a line by the table's share of its measured strength now, for the seat's turn and Health, and the rest of the judge's prediction. A judge with no table scores as before. The lobby test of the judge with the table against the judge without is the Mac mini's next run.
 
 *What the tests say so far.*
 
@@ -1189,8 +1239,9 @@ Four seats search by the judge and four by strength as the turn ends, in the sam
 - **It does not judge a plan.** One-piece look-ahead adds to an engine that is on the board. It never starts one whose first piece pays only with a second: Titus, Brann and Drakkari are on none of the search's boards. That is James's early-game case, the stat pile with one engine card in the shop. The projection's stand-in does not go on to complete the engine, so the first piece is measured as a loss. Its worth has to be learned from boards that hold the second piece, or the look-ahead has to place two.
 - **One pass is small against the gap.** It is 1.3 times on the copies and 1.16 times on turn 13 of a real lobby, and a human winner's board holds 30 times the network's (52,039 stats against 1,711 on the copies). A gain of that size matters only if it is trained in and repeated: the solver judges, the policy is trained toward its choices (the Stage 4 distillation path), and the next round's search then starts from a network that holds the engines the last round found, where the enablers start to measure positive. The first round of that loop did not train in.
 - **One round does not train in from the search's picks.** Students of 480,000 searched decisions are worse than the network they started from when trained toward the search's policy, and level with it when trained toward a softer one. Two turns on, the search's pick repeats on two decisions in three, which is less often than it matches the network, so a single pick holds little for a policy to learn. The search's gain is a small edge on each of many decisions, and so far it shows only where the search itself plays. Stage 4's three distillations of the critic's search ended the same way.
-- **The search's judge trains where the policy did not.** This is the shape of a chess engine with a learned evaluation: the search stays on when the seat plays, and what is trained is the number its lines are scored by. A judge trained on the look-ahead search's own lines is the average over the futures that each of those lines samples once. One search by it orders a decision's candidates as well as two look-ahead searches, its pick repeats nine times in ten, and in 400 lobbies its seats place 4.38 against 4.62 for the search by strength as the turn ends, with boards 12% larger on turn 13, at that search's cost. The search's weight had also been too low in every earlier test: twice the weight is worth 4% of strength on the copies.
-- **What follows is a longer horizon and a second round.** Two turns on, most of what separates the lines of a decision is the luck of the shops, and an engine's first piece pays later than that. The judge's own value of the state a line reaches two turns on can stand in for the strength measured there (`judge train --bootstrap`), which makes a judge of four turns from lines of two. Games played with the judge's search hold the boards it builds, and the next judge is trained on those. A round is an afternoon on the Mac mini. One round moved the board by a tenth and the gap to human boards is twenty to thirty times, so the rounds have to add up. The first test of that is whether a four-turn judge beats the two-turn judge in the same lobbies.
+- **The search's judge trains where the policy did not.** This is the shape of a chess engine with a learned evaluation: the search stays on when the seat plays, and what is trained is the number its lines are scored by. A judge trained on the look-ahead search's own lines is the average over the futures that each of those lines samples once. One search by it orders a decision's candidates as well as two look-ahead searches, its pick repeats nine times in ten, and in 400 lobbies its seats place 4.38 against 4.62 for the search by strength as the turn ends, with boards 12% larger on turn 13, at that search's cost. A larger weight for the search's scores builds the stronger board on the copies and places no better in the lobbies.
+- **What a seat should give up now for later depends on its Health, and the judge has to know it.** The four-turn judge predicts better and builds for a turn that most seats do not reach. The two-turn judge finishes first more often and eighth more often. The final places of ordinary games say what each board is worth: a healthy seat should play for the board ahead, and a seat under 20 Health mostly for the board it has. The judge with that table against the judge without is the next lobby test.
+- **Then a second round needs a network that plays the first round's boards.** A judge is trained on lines that the plain network plays out, so it can only value what that network goes on to do with a board. The look-ahead search's picks did not train in, and they repeated on two decisions in three. The judge's picks repeat on nine in ten, so the same distillation is worth one more try with the judge's search as the teacher. One round moved the board by a tenth and the gap to human boards is twenty to thirty times, so the rounds have to add up.
 
 Results are in [`docs/results/stage6/`](results/stage6/). The baselines were written on the code of commit `ab5b139` with only documentation uncommitted, which the files record as a dirty tree. The projection, solver, repeat and target tables (`project_*.txt`, `solver_*.txt`, `repeats_*.txt`, `targets_*.txt`) are the scripts' printed summaries: their raw files are large, and the same command on the same seeds writes them again. The two partial-step students were trained and rated in the cloud with `--target-step` not yet committed, which their files record as a dirty tree.
 

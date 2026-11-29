@@ -239,9 +239,15 @@ class Judge(nn.Module):
     `net` is a model with a scalar value. `now_weight` is, by turn, the share of a difference in
     strength now that is still there at the horizon, and `level` is the turn's constant. The strength
     now is not an input: the search measures it, so `forward` returns the two parts, `(now_weight of
-    each row's turn, level of the turn + net's value)`."""
+    each row's turn, level of the turn + net's value)`.
+
+    The search scores a line with `scoring`, which is `forward` mixed with the strength now itself:
+    `tempo` holds, by turn and by the seat's Health band, the share of the score that is the strength
+    now (`judge place` fits it to final places; all zeros is the prediction alone). A seat that may
+    not live to the horizon is better served by the board it has now."""
 
     TURNS = 16  # turns from 15 on share their numbers
+    HEALTH = (10.0, 20.0, 30.0)  # the upper ends of the Health bands (Health + Armor); the last band is above
 
     def __init__(self, net: nn.Module) -> None:
         super().__init__()
@@ -249,10 +255,29 @@ class Judge(nn.Module):
         self.config = dict(net.config)
         self.now_weight = nn.Parameter(torch.ones(self.TURNS))
         self.level = nn.Parameter(torch.zeros(self.TURNS))
+        self.register_buffer("tempo", torch.zeros(self.TURNS, len(self.HEALTH) + 1))
 
     def turns(self, player_vec: torch.Tensor) -> torch.Tensor:
         """Each row's turn, from the player vector (`features.encode_observation`: turn / 20 first)."""
         return torch.round(player_vec[:, 0] * 20.0).long().clamp(0, self.TURNS - 1)
+
+    def health_bands(self, player_vec: torch.Tensor) -> torch.Tensor:
+        """Each row's Health band, from the player vector (Health / 30 and Armor / 10 after the turn)."""
+        health = player_vec[:, 1] * 30.0 + player_vec[:, 2] * 10.0
+        return torch.bucketize(health, torch.tensor(self.HEALTH, device=health.device, dtype=health.dtype), right=False)
+
+    def scoring(
+        self,
+        player_vec: torch.Tensor,
+        slot_card_ids: torch.Tensor,
+        slot_num_feats: torch.Tensor,
+        action_mask: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """`forward`'s two parts with `tempo` mixed in: the score of a line is the first times its
+        measured strength now plus the second, as with `forward`."""
+        share, rest = self.forward(player_vec, slot_card_ids, slot_num_feats, action_mask)
+        now = self.tempo[self.turns(player_vec), self.health_bands(player_vec)]
+        return now + (1.0 - now) * share, (1.0 - now) * rest
 
     def forward(
         self,

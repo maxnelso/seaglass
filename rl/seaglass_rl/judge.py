@@ -54,6 +54,16 @@ is tested: its targets were another judge's scores, and lines played four turns 
 A line that is knocked out before the horizon is left out, so the judge says what a board becomes if
 the seat lives. The search counts a knocked-out line itself.
 
+    python -m seaglass_rl.judge place --data DATA --model NET_WITH_JUDGE --out NET_WITH_JUDGE_AND_TEMPO
+
+The judge says nothing of the turns before its horizon, and a seat low on Health may not see it.
+`place` fits, on the turn ends of ordinary lobbies (`generate`, below), what a seat's final place owes
+to its strength now (through the Health it keeps and the risk of being knocked out before the
+horizon) and to its strength at the horizon, by turn and Health band (`place_fit`). The share of the
+first is saved as the judge's `tempo`, and the search then scores a line by that share of its
+strength now and the rest of the judge's prediction (`Judge.scoring`). Without `--model` it prints
+the fit.
+
     python -m seaglass_rl.judge generate --model NET --lobbies 4000 --out DATA --workers 6
     python -m seaglass_rl.judge train --init NET --data DATA --out NET_WITH_JUDGE --horizon 2
 
@@ -698,6 +708,140 @@ def check(model_path: str, data_dir: str, horizon: int | None = None, device: st
     return out
 
 
+def _least_squares(columns: list[np.ndarray], y: np.ndarray) -> np.ndarray:
+    """The coefficients of `y` on `columns` (each centered) and a constant."""
+    x = np.column_stack([*[c - c.mean() for c in columns], np.ones(len(y))])
+    return np.linalg.lstsq(x, y, rcond=None)[0]
+
+
+def place_fit(data: dict[str, np.ndarray], column: int = 0, floor: int = 600) -> dict[str, Any]:
+    """What a seat's final place owes to its strength now and to its strength at the horizon, by turn
+    and Health band, between the seats of ordinary lobbies (turn-end data, `generate`).
+
+    A seat's board as a turn ends counts twice. It fights the combats before the horizon: a weaker
+    board loses more Health in them and is more often knocked out before the horizon, and a seat
+    knocked out takes a late place. And it is what the board at the horizon grows from, which the
+    judge predicts. A seat is knocked out before the horizon, or wins its lobby before it, or is alive
+    there, and its expected place is the sum over the three. For the seats of one turn and Health band:
+
+        worth of the strength now = slope of (knocked out) on it * mean place of those knocked out
+                                    + slope of (won) on it * 1
+                                    + slope of (alive at the horizon) on it * mean place of those alive
+                                    + share alive at the horizon * slope of place on the strength now
+        worth of the strength at the horizon = share alive at the horizon * slope of place on it
+
+    with the two slopes of place taken together, among the seats alive at the horizon, next to
+    Health. Both worths are places per doubling of strength, negative when a stronger board places
+    better. `tempo` is the first as a share of their sum, clipped to 0..1: the share of a line's score
+    that should be its strength now (`Judge.tempo`). A cell with fewer than `floor` seats takes the
+    nearest Health band of its turn, and a turn with no seats the nearest turn."""
+    turn = np.clip(data["turn"].astype(np.int64), 0, Judge.TURNS - 1)
+    place = data["place"].astype(np.float64)
+    now = data["now"].astype(np.float64)
+    ahead = data["ahead"][:, column].astype(np.float64)
+    alive = data["ahead_ok"][:, column].astype(bool)
+    health = data["player_vec"][:, 1].astype(np.float64) * 30.0 + data["player_vec"][:, 2].astype(np.float64) * 10.0
+    band = np.searchsorted(np.asarray(Judge.HEALTH), health, side="left")
+    bands = len(Judge.HEALTH) + 1
+    tempo = np.full((Judge.TURNS, bands), np.nan)
+    cells = []
+    for t in range(Judge.TURNS):
+        for b in range(bands):
+            m = (turn == t) & (band == b)
+            n = int(m.sum())
+            if n < floor:
+                continue
+            k = m & alive
+            through = 0.0
+            # The three ends before the horizon, each with the place it means.
+            for end, worth in ((~alive[m] & (place[m] > 1.0), None), (~alive[m] & (place[m] <= 1.0), 1.0), (alive[m], None)):
+                if 30 <= int(end.sum()) <= n - 30:
+                    slope = _least_squares([now[m], health[m]], end.astype(np.float64))[0]
+                    through += float(slope) * (float(place[m][end].mean()) if worth is None else worth)
+            direct = at_horizon = 0.0
+            if int(k.sum()) >= floor // 3:
+                c = _least_squares([now[k], ahead[k], health[k]], place[k])
+                direct, at_horizon = float(c[0]) * float(k.sum()) / n, float(c[1]) * float(k.sum()) / n
+            w_now, w_ahead = through + direct, at_horizon
+            if w_now >= 0.0 and w_ahead >= 0.0:
+                continue
+            share = 0.0 if w_now >= 0.0 else 1.0 if w_ahead >= 0.0 else w_now / (w_now + w_ahead)
+            tempo[t, b] = share
+            cells.append(
+                {
+                    "turn": t,
+                    "band": b,
+                    "seats": n,
+                    "out": float((~alive[m] & (place[m] > 1.0)).mean()),
+                    "now": w_now,
+                    "ahead": w_ahead,
+                    "tempo": share,
+                }
+            )
+    if not cells:
+        raise ValueError(f"no turn and Health band holds {floor} seats")
+    # A cell with too few seats: the nearest band of its turn, then the nearest turn.
+    for t in range(Judge.TURNS):
+        known = np.flatnonzero(~np.isnan(tempo[t]))
+        if len(known):
+            for b in np.flatnonzero(np.isnan(tempo[t])):
+                tempo[t, b] = tempo[t, known[np.argmin(np.abs(known - b))]]
+    known = np.flatnonzero(~np.isnan(tempo[:, 0]))
+    for t in np.flatnonzero(np.isnan(tempo[:, 0])):
+        tempo[t] = tempo[known[np.argmin(np.abs(known - t))]]
+    return {"tempo": tempo.astype(np.float32), "cells": cells}
+
+
+def run_place(
+    data_dir: str, model_path: str | None = None, out: str | None = None, horizon: int | None = None, floor: int = 600
+) -> dict[str, Any]:
+    """`place_fit` on the turn-end data `data_dir`, printed. With `model_path` and `out`, the
+    checkpoint is saved to `out` with the fit as its judge's `tempo` (the horizon is then the
+    judge's own unless `horizon` is given)."""
+    meta_path = Path(str(data_dir).split(",")[0]) / "meta.json"
+    horizons = list((json.loads(meta_path.read_text()) if meta_path.exists() else {}).get("horizons") or (2, 4))
+    model = ckpt = None
+    if model_path:
+        model, ckpt = checkpoint.load(model_path)
+        if getattr(model, "judge", None) is None:
+            raise ValueError("this checkpoint has no judge")
+        horizon = horizon or int(ckpt["extra"]["judge"].get("horizon") or horizons[0])
+    horizon = horizon or horizons[0]
+    if horizon not in horizons:
+        raise ValueError(f"the data holds the horizons {horizons}, not {horizon}")
+    data = load_data(data_dir)
+    if "place" not in data:
+        raise ValueError("place is for turn-end data (`judge generate`)")
+    fit = place_fit(data, horizons.index(horizon), floor)
+    names = [f"Health to {int(h)}" for h in Judge.HEALTH] + [f"Health above {int(Judge.HEALTH[-1])}"]
+    print(
+        f"{len(data['turn'])} turn ends of {len(np.unique(data['game']))} lobbies | horizon {horizon} turns | each cell: seats, "
+        "knocked out before the horizon, places a doubling of strength now is worth, places a doubling at the horizon is "
+        "worth, the share of the score for the strength now",
+        flush=True,
+    )
+    by = {(c["turn"], c["band"]): c for c in fit["cells"]}
+    for t in range(Judge.TURNS):
+        if not any((t, b) in by for b in range(len(names))):
+            continue
+        row = []
+        for b, name in enumerate(names):
+            c = by.get((t, b))
+            row.append(
+                f"{name}: {c['seats']}, {c['out']:.0%}, {c['now']:+.2f}, {c['ahead']:+.2f}, {c['tempo']:.2f}"
+                if c
+                else f"{name}: ({fit['tempo'][t, b]:.2f})"
+            )
+        print(f"  turn {t}{' on' if t == Judge.TURNS - 1 else ''} | " + " | ".join(row), flush=True)
+    if model is not None and out:
+        judge = model.judge
+        judge.tempo.copy_(torch.from_numpy(fit["tempo"]))
+        about = {k: v for k, v in ckpt["extra"]["judge"].items() if k not in ("config", "state")}
+        about["tempo"] = {"data": str(data_dir), "horizon": horizon, "cells": fit["cells"]}
+        save_with(out, model, ckpt, judge, **about)
+    return fit
+
+
 def run_train(
     init_path: str,
     data_dir: str,
@@ -807,9 +951,17 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--data", required=True, help="a `lines` directory, or several, comma-separated")
     c.add_argument("--horizon", type=int, default=None, help="the turns ahead to check against (default: the data's last)")
     add_device_arg(c)
+    pl = sub.add_parser("place", help="fit the share of a line's score that is its strength now, by turn and Health, to final places")
+    pl.add_argument("--data", required=True, help="a `generate` directory (turn ends with final places), or several")
+    pl.add_argument("--model", default=None, help="a checkpoint with a judge, to save with the fit as its judge's tempo")
+    pl.add_argument("--out", default=None)
+    pl.add_argument("--horizon", type=int, default=None, help="the turns ahead (default: the judge's own, or the data's first)")
+    pl.add_argument("--floor", type=int, default=600, help="the seats a turn and Health band needs for a fit of its own")
     args = p.parse_args(argv)
     if args.cmd == "check":
         check(args.model, args.data, args.horizon, args.device)
+    elif args.cmd == "place":
+        run_place(args.data, args.model, args.out, args.horizon, args.floor)
     elif args.cmd == "generate":
         horizons = tuple(int(x) for x in args.horizons.split(",") if x.strip())
         generate(args.model, args.out, args.lobbies, args.workers, args.seed, args.chunk, horizons)

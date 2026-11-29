@@ -326,3 +326,115 @@ def test_the_share_of_the_strength_now_is_fitted_inside_decisions() -> None:
     turn[:50] = 9
     share, _ = judge.fit_now(now, ahead, turn, decision)
     assert share[9] == share[0] and share[9] == pytest.approx(0.4, abs=0.08) and share[6] != share[9]
+
+
+def _rows(turns: list[int], health: list[float], armor: list[float] | None = None) -> tuple[torch.Tensor, ...]:
+    from seaglass_rl.features import NUM_SLOTS, PLAYER_DIM, SLOT_NUM_DIM
+
+    n = len(turns)
+    pv = torch.zeros(n, PLAYER_DIM)
+    pv[:, 0] = torch.tensor(turns) / 20.0
+    pv[:, 1] = torch.tensor(health) / 30.0
+    pv[:, 2] = torch.tensor(armor or [0.0] * n) / 10.0
+    return pv, torch.zeros(n, NUM_SLOTS, dtype=torch.long), torch.zeros(n, NUM_SLOTS, SLOT_NUM_DIM)
+
+
+def test_scoring_mixes_the_strength_now_in_by_turn_and_health() -> None:
+    j = judge.judge_from(_model()).eval()
+    rows = _rows([10, 10, 10, 10, 6], [6.0, 10.0, 12.0, 25.0, 6.0], [0.0, 0.0, 0.0, 10.0, 0.0])
+    with torch.no_grad():
+        j.now_weight.fill_(0.4)
+        share, rest = j(*rows)
+        # With no tempo the score is the prediction alone.
+        plain = j.scoring(*rows)
+        assert torch.equal(plain[0], share) and torch.equal(plain[1], rest)
+        j.tempo[10, 0] = 0.5  # turn 10, Health to 10
+        j.tempo[10, 3] = 0.25  # turn 10, Health above 30 (Armor counts)
+        mixed_share, mixed_rest = j.scoring(*rows)
+        again = j(*rows)
+    assert mixed_share.tolist() == pytest.approx([0.7, 0.7, 0.4, 0.55, 0.4])
+    assert (mixed_rest / rest).tolist() == pytest.approx([0.5, 0.5, 1.0, 0.75, 1.0])
+    # `forward` is still the prediction: training and `check` do not see the tempo.
+    assert torch.equal(again[0], share) and torch.equal(again[1], rest)
+
+
+def test_a_judge_saved_before_tempo_loads_as_the_prediction_alone(trained, tmp_path) -> None:
+    _, ckpt = checkpoint.load(trained[3])
+    state = {k: v for k, v in ckpt["extra"]["judge"]["state"].items() if k != "tempo"}
+    assert len(state) == len(ckpt["extra"]["judge"]["state"]) - 1
+    ckpt["extra"]["judge"]["state"] = state
+    torch.save(ckpt, tmp_path / "old.pt")
+    model, _ = checkpoint.load(tmp_path / "old.pt")
+    assert torch.equal(model.judge.tempo, torch.zeros(Judge.TURNS, len(Judge.HEALTH) + 1))
+
+
+def test_a_judge_that_is_all_tempo_is_the_search_by_strength_now(trained) -> None:
+    model, _ = checkpoint.load(trained[3])
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    run = lambda spec: search.search_decision(model, game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    plain = run(SearchSpec(top_m=4, sims=8, value="strength", temperature=0.0))
+    with torch.no_grad():
+        model.judge.tempo.fill_(1.0)
+    now = run(SearchSpec(top_m=4, sims=8, value="judge", temperature=0.0))
+    assert now.action == plain.action and now.q == pytest.approx(plain.q)
+
+
+def _turn_ends(n: int, risk: float, seed: int = 0) -> dict[str, np.ndarray]:
+    """Seats of turn 9 at 15 Health. The strength at the horizon is worth 1.5 places a doubling to the
+    seats alive there. With `risk`, a seat is knocked out before the horizon (seventh place) more
+    often the weaker its board is now."""
+    from seaglass_rl.features import PLAYER_DIM
+
+    rng = np.random.default_rng(seed)
+    now = rng.normal(10.0, 0.5, n)
+    ahead = now + rng.normal(1.0, 0.5, n)
+    out = rng.random(n) < np.clip(0.4 - risk * (now - 10.0), 0.0, 1.0) if risk else np.zeros(n, dtype=bool)
+    place = np.where(out, 7.0, 4.5 - 1.5 * (ahead - 11.0)) + rng.normal(0.0, 0.5, n)
+    pv = np.zeros((n, PLAYER_DIM), dtype=np.float32)
+    pv[:, 0], pv[:, 1] = 9 / 20.0, 15 / 30.0
+    return {
+        "turn": np.full(n, 9, dtype=np.int16),
+        "now": now.astype(np.float32),
+        "ahead": ahead[:, None].astype(np.float32),
+        "ahead_ok": ~out[:, None],
+        "place": np.clip(np.rint(place), 1, 8).astype(np.int8),
+        "player_vec": pv,
+    }
+
+
+def test_place_fit_weighs_the_strength_now_by_the_risk_of_not_seeing_the_horizon() -> None:
+    safe = judge.place_fit(_turn_ends(6000, risk=0.0))
+    (cell,) = safe["cells"]
+    # Every seat lives: the place is the strength at the horizon's, and the strength now adds nothing.
+    assert (cell["turn"], cell["band"], cell["out"]) == (9, 1, 0.0)
+    assert cell["ahead"] == pytest.approx(-1.5, abs=0.12) and abs(cell["now"]) < 0.12 and cell["tempo"] < 0.08
+    risky = judge.place_fit(_turn_ends(6000, risk=0.4))
+    (cell,) = risky["cells"]
+    # 40% are knocked out, 0.4 more of them for each halving of the strength now, and they place
+    # seventh where the others place about 4.3: 0.4 * 2.7 = 1.1 places a doubling of strength now,
+    # against 0.6 * 1.5 = 0.9 for the strength at the horizon.
+    assert cell["out"] == pytest.approx(0.4, abs=0.03)
+    assert cell["now"] == pytest.approx(-1.1, abs=0.25) and cell["ahead"] == pytest.approx(-0.9, abs=0.12)
+    assert cell["tempo"] == pytest.approx(0.55, abs=0.08)
+    # The one cell with seats stands for the other Health bands of its turn, and for the other turns.
+    assert risky["tempo"].shape == (Judge.TURNS, len(Judge.HEALTH) + 1)
+    assert np.allclose(risky["tempo"], cell["tempo"])
+    with pytest.raises(ValueError, match="holds"):
+        judge.place_fit(_turn_ends(100, risk=0.0))
+
+
+def test_place_saves_the_fit_as_the_judges_tempo(trained, tmp_path, capsys) -> None:
+    out = tmp_path / "tempo.pt"
+    fit = judge.run_place(str(trained[1]), str(trained[3]), str(out), floor=12)
+    assert "share of the score" in capsys.readouterr().out
+    model, ckpt = checkpoint.load(out)
+    assert torch.allclose(model.judge.tempo, torch.from_numpy(fit["tempo"]))
+    assert float(model.judge.tempo.min()) >= 0.0 and float(model.judge.tempo.max()) <= 1.0
+    about = ckpt["extra"]["judge"]
+    # The judge's own horizon (1 turn here) is the one fitted, and what was known of the judge is kept.
+    assert about["tempo"]["horizon"] == about["horizon"] == 1 and about["tempo"]["cells"] and "history" in about
+    before, _ = checkpoint.load(trained[3])
+    assert all(torch.equal(v, before.judge.state_dict()[k]) for k, v in model.judge.state_dict().items() if k != "tempo")
+    with pytest.raises(ValueError, match="no judge"):
+        judge.run_place(str(trained[1]), str(trained[0]), str(out))

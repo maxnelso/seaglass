@@ -211,7 +211,7 @@ def _model_for(models: dict[str, Any], controller: str) -> Any:
     judge = getattr(models[controller[: -len(JUDGE)]], "judge", None)
     if judge is None:
         raise ValueError("the search is scored by the judge, and this checkpoint has none (`judge.py train`)")
-    return judge
+    return judge.scoring
 
 
 # What a search is sent back: `(logits, values)` for exactly the rows it asked for.
