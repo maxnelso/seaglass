@@ -873,7 +873,7 @@ The three school runs side by side (run B had the leveling curve only, run E the
 | Five-type lobbies: the same | 5.28, 3.72 | 5.15, 3.85 | 5.15, 3.85 |
 | Weak types, no limit, from turn 9: share taken of the lobby's minions shown | 1.6% | 5.5% | 6.6% |
 | The same, Tier 5 and 6 minions | 3.7% | 10.9% | 14.6% |
-| Tier 5 and 6 cards of the weak types never bought | 43 of 78 | 22 of 76 | 15 of 77 |
+| Tier 5 and 6 cards never bought in one-type lobbies (of those shown 40 times or more) | 43 of 78 | 22 of 76 | 15 of 77 |
 | Head to head against iteration 1870, four seats each over 400 lobbies (negative: the school network is ahead) | +0.07 ± 0.09 | +0.08 ± 0.09 | −0.20 ± 0.08 |
 
 On the five-type ladder (fast ladder, 500 lobbies):
@@ -895,6 +895,45 @@ On the five-type ladder (fast ladder, 500 lobbies):
 - **So the limit teaches a type's late game, and the lobby does not pay for it.** The reason is the one found after run B: places are decided by the board on turn 11, and a lobby ends about five turns after Tier 6. A seat that gives up Tavern spells for scaling minions is behind for those turns and rarely lives to collect. Training the free seat next to the limited one (this run) did not change that, because the free seat's policy is the one that wins the lobby.
 
 **Run G puts the limit into the five-type lobby** (`runs/school/g` on the Mac mini, started 2026-11-28 at 11:59 AM Pacific from run F's last network: `--school-tribes 1:0.2,2:0.2,5:0.2 --school-buys own --school-buys-share 0.5 --seed 5`, 1,800 iterations, otherwise as run F). In a five-type school lobby the limited seats buy every minion of the lobby's five types and neither Tavern spells nor typeless minions, so the minion game is trained in the lobby that the yardstick is measured in. It is judged by the five-type row of the limited-against-free table (5.15, 3.85 for runs E and F), by the five-type ladder and by which types are played in five-type lobbies. If free seats still win by a place there, the lever left on the pure path is the length of the lobby itself.
+
+**Run G's last network: level with run F's, and the limit in the five-type lobby did not move the five-type game** (all 1,800 iterations, 7.9 hours, finished 2026-11-28 at 7:51 PM Pacific; measured as run F's last network was, boards on turn 13):
+
+| Measure | Run F's last network | Run G's |
+| :--- | :--- | :--- |
+| Five-type lobbies: place of four limited seats, and of four free seats | 5.15, 3.85 | 5.20, 3.80 |
+| Two-type lobbies: the same | 5.00, 4.00 | 4.97, 4.03 |
+| One-type lobbies: the same, mean over the types | 4.92, 4.08 | 4.92, 4.08 |
+| Five-type lobbies with no limit: share of the seats that could play Dragon, Mech and Pirate and do | 80%, 54%, 18% | 74%, 52%, 19% |
+| The same, each of the other seven types | 0% to 6% | 0% to 5% |
+| Five-type lobbies with no limit: median board stats | 1,852 | 1,898 |
+| Two-type lobbies with no limit: median board stats | 2,112 | 2,095 |
+| One-type lobbies with no limit: median board stats, mean over the types | 2,304 | 2,206 |
+| The same: win rate against human boards | 3.3% | 3.3% |
+| One-type lobbies under the limit: median board stats, mean over the types | 2,183 | 2,172 |
+| Weak types, no limit, from turn 9: share taken of the lobby's minions shown | 6.6% | 9.0% |
+| The same, Tier 5 and 6 minions | 14.6% | 15.5% |
+| Tier 5 and 6 cards never bought in one-type lobbies (of those shown 40 times or more) | 15 of 77 | 23 of 78 |
+| Head to head against iteration 1870, four seats each over 400 lobbies (negative: the school network is ahead) | −0.20 ± 0.08 | −0.16 ± 0.09 |
+| Head to head against run F's last network, the same way | | −0.08 ± 0.08 |
+
+On the five-type ladder (fast ladder, 500 lobbies):
+
+| Network | Curve | Place | Median board stats, turn 13 | Tier 5 and 6 minions, turn 13 | Win rate against human boards, turn 13 | Same, human stats at 10% |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Run F, iteration 2400 | standard | 1.67 ± 0.04 | 1,295 | 2.6 | 1.5% | 22.0% |
+| Run F, iteration 2400, another seed | standard | 1.73 ± 0.05 | 1,318 | 2.6 | 1.6% | 22.3% |
+| Run G, iteration 1800 | standard | 1.66 ± 0.04 | 1,396 | 2.4 | 1.9% | 24.0% |
+| Run G, iteration 1800, another seed | standard | 1.69 ± 0.04 | 1,348 | 2.4 | 1.6% | 22.8% |
+| Run F, iteration 2400 | none | 1.80 ± 0.05 | 1,144 | 0.9 | 0.8% | 16.4% |
+| Run G, iteration 1800 | none | 1.74 ± 0.04 | 1,134 | 1.0 | 1.0% | 17.4% |
+
+- **The limited seats lose the five-type lobby by as much as before.** They place 5.20 against the free seats' 3.80, where runs E and F had 5.15 against 3.85. Of the seats that reach turn 13 the limited ones hold the slightly larger board (1,782 stats against 1,726), and 501 of them get there against 937 free seats. A fifth of run G's lobbies were five-type lobbies with the limit on half the seats, and the limited play did not learn to pay there.
+- **The five-type game is still played with three types.** With no limit the network plays Dragon on 74% of the seats that could, Mech on 52% and Pirate on 19%, and each of the other seven types on 5% or less (Quilboar 2%, from 1%).
+- **The yardstick is in the same band.** 1.9% and 1.6% against human boards on turn 13, against run F's 1.5% and 1.6%. The run's own checks average 1.7% over its last 200 iterations, where run F's averaged 1.7% too. Every school network since run B is between 1.2% and 1.9%.
+- **For places it is a slightly better network.** It is 0.08 ± 0.08 ahead of run F's last network head to head, places 1.66 and 1.69 on the ladder (1.67 and 1.73) and 1.74 with no curve (1.80). Against iteration 1870 it is 0.16 ± 0.09 ahead, the same as run F's 0.20 ± 0.08 within the noise.
+- **The one-type boards are level or a little smaller.** One-type lobbies fell from 30% to 20% of the school lobbies, and the mean board with no limit is 2,206 stats against 2,304. Quilboar lobbies fell back (2,714 from 3,510, with 66% Quilboar boards from 73%) and Murloc lobbies gained (1,882 from 1,715). From turn 9 it takes more of the weak types' minions (9.0% from 6.6%), and most of that gain is in Tier 1 to 4 (6.9% from 3.9%).
+- **The run dipped and recovered as every restart has.** Its checks average place 1.73 and 1.6% against human boards over the first 200 iterations, 1.80 and 1.1% over iterations 425 to 600, and 1.67 and 1.7% over the last 200.
+- **So the buy limit has given what it can.** It was the way to make the network play a type's late game, and across runs E to G the network does play every type better when it is held to it. In every lobby size the free seat's game (the board of turn 8 plus Tavern spells) still wins by 0.8 to 1.4 places, and putting the limit into the five-type lobby did not change the five-type game. By the rule set before the run, the lever left on the pure path is the lobby's length, which the next part measures: longer lobbies give the limited boards time to outgrow the free ones, and the free seats still place ahead. What the network lacks is a judge of where a board is going, and that is what the solver tests after it look for.
 
 **Longer lobbies give the boards time, and the free seats still win** (2026-11-28, run F's last network). If the minion game loses because a lobby ends about five turns after Tier 6, a lobby that lasts longer should pay for it. `LobbyConfig.flat_damage_cap` (engine: `flat_damage_cap`, a decision of the engine and not a rule of the game, §5 of `engine/docs/lobby_game.md`) caps combat damage at one number on every turn, in place of the game's caps. A game can have its own (`GameSpec.damage_cap`), and `freeseats.py --damage-cap N --turn 13,16,20,25` measures it. Four seats under the buy limit and four free seats in each of 200 lobbies, on the same seeds for every cap:
 
@@ -1003,7 +1042,7 @@ Strength of each arm's board over the network's own board, board by board (geome
 - **The gain is in the kind of board more than in its stats.** In stats the solver's board is 1.13 ± 6% times the network's. By the board's type the gain in strength is 1.64 on Mech boards (14), 1.32 on boards of no type (30), 1.20 on Dragon boards (26) and 1.10 on Pirate boards (17).
 - **It builds on the engines the projection found, and starts no new one.** Hopebringer is on 24 of the solver's 96 last boards (20 of the network's own) and Resourceful Robot on 13 (7). The network and its three searches hold Titus, Brann or Drakkari on none of their 96 boards each.
 
-*A solver seat in real lobbies* (asked for the Mac mini once run G has finished; no result yet). The copies start on turn 10 and fight sparring boards. In a lobby the seat chooses by measured strength from turn 1, against boards that are not its own, and pays for a weaker turn with Health. Four searching seats play four plain seats of the same network (`ladder versus NET NET --search-a --search-sims 32 --search-temperature 0`), judged by place and by both sides' boards on turn 13: with `--search-value strength` (200 lobbies), with the critic as the judge (200), and with `--search-value strength --search-ahead 2` (100). In the cloud a searching seat costs about 30 s of one core a game, which is why it runs on the Mac.
+*A solver seat in real lobbies* (started on the Mac mini on 2026-11-28 at 7:52 PM Pacific, once run G had finished; no result yet). The copies start on turn 10 and fight sparring boards. In a lobby the seat chooses by measured strength from turn 1, against boards that are not its own, and pays for a weaker turn with Health. Four searching seats play four plain seats of the same network (`ladder versus NET NET --search-a --search-sims 32 --search-temperature 0`), judged by place and by both sides' boards on turn 13: with `--search-value strength` (200 lobbies), with the critic as the judge (200), and with `--search-value strength --search-ahead 2` (100). In the cloud a searching seat costs about 30 s of one core a game, which is why it runs on the Mac.
 
 *What the tests say so far.*
 
