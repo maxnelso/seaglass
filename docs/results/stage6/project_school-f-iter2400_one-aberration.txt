@@ -1,0 +1,36 @@
+runs/school/f/latest.pt (iteration 2400) | 44 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 686 / 980  +1: 900 / 1,071  +2: 1,047 / 1,295  +3: 1,184 / 1,533
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  N'raqi Frostcaller           T5 aberration        33       -2%      +7%      +6%      +8%      +12%
+  Dark Puppeteer               T6 aberration        32       -7%      -3%      -1%      +1%       +6%
+  Tyrael                       T6 none              32       +4%      +6%      +1%      -2%       +2%
+  Nadina the Red               T6 none              33       +2%      +2%      -1%      -4%       -9%
+  Nightmare Par-tea Guest      T5 all               31       -2%      +3%      -1%      -4%       -0%
+  Gatekeeper Amalgam           T6 all               31       -3%      +1%      -3%      -6%       +1%
+  Drakkari Enchanter           T5 none              33       -7%      +0%      -2%      -6%       -3%
+  Leeroy the Reckless          T5 none              33       +3%      +1%      -5%      -8%      -12%
+  Mysterious K'Thir            T5 aberration        33       -5%      -3%      -6%      -9%       -6%
+  Balinda Stonehearth          T6 none              33       -6%      -4%      -7%      -9%       -7%
+  De-volition-ist              T5 aberration        33       -6%      -4%      -7%      -9%      -10%
+  Cataclysmic Harbinger        T5 none              33       -6%      -3%      -7%     -10%      -10%
+  Mindbender Ghur'sha          T5 aberration        33       -6%      -5%     -10%     -11%       -9%
+  Titus Rivendare              T5 none              32       -7%      -6%      -8%     -11%      -10%
+  Rodeo Performer              T5 none              33       -3%      -2%      -6%     -12%       -5%
+  The Shadow of Doubt          T6 aberration        33       -7%      -7%     -10%     -13%      -11%
+  Brann Bronzebeard            T5 none              33       -7%      -6%     -10%     -14%      -11%
+  Harbinger Aph'lass           T5 aberration        33       -7%      -7%     -11%     -14%      -12%
+  Faceless Converter           T5 aberration        33       -7%      -7%     -12%     -15%      -13%
+  N'raqi Sapper                T5 aberration        33       -6%      -6%     -11%     -17%      -15%
+
+none boards (25), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  N'raqi Frostcaller           T5 aberration        17       -3%      +4%      +4%      +8%      +17%
+  Tyrael                       T6 none              17       +6%      +9%      +6%      +3%      +10%
+  Dark Puppeteer               T6 aberration        16       -7%      -3%      -3%      -0%       +9%
+  Nightmare Par-tea Guest      T5 all               16       -2%      +5%      +2%      -1%       +4%
+  Nadina the Red               T6 none              17       -0%      +1%      -2%      -3%       -4%
+  Drakkari Enchanter           T5 none              17       -9%      +1%      +1%      -3%       +4%
+  Leeroy the Reckless          T5 none              17       +2%      +3%      -5%      -6%       -7%
+  Titus Rivendare              T5 none              16       -7%      -4%      -5%      -7%       -2%

@@ -1,0 +1,35 @@
+runs/school/f/latest.pt (iteration 2400) | 45 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 871 / 1,421  +1: 1,104 / 1,652  +2: 1,364 / 2,065  +3: 1,563 / 2,338
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Ship Master Eudora           T5 pirate            39       -4%      -3%      -3%      -5%       -2%
+  Gatekeeper Amalgam           T6 all               39       -6%      -6%      -4%      -6%       +3%
+  Leeroy the Reckless          T5 none              40       +2%      -0%      -6%      -7%      -13%
+  Nadina the Red               T6 none              40       -4%      -3%      -7%      -9%      -11%
+  Proud Privateer              T5 pirate            40       -6%      -7%      -9%      -9%       -3%
+  Elite Navigator              T5 pirate            40       -6%      -6%      -9%     -10%       -5%
+  Tyrael                       T6 none              40       -8%     -10%     -11%     -11%       -5%
+  Balinda Stonehearth          T6 none              40       -9%      -8%     -12%     -11%       -6%
+  Hooktusk, Master Marauder    T6 pirate            40      -10%     -11%     -12%     -12%       -6%
+  Nightmare Par-tea Guest      T5 all               39       -9%      -8%     -11%     -12%       -5%
+  Drakkari Enchanter           T5 none              40      -10%      -9%     -13%     -12%       -7%
+  Rodeo Performer              T5 none              40       -6%      -8%     -11%     -13%       -9%
+  Shipwrecked Rascal           T5 pirate            40      -10%     -10%     -11%     -13%       -7%
+  Sky Admiral Rogers           T6 pirate            39      -11%      -9%     -13%     -15%       -9%
+  Cataclysmic Harbinger        T5 none              40      -11%      -9%     -13%     -15%      -10%
+  Silent Deliverer             T6 pirate            40      -11%     -13%     -12%     -15%      -10%
+  Brann Bronzebeard            T5 none              40      -11%     -11%     -15%     -15%      -11%
+  Enterprising Escapee         T5 pirate            40      -11%     -12%     -15%     -16%      -11%
+  Titus Rivendare              T5 none              40      -11%     -11%     -15%     -16%      -11%
+
+pirate boards (41), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Ship Master Eudora           T5 pirate            35       -4%      -5%      -4%      -5%       -1%
+  Gatekeeper Amalgam           T6 all               35       -6%      -8%      -6%      -7%       +2%
+  Leeroy the Reckless          T5 none              36       +2%      -1%      -7%      -7%      -13%
+  Nadina the Red               T6 none              36       -3%      -4%      -8%      -9%      -11%
+  Proud Privateer              T5 pirate            36       -6%      -9%     -10%     -10%       -4%
+  Elite Navigator              T5 pirate            36       -6%      -8%     -10%     -10%       -5%
+  Balinda Stonehearth          T6 none              36       -9%     -10%     -13%     -11%       -6%
+  Tyrael                       T6 none              36       -7%     -11%     -12%     -11%       -6%

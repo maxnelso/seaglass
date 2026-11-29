@@ -1,0 +1,34 @@
+runs/school/f/latest.pt (iteration 2400) | 45 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 658 / 1,295  +1: 832 / 1,589  +2: 1,061 / 2,009  +3: 1,316 / 2,471
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Crimson Vindicator           T6 dragon            38      +32%     +26%     +17%     +11%       +4%
+  Hopebringer                  T5 dragon            40       -4%      -1%      -0%      +3%       -5%
+  Tyrael                       T6 none              41       -2%      -3%      -7%      -9%       -0%
+  Nadina the Red               T6 none              42       +1%      -5%      -8%     -11%      -14%
+  Felfire Conjurer             T5 demon_dragon      40       -9%     -10%     -12%     -11%       -7%
+  Firescale Hoarder            T5 dragon_naga       40       -7%      -7%     -11%     -14%       +2%
+  Nightmare Par-tea Guest      T5 all               39       -8%      -8%     -13%     -16%       -4%
+  Heroic Broodmother           T6 dragon            40       -6%     -11%     -13%     -17%      -14%
+  Leeroy the Reckless          T5 none              42       -2%      -9%     -13%     -18%      -17%
+  Kalecgos, Arcane Aspect      T5 dragon            41      -11%     -15%     -15%     -18%       -5%
+  Rodeo Performer              T5 none              41       -5%     -10%     -14%     -19%      -11%
+  Gatekeeper Amalgam           T6 all               41       -8%     -12%     -15%     -19%       -4%
+  Drakkari Enchanter           T5 none              42      -12%     -17%     -19%     -21%      -12%
+  Balinda Stonehearth          T6 none              42       -9%     -13%     -17%     -21%      -11%
+  Brann Bronzebeard            T5 none              42      -12%     -16%     -20%     -22%      -13%
+  Cataclysmic Harbinger        T5 none              42      -12%     -15%     -20%     -24%      -14%
+  Titus Rivendare              T5 none              41      -13%     -17%     -21%     -25%      -15%
+  Draconic Warden              T5 dragon            41      -11%     -18%     -21%     -27%      -16%
+
+dragon boards (45), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Crimson Vindicator           T6 dragon            38      +32%     +26%     +17%     +11%       +4%
+  Hopebringer                  T5 dragon            40       -4%      -1%      -0%      +3%       -5%
+  Tyrael                       T6 none              41       -2%      -3%      -7%      -9%       -0%
+  Nadina the Red               T6 none              42       +1%      -5%      -8%     -11%      -14%
+  Felfire Conjurer             T5 demon_dragon      40       -9%     -10%     -12%     -11%       -7%
+  Firescale Hoarder            T5 dragon_naga       40       -7%      -7%     -11%     -14%       +2%
+  Nightmare Par-tea Guest      T5 all               39       -8%      -8%     -13%     -16%       -4%
+  Heroic Broodmother           T6 dragon            40       -6%     -11%     -13%     -17%      -14%

@@ -1,0 +1,60 @@
+# Review Scripts (2026-11-27)
+
+These are the scripts behind [`docs/review-2026-11-27.md`](../../../docs/review-2026-11-27.md), kept as they were run. They are analysis tools, not part of the trainer.
+
+Two of them became features and are better used there:
+
+- The fights against human winner boards (`metaprobe.py`) are now part of every ladder rating: [`seaglass_rl/yardstick.py`](../../seaglass_rl/yardstick.py).
+- The forced leveling curve (`curve_exp.py`) is now an environment option with tests: [`seaglass_rl/curriculum.py`](../../seaglass_rl/curriculum.py), `train_lobby --force-curve`, `ladder rate --force-curve`.
+
+## Running Them
+
+Run from `rl/` with the package on the path. `REVIEW_DIR` is the folder the logs go to and are read from (default `review`), and `NET` is the checkpoint that plays (default `runs/capacity/small/latest.pt`).
+
+```bash
+cd rl
+export PYTHONPATH=. REVIEW_DIR=review NET=runs/capacity/small/latest.pt
+python scripts/review/watch.py allsearch 9200000 10 $REVIEW_DIR/games    # ten lobbies, every seat searching
+python scripts/review/watch.py selfplain 9300000 200 $REVIEW_DIR/games   # 200 lobbies without search
+python scripts/review/analyze.py selfplain                               # leveling, rolls, final boards
+python scripts/review/show.py $REVIEW_DIR/games/allsearch_9200000.json winner
+python scripts/review/metaprobe.py selfplain --scale 0.1
+python scripts/review/curve_exp.py standard 9400000 200 $REVIEW_DIR/games
+python scripts/review/shoptake.py 9500000 120 $REVIEW_DIR/shoptake.json --curve standard --cap 80
+python scripts/review/whatwins.py 9700000 400 $REVIEW_DIR/whatwins.json --curve standard --cap 80 --turn 11
+python scripts/review/bytype.py 9800000 400 $REVIEW_DIR/bytype.json --tribes 1 --curve standard --cap 80
+python scripts/review/boardtypes.py 9850000 400 $REVIEW_DIR/boardtypes.json --tribes 2 --curve standard --cap 80
+python scripts/review/freeseats.py 9870000 400 $REVIEW_DIR/freeseats.json --tribes 1 --curve standard --cap 80
+python scripts/review/committed.py quilboar 9900000 160 $REVIEW_DIR/committed.json --from 8 --limit both --curve standard --cap 80
+python scripts/review/freeseats.py 9870000 200 $REVIEW_DIR/freeseats_cap5.json --tribes 5 --curve standard --cap 80 --damage-cap 5 --turn 13,16,20,25
+python scripts/review/project.py 9950000 12 $REVIEW_DIR/project.json --turn 10 --ahead 3 --samples 2
+python scripts/review/project.py 9960000 6 $REVIEW_DIR/project_mech.json --tribes 1 --type mech --with "Utility Drone"
+python scripts/review/solver.py 9970000 12 $REVIEW_DIR/solver.json --arms plain,net,critic,now,strength
+```
+
+`watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
+
+| Script | What it does |
+| :--- | :--- |
+| `watch.py` | Plays lobbies (all-search, mixed, slow ladder, plain self-play, rule bots) and writes the per-turn log and the replay. |
+| `analyze.py` | Tavern Tier, Gold, rolls, buys and board stats by turn; the first turn on each Tier; the most common cards on final boards. |
+| `show.py` | Prints one seat's game turn by turn, or a lobby summary. |
+| `origins.py` | Where the Tier 5 and 6 minions on a board came from; what a seat buys on each Tavern Tier; how often the engine cards appear. |
+| `metaprobe.py` | Fights end-of-turn boards, read back from the replays, against the 13 human winner boards, with a `--scale` for the human stats and the win rate by comp. |
+| `curve_exp.py` | The forced-leveling what-if: four seats forced onto a curve against four plain seats. |
+| `temp_exp.py` | The greedy-play what-if: four seats at a given temperature against four sampling seats. |
+| `shoptake.py` | What a net buys from the shops it is shown: minions offered and bought, by the seat's Tavern Tier and the minion's Tier, and by card. `--curve standard` plays it as endgame school does, and `--tribes 1` in lobbies of one minion type, with the offers split by the lobby's type. `--buys own` plays under type school's buy limit. |
+| `whatwins.py` | What wins a place among the net's own seats: the average final place by the Tier 5 and 6 minions, the total stats and the minion type of a seat's board on one turn. |
+| `bytype.py` | What the net builds in lobbies of one minion type (`--tribes 1`), type by type: board stats on turns 11 and 13, Tier 5 and 6 minions, the win rate against human boards, and how many boards are of the lobby's type. `--buys own` plays under type school's buy limit (only minions of the lobby's types can be bought). |
+| `boardtypes.py` | Which minion type a seat plays when the lobby offers it: boards of each type among the seats alive on turn 13 in lobbies of `--tribes` types that have the type, with no buy limit. |
+| `freeseats.py` | Four seats under type school's buy limit against four free seats of the same net in one lobby: both sides' average place and boards on turn 13 (`--turn`, which takes several turns), by the lobby's type. `--damage-cap N` plays the lobbies with a flat damage cap, so they last longer. |
+| `committed.py` | What it costs a seat to commit to one minion type in a five-type lobby: two seats that from turn `--from` buy only that type's minions, no Tavern spells, or both (`--limit`), against six free seats of the same net. |
+| `project.py` | What a Tier 5 or 6 card is worth to a board, by exact projection: the net's Taverns at the start of a turn are copied, the card is put in the shop, bought and played, and a greedy stand-in player plays three more turns with a sparring combat after each. It prints how much stronger the board is than without the card as each turn ends. Nothing in the projection is learned. `--tribes 1 --type TYPE` takes the boards of one-type lobbies, and `--with CARD` gives every board CARD first (pairs). |
+| `solver.py` | How much stronger a board gets when projection picks the moves: the same Tavern copies are played three turns on by the stand-in, by the stand-in with every move chosen by projection, by the net, and by the net with the search of `search.py` scored by the critic or by the measured strength of the board now or some turns on. The net's own boards in the game are measured next to them. |
+| `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
+| `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
+
+## Caveats
+
+- A replay re-simulates only on the engine commit that recorded it. The review's replays were recorded at `63a22e1`.
+- `watch.py` patches `play._apply` to log every action by name, so it follows `play.py`'s internals and may need care after changes there.

@@ -95,7 +95,7 @@ impl PyLobbyGame {
         dark_gifts=true, catalog=None, deity=None, first_fighter_switch_chance=0.75,
         avoid_recent=3, damage_caps=true, tribes=5, names=None, meta=None,
         // 250 matches `lobby_game::DEFAULT_ACTION_MS`.
-        turn_timer=true, action_ms=250
+        turn_timer=true, action_ms=250, flat_damage_cap=None
     ))]
     #[allow(clippy::too_many_arguments)]
     fn new(
@@ -117,6 +117,7 @@ impl PyLobbyGame {
         meta: Option<BTreeMap<String, String>>,
         turn_timer: bool,
         action_ms: u32,
+        flat_damage_cap: Option<u32>,
     ) -> PyResult<Self> {
         if !(0.0..=1.0).contains(&first_fighter_switch_chance) {
             return Err(PyValueError::new_err(format!(
@@ -136,6 +137,7 @@ impl PyLobbyGame {
             first_fighter_switch_chance,
             avoid_recent,
             damage_caps,
+            flat_damage_cap,
             turn_timer,
             action_ms,
             tribes,

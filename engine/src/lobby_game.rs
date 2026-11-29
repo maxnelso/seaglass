@@ -79,6 +79,10 @@ pub struct LobbyConfig {
     pub avoid_recent: usize,
     /// Cap combat damage as the game does (§5 of `docs/lobby_game.md`).
     pub damage_caps: bool,
+    /// Cap combat damage at this much on every turn, whatever the turn and the units left, in
+    /// place of the game's caps (§5 of `docs/lobby_game.md`). Not a rule of the game: a lobby
+    /// that lasts longer, for training.
+    pub flat_damage_cap: Option<u32>,
     /// Give each turn a simulated clock (§2 of `docs/lobby_game.md`): each action costs
     /// `action_ms`, and a player whose clock runs out has their turn ended for them.
     pub turn_timer: bool,
@@ -109,6 +113,7 @@ impl Default for LobbyConfig {
             first_fighter_switch_chance: crate::duos_tavern::DEFAULT_FIRST_FIGHTER_SWITCH_CHANCE,
             avoid_recent: 3,
             damage_caps: true,
+            flat_damage_cap: None,
             turn_timer: true,
             action_ms: DEFAULT_ACTION_MS,
             tribes: 5,
@@ -144,6 +149,9 @@ impl LobbyConfig {
         }
         if self.max_turns == 0 {
             return Err("max_turns must be at least 1".to_string());
+        }
+        if self.flat_damage_cap == Some(0) {
+            return Err("flat_damage_cap must be at least 1".to_string());
         }
         if self.turn_timer && self.action_ms == 0 {
             return Err("action_ms must be at least 1 with the turn timer".to_string());
@@ -748,8 +756,12 @@ impl LobbyGame {
 
     /// The most combat damage a unit can take this turn (with [`LobbyConfig::damage_caps`]): in
     /// Solo 5 on turns 1-3, 10 on turns 4-7 and 15 from turn 8, until only 4 players are left; in
-    /// Duos 15 until only 2 teams are left. Then none.
+    /// Duos 15 until only 2 teams are left. Then none. With [`LobbyConfig::flat_damage_cap`], that
+    /// cap on every turn.
     pub fn damage_cap(&self) -> Option<u32> {
+        if self.config.flat_damage_cap.is_some() {
+            return self.config.flat_damage_cap;
+        }
         if !self.config.damage_caps {
             return None;
         }

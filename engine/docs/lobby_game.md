@@ -35,6 +35,7 @@ action at a time and enforces the rules.
 | `first_fighter_switch_chance` | 0.75 | Duos (`duos_tavern.md` §4.3). |
 | `avoid_recent` | 3 | Pairings avoid a unit's last 3 opponents while they can (§3). |
 | `damage_caps` | on | Cap combat damage as the game does (§5). |
+| `flat_damage_cap` | none | Cap combat damage at this much on every turn, in place of the game's caps (§5): a lobby that lasts longer, for training. |
 | `turn_timer` | on | Give each turn a simulated clock (§2). |
 | `action_ms` | 250 | The simulated time one action takes (§2): 250 ms is 240 actions a minute. |
 | `tribes` | 5 | The minion types in the lobby, drawn at random from the 10 (`LOBBY_TRIBES`); 0: every type. |
@@ -183,6 +184,10 @@ After a turn's combats, every living unit at 0 Health or less is out:
 - **Where it applies.** A losing Solo player's Tavern, or Duos team's pool, takes at most the cap,
   pair combats and ghost combats alike.
 - **What gets recorded.** The combat's recorded `hero_damage` is the damage taken (capped).
+- **A flat cap** (`flat_damage_cap`, off by default; engine decision, not a rule of the game). With
+  it the cap is that number on every turn, whatever the turn and the units left, with or without
+  `damage_caps`. A lobby with a low flat cap lasts longer, which is what training uses it for. It is
+  recorded and shown like any other cap, so a replay of such a lobby re-simulates.
 
 ---
 
@@ -191,7 +196,7 @@ After a turn's combats, every living unit at 0 Health or less is out:
 `seaglass.LobbyGame(players=8, duos=False, seed=0, max_turns=30, heroes=True, hero_offers=2,
 trinkets=True, dark_gifts=True, catalog=None, deity=None, first_fighter_switch_chance=0.75,
 avoid_recent=3, damage_caps=True, tribes=5, names=None, meta=None, turn_timer=True,
-action_ms=250)`:
+action_ms=250, flat_damage_cap=None)`:
 
 - **Properties:** `phase` (`"hero"`, `"turn"`, `"over"`), `turn`, `done`, `placements` (per unit,
   `None` while in), `alive` (per unit), `pairs` (the pairs, the ghost's fighter), `damage_cap`

@@ -1,0 +1,33 @@
+runs/school/f/latest.pt (iteration 2400) | 40 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 632 / 847  +1: 762 / 1,008  +2: 938 / 1,253  +3: 1,092 / 1,540
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Gatekeeper Amalgam           T6 all               31       +6%      +5%      +7%      +9%      +11%
+  Living Azerite               T5 elemental         32       +2%      -2%      +2%      +8%      +18%
+  Tyrael                       T6 none              33       +7%      +6%      +8%      +6%       +7%
+  Ultraviolet Ascendant        T6 elemental         30       +7%      +1%      +3%      +4%       -5%
+  Leeroy the Reckless          T5 none              33       +9%      +5%      +8%      +4%       -5%
+  Nightmare Par-tea Guest      T5 all               31       +5%      +1%      +2%      +4%       +5%
+  Unbound Tempest              T6 elemental         32       -1%      -4%      -1%      +2%       +3%
+  Rodeo Performer              T5 none              33       +1%      -5%      -2%      +1%       -1%
+  Nadina the Red               T6 none              33       -0%      -1%      +0%      +0%       -3%
+  Air Revenant                 T5 elemental         32       -2%      -5%      -4%      -0%       +8%
+  Elemental of Surprise        T6 elemental         14       +3%      +8%      +8%      -1%       -1%
+  Balinda Stonehearth          T6 none              33       -1%      -1%      -3%      -1%       +3%
+  Drakkari Enchanter           T5 none              33       -3%      -1%      -2%      -1%       +3%
+  Firelands Fugitive           T5 elemental         32       +0%      -6%      -7%      -3%       -3%
+  Cataclysmic Harbinger        T5 none              33       -5%      -4%      -4%      -5%       -3%
+  Brann Bronzebeard            T5 none              33       -5%      -6%      -8%      -8%       -4%
+  Titus Rivendare              T5 none              33       -5%      -7%      -9%     -11%       -5%
+
+elemental boards (29), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Gatekeeper Amalgam           T6 all               24       +6%      +5%     +10%     +12%      +11%
+  Ultraviolet Ascendant        T6 elemental         23       +7%      -0%      +5%      +7%       -6%
+  Living Azerite               T5 elemental         25       +2%      -3%      +2%      +6%      +17%
+  Tyrael                       T6 none              25       +5%      +4%     +10%      +6%       +6%
+  Elemental of Surprise        T6 elemental         11       +5%      +8%     +11%      +4%       -1%
+  Unbound Tempest              T6 elemental         25       -1%      -5%      -0%      +4%       +4%
+  Leeroy the Reckless          T5 none              25       +9%      +4%      +9%      +3%       -6%
+  Nightmare Par-tea Guest      T5 all               25       +5%      -0%      +3%      +3%       +4%
