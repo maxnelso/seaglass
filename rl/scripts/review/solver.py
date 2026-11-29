@@ -13,11 +13,15 @@ seeds:
     critic     the net with the search of `search.py` as Stage 4 left it: lines to the end of the
                turn, scored by the critic
     now        the same search scored by the measured strength of the board as the turn ends
+               (`--now-scale` is its `c_scale`: how far a score moves the pick from the policy's order)
     strength   the same search with lines that play on to the end of the last turn (at most
                `--horizon` turns on), scored by the measured strength of the board there
     judge      the search of `now` with each line scored by the strength the checkpoint's judge
                expects some turns on (`seaglass_rl.judge`; NET is then a checkpoint with a judge,
                `--judge-weight` weights its network and `--judge-scale` is the search's `c_scale`)
+    now1       `now` in the first turn only: the net plays the turns after it with no search
+    judge1     `judge` in the first turn only, likewise. Against `now1` two turns on, this is the
+               judge's own question: which first turn leaves the stronger board when the net plays on
 
 Combats on the way are `project.py`'s sparring combats, and a board's strength is its measure (the
 total stats of the sparring board it beats half the time, `seaglass_rl.strength`). The net's own
@@ -33,7 +37,7 @@ search do, and it reads the lobby as it stood when the copy was made.
 
     python solver.py SEED0 N OUT.json [--arms plain,net,critic,strength] [--turn 10] [--ahead 3] [--horizon H]
                      [--samples 2] [--boards 2] [--top 8] [--sims 32] [--line-temperature 0] [--curve standard|off] [--cap 80]
-                     [--judge-weight 1] [--judge-scale 1]
+                     [--judge-weight 1] [--judge-scale 1] [--now-scale 1]
     python solver.py --summary A.json [B.json ...]
 
 `--boards` is the number of seats taken from each lobby (the first ones alive). `--top`, `--sims` and
@@ -59,7 +63,7 @@ from seaglass_rl.strength import stats, strength
 
 NET = os.environ.get("NET", "runs/capacity/small/latest.pt")
 MAX_ROLLS = 6
-ARMS = ("plain", "solver", "net", "critic", "now", "strength", "judge")
+ARMS = ("plain", "solver", "net", "critic", "now", "strength", "judge", "now1", "judge1")
 
 
 def solver_turn(t, curve, last_turn: int, samples: int, seed: int, horizon: int | None = None) -> list[str]:
@@ -158,6 +162,7 @@ def run(argv: list[str]) -> dict:
     top, sims, line_t = int(opt("--top", 8)), int(opt("--sims", 32)), float(opt("--line-temperature", 0))
     judge_weight = float(opt("--judge-weight", 1))
     judge_scale = float(opt("--judge-scale", 1))
+    now_scale = float(opt("--now-scale", 1))
     model, _ = checkpoint.load(NET)
     opts = checkpoint_options(NET)
     curve = opt("--curve", "checkpoint")
@@ -187,7 +192,8 @@ def run(argv: list[str]) -> dict:
         if value == "judge":
             return SearchSpec(top_m=top, sims=sims, temperature=line_t, value="judge", judge_weight=judge_weight, c_scale=judge_scale)
         on = min(ahead - k, horizon or ahead) if value == "strength" else 0
-        return SearchSpec(top_m=top, sims=sims, temperature=line_t, horizon="next_end" if on else "end", ahead=max(1, on), value="critic" if value == "critic" else "strength")
+        scale = now_scale if value == "now" else 1.0
+        return SearchSpec(top_m=top, sims=sims, temperature=line_t, horizon="next_end" if on else "end", ahead=max(1, on), value="critic" if value == "critic" else "strength", c_scale=scale)
 
     play.limit_buys = capture
     rows = []
@@ -211,7 +217,12 @@ def run(argv: list[str]) -> dict:
                 elif arm == "solver":
                     shop = lambda t, k: made.append(solver_turn(t, opts.forced_curve, last_turn, samples, s + 7919 * k, horizon))
                 else:
-                    spec_of = (lambda k: None) if arm == "net" else (lambda k, arm=arm: searching(k, arm))
+                    if arm == "net":
+                        spec_of = lambda k: None
+                    elif arm.endswith("1"):  # the search in the first turn only
+                        spec_of = lambda k, arm=arm: searching(k, arm[:-1]) if k == 0 else None
+                    else:
+                        spec_of = lambda k, arm=arm: searching(k, arm)
                     shop = lambda t, k: made.append(net_turn(model, opts, ctx, t, opts.forced_curve, spec_of(k), rng, s + 7919 * k))
                 lines[arm] = project(t, ahead, opts.forced_curve, s, shop=shop)
                 moves[arm] = made
@@ -255,7 +266,7 @@ def summarize(results: list[dict]) -> None:
             cells.append(f"{math.exp(m):.2f}x ±{100 * (math.exp(e) - 1):.0f}% {100 * sum(x > 0 for x in r) / len(r):.0f}% ({len(r)})")
         print(f"{name:<18}" + "".join(f"{c:>22}" for c in cells))
     for arm in arms:
-        if arm in ("solver", "strength", "judge"):
+        if arm in ("solver", "strength", "judge", "judge1"):
             bought: dict[str, int] = {}
             for b in boards:
                 for name in b["last"][arm]:

@@ -278,6 +278,11 @@ def test_lines_are_traced_at_decisions_of_ordinary_games(tmp_path) -> None:
     assert (saved["horizon"], saved["played"]) == (2, 1)
     with pytest.raises(ValueError, match="no judge"):
         judge.run_train(str(init), str(tmp_path / "lines"), str(two), horizon=1, epochs=1, device="cpu", within=True, bootstrap=True)
+    # `check`: a judge against the strength that lines measured.
+    seen = judge.check(str(two), str(tmp_path / "lines"), device="cpu")
+    assert seen["horizon"] == 1 and seen["lines"] == int(alive.sum()) and -1.0 <= seen["judge"] <= 1.0 and "by_turn" in seen
+    with pytest.raises(ValueError, match="no judge"):
+        judge.check(str(init), str(tmp_path / "lines"), device="cpu")
 
 
 def test_training_inside_decisions_needs_line_data(trained) -> None:

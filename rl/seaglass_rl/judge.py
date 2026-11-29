@@ -45,6 +45,12 @@ and with `--bootstrap` the init checkpoint's own judge scores that state. Those 
 targets, so a judge of two turns trained again on lines of two turns looks four turns on, with the
 luck of the last two averaged out by the first judge.
 
+    python -m seaglass_rl.judge check --model NET_WITH_JUDGE_4 --data LINES_OF_FOUR_TURNS
+
+`check` prints, for line data the judge has not seen, how well it orders the lines of each decision
+against the strength they measured, next to the strength now alone. This is how a bootstrapped judge
+is tested: its targets were another judge's scores, and lines played four turns hold the real ones.
+
 A line that is knocked out before the horizon is left out, so the judge says what a board becomes if
 the seat lives. The search counts a knocked-out line itself.
 
@@ -526,18 +532,7 @@ def _train_within(
             row["by_turn"] = within_by_turn(now[val_idx], ahead[val_idx], pred, dec[val_idx], turns[val_idx])
             row["now_weight"] = [round(float(x), 4) for x in judge.now_weight.detach().cpu()]
         history.append(row)
-        print(
-            f"epoch {epoch}/{epochs} | inside a decision, held-out: the strength ahead follows the strength now {row['now']:.3f},"
-            f" the judge {row['judge']:.3f}, their best mix {row['mix']:.3f} ({row['w_now']:+.2f} now, {row['w_judge']:+.2f} judge)"
-            f" | spread: now {row['sd_now']:.3f}, judge {row['sd_judge']:.3f}, ahead {row['sd_ahead']:.3f} | rmse {row['rmse']:.3f} | {row['seconds']:.0f}s",
-            flush=True,
-        )
-        for band in row.get("by_turn", ()):
-            print(
-                f"  turns {band['from']}-{band['to'] if band['to'] < 99 else 'on'}: now {band['now']:.3f}, the judge {band['judge']:.3f},"
-                f" best mix {band['mix']:.3f} | {band['rows']} lines",
-                flush=True,
-            )
+        _print_within(row, f"epoch {epoch}/{epochs} | held-out rmse {row['rmse']:.3f} | {row['seconds']:.0f}s")
 
     print(f"{len(train_idx)} lines of {len(groups)} decisions to train on, {len(val_idx)} lines held out", flush=True)
     report(0)
@@ -662,6 +657,47 @@ def train(
     return history
 
 
+def _print_within(row: dict[str, Any], head: str) -> None:
+    print(
+        f"{head} | inside a decision: the strength ahead follows the strength now {row['now']:.3f},"
+        f" the judge {row['judge']:.3f}, their best mix {row['mix']:.3f} ({row['w_now']:+.2f} now, {row['w_judge']:+.2f} judge)"
+        f" | spread: now {row['sd_now']:.3f}, judge {row['sd_judge']:.3f}, ahead {row['sd_ahead']:.3f}",
+        flush=True,
+    )
+    for band in row.get("by_turn", ()):
+        print(
+            f"  turns {band['from']}-{band['to'] if band['to'] < 99 else 'on'}: now {band['now']:.3f}, the judge {band['judge']:.3f},"
+            f" best mix {band['mix']:.3f} | {band['rows']} lines",
+            flush=True,
+        )
+
+
+def check(model_path: str, data_dir: str, horizon: int | None = None, device: str | None = None) -> dict[str, Any]:
+    """How the judge of `model_path` orders the lines of each decision in the line data `data_dir`,
+    against the strength the lines measured `horizon` turns on (default: the data's last horizon).
+    The data should be lobbies the judge was not trained on. The judge's own horizon may be another
+    one: a judge of four turns bootstrapped from lines of two is checked on lines of four."""
+    model, ckpt = checkpoint.load(model_path)
+    judge = getattr(model, "judge", None)
+    if judge is None:
+        raise ValueError("this checkpoint has no judge")
+    meta_path = Path(str(data_dir).split(",")[0]) / "meta.json"
+    horizons = list((json.loads(meta_path.read_text()) if meta_path.exists() else {}).get("horizons") or (2,))
+    column = horizons.index(horizon) if horizon is not None else len(horizons) - 1
+    data = load_data(data_dir)
+    if "decision" not in data:
+        raise ValueError("check is for line data (`judge lines`)")
+    dev = pick_device(device)
+    rows = np.flatnonzero(data["ahead_ok"][:, column])
+    pred = predict(judge.to(dev), data, rows, 4096, dev)
+    now, ahead, dec = data["now"][rows], data["ahead"][rows, column], decision_ids(data)[rows]
+    out: dict[str, Any] = {"lines": len(rows), "decisions": len(np.unique(dec)), "horizon": horizons[column], **within_report(now, ahead, pred, dec)}
+    out["by_turn"] = within_by_turn(now, ahead, pred, dec, data["turn"][rows].astype(np.int64))
+    own = (ckpt.get("extra") or {}).get("judge", {}).get("horizon")
+    _print_within(out, f"a judge of {own} turns on {len(rows)} lines of {out['decisions']} decisions, strength {horizons[column]} turns on")
+    return out
+
+
 def run_train(
     init_path: str,
     data_dir: str,
@@ -766,8 +802,15 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--threads", type=int, default=default_threads())
     t.add_argument("--seed", type=int, default=0)
     add_device_arg(t)
+    c = sub.add_parser("check", help="how a checkpoint's judge orders the lines of each decision in line data it has not seen")
+    c.add_argument("--model", required=True)
+    c.add_argument("--data", required=True, help="a `lines` directory, or several, comma-separated")
+    c.add_argument("--horizon", type=int, default=None, help="the turns ahead to check against (default: the data's last)")
+    add_device_arg(c)
     args = p.parse_args(argv)
-    if args.cmd == "generate":
+    if args.cmd == "check":
+        check(args.model, args.data, args.horizon, args.device)
+    elif args.cmd == "generate":
         horizons = tuple(int(x) for x in args.horizons.split(",") if x.strip())
         generate(args.model, args.out, args.lobbies, args.workers, args.seed, args.chunk, horizons)
     elif args.cmd == "lines":
