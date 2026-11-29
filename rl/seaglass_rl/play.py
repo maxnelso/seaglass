@@ -271,6 +271,9 @@ class PlayOptions:
     # step and the hero phase are played by the policy). With `search=None` nothing changes.
     search: "SearchSpec | None" = None
     search_controllers: tuple[str, ...] = ()
+    # `(controller, spec)` for a searching controller whose search is another one than `search`, so
+    # that two searches can meet in one game (`ladder versus`).
+    search_by: "tuple[tuple[str, SearchSpec], ...]" = ()
     # Auxiliary targets (Solo only): every recorded seat's end-of-turn board is scored with the probe
     # (`probe.py`), and each recorded decision on turn t gets the probe scores of turns t + k for k in
     # `aux_horizons` as `aux_target` / `aux_mask` (`Trajectory.arrays`). The fights are the added cost.
@@ -545,6 +548,7 @@ def play_games(
     if opts.aux_strength:
         from . import strength
     searching = opts.search is not None and bool(opts.search_controllers)
+    search_by = dict(opts.search_by)
     if searching and config.duos:
         raise ValueError("search is Solo-only")
     if searching:
@@ -831,14 +835,15 @@ def play_games(
                 ):
                     dseed = search.decision_seed(specs[g].seed, p, game.turn, st.steps)
                     searches.append((g, p, enc, mask, phi, nboard))
+                    spec = search_by.get(st.controller, opts.search)
                     coros.append(
                         search.search_coroutine(
                             st.controller,
                             game,
                             p,
                             opts,
-                            opts.search,
-                            np.random.default_rng(search.decision_seed(opts.search.seed, dseed, 1)),
+                            spec,
+                            np.random.default_rng(search.decision_seed(spec.seed, dseed, 1)),
                             dseed,
                             root=(enc, mask),
                             curve=curve if st.forced else None,

@@ -33,12 +33,10 @@ judge orders the lines of one decision next to the strength now alone. The outpu
 itself, untouched, with the judge in `extra["judge"]`: `checkpoint.load` hangs it on the model as
 `model.judge`, and the search asks it about a line (`SearchSpec.value = "judge"`).
 
-    python -m seaglass_rl.judge now --init NET --out NET_NOW
-    python -m seaglass_rl.ladder versus NET_WITH_JUDGE NET_NOW --search-a --search-b --search-value judge
+    python -m seaglass_rl.ladder versus NET_WITH_JUDGE NET_WITH_JUDGE --search-a --search-b --search-value judge --search-b-set value=strength
 
-`now` saves the checkpoint with the judge that says the strength now and nothing more, which is the
-search scored by strength as the turn ends. Both sides of `ladder versus` search under one
-`SearchSpec`, so this is how a trained judge meets that search head to head.
+The test in lobbies: four seats whose search is scored by the judge against four whose search is
+scored by the strength as the turn ends, which is what the judge has to beat.
 
 A line that is knocked out before the horizon is left out, so the judge says what a board becomes if
 the seat lives. The search counts a knocked-out line itself.
@@ -317,18 +315,6 @@ def judge_from(model: torch.nn.Module, seed: int = 0) -> Judge:
     state = {k: v for k, v in model.state_dict().items() if k in own and v.shape == own[k].shape}
     net.load_state_dict(state, strict=False)
     return Judge(net)
-
-
-def now_judge(model: torch.nn.Module) -> Judge:
-    """The judge that says the strength now and nothing more: every turn's share 1, and a network
-    of zeros. The search scored by it is the search scored by strength as the turn ends
-    (`SearchSpec.value = "strength"`), so a checkpoint that carries it can meet one with a trained
-    judge in `ladder versus`, where both sides search under one `SearchSpec`."""
-    judge = judge_from(model)
-    with torch.no_grad():
-        for p in judge.net.parameters():
-            p.zero_()
-    return judge
 
 
 def save_with(out: str, model: torch.nn.Module, ckpt: dict[str, Any], judge: Judge, **about: Any) -> None:
@@ -734,14 +720,8 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--threads", type=int, default=default_threads())
     t.add_argument("--seed", type=int, default=0)
     add_device_arg(t)
-    w = sub.add_parser("now", help="save a checkpoint with the judge that says the strength now and nothing more")
-    w.add_argument("--init", required=True)
-    w.add_argument("--out", required=True)
     args = p.parse_args(argv)
-    if args.cmd == "now":
-        model, ckpt = checkpoint.load(args.init)
-        save_with(args.out, model, ckpt, now_judge(model), now=True)
-    elif args.cmd == "generate":
+    if args.cmd == "generate":
         horizons = tuple(int(x) for x in args.horizons.split(",") if x.strip())
         generate(args.model, args.out, args.lobbies, args.workers, args.seed, args.chunk, horizons)
     elif args.cmd == "lines":

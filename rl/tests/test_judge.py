@@ -182,10 +182,6 @@ def test_the_judge_scores_a_line_from_its_strength_now_and_its_network(trained) 
     zero = run(SearchSpec(top_m=4, sims=8, value="judge", judge_weight=0.0, temperature=0.0))
     assert zero.action == plain.action and zero.q == pytest.approx(plain.q)
     assert zero.forwards > plain.forwards
-    # The judge of the strength now alone (`judge now`), at the full weight, is that search too.
-    object.__setattr__(model, "judge", judge.now_judge(model).eval())
-    now = run(SearchSpec(top_m=4, sims=8, value="judge", temperature=0.0))
-    assert now.action == plain.action and now.q == pytest.approx(plain.q)
     # With no share of the strength now and no network, nothing tells the lines apart.
     with torch.no_grad():
         model.judge.now_weight.zero_()
@@ -193,13 +189,20 @@ def test_the_judge_scores_a_line_from_its_strength_now_and_its_network(trained) 
     assert all(q == pytest.approx(0.0, abs=1e-6) or q == -1.0 for q in flat.q.values())
 
 
-def test_now_saves_the_checkpoint_with_the_judge_of_the_strength_now(trained, tmp_path) -> None:
-    out = tmp_path / "now.pt"
-    judge.main(["now", "--init", str(trained[0]), "--out", str(out)])
-    before, _ = checkpoint.load(trained[0])
-    model, ckpt = checkpoint.load(out)
-    assert ckpt["extra"]["judge"]["now"] is True and all(torch.equal(v, model.state_dict()[k]) for k, v in before.state_dict().items())
-    assert torch.equal(model.judge.now_weight, torch.ones(Judge.TURNS)) and not any(p.any() for p in model.judge.net.parameters())
+def test_a_judge_meets_the_strength_search_head_to_head(trained) -> None:
+    """`ladder versus` with a search on each side: a's lines scored by the judge, b's by strength."""
+    out = str(trained[3])
+    a = SearchSpec(top_m=2, sims=2, max_line=6, value="judge")
+    b = ladder.spec_with(a, "value=strength,c_scale=2")
+    assert (b.value, b.c_scale, b.top_m) == ("strength", 2.0, 2)
+    with pytest.raises(ValueError):
+        ladder.spec_with(a, "values=strength")
+    res = ladder.versus(out, out, games=1, workers=0, config=LobbyConfig(max_turns=4), search_a=a, search_b=b, yardstick=None)
+    assert res["meta"]["search_a"]["value"] == "judge" and res["meta"]["search_b"]["value"] == "strength"
+    assert "scored by judge" in ladder.format_versus(res) and "c_scale=2" in ladder.format_versus(res)
+    # The side with no judge cannot be the one scored by it.
+    with pytest.raises(ValueError, match="judge"):
+        ladder.versus(str(trained[0]), out, games=1, workers=0, config=LobbyConfig(max_turns=4), search_a=a, search_b=b, yardstick=None)
 
 
 def test_the_judge_looks_ahead_itself() -> None:

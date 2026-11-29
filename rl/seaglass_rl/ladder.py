@@ -6,6 +6,8 @@
     python -m seaglass_rl.ladder compare results/a.json results/b.json
     python -m seaglass_rl.ladder rate runs/solo/latest.pt --search       # search inside the turn (search.py)
     python -m seaglass_rl.ladder versus a.pt b.pt --search-a --games 200  # head to head, 4 seats each
+    # two searches head to head: a's lines scored by its judge, b's by the strength as the turn ends
+    python -m seaglass_rl.ladder versus j.pt j.pt --search-a --search-b --search-value judge --search-b-set value=strength
 
 The agent takes 2 of the 8 seats of every Solo lobby. The other 6 are the ladder's anchors, rule
 bots that must not change between runs. The seeds are fixed, and the seat shuffle does not depend on
@@ -449,7 +451,8 @@ def _search_label(s: dict[str, Any]) -> str:
     if horizon == "next_end":
         horizon = f"{s.get('ahead', 1)} turn(s) on"
     where = "" if horizon == "end" and s.get("value", "critic") == "critic" else f" scored by {s.get('value', 'critic')} at {horizon}"
-    return f"search m={s['top_m']} sims={s['sims']} T={s['temperature']}" + (" gumbel" if s["gumbel_noise"] else "") + where
+    scale = f" c_scale={s['c_scale']:g}" if s.get("c_scale", 1.0) != 1.0 else ""
+    return f"search m={s['top_m']} sims={s['sims']} T={s['temperature']}" + (" gumbel" if s["gumbel_noise"] else "") + where + scale
 
 
 def _human_labels(meta: dict[str, Any]) -> list[str]:
@@ -601,7 +604,8 @@ def versus(
 
     One `PlayOptions` governs a game, so both agents must play under the same move rules
     (`checkpoint_options` of each, or `options_a`/`options_b`): anything else raises `ValueError`.
-    The same holds for the search: if both sides search, they must use the same `SearchSpec`.
+    Each side that searches does so under its own `SearchSpec` (`search_a`, `search_b`), so two
+    searches, or two judges of one search, can meet head to head.
 
     The forced curve is per side: each agent's seats are forced as its own options say
     (`forced_curve`), so a network trained on a curve can meet one trained without. If both are
@@ -618,9 +622,8 @@ def versus(
     diff = [r for r in _RULES if getattr(opts_a, r) != getattr(opts_b, r)]
     if diff:
         raise ValueError(f"a and b play under different move rules ({', '.join(diff)}); versus needs equal rules")
-    if search_a is not None and search_b is not None and search_a != search_b:
-        raise ValueError("both sides search: they must use the same SearchSpec")
     spec = search_a or search_b
+    search_by = ((RIVAL, search_b),) if search_a is not None and search_b is not None and search_b != search_a else ()
     controllers = tuple(c for c, s in ((AGENT, search_a), (RIVAL, search_b)) if s is not None)
     curves = {c: tuple(o.forced_curve) for c, o in ((AGENT, opts_a), (RIVAL, opts_b)) if o.forced_curve}
     if len(set(curves.values())) > 1:
@@ -629,6 +632,7 @@ def versus(
         opts_a,
         search=spec,
         search_controllers=controllers,
+        search_by=search_by,
         forced_curve=next(iter(curves.values()), None),
         forced_controllers=tuple(curves) or None,
     )
@@ -834,6 +838,18 @@ def _search_args(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def spec_with(spec: SearchSpec, changes: str) -> SearchSpec:
+    """`spec` with some fields replaced: `changes` is "field=value,field=value"."""
+    new: dict[str, Any] = {}
+    for item in filter(None, (x.strip() for x in changes.split(","))):
+        name, _, raw = item.partition("=")
+        if not hasattr(spec, name):
+            raise ValueError(f"SearchSpec has no field {name!r}")
+        now = getattr(spec, name)
+        new[name] = raw.lower() in ("1", "true", "yes") if isinstance(now, bool) else type(now)(raw)
+    return dataclasses.replace(spec, **new)
+
+
 def _search_spec(args: argparse.Namespace) -> SearchSpec:
     return SearchSpec(
         top_m=args.search_m,
@@ -892,6 +908,13 @@ def main(argv: list[str] | None = None) -> None:
     v.add_argument("--search-a", action="store_true", help="a searches inside its turns")
     v.add_argument("--search-b", action="store_true", help="b searches inside its turns")
     _search_args(v)
+    v.add_argument(
+        "--search-b-set",
+        default="",
+        metavar="FIELD=VALUE,...",
+        help="with --search-b: the fields of SearchSpec in which b's search differs from a's, for example value=strength "
+        "(a's judge against the strength as the turn ends) or c_scale=2",
+    )
     for side in ("a", "b"):
         v.add_argument(
             f"--force-{side}",
@@ -957,7 +980,7 @@ def main(argv: list[str] | None = None) -> None:
             options_a=side_options(args.a, args.force_a),
             options_b=side_options(args.b, args.force_b),
             search_a=spec if args.search_a else None,
-            search_b=spec if args.search_b else None,
+            search_b=spec_with(spec, args.search_b_set) if args.search_b else None,
             workers=args.workers,
             yardstick=None if args.no_yardstick else YardstickSpec(),
         )
