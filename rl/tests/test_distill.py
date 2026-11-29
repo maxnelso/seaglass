@@ -171,6 +171,34 @@ def test_policy_loss_raises_the_target_action() -> None:
     assert after > before + 0.2
 
 
+def test_a_partial_step_keeps_the_networks_own_preferences_among_the_rest() -> None:
+    """`step_target`: step 1 is the search's policy, step 0 the starting network's, and in between the
+    chosen action gains while the others keep their ratios to each other."""
+    model = _model()
+    b, chosen = _batch(model)
+    rows = torch.arange(16)
+    with torch.no_grad():
+        il, _ = distill._forward(model, b)
+        p_init = torch.softmax(il.masked_fill(~b["mask"], float("-inf")), -1)
+        full = distill.step_target(b["target"], il, b["mask"], 1.0)
+        none = distill.step_target(b["target"], il, b["mask"], 0.0)
+        half = distill.step_target(b["target"], il, b["mask"], 0.5)
+        assert torch.allclose(none, p_init, atol=1e-6)
+        assert (full[rows, chosen] > 0.99).all() and (half[~b["mask"]] == 0).all()
+        assert torch.allclose(half.sum(-1), torch.ones(16), atol=1e-5)
+        assert (half[rows, chosen] > p_init[rows, chosen]).all() and (half[rows, chosen] < full[rows, chosen]).all()
+        others = b["mask"].clone()
+        others[rows, chosen] = False
+        ratio = (half / p_init.clamp_min(1e-30))[others].view(16, -1)  # 4 other legal actions a row
+        assert torch.allclose(ratio, ratio[:, :1].expand_as(ratio), rtol=1e-4)
+        # the loss: step 1 is the plain cross-entropy, and a partial step asks for less
+        plain = distill.loss_terms(model, il, b)["policy"]
+        assert torch.allclose(distill.loss_terms(model, il, b, target_step=1.0)["policy"], plain)
+        assert distill.loss_terms(model, il, b, target_step=0.5)["policy"] < plain
+    with pytest.raises(ValueError, match="target_step"):
+        distill.train(model, {"game": np.zeros(1)}, target_step=0.0)
+
+
 def test_anchor_alone_keeps_the_kl_near_zero() -> None:
     model = _model()
     b, _ = _batch(model)

@@ -30,6 +30,8 @@ python scripts/review/freeseats.py 9870000 200 $REVIEW_DIR/freeseats_cap5.json -
 python scripts/review/project.py 9950000 12 $REVIEW_DIR/project.json --turn 10 --ahead 3 --samples 2
 python scripts/review/project.py 9960000 6 $REVIEW_DIR/project_mech.json --tribes 1 --type mech --with "Utility Drone"
 python scripts/review/solver.py 9970000 12 $REVIEW_DIR/solver.json --arms plain,net,critic,now,strength
+python scripts/review/repeats.py 9990000 16 $REVIEW_DIR/repeats.json --turn 10 --ahead 2
+python scripts/review/targets.py DATA $NET STUDENT.pt
 ```
 
 `watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
@@ -51,6 +53,8 @@ python scripts/review/solver.py 9970000 12 $REVIEW_DIR/solver.json --arms plain,
 | `committed.py` | What it costs a seat to commit to one minion type in a five-type lobby: two seats that from turn `--from` buy only that type's minions, no Tavern spells, or both (`--limit`), against six free seats of the same net. |
 | `project.py` | What a Tier 5 or 6 card is worth to a board, by exact projection: the net's Taverns at the start of a turn are copied, the card is put in the shop, bought and played, and a greedy stand-in player plays three more turns with a sparring combat after each. It prints how much stronger the board is than without the card as each turn ends. Nothing in the projection is learned. `--tribes 1 --type TYPE` takes the boards of one-type lobbies, and `--with CARD` gives every board CARD first (pairs). |
 | `solver.py` | How much stronger a board gets when projection picks the moves: the same Tavern copies are played three turns on by the stand-in, by the stand-in with every move chosen by projection, by the net, and by the net with the search of `search.py` scored by the critic or by the measured strength of the board now or some turns on. The net's own boards in the game are measured next to them. |
+| `repeats.py` | Whether the search's pick repeats: the same decisions of the net's Tavern copies are searched twice on different seeds, judged by measured strength as the turn ends (`--ahead 0`) or some turns on. It prints how often the two searches pick the same action, how often a search picks the net's first choice, the noise in a candidate's score, and what one search's pick is worth when the other is the judge. |
+| `targets.py` | What a `distill generate` data set's targets look like on its held-out games, next to the net the search started from and the students trained on it: how sharp each distribution is, how often its first choice is the search's, and which kinds of action the search prefers where it differs. |
 | `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
 | `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
 
