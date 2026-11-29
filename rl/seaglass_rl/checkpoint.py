@@ -97,9 +97,12 @@ def load(path: str | os.PathLike[str]) -> tuple[BattlegroundsMLP, dict[str, Any]
     saved = (ckpt.get("extra") or {}).get("judge")
     if saved:
         judge = Judge(model_from_config(saved["config"]))
-        # A judge saved before `Judge.tempo` has none: the prediction alone.
         state = dict(saved["state"])
-        state.setdefault("tempo", judge.tempo)
+        if any(k.startswith("far.") for k in state):
+            judge.far = Judge(model_from_config(saved["config"]))
+        # A judge saved before `Judge.tempo` and `Judge.far_share` has neither: the prediction alone.
+        for name in ("tempo", "far_share"):
+            state.setdefault(name, getattr(judge, name))
         judge.load_state_dict(state)
         judge.eval()
         # Not a submodule: `object.__setattr__` keeps it out of the model's parameters.

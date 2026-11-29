@@ -1138,6 +1138,8 @@ The judge also tells different states apart, which a longer horizon needs (below
 | | 2 | 1.10 | 1.18 | 1.23 | 1.27 |
 | | 4 | 1.14 | 1.22 | 1.25 | 1.30 |
 | | 8 | 1.15 | 1.22 | 1.28 | 1.35 |
+| The judge trained on the Mac mini's lines (below) | 8 | 1.14 | 1.21 | 1.31 | 1.39 |
+| | 16 | 1.11 | 1.21 | 1.26 | 1.30 |
 
 With the search on in turn 10 only and the plain network playing turns 11 to 13 (`--arms now1,judge1`), which is the judge's own question:
 
@@ -1151,6 +1153,7 @@ With the search on in turn 10 only and the plain network playing turns 11 to 13 
 - **The judge does what it was trained for, by a margin too small to see.** At weight 2 its turn gives up 2% of strength now and holds its lead (10% that turn, 7% two and three turns on, where strength now holds 6%). Against strength now two turns on that is 1.01 ± 0.03 on 200 boards.
 - **Both searches were held too close to the policy.** At twice the weight the search by strength now builds boards 4% stronger from turn 11 (1.04 ± 0.02 on turn 11), and the judge's gains 6% by turn 12 (1.06 ± 0.03).
 - **More weight makes the search by strength now greedier, and makes the judge's a builder.** From weight 1 to 4 the search by strength now gains on the turn it plays (1.13, 1.16, 1.19 on turn 10) and stops gaining on turn 13 (1.22, 1.27, 1.24). The judge's search gains at every weight tried and most on the last turn (1.20, 1.27, 1.30, 1.35 on turn 13). Its scores are an average and therefore small, so it needs the weight to be heard over the policy.
+- **The weight has a best value near 8 for the judge.** The judge trained on five times the lines builds 1.39 at weight 8 on turn 13 and 1.30 at weight 16 (0.94 ± 0.05 of its own board at weight 8).
 - **Each at its best weight, the judge's board is level on turn 10 and ahead on turn 13.** The judge at weight 8 against strength now at weight 2, board for board: 0.99 ± 0.03 on turn 10, 1.01 on turn 11, 1.02 on turn 12 and 1.06 ± 0.05 on turn 13 (against strength now at weight 4: 0.96 ± 0.03 on turn 10 and 1.08 ± 0.05 on turn 13). This is the shape the look-ahead search had at 4.5 times the cost (1.01 on turn 10 and 1.29 on turn 13 when it aimed every turn at turn 13). Seven settings were tried on the same 200 boards, so the 6% is a first reading until the lobbies confirm it.
 
 **In real lobbies the judge's search beats the search by strength as the turn ends, at the same cost** (Mac mini, 2026-11-29, 9:03 AM to 12:25 PM Pacific, code at `385a3cd`). The judge for this test was trained on the Mac: `judge lines` on six processes traced 2,752,084 lines of 600 lobbies in 88 minutes, and `judge train --within` made four passes over them in 11 minutes on the GPU. On its held-out lobbies a line's strength two turns on follows this judge 0.30 and the strength now 0.15, and the same on the cloud's 554,502 lines, none of which it saw (0.30 and 0.15, where the cloud's judge had 0.28 on its own held-out lobbies). Five times the lines added 0.02.
@@ -1231,6 +1234,25 @@ Four seats search by the judge and four by strength as the turn ends, in the sam
 - **This is the judge's record in the lobbies.** Its seats hold the larger board and finish first half again as often, and they also finish eighth more often (14% against 11%). The judge plays for turn 12 with 8 Health left on turn 10.
 - **Four turns on, the board now counts for half or more from turn 8 at any Health** (0.49 to 1.0 in the same fit for the four-turn horizon, and 0.04 to 0.34 through turn 6). A four-turn judge has something to add in the first six turns only, which is what the copies from turn 10 showed.
 - **The judge now carries the table** (`Judge.tempo`, `Judge.scoring`): the search scores a line by the table's share of its measured strength now, for the seat's turn and Health, and the rest of the judge's prediction. A judge with no table scores as before. The lobby test of the judge with the table against the judge without is the Mac mini's next run.
+
+**With the four-turn judge as a third term** (`judge place --far`). The same fit with three boards: now, two turns on and four turns on. The seats alive two turns on go on in the same three ways to the fourth turn, the strength now and the strength two turns on are each worth what they change of that, and the strength four turns on is worth its slope among the seats alive then. Each cell is the share of the score for the strength now, and then the four-turn board's share of the rest:
+
+| Turn | Above 30 Health | 21 to 30 | 11 to 20 |
+| :--- | :--- | :--- | :--- |
+| 3 | 0.03, 0.90 | | |
+| 4 | 0.08, 0.86 | | |
+| 5 | 0.10, 0.75 | 0.12, 0.65 | |
+| 6 | 0.14, 0.66 | 0.16, 0.54 | |
+| 7 | 0.18, 0.59 | 0.24, 0.45 | 0.36, 0.44 |
+| 8 | 0.21, 0.46 | 0.36, 0.38 | 0.46, 0.35 |
+| 9 | 0.19, 0.41 | 0.41, 0.35 | 0.55, 0.33 |
+| 10 | 0.24, 0.45 | 0.46, 0.34 | 0.61, 0.27 |
+| 11 | 0.19, 0.36 | 0.45, 0.33 | 0.63, 0.20 |
+| 12 | 0.22, 0.36 | 0.44, 0.32 | 0.68, 0.19 |
+
+- **Through turn 7 a healthy seat's place is owed mostly to its board four turns on.** Above 30 Health on turn 5, a doubling of strength four turns on is worth 1.85 places, a doubling two turns on 0.61 with the later board held the same, and a doubling now 0.27. A board that will scale is one that is not yet ahead two turns on, so this is the term that can pay for an engine's first piece.
+- **The four-turn judge was the wrong judge on its own and from turn 10.** There it is owed a third to a half of what is left after the strength now, and a seat under 20 Health has little left: the four-turn board gets a tenth of its score on turn 10.
+- **The judge can carry it** (`Judge.far`, `Judge.far_share`): its prediction is mixed with the four-turn judge's by the fitted share for the seat's turn and Health, before the strength now takes its share. This is the lobby test after the Health table's.
 
 *What the tests say so far.*
 

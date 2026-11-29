@@ -438,3 +438,76 @@ def test_place_saves_the_fit_as_the_judges_tempo(trained, tmp_path, capsys) -> N
     assert all(torch.equal(v, before.judge.state_dict()[k]) for k, v in model.judge.state_dict().items() if k != "tempo")
     with pytest.raises(ValueError, match="no judge"):
         judge.run_place(str(trained[1]), str(trained[0]), str(out))
+
+
+def test_scoring_mixes_a_far_judge_in_by_turn_and_health() -> None:
+    j = judge.judge_from(_model()).eval()
+    j.far = judge.judge_from(_model(1)).eval()
+    rows = _rows([10, 10], [6.0, 25.0])
+    with torch.no_grad():
+        j.now_weight.fill_(0.4)
+        j.far.now_weight.fill_(0.8)
+        share, rest = j(*rows)
+        far_share, far_rest = j.far(*rows)
+        # With no share for it, the far judge says nothing.
+        assert torch.equal(j.scoring(*rows)[1], rest)
+        j.far_share[10, 0] = 0.5  # turn 10, Health to 10
+        mixed = j.scoring(*rows)
+        assert mixed[0].tolist() == pytest.approx([0.6, 0.4])
+        assert mixed[1].tolist() == pytest.approx([0.5 * float(rest[0]) + 0.5 * float(far_rest[0]), float(rest[1])], abs=1e-5)
+        # The strength now's share is taken from the mix of the two.
+        j.tempo[10, 0] = 0.5
+        both = j.scoring(*rows)
+    assert both[0].tolist() == pytest.approx([0.8, 0.4]) and float(both[1][0]) == pytest.approx(0.5 * float(mixed[1][0]), abs=1e-5)
+    assert "far.now_weight" in j.state_dict() and far_share.tolist() == pytest.approx([0.8, 0.8])
+
+
+def test_place_fit_gives_the_far_horizon_what_the_place_owes_to_it() -> None:
+    data = _turn_ends(6000, risk=0.0)
+    rng = np.random.default_rng(1)
+    far = data["ahead"][:, 0] + rng.normal(1.0, 0.5, 6000).astype(np.float32)
+    # Every seat lives to both horizons, and its place is the far strength's alone.
+    data["place"] = np.clip(np.rint(4.5 - 1.5 * (far - 12.0) + rng.normal(0.0, 0.5, 6000)), 1, 8).astype(np.int8)
+    data["ahead"] = np.stack([data["ahead"][:, 0], far], axis=1)
+    data["ahead_ok"] = np.ones((6000, 2), dtype=bool)
+    fit = judge.place_fit(data, 0, far_column=1)
+    (cell,) = fit["cells"]
+    assert cell["far"] == pytest.approx(-1.5, abs=0.12) and abs(cell["ahead"]) < 0.12 and abs(cell["now"]) < 0.12
+    assert cell["far_share"] > 0.92 and cell["tempo"] < 0.08 and np.allclose(fit["far_share"], cell["far_share"])
+    # With the first horizon alone, that horizon stands for everything after it.
+    near = judge.place_fit(data, 0)
+    assert near["cells"][0]["ahead"] == pytest.approx(-1.5, abs=0.12) and not near["far_share"].any()
+    # Too few seats alive at the far horizon: the cell is fitted with the first horizon alone.
+    data["ahead_ok"][100:, 1] = False
+    data["place"][100:] = 8
+    assert judge.place_fit(data, 0, far_column=1)["cells"][0]["far_share"] == 0.0
+
+
+def test_place_saves_a_far_judge_with_its_share(trained, tmp_path) -> None:
+    init, data, _, near, _ = trained
+    far = tmp_path / "far.pt"
+    judge.run_train(str(init), str(data), str(far), horizon=2, epochs=1, minibatch=64, holdout=0.34, device="cpu")
+    out = tmp_path / "both.pt"
+    fit = judge.run_place(str(data), str(near), str(out), floor=12, far_path=str(far))
+    model, ckpt = checkpoint.load(out)
+    far_model, _ = checkpoint.load(far)
+    assert isinstance(model.judge.far, Judge) and model.judge.far.far is None
+    assert all(torch.equal(v, far_model.judge.state_dict()[k]) for k, v in model.judge.far.state_dict().items())
+    assert torch.allclose(model.judge.far_share, torch.from_numpy(fit["far_share"]))
+    assert torch.allclose(model.judge.tempo, torch.from_numpy(fit["tempo"]))
+    about = ckpt["extra"]["judge"]
+    assert about["far"]["horizon"] == about["tempo"]["far_horizon"] == 2 and about["horizon"] == 1
+    # The search asks both judges about a line.
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    spec = SearchSpec(top_m=4, sims=8, value="judge", temperature=0.0)
+    res = search.search_decision(model, game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    again = search.search_decision(model, game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    assert res.action == again.action and res.q == pytest.approx(again.q)
+    # A far judge has to look further than the judge it is saved with.
+    with pytest.raises(ValueError, match="no further"):
+        judge.run_place(str(data), str(far), str(tmp_path / "no.pt"), floor=12, far_path=str(near))
+    # Training starts again from the prediction alone.
+    judge.run_train(str(out), str(data), str(tmp_path / "again.pt"), horizon=1, epochs=1, minibatch=64, holdout=0.34, device="cpu")
+    retrained, _ = checkpoint.load(tmp_path / "again.pt")
+    assert retrained.judge.far is None and not retrained.judge.tempo.any() and not retrained.judge.far_share.any()

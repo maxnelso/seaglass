@@ -64,6 +64,15 @@ first is saved as the judge's `tempo`, and the search then scores a line by that
 strength now and the rest of the judge's prediction (`Judge.scoring`). Without `--model` it prints
 the fit.
 
+    python -m seaglass_rl.judge place --data DATA --model NET_WITH_JUDGE --far NET_WITH_JUDGE_4 --out NET_WITH_BOTH
+
+With `--far`, a checkpoint whose judge looks further (the bootstrapped one above), the fit has three
+terms: the strength now, at the judge's horizon and at the far judge's. A healthy seat early in the
+game will be there at the far horizon, and most of what its place owes to its board is owed to the
+board then. The far judge is saved with the judge, and the judge's prediction is mixed with the far
+judge's by the fitted share for the seat's turn and Health (`Judge.far_share`). `train` starts again
+from the prediction alone: it drops the tables and the far judge.
+
     python -m seaglass_rl.judge generate --model NET --lobbies 4000 --out DATA --workers 6
     python -m seaglass_rl.judge train --init NET --data DATA --out NET_WITH_JUDGE --horizon 2
 
@@ -714,7 +723,32 @@ def _least_squares(columns: list[np.ndarray], y: np.ndarray) -> np.ndarray:
     return np.linalg.lstsq(x, y, rcond=None)[0]
 
 
-def place_fit(data: dict[str, np.ndarray], column: int = 0, floor: int = 600) -> dict[str, Any]:
+def _ends_worth(place: np.ndarray, ends: tuple[tuple[np.ndarray, float | None], ...], columns: list[np.ndarray], at: int) -> float:
+    """What `columns[at]` is worth in places through the way a seat's game goes: over `ends` (a mask
+    of the seats that end that way, and the place it means, or None for their mean place), the slope
+    of the end on the column, next to the other columns, times that place."""
+    n, out = len(place), 0.0
+    for end, worth in ends:
+        if 30 <= int(end.sum()) <= n - 30:
+            slope = _least_squares(columns, end.astype(np.float64))[at]
+            out += float(slope) * (float(place[end].mean()) if worth is None else worth)
+    return out
+
+
+def _fill(table: np.ndarray) -> np.ndarray:
+    """A cell with no fit takes the nearest Health band of its turn, and a turn with none the nearest turn."""
+    for t in range(len(table)):
+        known = np.flatnonzero(~np.isnan(table[t]))
+        if len(known):
+            for b in np.flatnonzero(np.isnan(table[t])):
+                table[t, b] = table[t, known[np.argmin(np.abs(known - b))]]
+    known = np.flatnonzero(~np.isnan(table[:, 0]))
+    for t in np.flatnonzero(np.isnan(table[:, 0])):
+        table[t] = table[known[np.argmin(np.abs(known - t))]]
+    return table.astype(np.float32)
+
+
+def place_fit(data: dict[str, np.ndarray], column: int = 0, floor: int = 600, far_column: int | None = None) -> dict[str, Any]:
     """What a seat's final place owes to its strength now and to its strength at the horizon, by turn
     and Health band, between the seats of ordinary lobbies (turn-end data, `generate`).
 
@@ -733,91 +767,127 @@ def place_fit(data: dict[str, np.ndarray], column: int = 0, floor: int = 600) ->
     with the two slopes of place taken together, among the seats alive at the horizon, next to
     Health. Both worths are places per doubling of strength, negative when a stronger board places
     better. `tempo` is the first as a share of their sum, clipped to 0..1: the share of a line's score
-    that should be its strength now (`Judge.tempo`). A cell with fewer than `floor` seats takes the
-    nearest Health band of its turn, and a turn with no seats the nearest turn."""
+    that should be its strength now (`Judge.tempo`).
+
+    With `far_column`, a second and later horizon, the seats alive at the first one go on in the same
+    way: knocked out before the far horizon, or winning before it, or alive there. The strength now
+    and the strength at the first horizon are each worth what they change of that, and the strength
+    at the far horizon its slope among the seats alive there (the three slopes of place together).
+    `tempo` is then the strength now's share of the three, and `far_share` the far horizon's share of
+    the other two (`Judge.far_share`). A cell with too few seats alive at the far horizon is fitted
+    with the first horizon alone.
+
+    A cell with fewer than `floor` seats takes the nearest Health band of its turn, and a turn with
+    no seats the nearest turn."""
     turn = np.clip(data["turn"].astype(np.int64), 0, Judge.TURNS - 1)
     place = data["place"].astype(np.float64)
     now = data["now"].astype(np.float64)
     ahead = data["ahead"][:, column].astype(np.float64)
     alive = data["ahead_ok"][:, column].astype(bool)
+    two = far_column is not None
+    far = data["ahead"][:, far_column].astype(np.float64) if two else ahead
+    alive_far = alive & data["ahead_ok"][:, far_column].astype(bool) if two else alive
     health = data["player_vec"][:, 1].astype(np.float64) * 30.0 + data["player_vec"][:, 2].astype(np.float64) * 10.0
     band = np.searchsorted(np.asarray(Judge.HEALTH), health, side="left")
     bands = len(Judge.HEALTH) + 1
     tempo = np.full((Judge.TURNS, bands), np.nan)
+    far_share = np.full((Judge.TURNS, bands), np.nan)
     cells = []
+
+    def ends(rows: np.ndarray, there: np.ndarray) -> tuple[tuple[np.ndarray, float | None], ...]:
+        """The three ways the seats `rows` go before a horizon: knocked out, the lobby won, alive `there`."""
+        return (~there[rows] & (place[rows] > 1.0), None), (~there[rows] & (place[rows] <= 1.0), 1.0), (there[rows], None)
+
     for t in range(Judge.TURNS):
         for b in range(bands):
             m = (turn == t) & (band == b)
             n = int(m.sum())
             if n < floor:
                 continue
-            k = m & alive
-            through = 0.0
-            # The three ends before the horizon, each with the place it means.
-            for end, worth in ((~alive[m] & (place[m] > 1.0), None), (~alive[m] & (place[m] <= 1.0), 1.0), (alive[m], None)):
-                if 30 <= int(end.sum()) <= n - 30:
-                    slope = _least_squares([now[m], health[m]], end.astype(np.float64))[0]
-                    through += float(slope) * (float(place[m][end].mean()) if worth is None else worth)
-            direct = at_horizon = 0.0
-            if int(k.sum()) >= floor // 3:
+            k, k2 = m & alive, m & alive_far
+            w = [_ends_worth(place[m], ends(m, alive), [now[m], health[m]], 0), 0.0, 0.0]
+            if two and int(k2.sum()) >= floor // 3:
+                at = [now[k], ahead[k], health[k]]
+                share = float(k.sum()) / n
+                w[0] += share * _ends_worth(place[k], ends(k, alive_far), at, 0)
+                w[1] += share * _ends_worth(place[k], ends(k, alive_far), at, 1)
+                c = _least_squares([now[k2], ahead[k2], far[k2], health[k2]], place[k2])
+                for i in range(3):
+                    w[i] += float(c[i]) * float(k2.sum()) / n
+            elif int(k.sum()) >= floor // 3:
                 c = _least_squares([now[k], ahead[k], health[k]], place[k])
-                direct, at_horizon = float(c[0]) * float(k.sum()) / n, float(c[1]) * float(k.sum()) / n
-            w_now, w_ahead = through + direct, at_horizon
-            if w_now >= 0.0 and w_ahead >= 0.0:
+                w[0] += float(c[0]) * float(k.sum()) / n
+                w[1] += float(c[1]) * float(k.sum()) / n
+            good = [min(x, 0.0) for x in w]  # a worth of the wrong sign counts for nothing
+            if sum(good) >= 0.0:
                 continue
-            share = 0.0 if w_now >= 0.0 else 1.0 if w_ahead >= 0.0 else w_now / (w_now + w_ahead)
-            tempo[t, b] = share
+            tempo[t, b] = good[0] / sum(good)
+            far_share[t, b] = good[2] / (good[1] + good[2]) + 0.0 if good[1] + good[2] < 0.0 else 0.0
             cells.append(
                 {
                     "turn": t,
                     "band": b,
                     "seats": n,
                     "out": float((~alive[m] & (place[m] > 1.0)).mean()),
-                    "now": w_now,
-                    "ahead": w_ahead,
-                    "tempo": share,
+                    "now": w[0],
+                    "ahead": w[1],
+                    "far": w[2],
+                    "tempo": float(tempo[t, b]),
+                    "far_share": float(far_share[t, b]),
                 }
             )
     if not cells:
         raise ValueError(f"no turn and Health band holds {floor} seats")
-    # A cell with too few seats: the nearest band of its turn, then the nearest turn.
-    for t in range(Judge.TURNS):
-        known = np.flatnonzero(~np.isnan(tempo[t]))
-        if len(known):
-            for b in np.flatnonzero(np.isnan(tempo[t])):
-                tempo[t, b] = tempo[t, known[np.argmin(np.abs(known - b))]]
-    known = np.flatnonzero(~np.isnan(tempo[:, 0]))
-    for t in np.flatnonzero(np.isnan(tempo[:, 0])):
-        tempo[t] = tempo[known[np.argmin(np.abs(known - t))]]
-    return {"tempo": tempo.astype(np.float32), "cells": cells}
+    return {"tempo": _fill(tempo), "far_share": _fill(far_share), "cells": cells}
 
 
 def run_place(
-    data_dir: str, model_path: str | None = None, out: str | None = None, horizon: int | None = None, floor: int = 600
+    data_dir: str,
+    model_path: str | None = None,
+    out: str | None = None,
+    horizon: int | None = None,
+    floor: int = 600,
+    far_path: str | None = None,
 ) -> dict[str, Any]:
     """`place_fit` on the turn-end data `data_dir`, printed. With `model_path` and `out`, the
     checkpoint is saved to `out` with the fit as its judge's `tempo` (the horizon is then the
-    judge's own unless `horizon` is given)."""
+    judge's own unless `horizon` is given). With `far_path`, a checkpoint whose judge has a longer
+    horizon, that judge is saved with it as its far judge, with the fit's `far_share`."""
     meta_path = Path(str(data_dir).split(",")[0]) / "meta.json"
     horizons = list((json.loads(meta_path.read_text()) if meta_path.exists() else {}).get("horizons") or (2, 4))
-    model = ckpt = None
+    model = ckpt = far_judge = far_horizon = None
     if model_path:
         model, ckpt = checkpoint.load(model_path)
         if getattr(model, "judge", None) is None:
             raise ValueError("this checkpoint has no judge")
         horizon = horizon or int(ckpt["extra"]["judge"].get("horizon") or horizons[0])
     horizon = horizon or horizons[0]
-    if horizon not in horizons:
-        raise ValueError(f"the data holds the horizons {horizons}, not {horizon}")
+    if far_path:
+        if model is None:
+            raise ValueError("--far goes with --model: the far judge is saved with that checkpoint's judge")
+        far_model, far_ckpt = checkpoint.load(far_path)
+        far_judge = getattr(far_model, "judge", None)
+        if far_judge is None:
+            raise ValueError("the far checkpoint has no judge")
+        far_horizon = int(far_ckpt["extra"]["judge"].get("horizon") or 0)
+        if far_horizon <= horizon:
+            raise ValueError(f"the far judge looks {far_horizon} turns on, no further than the judge's {horizon}")
+    for h in (horizon, far_horizon):
+        if h is not None and h not in horizons:
+            raise ValueError(f"the data holds the horizons {horizons}, not {h}")
     data = load_data(data_dir)
     if "place" not in data:
         raise ValueError("place is for turn-end data (`judge generate`)")
-    fit = place_fit(data, horizons.index(horizon), floor)
+    fit = place_fit(data, horizons.index(horizon), floor, horizons.index(far_horizon) if far_horizon else None)
     names = [f"Health to {int(h)}" for h in Judge.HEALTH] + [f"Health above {int(Judge.HEALTH[-1])}"]
     print(
-        f"{len(data['turn'])} turn ends of {len(np.unique(data['game']))} lobbies | horizon {horizon} turns | each cell: seats, "
-        "knocked out before the horizon, places a doubling of strength now is worth, places a doubling at the horizon is "
-        "worth, the share of the score for the strength now",
+        f"{len(data['turn'])} turn ends of {len(np.unique(data['game']))} lobbies | horizon {horizon} turns"
+        + (f", far horizon {far_horizon} turns" if far_horizon else "")
+        + " | each cell: seats, knocked out before the horizon, places a doubling of strength now is worth, places a "
+        "doubling at the horizon is worth, "
+        + ("places a doubling at the far horizon is worth, " if far_horizon else "")
+        + "the share of the score for the strength now"
+        + (", the far judge's share of the rest" if far_horizon else ""),
         flush=True,
     )
     by = {(c["turn"], c["band"]): c for c in fit["cells"]}
@@ -827,17 +897,32 @@ def run_place(
         row = []
         for b, name in enumerate(names):
             c = by.get((t, b))
-            row.append(
-                f"{name}: {c['seats']}, {c['out']:.0%}, {c['now']:+.2f}, {c['ahead']:+.2f}, {c['tempo']:.2f}"
-                if c
-                else f"{name}: ({fit['tempo'][t, b]:.2f})"
-            )
+            if c is None:
+                row.append(f"{name}: ({fit['tempo'][t, b]:.2f}" + (f", {fit['far_share'][t, b]:.2f})" if far_horizon else ")"))
+            elif far_horizon:
+                row.append(
+                    f"{name}: {c['seats']}, {c['out']:.0%}, {c['now']:+.2f}, {c['ahead']:+.2f}, {c['far']:+.2f}, "
+                    f"{c['tempo']:.2f}, {c['far_share']:.2f}"
+                )
+            else:
+                row.append(f"{name}: {c['seats']}, {c['out']:.0%}, {c['now']:+.2f}, {c['ahead']:+.2f}, {c['tempo']:.2f}")
         print(f"  turn {t}{' on' if t == Judge.TURNS - 1 else ''} | " + " | ".join(row), flush=True)
     if model is not None and out:
         judge = model.judge
         judge.tempo.copy_(torch.from_numpy(fit["tempo"]))
-        about = {k: v for k, v in ckpt["extra"]["judge"].items() if k not in ("config", "state")}
+        judge.far_share.zero_()
+        judge.far = None
+        about = {k: v for k, v in ckpt["extra"]["judge"].items() if k not in ("config", "state", "far")}
         about["tempo"] = {"data": str(data_dir), "horizon": horizon, "cells": fit["cells"]}
+        if far_judge is not None:
+            # The far judge is its prediction alone: the tables are this judge's.
+            far_judge.far = None
+            far_judge.tempo.zero_()
+            far_judge.far_share.zero_()
+            judge.far = far_judge
+            judge.far_share.copy_(torch.from_numpy(fit["far_share"]))
+            about["tempo"]["far_horizon"] = far_horizon
+            about["far"] = {"init": str(far_path), "horizon": far_horizon}
         save_with(out, model, ckpt, judge, **about)
     return fit
 
@@ -873,6 +958,11 @@ def run_train(
     new = judge is None
     if new:
         judge = judge_from(model, seed)
+    else:
+        # What is trained is the prediction: the tables and the far judge of `place` are left behind.
+        judge.far = None
+        judge.tempo.zero_()
+        judge.far_share.zero_()
     judge = judge.to(dev)
     column, played = horizons.index(horizon), horizon
     if bootstrap:
@@ -957,11 +1047,16 @@ def main(argv: list[str] | None = None) -> None:
     pl.add_argument("--out", default=None)
     pl.add_argument("--horizon", type=int, default=None, help="the turns ahead (default: the judge's own, or the data's first)")
     pl.add_argument("--floor", type=int, default=600, help="the seats a turn and Health band needs for a fit of its own")
+    pl.add_argument(
+        "--far",
+        default=None,
+        help="a checkpoint whose judge has a longer horizon, to save as the far judge with its share of the prediction",
+    )
     args = p.parse_args(argv)
     if args.cmd == "check":
         check(args.model, args.data, args.horizon, args.device)
     elif args.cmd == "place":
-        run_place(args.data, args.model, args.out, args.horizon, args.floor)
+        run_place(args.data, args.model, args.out, args.horizon, args.floor, args.far)
     elif args.cmd == "generate":
         horizons = tuple(int(x) for x in args.horizons.split(",") if x.strip())
         generate(args.model, args.out, args.lobbies, args.workers, args.seed, args.chunk, horizons)

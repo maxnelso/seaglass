@@ -244,7 +244,11 @@ class Judge(nn.Module):
     The search scores a line with `scoring`, which is `forward` mixed with the strength now itself:
     `tempo` holds, by turn and by the seat's Health band, the share of the score that is the strength
     now (`judge place` fits it to final places; all zeros is the prediction alone). A seat that may
-    not live to the horizon is better served by the board it has now."""
+    not live to the horizon is better served by the board it has now.
+
+    A judge may carry a second one with a longer horizon (`far`). `far_share` is then, by turn and
+    Health band, the share of the prediction that is the far judge's: a seat that will live to the
+    far horizon is better served by the board it will have there."""
 
     TURNS = 16  # turns from 15 on share their numbers
     HEALTH = (10.0, 20.0, 30.0)  # the upper ends of the Health bands (Health + Armor); the last band is above
@@ -256,6 +260,8 @@ class Judge(nn.Module):
         self.now_weight = nn.Parameter(torch.ones(self.TURNS))
         self.level = nn.Parameter(torch.zeros(self.TURNS))
         self.register_buffer("tempo", torch.zeros(self.TURNS, len(self.HEALTH) + 1))
+        self.register_buffer("far_share", torch.zeros(self.TURNS, len(self.HEALTH) + 1))
+        self.far: Judge | None = None
 
     def turns(self, player_vec: torch.Tensor) -> torch.Tensor:
         """Each row's turn, from the player vector (`features.encode_observation`: turn / 20 first)."""
@@ -273,10 +279,15 @@ class Judge(nn.Module):
         slot_num_feats: torch.Tensor,
         action_mask: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        """`forward`'s two parts with `tempo` mixed in: the score of a line is the first times its
-        measured strength now plus the second, as with `forward`."""
+        """`forward`'s two parts with the far judge's and `tempo` mixed in: the score of a line is the
+        first times its measured strength now plus the second, as with `forward`."""
         share, rest = self.forward(player_vec, slot_card_ids, slot_num_feats, action_mask)
-        now = self.tempo[self.turns(player_vec), self.health_bands(player_vec)]
+        turn, band = self.turns(player_vec), self.health_bands(player_vec)
+        if self.far is not None:
+            far = self.far_share[turn, band]
+            far_parts = self.far.forward(player_vec, slot_card_ids, slot_num_feats, action_mask)
+            share, rest = (1.0 - far) * share + far * far_parts[0], (1.0 - far) * rest + far * far_parts[1]
+        now = self.tempo[turn, band]
         return now + (1.0 - now) * share, (1.0 - now) * rest
 
     def forward(
