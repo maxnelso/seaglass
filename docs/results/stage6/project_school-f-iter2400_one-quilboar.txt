@@ -1,0 +1,35 @@
+runs/school/f/latest.pt (iteration 2400) | 39 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 771 / 1,008  +1: 926 / 1,176  +2: 1,203 / 1,610  +3: 1,690 / 1,750
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Sanguine Champion            T6 quilboar          33       -7%      +0%     +15%     +18%      +23%
+  Veteran Brigand              T6 quilboar          32      +14%     +18%     +15%     +15%      +14%
+  Turbo Hogrider               T6 quilboar          34       +6%     +11%     +13%     +13%      +14%
+  Gatekeeper Amalgam           T6 all               34       -2%      -1%      +2%      +3%       +1%
+  Balinda Stonehearth          T6 none              34       -1%      -2%      -1%      +2%       -2%
+  Felboar                      T5 demon_quilboar    33       -2%      +1%      +1%      +2%       +5%
+  Victorious Geomant           T6 quilboar          34       -6%      -5%      -1%      +2%       +1%
+  Sanguine Refiner             T5 quilboar          34       -6%      -5%      -0%      +1%       +1%
+  Razorfen Vineweaver          T5 quilboar          33       -5%      -3%      -1%      -1%       -2%
+  Tyrael                       T6 none              34       -3%      -2%      -5%      -4%       -5%
+  Leeroy the Reckless          T5 none              34       -2%      -3%      -7%      -7%      -15%
+  Drakkari Enchanter           T5 none              34       -7%      -5%      -7%      -8%       -9%
+  Cataclysmic Harbinger        T5 none              34       -7%      -6%      -8%      -9%      -10%
+  Nadina the Red               T6 none              34       -5%      -7%      -9%      -9%      -12%
+  Rodeo Performer              T5 none              34       -3%      -6%      -7%      -9%      -12%
+  Nightmare Par-tea Guest      T5 all               34       -5%      -4%      -8%     -10%       -8%
+  Hot-Air Surveyor             T5 quilboar          34       -7%      -9%     -10%     -13%      -11%
+  Titus Rivendare              T5 none              34       -7%     -10%     -12%     -14%      -12%
+  Brann Bronzebeard            T5 none              34       -7%      -9%     -13%     -14%      -14%
+
+quilboar boards (30), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Sanguine Champion            T6 quilboar          26       -9%      -3%     +15%     +18%      +22%
+  Veteran Brigand              T6 quilboar          26      +14%     +20%     +17%     +18%      +15%
+  Turbo Hogrider               T6 quilboar          27       +7%     +12%     +13%     +12%      +14%
+  Balinda Stonehearth          T6 none              27       -1%      -3%      -0%      +4%       -2%
+  Gatekeeper Amalgam           T6 all               27       -4%      -2%      +1%      +4%       +0%
+  Victorious Geomant           T6 quilboar          27       -7%      -5%      -0%      +3%       +0%
+  Sanguine Refiner             T5 quilboar          27       -7%      -6%      -1%      -0%       -1%
+  Felboar                      T5 demon_quilboar    26       -3%      +2%      -1%      -0%       +4%

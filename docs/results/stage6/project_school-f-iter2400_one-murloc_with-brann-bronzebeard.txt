@@ -1,0 +1,35 @@
+runs/school/f/latest.pt (iteration 2400) | 35 boards at the start of turn 10 | curve standard | 2 samples a board | every board holds Brann Bronzebeard
+the baseline board, median stats and strength as each turn ends: +0: 651 / 1,008  +1: 757 / 1,190  +2: 956 / 1,386  +3: 1,069 / 1,540
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Hackerfin                    T5 murloc            30      +26%     +21%     +23%     +26%      +27%
+  Sewer Escapee                T5 murloc            30       -1%      +1%      +6%     +15%       +9%
+  Bile Spitter                 T5 murloc            31      +15%     +13%     +13%     +13%       +4%
+  Balinda Stonehearth          T6 none              33       +1%      +1%      +7%     +11%      +11%
+  Shamanic Tidecaller          T5 murloc            31       +4%      +5%      +7%      +9%      +14%
+  Tyrael                       T6 none              33       +6%      +7%      +6%      +7%      +11%
+  Gatekeeper Amalgam           T6 all               30       +3%      +1%      +6%      +7%      +11%
+  Nightmare Par-tea Guest      T5 all               31       +6%      +4%      +5%      +6%       +8%
+  Costume Enthusiast           T5 murloc            31       +1%      +0%      +0%      +4%       +2%
+  Choral Mrrrglr               T6 murloc            31       +0%      +0%      +0%      +3%       -0%
+  Nadina the Red               T6 none              33       +4%      -1%      +1%      +2%       -4%
+  Magicfin Mycologist          T6 murloc            31       -1%      -3%      +2%      +2%       +3%
+  Rodeo Performer              T5 none              33       +3%      -0%      -3%      +1%       -2%
+  Leeroy the Reckless          T5 none              33       +6%      +1%      +1%      +1%       -5%
+  Primalfin Lookout            T5 murloc            30       +0%      -3%      -3%      -1%       -2%
+  Young Murk-Eye               T6 murloc            30       -1%      -3%      -4%      -1%       -0%
+  Titus Rivendare              T5 none              33       -4%      -6%      -4%      -2%       -1%
+  Cataclysmic Harbinger        T5 none              33       -3%      -3%      -6%      -4%       -5%
+  Drakkari Enchanter           T5 none              33       -4%      -4%      -8%      -7%       -6%
+
+none boards (26), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Hackerfin                    T5 murloc            22      +32%     +27%     +29%     +33%      +31%
+  Bile Spitter                 T5 murloc            23      +17%     +16%     +16%     +19%       +7%
+  Sewer Escapee                T5 murloc            22       +0%      +4%      +9%     +18%       +9%
+  Balinda Stonehearth          T6 none              24       +3%      +3%     +10%     +17%      +15%
+  Tyrael                       T6 none              24       +9%     +11%      +9%     +12%      +14%
+  Shamanic Tidecaller          T5 murloc            23       +4%      +6%      +7%     +11%      +14%
+  Gatekeeper Amalgam           T6 all               23       +5%      +4%      +6%      +9%      +10%
+  Nightmare Par-tea Guest      T5 all               23       +6%      +5%      +6%      +8%       +8%

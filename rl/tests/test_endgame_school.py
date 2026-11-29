@@ -304,6 +304,24 @@ def test_a_game_can_have_its_own_number_of_minion_types() -> None:
     assert seen[0] == list(one.tribes)
 
 
+def test_a_game_can_have_its_own_flat_damage_cap() -> None:
+    config = LobbyConfig(max_turns=5)
+    bots = ["heuristic"] * 8
+    specs = [GameSpec(seed=21, controllers=bots, damage_cap=3), GameSpec(seed=21, controllers=bots), GameSpec(seed=21, controllers=bots, tribes=1, damage_cap=3)]
+    caps: dict[int, set[int | None]] = {}
+    types: dict[int, int] = {}
+
+    def on_turn_end(g, p, game, obs):
+        caps.setdefault(g, set()).add(game.damage_cap)
+        types[g] = len(game.tribes)
+
+    play_games(config, specs, {}, record=(), on_turn_end=on_turn_end)
+    # The game's own caps are 5 on turns 1 to 3 and 10 after; the flat cap is 3 on every turn.
+    assert caps == {0: {3}, 1: {5, 10}, 2: {3}}
+    assert types == {0: 5, 1: 5, 2: 1}
+    assert specs[1].config(config) is config
+
+
 def test_make_specs_draws_lobby_types_by_share() -> None:
     import random
 

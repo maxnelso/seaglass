@@ -1,0 +1,32 @@
+runs/school/f/latest.pt (iteration 2400) | 40 boards at the start of turn 10 | curve standard | 2 samples a board | every board holds Utility Drone
+the baseline board, median stats and strength as each turn ends: +0: 979 / 1,400  +1: 1,516 / 2,107  +2: 2,154 / 3,108  +3: 2,906 / 4,032
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Drakkari Enchanter           T5 none              32      +11%     +27%     +34%     +44%      +44%
+  Spark Snapper                T5 mech              30       -0%      +3%      +7%     +15%      +23%
+  Resourceful Robot            T5 mech              32       -1%      +6%      +7%     +13%      +17%
+  Leeroy the Reckless          T5 none              32       +2%      +5%      +4%      +9%       -5%
+  Auto Reveille                T6 mech              32       -2%      +1%      +3%      +9%      +14%
+  Falling Sky Golem            T6 mech              29      +11%      +8%      +3%      +7%       -1%
+  Charging Czarina             T5 mech              30       +2%      +7%      +4%      +7%       -0%
+  Nightmare Par-tea Guest      T5 all               32       -4%      +0%      -4%      +3%       +1%
+  Gatekeeper Amalgam           T6 all               31       -2%      -3%      -3%      +3%       -1%
+  Balinda Stonehearth          T6 none              32       -5%      -4%      -6%      +0%       -0%
+  Tyrael                       T6 none              32       -0%      -4%      -5%      -2%       +0%
+  Nadina the Red               T6 none              32       -7%      -8%      -9%      -4%       -4%
+  Cataclysmic Harbinger        T5 none              32       -8%      -8%      -9%      -5%       -4%
+  Rodeo Performer              T5 none              32       -5%      -8%      -9%      -5%       -5%
+  Titus Rivendare              T5 none              32       -9%      -9%     -10%      -5%       -4%
+  Brann Bronzebeard            T5 none              32       -8%      -9%     -10%      -6%       -5%
+
+mech boards (40), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Drakkari Enchanter           T5 none              32      +11%     +27%     +34%     +44%      +44%
+  Spark Snapper                T5 mech              30       -0%      +3%      +7%     +15%      +23%
+  Resourceful Robot            T5 mech              32       -1%      +6%      +7%     +13%      +17%
+  Leeroy the Reckless          T5 none              32       +2%      +5%      +4%      +9%       -5%
+  Auto Reveille                T6 mech              32       -2%      +1%      +3%      +9%      +14%
+  Falling Sky Golem            T6 mech              29      +11%      +8%      +3%      +7%       -1%
+  Charging Czarina             T5 mech              30       +2%      +7%      +4%      +7%       -0%
+  Nightmare Par-tea Guest      T5 all               32       -4%      +0%      -4%      +3%       +1%

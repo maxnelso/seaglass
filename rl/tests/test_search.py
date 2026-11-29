@@ -345,3 +345,83 @@ def test_a_probe_library_from_a_network(tmp_path) -> None:
     checkpoint.save(path, model, iteration=0, args={"no_reposition": True})
     lib = build_library(ProbeSpec(lobbies=2, per_turn=4, min_boards=2, model=str(path)), LobbyConfig())
     assert lib and all(2 <= len(v) <= 4 for v in lib.values())
+
+
+# ---- lines scored by measured strength (`SearchSpec.value`) ----
+
+
+@pytest.mark.parametrize("ahead", [0, 2])
+def test_search_scored_by_strength_runs_and_is_deterministic(ahead: int) -> None:
+    from seaglass_rl import curriculum
+
+    spec = SearchSpec(top_m=3, sims=4, horizon="next_end" if ahead else "end", ahead=max(1, ahead), value="strength", temperature=0.0, max_line=8)
+    config = LobbyConfig(max_turns=6)
+    specs = [GameSpec(seed=5, controllers=["a", "heuristic", "heuristic", "heuristic", "heuristic", "heuristic", "heuristic", "heuristic"])]
+    opts = PlayOptions(search=spec, search_controllers=("a",), allow_reposition=False, forced_curve=curriculum.parse_curve("standard"))
+
+    def play():
+        torch.manual_seed(0)
+        model = EntityTransformer(seed=0, kind_prior=True, value_places=8, **SMALL).eval()
+        return play_games(config, specs, {"a": model}, opts, record=())
+
+    (r1,) = play()
+    (r2,) = play()
+    assert r1.placements == r2.placements and sorted(r1.placements) == list(range(1, 9))
+
+
+def test_a_strength_search_scores_lines_against_each_other_and_leaves_the_game() -> None:
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    before = _snapshot(game, p)
+    spec = SearchSpec(top_m=4, sims=8, horizon="next_end", ahead=2, value="strength", temperature=0.0)
+    res = search_decision(_model(), game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    assert _snapshot(game, p) == before
+    assert game.is_legal(p, action_from_index(res.action))
+    assert res.lines >= 8 and len(res.q) >= 2
+    assert all(-1.0 <= q <= 1.0 for q in res.q.values())
+    # The first phase's lines are the par: their scores are not all on one side of it.
+    assert min(res.q.values()) <= 0.0 <= max(res.q.values())
+    assert abs(float(res.policy_target.sum()) - 1.0) < 1e-5
+    again = search_decision(_model(), game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    assert again.action == res.action and again.q == res.q
+
+
+def test_a_strength_search_needs_a_turn_to_end_at() -> None:
+    with pytest.raises(ValueError):
+        SearchSpec(horizon="next_start", value="strength")
+    with pytest.raises(ValueError):
+        SearchSpec(value="stats")
+    with pytest.raises(ValueError):
+        SearchSpec(horizon="next_end", ahead=0)
+
+
+def test_strength_is_the_sparring_board_a_board_beats_half_the_time() -> None:
+    from seaglass_rl import strength
+
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    t = game.belief_tavern(p, 1)
+    obs = t.observe()
+    x = strength.strength(t, obs.tavern_tier, seed=9)
+    assert x == strength.strength(t, obs.tavern_tier, seed=9)
+    assert strength.stats(obs.board) == sum(u.attack + u.health for u in obs.board) > 0
+    beats = lambda y: (d := t.equity_against(strength.sparring(y), obs.tavern_tier, n=strength.FIGHTS, base_seed=9)).a_win_rate + 0.5 * d.draw_rate >= 0.5
+    assert x >= 1 and beats(x) and not beats(64 * x + 64)
+    # A projected turn's combat changes the copy, not the game.
+    before = _snapshot(game, p)
+    t.step(action_from_index(END_TURN_INDEX))
+    assert strength.fight_sparring(t, x, obs.tavern_tier, seed=3) in (True, False)
+    assert _snapshot(game, p) == before
+
+
+def test_ladder_search_flags_reach_the_spec() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    ladder._search_args(parser)
+    spec = ladder._search_spec(parser.parse_args(["--search-ahead", "3", "--search-value", "strength"]))
+    assert (spec.horizon, spec.ahead, spec.value) == ("next_end", 3, "strength")
+    spec = ladder._search_spec(parser.parse_args([]))
+    assert (spec.horizon, spec.ahead, spec.value) == ("end", 1, "critic") and spec == SearchSpec()
+    assert "strength at 3 turn(s) on" in ladder._search_label({"top_m": 8, "sims": 16, "temperature": 0.0, "gumbel_noise": False, "horizon": "next_end", "ahead": 3, "value": "strength"})
+    assert "scored" not in ladder._search_label({"top_m": 8, "sims": 16, "temperature": 1.0, "gumbel_noise": False})

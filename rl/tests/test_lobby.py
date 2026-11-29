@@ -403,6 +403,36 @@ def test_damage_caps_reach_python() -> None:
     assert duos.damage_cap == 15
 
 
+def test_a_flat_damage_cap_reaches_python() -> None:
+    # With four players the game has no cap; the flat cap holds anyway, and the players see it.
+    game = seaglass.LobbyGame(seed=1, heroes=False, players=4, flat_damage_cap=5)
+    game.begin_phase()
+    assert game.damage_cap == 5 and game.context(0).damage_cap == 5
+    plain = seaglass.LobbyGame(seed=1, heroes=False, players=4)
+    plain.begin_phase()
+    assert plain.damage_cap is None
+    made = LobbyConfig(heroes=False, flat_damage_cap=7).make(2)
+    made.begin_phase()
+    assert made.damage_cap == 7
+    with pytest.raises(ValueError, match="flat_damage_cap"):
+        seaglass.LobbyGame(flat_damage_cap=0)
+
+
+def test_push_shop_offers_a_card_to_a_copy_only() -> None:
+    game = seaglass.LobbyGame(seed=3, heroes=False)
+    game.begin_phase()
+    tavern = game.belief_tavern(0, seed=1)
+    card = next(c for c in seaglass.catalog("full") if c.name == "Titus Rivendare")
+    mine = tavern.copy()
+    mine.push_shop(card.instantiate())
+    shop = mine.observe().shop
+    assert shop[-1].name == "Titus Rivendare" and len(shop) == len(tavern.observe().shop) + 1
+    assert [u.name for u in game.observe(0).shop] == [u.name for u in tavern.observe().shop]
+    # The offered card is bought and played like any other.
+    assert mine.step(seaglass.TavernAction.buy(len(shop) - 1)) is not None
+    assert mine.observe().hand[-1].name == "Titus Rivendare"
+
+
 def test_evaluate_reports_the_average_place() -> None:
     res = evaluate("heuristic", ["random"], LobbyConfig(players=4), games=4, agent_units=1)
     assert 1.0 <= res["avg_place"] <= 4.0

@@ -873,7 +873,7 @@ The three school runs side by side (run B had the leveling curve only, run E the
 | Five-type lobbies: the same | 5.28, 3.72 | 5.15, 3.85 | 5.15, 3.85 |
 | Weak types, no limit, from turn 9: share taken of the lobby's minions shown | 1.6% | 5.5% | 6.6% |
 | The same, Tier 5 and 6 minions | 3.7% | 10.9% | 14.6% |
-| Tier 5 and 6 cards of the weak types never bought | 43 of 78 | 22 of 76 | 15 of 77 |
+| Tier 5 and 6 cards never bought in one-type lobbies (of those shown 40 times or more) | 43 of 78 | 22 of 76 | 15 of 77 |
 | Head to head against iteration 1870, four seats each over 400 lobbies (negative: the school network is ahead) | +0.07 ± 0.09 | +0.08 ± 0.09 | −0.20 ± 0.08 |
 
 On the five-type ladder (fast ladder, 500 lobbies):
@@ -896,7 +896,161 @@ On the five-type ladder (fast ladder, 500 lobbies):
 
 **Run G puts the limit into the five-type lobby** (`runs/school/g` on the Mac mini, started 2026-11-28 at 11:59 AM Pacific from run F's last network: `--school-tribes 1:0.2,2:0.2,5:0.2 --school-buys own --school-buys-share 0.5 --seed 5`, 1,800 iterations, otherwise as run F). In a five-type school lobby the limited seats buy every minion of the lobby's five types and neither Tavern spells nor typeless minions, so the minion game is trained in the lobby that the yardstick is measured in. It is judged by the five-type row of the limited-against-free table (5.15, 3.85 for runs E and F), by the five-type ladder and by which types are played in five-type lobbies. If free seats still win by a place there, the lever left on the pure path is the length of the lobby itself.
 
-Results are in [`docs/results/stage6/`](results/stage6/). The baselines were written on the code of commit `ab5b139` with only documentation uncommitted, which the files record as a dirty tree.
+**Run G's last network: level with run F's, and the limit in the five-type lobby did not move the five-type game** (all 1,800 iterations, 7.9 hours, finished 2026-11-28 at 7:51 PM Pacific; measured as run F's last network was, boards on turn 13):
+
+| Measure | Run F's last network | Run G's |
+| :--- | :--- | :--- |
+| Five-type lobbies: place of four limited seats, and of four free seats | 5.15, 3.85 | 5.20, 3.80 |
+| Two-type lobbies: the same | 5.00, 4.00 | 4.97, 4.03 |
+| One-type lobbies: the same, mean over the types | 4.92, 4.08 | 4.92, 4.08 |
+| Five-type lobbies with no limit: share of the seats that could play Dragon, Mech and Pirate and do | 80%, 54%, 18% | 74%, 52%, 19% |
+| The same, each of the other seven types | 0% to 6% | 0% to 5% |
+| Five-type lobbies with no limit: median board stats | 1,852 | 1,898 |
+| Two-type lobbies with no limit: median board stats | 2,112 | 2,095 |
+| One-type lobbies with no limit: median board stats, mean over the types | 2,304 | 2,206 |
+| The same: win rate against human boards | 3.3% | 3.3% |
+| One-type lobbies under the limit: median board stats, mean over the types | 2,183 | 2,172 |
+| Weak types, no limit, from turn 9: share taken of the lobby's minions shown | 6.6% | 9.0% |
+| The same, Tier 5 and 6 minions | 14.6% | 15.5% |
+| Tier 5 and 6 cards never bought in one-type lobbies (of those shown 40 times or more) | 15 of 77 | 23 of 78 |
+| Head to head against iteration 1870, four seats each over 400 lobbies (negative: the school network is ahead) | −0.20 ± 0.08 | −0.16 ± 0.09 |
+| Head to head against run F's last network, the same way | | −0.08 ± 0.08 |
+
+On the five-type ladder (fast ladder, 500 lobbies):
+
+| Network | Curve | Place | Median board stats, turn 13 | Tier 5 and 6 minions, turn 13 | Win rate against human boards, turn 13 | Same, human stats at 10% |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Run F, iteration 2400 | standard | 1.67 ± 0.04 | 1,295 | 2.6 | 1.5% | 22.0% |
+| Run F, iteration 2400, another seed | standard | 1.73 ± 0.05 | 1,318 | 2.6 | 1.6% | 22.3% |
+| Run G, iteration 1800 | standard | 1.66 ± 0.04 | 1,396 | 2.4 | 1.9% | 24.0% |
+| Run G, iteration 1800, another seed | standard | 1.69 ± 0.04 | 1,348 | 2.4 | 1.6% | 22.8% |
+| Run F, iteration 2400 | none | 1.80 ± 0.05 | 1,144 | 0.9 | 0.8% | 16.4% |
+| Run G, iteration 1800 | none | 1.74 ± 0.04 | 1,134 | 1.0 | 1.0% | 17.4% |
+
+- **The limited seats lose the five-type lobby by as much as before.** They place 5.20 against the free seats' 3.80, where runs E and F had 5.15 against 3.85. Of the seats that reach turn 13 the limited ones hold the slightly larger board (1,782 stats against 1,726), and 501 of them get there against 937 free seats. A fifth of run G's lobbies were five-type lobbies with the limit on half the seats, and the limited play did not learn to pay there.
+- **The five-type game is still played with three types.** With no limit the network plays Dragon on 74% of the seats that could, Mech on 52% and Pirate on 19%, and each of the other seven types on 5% or less (Quilboar 2%, from 1%).
+- **The yardstick is in the same band.** 1.9% and 1.6% against human boards on turn 13, against run F's 1.5% and 1.6%. The run's own checks average 1.7% over its last 200 iterations, where run F's averaged 1.7% too. Every school network since run B is between 1.2% and 1.9%.
+- **For places it is a slightly better network.** It is 0.08 ± 0.08 ahead of run F's last network head to head, places 1.66 and 1.69 on the ladder (1.67 and 1.73) and 1.74 with no curve (1.80). Against iteration 1870 it is 0.16 ± 0.09 ahead, the same as run F's 0.20 ± 0.08 within the noise.
+- **The one-type boards are level or a little smaller.** One-type lobbies fell from 30% to 20% of the school lobbies, and the mean board with no limit is 2,206 stats against 2,304. Quilboar lobbies fell back (2,714 from 3,510, with 66% Quilboar boards from 73%) and Murloc lobbies gained (1,882 from 1,715). From turn 9 it takes more of the weak types' minions (9.0% from 6.6%), and most of that gain is in Tier 1 to 4 (6.9% from 3.9%).
+- **The run dipped and recovered as every restart has.** Its checks average place 1.73 and 1.6% against human boards over the first 200 iterations, 1.80 and 1.1% over iterations 425 to 600, and 1.67 and 1.7% over the last 200.
+- **So the buy limit has given what it can.** It was the way to make the network play a type's late game, and across runs E to G the network does play every type better when it is held to it. In every lobby size the free seat's game (the board of turn 8 plus Tavern spells) still wins by 0.8 to 1.4 places, and putting the limit into the five-type lobby did not change the five-type game. By the rule set before the run, the lever left on the pure path is the lobby's length, which the next part measures: longer lobbies give the limited boards time to outgrow the free ones, and the free seats still place ahead. What the network lacks is a judge of where a board is going, and that is what the solver tests after it look for.
+
+**Longer lobbies give the boards time, and the free seats still win** (2026-11-28, run F's last network). If the minion game loses because a lobby ends about five turns after Tier 6, a lobby that lasts longer should pay for it. `LobbyConfig.flat_damage_cap` (engine: `flat_damage_cap`, a decision of the engine and not a rule of the game, §5 of `engine/docs/lobby_game.md`) caps combat damage at one number on every turn, in place of the game's caps. A game can have its own (`GameSpec.damage_cap`), and `freeseats.py --damage-cap N --turn 13,16,20,25` measures it. Four seats under the buy limit and four free seats in each of 200 lobbies, on the same seeds for every cap:
+
+| Lobby | Damage cap | The lobby's last turn | Place of four limited seats, and of four free seats | Median board stats on turn 13: limited, free | Turn 16 | Turn 20 | Turn 25 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Two types | The game's | 15.4 | 4.88, 4.12 | 2,054, 1,970 | 3,930, 4,134 | | |
+| Two types | 10 | 18.3 | 4.98, 4.02 | 1,818, 1,854 | 4,591, 4,111 | 10,177, 9,228 | |
+| Two types | 5 | 28.2 | 4.88, 4.12 | 1,655, 1,794 | 3,778, 3,784 | 10,004, 8,441 | 27,054, 21,295 |
+| Five types | The game's | 15.6 | 5.04, 3.96 | 1,665, 1,792 | 3,948, 4,070 | | |
+| Five types | 10 | 18.6 | 5.15, 3.85 | 1,546, 1,583 | 4,135, 3,753 | 9,845, 7,549 | |
+| Five types | 5 | 28.4 | 5.09, 3.91 | 1,302, 1,604 | 2,956, 3,171 | 8,218, 7,056 | 27,444, 16,030 |
+| One type | 5 | 28.5 | 4.75, 4.25 | 1,617, 1,824 | 3,638, 3,873 | 10,078, 7,788 | 28,890, 16,524 |
+
+(Boards of the seats alive on that turn. A cell is left empty where fewer than 30 seats of a side are alive. With the game's caps and one type the places are 4.92 and 4.08, over 400 lobbies.)
+
+- **A cap of 5 nearly doubles the lobby, from 15 turns to 28, and the places do not move.** In lobbies of two and five types the free seats are ahead by the same 0.8 to 1.2 places at every cap.
+- **Given the turns, the minion game does overtake.** The limited seats' boards pass the free seats' between turns 16 and 20, and on turn 25 they hold 1.3 to 1.7 times as much. But fewer of them are alive to show it: 210 of 800 against 310 in two-type lobbies, 189 against 344 in five-type lobbies. They took their damage on turns 8 to 13, where their boards are the smaller ones, and a smaller cap over more turns leaves that as it was.
+- **Where the network has an engine, the longer lobby does pay.** In one-type Quilboar lobbies with a cap of 5 the limited seats place 4.05 against 4.95 (level under the game's caps) and their median board holds 100,458 stats on turn 25, and in Mech lobbies 4.42 against 4.58 with 62,503. In Pirate lobbies they are at 5.59, and over the ten types the limited seats gain 0.17 places on the game's caps.
+- **Every board compounds at about a quarter a turn, at any cap.** From turn 13 to turn 25 the free seats' boards grow 20% to 23% a turn and the limited seats' 26% to 29%. A median human winner's board holds 52,039 stats on turn 13. The network's board passes that near turn 28 at the earliest, so it is not short of turns in the lobby: it grows too slowly in each of them. A longer lobby is a way to measure that and not a way to train it out.
+
+**An endgame solver: exact projection in place of the critic** (2026-11-28, James's idea; run F's last network throughout). A chess engine does not judge an endgame it can solve. James asked for the like for scaling engines, with no human comps in it: at a late-game decision, measure by exact simulation what a move does to the board one, two or three turns on, through the combats in between. His examples were a Deathrattle board that lacks Titus Rivendare, a board that would run twice as fast with Drakkari Enchanter or Brann Bronzebeard, and one more Tier 5 or 6 Mech piece. The Stage 4 search already plays lines in exact copies of a seat's Tavern, but the critic judges them, and looking past the turn with it moved places by 0.07 at most. Here the judge is a measurement.
+
+*The instrument* (`rl/seaglass_rl/strength.py`, `rl/scripts/review/project.py`, and `TavernGame.push_shop`, a binding for analysis that is no move of the game):
+
+- **A board's strength** is the total stats of the sparring board it beats half the time. A sparring board is seven minions of equal Attack and Health with no text, and the combat simulator finds the one by bisection. A board of plain minions is as strong as its stats. Divine Shields, Deathrattles and Start of Combat effects make a board stronger than its stats.
+- **A projection** copies a seat's Tavern as the seat knows it (`LobbyGame.belief_tavern`), puts a card in the shop, buys and plays it, and plays this turn and three more. A stand-in player that knows no card plays them: it takes the curve's upgrade, then whatever buy, play, Hero Power or Activate leaves the most stats on the board, and it rolls while it can afford a minion. After each turn the board fights a sparring board at 0.8 of its own strength, so that what a combat leaves behind (a Deathrattle, a "this game" effect, a Start of Combat gain) is in the next turn. The same turns are played on the same seeds with no card offered.
+- **Nothing in it is learned, and no card is named.**
+
+*What one card is worth.* Every Tier 5 and 6 minion of the lobby was offered to each of 329 Taverns at the start of turn 10, from 48 five-type lobbies of the network, two samples a board. The numbers are the strength of the board with the card over the board without it (two sigma is 3 to 10 points):
+
+| Card | Boards | As turn 10 ends | One turn on | Two turns on | Three turns on |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Crimson Vindicator (Tier 6 Dragon) on Dragon boards | 76 | +41% | +42% | +41% | +39% |
+| Hopebringer (Tier 5 Dragon) on Dragon boards | 75 | −2% | +3% | +11% | +13% |
+| Utility Drone (Tier 6 Mech) on Mech boards | 61 | +10% | +18% | +20% | +26% |
+| Resourceful Robot (Tier 5 Mech) on Mech boards | 60 | 0% | +3% | +4% | +6% |
+| Falling Sky Golem (Tier 6 Mech) on Mech boards | 60 | +16% | +10% | +4% | +6% |
+| Charging Czarina (Tier 5 Mech) on boards of no type | 47 | +3% | +9% | +15% | +20% |
+| Hackerfin (Tier 5 Murloc) on every board | 179 | +9% | +5% | +2% | 0% |
+| Drakkari Enchanter on every board | 280 | −7% | −7% | −6% | −6% |
+| Brann Bronzebeard on every board | 280 | −8% | −9% | −8% | −10% |
+| Titus Rivendare on every board | 280 | −8% | −10% | −11% | −12% |
+
+The same on the boards of one-type lobbies (six lobbies and about 40 boards a type; two sigma is 5 to 10 points):
+
+| The lobby's type | Card | As turn 10 ends | Three turns on |
+| :--- | :--- | :--- | :--- |
+| Mech | Utility Drone | +3% | +26% |
+| Mech | Spark Snapper | −11% | +13% |
+| Mech | Resourceful Robot | −8% | +9% |
+| Mech | Drakkari Enchanter | −4% | +8% |
+| Quilboar | Sanguine Champion | −7% | +18% |
+| Quilboar | Veteran Brigand | +14% | +15% |
+| Murloc | Hackerfin | +9% | +17% |
+| Murloc | Sewer Escapee | −1% | +16% |
+| Murloc | Brann Bronzebeard | −3% | +2% |
+| Undead | Forsaken Weaver | −4% | +9% |
+| Undead | Titus Rivendare | −7% | −5% |
+| Aberration | N'raqi Frostcaller | −2% | +8% |
+| Dragon | Crimson Vindicator | +32% | +11% |
+| Dragon | Hopebringer | −4% | +3% |
+
+- **An engine shows as a gain that grows with the turns, and one-shot power as a gain that fades.** Hopebringer (Start of Combat: give your minions +4/+3, improved for good whenever a friendly minion loses Divine Shield) costs 2% on the turn it is bought and is worth 13% three turns on. It is the card of James's early-game example, found with no name in the code. Utility Drone (end of turn: +4/+5 for each Magnetization), Resourceful Robot, Sanguine Champion (Blood Gems +2/+1 for the game) and Spark Snapper have the same shape. Hackerfin's Battlecry is worth 9% at once and nothing three turns on, and Crimson Vindicator is worth 40% at once and no more later.
+- **An enabler is credited only next to its engine.** Titus, Brann and Drakkari are worth less than nothing on every kind of board the network builds, Undead and Beast boards included: those boards are no Deathrattle or Battlecry engines. The one exception is Drakkari Enchanter (end-of-turn effects trigger twice) on one-type Mech boards, which hold end-of-turn Mechs: −4%, then +8%.
+- **One right piece is worth about one turn of growth.** With no card offered the board's strength grows 22% a turn (896, 1,106, 1,400 and 1,652 at the median). The best card of a kind of board adds 10% to 25% three turns on for most kinds (nothing on Demon and Pirate boards, 39% on Dragon boards), and 75 of the 85 cards are worth less than what the stand-in buys with the same Gold.
+
+*What a second piece is worth* (`project.py --with CARD`: every board is given CARD first, in both arms; the one-type boards and seeds of the table above):
+
+| Boards | They already hold | Card | As turn 10 ends | Three turns on | The card with no first piece: at once, three turns on |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Mech (32) | Utility Drone | Drakkari Enchanter | +11% | +44% | −4%, +8% |
+| Mech (30) | Utility Drone | Spark Snapper | 0% | +15% | −11%, +13% |
+| Murloc (30) | Brann Bronzebeard | Hackerfin | +26% | +26% | +9%, +17% |
+| Murloc (30) | Brann Bronzebeard | Sewer Escapee | −1% | +15% | −1%, +16% |
+| Beast (28) | Turquoise Skitterer | Titus Rivendare | −8% | −4% | −10%, −7% |
+| Quilboar (28) | Sanguine Champion | Titus Rivendare | −7% | −7% | −7%, −14% |
+
+- **This is James's Drakkari example, measured.** On a Mech board that holds Utility Drone, Drakkari Enchanter is worth 11% at once and 44% three turns on. The board with both is 1.8 times the board with neither after three turns (1.26 × 1.44), where the two cards taken one at a time would make 1.36 (1.26 × 1.08).
+- **Brann pays the turn a Battlecry is played next to it,** and Hackerfin's goes from 9% to 26%.
+- **Titus is still worth nothing.** One Deathrattle that lasts for the game (Turquoise Skitterer, Sanguine Champion) does not make the network's board a Deathrattle engine. His example needs a board the network does not build yet.
+- **So projecting one card finds the next piece of an engine that is already on the board, and cannot credit the first of two.** A pair is worth far more than its two cards one at a time, and neither card alone shows it.
+
+*The solver choosing real moves* (`rl/scripts/review/solver.py`). The question changes from what a card would be worth to what the solver would do with the shops it is dealt. 96 Taverns from the start of turn 10 (two seats from each of 48 five-type lobbies) were each copied and played to the end of turn 13 by every arm, on the same seeds and against the same sparring boards:
+
+- **Plain**: the stand-in of the projection alone.
+- **Plain, with the solver**: at each step every move open to the stand-in, a refresh and stopping are each tried on a copy, the stand-in plays the copy on to the end of turn 13, and the move with the strongest board there is made.
+- **The net**: the network's own policy on the copy.
+- **Search, judged by the critic**: the Stage 4 search as it was left (8 candidates, 32 lines to the end of the turn, the network playing the lines).
+- **Search, judged by strength now**: the same search, each line scored by the measured strength of its board as the turn ends.
+- **Search, judged by strength on turn 13**: the same search with lines that play on through the turns and the sparring combats to the end of turn 13, scored by the measured strength of the board there. This is the solver with the network as its stand-in (`SearchSpec.value = "strength"`, `SearchSpec.ahead`; `ladder versus --search-value strength --search-ahead K`).
+
+Strength of each arm's board over the network's own board, board by board (geometric mean; two sigma on turn 13):
+
+| Arm | As turn 10 ends | Turn 11 | Turn 12 | Turn 13 | Boards ahead of the network's on turn 13 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Plain stand-in | 0.91x | 0.85x | 0.74x | 0.66x ± 8% | 10% |
+| Plain stand-in, its moves chosen by projection to turn 13 | 0.88x | 0.87x | 0.84x | 0.94x ± 7% | 42% |
+| Search, judged by the critic | 1.02x | 1.04x | 1.09x | 1.08x ± 6% | 57% |
+| Search, judged by strength now | 1.14x | 1.14x | 1.19x | 1.21x ± 7% | 78% |
+| Search, judged by strength on turn 13 | 1.01x | 1.04x | 1.15x | 1.29x ± 8% | 75% |
+| The network in the game itself (the seats still alive) | 0.97x | 0.94x | 0.98x | 0.95x | |
+
+- **With the network as its stand-in, the solver beats the network.** Three turns of moves chosen by measured strength leave a board 1.29 times as strong as the network's own play leaves (median strength 3,234 against 2,590), on three boards in four. The same search judged by the critic leaves 1.08 times. A measurement is the better judge of what makes a board strong.
+- **Looking three turns on gives up the present for it.** Judged by strength now, the search is 14% ahead at once and 21% ahead on turn 13. Judged on turn 13, it is level at once and 29% ahead there. The two differ by 1.08 ± 7% on turn 13, so most of the gain is the judge and a smaller part is the look-ahead.
+- **The stand-in matters more than the solver.** The plain stand-in is at 0.66 of the network after three turns. A first solver built on it (every move open to the stand-in tried on a copy and projected to turn 13, two samples a move) is 1.44 ± 7% times its stand-in on turn 13 and still behind the network. The copy is a fair place to compare: the network's boards in the game itself are within 6% of its boards in the copies.
+- **The gain is in the kind of board more than in its stats.** In stats the solver's board is 1.13 ± 6% times the network's. By the board's type the gain in strength is 1.64 on Mech boards (14), 1.32 on boards of no type (30), 1.20 on Dragon boards (26) and 1.10 on Pirate boards (17).
+- **It builds on the engines the projection found, and starts no new one.** Hopebringer is on 24 of the solver's 96 last boards (20 of the network's own) and Resourceful Robot on 13 (7). The network and its three searches hold Titus, Brann or Drakkari on none of their 96 boards each.
+
+*A solver seat in real lobbies* (started on the Mac mini on 2026-11-28 at 7:52 PM Pacific, once run G had finished; no result yet). The copies start on turn 10 and fight sparring boards. In a lobby the seat chooses by measured strength from turn 1, against boards that are not its own, and pays for a weaker turn with Health. Four searching seats play four plain seats of the same network (`ladder versus NET NET --search-a --search-sims 32 --search-temperature 0`), judged by place and by both sides' boards on turn 13: with `--search-value strength` (200 lobbies), with the critic as the judge (200), and with `--search-value strength --search-ahead 2` (100). In the cloud a searching seat costs about 30 s of one core a game, which is why it runs on the Mac.
+
+*What the tests say so far.*
+
+- **The measurement is a sound judge of a piece.** With nothing learned and no card named it tells an engine from one-shot power, credits an enabler next to its engine, and as the judge of the network's own search it leaves the stronger board (1.29 times the network's, against 1.08 for the critic).
+- **It does not judge a plan.** One-piece look-ahead adds to an engine that is on the board. It never starts one whose first piece pays only with a second: Titus, Brann and Drakkari are on none of the search's boards. That is James's early-game case, the stat pile with one engine card in the shop. The projection's stand-in does not go on to complete the engine, so the first piece is measured as a loss. Its worth has to be learned from boards that hold the second piece, or the look-ahead has to place two.
+- **One pass is 1.3 times, and the gap to a human board is 30 times.** The network's median board on the copies holds 1,711 stats on turn 13, and a human winner's 52,039. A gain of a third in three turns matters only if it is trained in and repeated: the solver judges, the policy is trained toward its choices (the Stage 4 distillation path), and the next round's stand-in then holds the engines the last round found, where the enablers start to measure positive. Whether that loop compounds is what the tests so far cannot say.
+
+Results are in [`docs/results/stage6/`](results/stage6/). The baselines were written on the code of commit `ab5b139` with only documentation uncommitted, which the files record as a dirty tree. The projection and solver tables (`project_*.txt`, `solver_*.txt`) are the scripts' printed summaries: their raw files are large, and the same command on the same seeds writes them again.
 
 ### Not in This Sprint
 

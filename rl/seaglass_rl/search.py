@@ -24,6 +24,11 @@ A search is a coroutine (`search_coroutine`) that yields its forward requests in
 model; `run_searches` drives many of them together, one forward per model per round over the rows of
 all the searches, so the searching seats of many lobbies share their batches.
 No hand-written play rules and no card knowledge: the policy proposes, the critic judges.
+
+The judge can also be a measurement (`SearchSpec.value = "strength"`): a line plays `SearchSpec.ahead`
+more turns, with a sparring combat between them, and is scored by the measured strength of its last
+board (`strength.py`) in place of the critic's value. That is exact projection of what a move does to
+the board some turns on, with the policy standing in for the player.
 """
 
 from __future__ import annotations
@@ -37,7 +42,7 @@ import numpy as np
 import seaglass
 import torch
 
-from . import features
+from . import features, strength
 from .actions import ACTION_KIND_IDS, ACTION_KINDS, ACTION_SPACE_SIZE, END_TURN_INDEX, action_from_index, action_mask
 from .features import encode_observation
 
@@ -69,20 +74,34 @@ class SearchSpec:
     # Where a line is scored. "end": the end-of-turn state, before combat (the critic sees it as the
     # turn's last decision). "next_start": the line ends its turn, fights a sampled opponent board
     # (`opponents`), starts the next turn (Gold, a new shop from the belief pool) and is scored there.
-    # "next_end": as "next_start", then the policy plays the next turn too and the line is scored at its
-    # end. A line whose combat knocks the player out is worth the place it would take.
+    # "next_end": as "next_start", then the policy plays the next turn too (the next `ahead` turns,
+    # with a combat after each but the last) and the line is scored at the end of the last one. A line
+    # whose combat knocks the player out is worth the place it would take.
     horizon: str = "end"
     # The opponent boards for the combats of the "next_*" horizons, by turn: a probe library
     # (`probe.ProbeSpec`; with `model`, boards from that network's own games). None: the rule bots'.
     opponents: Any = None
+    # The turns after this one that a "next_end" line plays.
+    ahead: int = 1
+    # What scores a line. "critic": the critic's value of the state at the horizon. "strength": the
+    # measured strength of the line's board (`strength.strength`) once its last turn has ended (so
+    # end-of-turn effects are in it), on a log scale against the decision's other lines: a line twice
+    # as strong as their geometric mean is worth +1, one half as strong -1. Its combats are against
+    # a sparring board at `strength.SPAR` of the board's own strength (`opponents` is not used), and a
+    # line that is knocked out is worth -1. With the horizon "end" this is the strongest board now.
+    value: str = "critic"
 
     def __post_init__(self) -> None:
-        if self.top_m < 1 or self.sims < 1 or self.max_line < 1:
-            raise ValueError("top_m, sims and max_line must be at least 1")
+        if self.top_m < 1 or self.sims < 1 or self.max_line < 1 or self.ahead < 1:
+            raise ValueError("top_m, sims, max_line and ahead must be at least 1")
         if self.temperature < 0:
             raise ValueError("temperature must be >= 0")
         if self.horizon not in ("end", "next_start", "next_end"):
             raise ValueError(f"horizon must be end, next_start or next_end, not {self.horizon!r}")
+        if self.value not in ("critic", "strength"):
+            raise ValueError(f"value must be critic or strength, not {self.value!r}")
+        if self.value == "strength" and self.horizon == "next_start":
+            raise ValueError("a line scored by strength ends with a turn: the horizon is end or next_end")
 
 
 @dataclass
@@ -243,7 +262,7 @@ def _sample(logits: torch.Tensor, temperature: float, rng: np.random.Generator) 
 
 
 class _Line:
-    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead", "shop_moves")
+    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead", "strength", "shop_moves")
 
     def __init__(self, cand: int, tavern: Any, j: int = 0, shop_moves: int = 0) -> None:
         self.cand = cand
@@ -255,10 +274,12 @@ class _Line:
         self.score = 0.0
         # The line's index among its candidate's lines (its belief seed and its opponent board).
         self.j = j
-        # 1 in the turn being searched; 2 in the next turn ("next_end").
+        # 1 in the turn being searched; 2 in the next turn ("next_end"), and so on.
         self.phase = 1
         # Knocked out in the line's combat: scored as the place it would take, not by the critic.
         self.dead = False
+        # The measured strength of the line's last board (`SearchSpec.value` "strength").
+        self.strength = 0.0
 
 
 def _opponent_library(spec: SearchSpec) -> dict:
@@ -268,10 +289,46 @@ def _opponent_library(spec: SearchSpec) -> dict:
     return library_for(spec.opponents or ProbeSpec(), LobbyConfig())
 
 
-def _turn_over(ln: _Line, rust: Any, ctx: Any, spec: SearchSpec, seed: int, ended: bool = False) -> None:
+def _level(tavern: Any, curve: Any) -> None:
+    """The forced curve's Tavern upgrades at the start of a line's later turn, as `play_games` takes
+    them for a forced seat."""
+    from .curriculum import target_tier
+
+    upgrade = seaglass.TavernAction.upgrade_tavern()
+    target = target_tier(curve, tavern.observe().turn)
+    while tavern.observe().tavern_tier < target and tavern.is_legal(upgrade):
+        tavern.step(upgrade)
+
+
+def _turn_over(
+    ln: _Line, rust: Any, ctx: Any, spec: SearchSpec, seed: int, ended: bool = False, curve: Any = None
+) -> None:
     """The line's policy ended its turn while shopping (`ended`: the engine already ended it). Score it
-    where `spec.horizon` says: set `ln.end_enc`, or mark it dead, or move it on to the next turn."""
-    if spec.horizon == "end" or ln.phase == 2:
+    where `spec.horizon` says: set `ln.end_enc`, or mark it dead, or move it on to the next turn (with
+    the Tavern upgrades of the forced curve `curve`, if the seat is on one)."""
+    last = spec.horizon == "end" or ln.phase > spec.ahead
+    if spec.value == "strength":
+        if not ended:
+            try:
+                ln.tavern.end_turn()
+            except ValueError:
+                pass
+        obs = ln.tavern.observe()
+        x = strength.strength(ln.tavern, obs.tavern_tier, _mix(seed, ln.j, ln.phase, 107) & (2**63 - 1))
+        if last:
+            ln.strength = 14.0 * x
+            ln.end_enc = ()
+            return
+        if not strength.fight_sparring(ln.tavern, x, obs.tavern_tier, _mix(seed, ln.j, ln.phase, 103) & (2**63 - 1)):
+            ln.dead = True
+            return
+        ln.tavern.start_turn()
+        if curve:
+            _level(ln.tavern, curve)
+        ln.phase += 1
+        ln.steps = 0
+        return
+    if last:
         ln.end_enc = _end_enc(rust, ln.tavern, ctx) if not ended else features.fast_encode_tavern(rust, ln.tavern, ctx, True)
         return
     if not ended:
@@ -285,17 +342,21 @@ def _turn_over(ln: _Line, rust: Any, ctx: Any, spec: SearchSpec, seed: int, ende
     if not refs and library:
         refs = library[min(library, key=lambda t: abs(t - turn))]
     if refs:
-        board, tier = refs[_mix(seed, ln.j, 101) % len(refs)]
-        ln.tavern.resolve_combat_against(list(board), tier, seed=_mix(seed, ln.j, 103) & (2**63 - 1))
+        board, tier = refs[_mix(seed, ln.j, 101, *((ln.phase,) if ln.phase > 1 else ())) % len(refs)]
+        ln.tavern.resolve_combat_against(
+            list(board), tier, seed=_mix(seed, ln.j, 103, *((ln.phase,) if ln.phase > 1 else ())) & (2**63 - 1)
+        )
     obs = ln.tavern.observe()
     if obs.health + obs.armor <= 0:
         ln.dead = True
         return
     ln.tavern.start_turn()
+    if curve:
+        _level(ln.tavern, curve)
     if spec.horizon == "next_start":
         ln.end_enc = features.fast_encode_tavern(rust, ln.tavern, ctx, False)
     else:
-        ln.phase = 2
+        ln.phase += 1
         ln.steps = 0
         ln.shop_moves = 0
 
@@ -323,6 +384,7 @@ def search_coroutine(
     rng: np.random.Generator,
     seed: int,
     root: tuple[tuple, np.ndarray] | None = None,
+    curve: Any = None,
     shop_moves: int = 0,
 ) -> SearchCoroutine:
     """A generator for `search_decision`: it yields `ForwardRequest`s (for the model `model_name`)
@@ -332,8 +394,10 @@ def search_coroutine(
     Choose player `p`'s next action in the shopping step by search. `seed` identifies the decision
     (the game's seed, the player, the turn and the decision index mixed); the belief seeds derive from
     it and `spec.seed`. `rng` draws the Gumbel noise and the policy's samples inside lines. `root` is
-    the root's `(encoding, mask)` if the caller has them (`play_games` does). `shop_moves` is the
-    Repositions the seat has taken while shopping this turn (`PlayOptions.shop_reorder`).
+    the root's `(encoding, mask)` if the caller has them (`play_games` does). `curve` is the forced
+    leveling curve if the seat is on one: a line that goes on to a later turn takes its upgrades there.
+    `shop_moves` is the Repositions the seat has taken while shopping this turn
+    (`PlayOptions.shop_reorder`).
 
     The search is skipped, and the plain policy used (sampled at `spec.temperature`), if there are
     fewer than 2 legal actions or the lobby is not in a turn phase (the hero phase). The lines run
@@ -398,6 +462,9 @@ def search_coroutine(
     q_sum = {a: 0.0 for a in cands}
     visits = {a: 0 for a in cands}
     lines_run = 0
+    measured = spec.value == "strength"
+    # The strength that scores 0: the geometric mean of the first phase's lines.
+    par: float | None = None
 
     def mean_q(a: int) -> float:
         return q_sum[a] / visits[a] if visits[a] else 0.0
@@ -412,24 +479,31 @@ def search_coroutine(
                 tavern = game.belief_tavern(p, seed=_mix(spec.seed, seed, j) & (2**63 - 1))
                 line = _Line(a, tavern, j, shop_moves + (1 if _REPOSITION[a] else 0))
                 if a == END_TURN_INDEX:
-                    _turn_over(line, rust, ctx, spec, seed)
+                    _turn_over(line, rust, ctx, spec, seed, curve=curve)
                 else:
                     act = action_from_index(a)
                     if tavern.is_legal(act):
                         tavern.step(act)
                     line.steps = 1
                 lines.append(line)
-        forwards += yield from _run_lines(model_name, lines, ctx, rust, opts, spec, rng, seed)
-        # Score the finished lines with one forward (a knocked-out line is worth the place it takes).
+        forwards += yield from _run_lines(model_name, lines, ctx, rust, opts, spec, rng, seed, curve)
+        # Score the finished lines with one forward (a knocked-out line is worth the place it takes),
+        # or by their measured strength against the first phase's.
         scored = [ln for ln in lines if not ln.dead]
-        if scored:
+        if scored and measured:
+            logs = [math.log2(max(ln.strength, 1.0)) for ln in scored]
+            if par is None:
+                par = sum(logs) / len(logs)
+            for ln, x in zip(scored, logs):
+                ln.score = min(1.0, max(-1.0, x - par))
+        elif scored:
             only_end = np.zeros(ACTION_SPACE_SIZE, dtype=np.bool_)
             only_end[END_TURN_INDEX] = True
             _, vals = yield _request(model_name, [ln.end_enc for ln in scored], [only_end] * len(scored))
             forwards += 1
             for ln, v in zip(scored, vals.numpy()):
                 ln.score = float(v)
-        dead_v = _death_value(ctx)
+        dead_v = -1.0 if measured else _death_value(ctx)
         for ln in lines:
             if ln.dead:
                 ln.score = dead_v
@@ -444,7 +518,8 @@ def search_coroutine(
     action = alive[0]
     q = {a: mean_q(a) for a in cands if visits[a]}
     n = {a: visits[a] for a in cands if visits[a]}
-    target, vmix = completed_policy(logits, legal, v0, q, n, spec)
+    # A measured Q is against the decision's own lines: the actions not tried are worth their mean.
+    target, vmix = completed_policy(logits, legal, 0.0 if measured else v0, q, n, spec)
     return result(action, target, q, n, lines_run, vmix)
 
 
@@ -460,7 +535,7 @@ def search_decision(
     shop_moves: int = 0,
 ) -> SearchResult:
     """`search_coroutine` driven alone with `model` (see there for the arguments)."""
-    (res,) = run_searches({"": model}, [search_coroutine("", game, p, opts, spec, rng, seed, root, shop_moves)])
+    (res,) = run_searches({"": model}, [search_coroutine("", game, p, opts, spec, rng, seed, root, shop_moves=shop_moves)])
     return res
 
 
@@ -478,6 +553,7 @@ def _run_lines(
     spec: SearchSpec,
     rng: np.random.Generator,
     seed: int = 0,
+    curve: Any = None,
 ) -> Generator[ForwardRequest, ForwardResult, int]:
     """Play the lines to their ends in lockstep (one batched forward per step, yielded as a request);
     each line's `end_enc` is set when it ends (or it is marked dead, `spec.horizon`). Returns the
@@ -486,40 +562,55 @@ def _run_lines(
 
     reposition, freeze = shopping_flags(opts)
     forwards = 0
+
+    def stop(ln: _Line) -> None:
+        """The line cannot go on in this turn: the critic scores it where it stands; a measured line
+        ends the turn there."""
+        if spec.value == "strength":
+            _turn_over(ln, rust, ctx, spec, seed, curve=curve)
+        else:
+            ln.end_enc = _end_enc(rust, ln.tavern, ctx)
+
     running = [ln for ln in lines if ln.end_enc is None and not ln.dead]
     while running:
         batch, encs, masks = [], [], []
+        later: list[_Line] = []  # stopped in a turn that was not the line's last: on in the next one
         for ln in running:
             line_reposition = reposition or shop_reorders_open(opts, ln.shop_moves, ln.tavern.order_card_moves)
             mask = features.fast_mask_tavern(rust, ln.tavern, line_reposition, freeze, opts.prune_dominated)
             if ln.steps >= spec.max_line or not mask.any():
-                ln.end_enc = _end_enc(rust, ln.tavern, ctx)
+                stop(ln)
+                if ln.end_enc is None and not ln.dead:
+                    later.append(ln)
                 continue
             batch.append(ln)
             encs.append(features.fast_encode_tavern(rust, ln.tavern, ctx, False))
             masks.append(mask)
         if not batch:
-            break
+            running = later
+            continue
         logits, _ = yield _request(model_name, encs, masks)
         forwards += 1
         acts = _sample(logits, spec.temperature, rng)
-        running = []
+        running = later
         for ln, a in zip(batch, acts):
             a = int(a)
             if a == END_TURN_INDEX:
-                _turn_over(ln, rust, ctx, spec, seed)
+                _turn_over(ln, rust, ctx, spec, seed, curve=curve)
             else:
                 try:
                     done = ln.tavern.step(action_from_index(a))
                 except ValueError:
                     # An action the belief Tavern refuses: score the line where it stands.
-                    ln.end_enc = _end_enc(rust, ln.tavern, ctx)
+                    stop(ln)
+                    if ln.end_enc is None and not ln.dead:
+                        running.append(ln)
                     continue
                 ln.steps += 1
                 if _REPOSITION[a]:
                     ln.shop_moves += 1
                 if done:
-                    _turn_over(ln, rust, ctx, spec, seed, ended=True)
+                    _turn_over(ln, rust, ctx, spec, seed, ended=True, curve=curve)
             if ln.end_enc is None and not ln.dead:
                 running.append(ln)
     return forwards

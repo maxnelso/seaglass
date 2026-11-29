@@ -1292,6 +1292,15 @@ impl PyTavernGame {
     fn __deepcopy__(&self, _memo: &Bound<'_, PyAny>) -> Self {
         self.clone()
     }
+
+    /// Put `unit` in Bob's shop as its last card, with the Tavern's auras on it as on any card
+    /// Bob offers. Not a move of the game: for analysis that asks what a card would be worth to
+    /// this Tavern (on a `copy`). The card pool is not touched.
+    fn push_shop(&mut self, unit: &PyUnit) {
+        let mut unit = unit.inner.clone();
+        self.state.apply_global_unit_auras(&mut unit);
+        self.state.shop.push(unit);
+    }
 }
 
 /// Hero `options` given as names or ids (`docs/heroes.md` §2.1).

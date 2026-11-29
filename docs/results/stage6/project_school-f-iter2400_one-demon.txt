@@ -1,0 +1,35 @@
+runs/school/f/latest.pt (iteration 2400) | 38 boards at the start of turn 10 | curve standard | 2 samples a board
+the baseline board, median stats and strength as each turn ends: +0: 836 / 1,043  +1: 1,050 / 1,316  +2: 1,320 / 1,876  +3: 1,678 / 2,254
+
+strength of the offered board over the baseline board, every board:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Gatekeeper Amalgam           T6 all               26       -3%      -3%      -3%      -3%       +3%
+  Leeroy the Reckless          T5 none              29       +7%      +0%      -3%      -3%      -11%
+  Drakkari Enchanter           T5 none              29       -3%      -5%      -6%      -4%       -1%
+  Tyrael                       T6 none              29       +6%      +1%      -4%      -5%       -2%
+  Balinda Stonehearth          T6 none              28       +0%      -2%      -4%      -5%       -2%
+  Nadina the Red               T6 none              28       +0%      -3%      -6%      -6%       -9%
+  Brann Bronzebeard            T5 none              28       -5%      -9%      -7%      -7%       -6%
+  Titus Rivendare              T5 none              28       -5%      -8%      -6%      -7%       -5%
+  Insatiable Ur'zul            T5 demon             28       -6%      -4%      -5%      -7%       -1%
+  Felboar                      T5 demon_quilboar    28       -6%      -6%      -9%      -8%       -5%
+  Twisted Wrathguard           T6 demon             27       -4%      -7%      -7%      -9%       -5%
+  Cataclysmic Harbinger        T5 none              29       -3%      -7%     -11%     -11%       -9%
+  Nightmare Par-tea Guest      T5 all               28       -6%      -6%     -11%     -11%       -3%
+  Felfire Conjurer             T5 demon_dragon      28       -6%      -8%      -9%     -11%       -7%
+  Devilish Distractor          T5 demon             29       -6%      -7%      -9%     -13%       -6%
+  Rodeo Performer              T5 none              28       -1%      -7%     -11%     -13%       -7%
+  Deft Deserter                T5 demon             29       -6%      -9%     -10%     -13%      -10%
+  Tichondrius                  T5 demon             28       -6%      -8%      -9%     -14%      -10%
+  Eredar Escapist              T6 demon             29       -6%      -9%     -10%     -15%       -9%
+
+demon boards (33), the eight best cards:
+  card                                           boards       now       +1       +2       +3   stats +3
+  Leeroy the Reckless          T5 none              25       +4%      -3%      -4%      -3%      -11%
+  Gatekeeper Amalgam           T6 all               22       -6%      -6%      -5%      -3%       +3%
+  Drakkari Enchanter           T5 none              25       -6%      -7%      -7%      -5%       -1%
+  Tyrael                       T6 none              25       +3%      -1%      -4%      -5%       -4%
+  Balinda Stonehearth          T6 none              24       -2%      -4%      -5%      -7%       -2%
+  Nadina the Red               T6 none              24       -2%      -5%      -7%      -7%      -10%
+  Titus Rivendare              T5 none              24       -7%     -10%      -7%      -7%       -5%
+  Insatiable Ur'zul            T5 demon             24       -8%      -6%      -5%      -8%       -1%
