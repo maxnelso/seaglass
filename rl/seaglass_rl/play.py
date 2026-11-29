@@ -276,6 +276,10 @@ class PlayOptions:
     # `aux_horizons` as `aux_target` / `aux_mask` (`Trajectory.arrays`). The fights are the added cost.
     aux_probe: "ProbeSpec | None" = None
     aux_horizons: tuple[int, ...] = (0, 2, 4)
+    # The same targets with a measurement in place of the probe: log2 of the measured strength of the
+    # seat's board as each turn ends (`strength.py`; 0 for an empty board). No rule bots are played.
+    # Not with `aux_probe`. The data of the search's learned judge (`judge.py`).
+    aux_strength: bool = False
     # With `turn_stats`: also score the end-of-turn board of each unit in `GameSpec.probe_units`
     # against a set of human winner boards (`yardstick.py`).
     yardstick: "YardstickSpec | None" = None
@@ -369,8 +373,9 @@ class Trajectory:
     # With search: each decision's improved policy (`SearchResult.policy_target`), zeros where the
     # decision was not searched. None without search.
     search_policy: list[np.ndarray] | None = None
-    # With `PlayOptions.aux_probe`: each decision's turn (0 in the hero phase), the seat's probe score
-    # by turn (a turn it was alive at the end of and the library covers), and the horizons.
+    # With `PlayOptions.aux_probe` or `aux_strength`: each decision's turn (0 in the hero phase), the
+    # seat's score by turn (the probe's, or log2 of the measured strength; a turn it was alive at the
+    # end of, and for the probe one the library covers), and the horizons.
     decision_turn: list[int] | None = None
     probe_by_turn: dict[int, float] = field(default_factory=dict)
     aux_horizons: tuple[int, ...] = ()
@@ -414,6 +419,7 @@ class Trajectory:
         }
         if self.decision_turn is not None:
             out["aux_target"], out["aux_mask"] = self.aux_arrays()
+            out["aux_turn"] = np.asarray(self.decision_turn, dtype=np.int16)
         if self.search_policy is not None:
             out["search_policy"] = np.asarray(self.search_policy, dtype=np.float16).reshape(-1, ACTION_SPACE_SIZE)
         sparse = bool(self.num_idx)
@@ -517,18 +523,27 @@ def play_games(
     record: tuple[str, ...] = (LEARNER,),
     *,
     on_turn_end: Callable[[int, int, seaglass.LobbyGame, Any], None] | None = None,
+    on_decision: Callable[[int, int, seaglass.LobbyGame, np.ndarray], None] | None = None,
 ) -> list[GameResult]:
     """Play `specs` to the end, in lockstep. `models` maps every model controller's name to its
     model. The seats of the `record` controllers are returned as trajectories.
 
     `on_turn_end(g, p, game, obs)` is called for every living player of game `g` when a turn's
     shopping ends, before the combats. It is for in-process use (the probe library builder).
+    `on_decision(g, p, game, mask)` is called before each shopping decision of a model seat in a turn
+    (not in the end-of-turn step), with its action mask. Also in-process only: it must change nothing
+    (the judge's line data copies the seat's Tavern there, `judge.generate_lines`).
     """
     opts = options or PlayOptions()
     if opts.school_buys is not None and opts.school_buys not in SCHOOL_BUYS:
         raise ValueError(f"school_buys is one of {SCHOOL_BUYS}, got {opts.school_buys!r}")
-    if (opts.turn_stats or opts.probe is not None or opts.aux_probe is not None) and config.duos:
-        raise ValueError("turn stats, the probe and the auxiliary probe targets are Solo-only")
+    aux_on = opts.aux_probe is not None or opts.aux_strength
+    if opts.aux_probe is not None and opts.aux_strength:
+        raise ValueError("the auxiliary targets are the probe's or the measured strength, not both")
+    if (opts.turn_stats or opts.probe is not None or aux_on) and config.duos:
+        raise ValueError("turn stats, the probe and the auxiliary targets are Solo-only")
+    if opts.aux_strength:
+        from . import strength
     searching = opts.search is not None and bool(opts.search_controllers)
     if searching and config.duos:
         raise ValueError("search is Solo-only")
@@ -572,7 +587,7 @@ def play_games(
             if ctrl not in BOTS and ctrl not in models:
                 raise ValueError(f"no model for controller {ctrl!r}")
             traj = Trajectory(game=g, player=p) if ctrl in record else None
-            if traj is not None and opts.aux_probe is not None:
+            if traj is not None and aux_on:
                 traj.decision_turn = []
                 traj.aux_horizons = tuple(opts.aux_horizons)
             if traj is not None and searching and ctrl in opts.search_controllers:
@@ -777,6 +792,8 @@ def play_games(
                     force_end(g, p)
                     continue
                 phi = potential(obs, opts.shaping, opts.health_shaping)
+                if on_decision is not None and st.bot is None and game.phase == "turn" and not st.arranging:
+                    on_decision(g, p, game, mask)
                 if st.bot is not None:
                     # A recorded bot (for behavior cloning): its action, with no log-prob or value.
                     idx = st.bot.act(seat)
@@ -852,14 +869,14 @@ def play_games(
                     model_step(g, p, int(acts[i]), note, board)
         for g in live:
             game = games[g]
-            if opts.aux_probe is not None:
+            if aux_on:
                 # Stamp this phase's decisions with their turn (0 in the hero phase).
                 for st in seats[g]:
                     if st.traj is not None:
                         st.traj.decision_turn.extend(
                             [game.turn if game.phase == "turn" else 0] * (len(st.traj.actions) - len(st.traj.decision_turn))
                         )
-            if (opts.turn_stats or opts.aux_probe is not None or on_turn_end is not None) and game.phase == "turn":
+            if (opts.turn_stats or aux_on or on_turn_end is not None) and game.phase == "turn":
                 alive = game.alive
                 for p in range(config.players):
                     unit = game.unit_of(p)
@@ -912,6 +929,14 @@ def play_games(
                         score = probe_of(opts.aux_probe, aux_library)
                         if score is not None:
                             traj.probe_by_turn[game.turn] = score
+                    if opts.aux_strength and traj is not None:
+                        # The seat has ended its turn: the board that fights.
+                        x = strength.strength(
+                            game.belief_tavern(p, 0),
+                            obs.tavern_tier,
+                            specs[g].seed * 1_000_003 + p * 1_009 + game.turn,
+                        )
+                        traj.probe_by_turn[game.turn] = math.log2(max(1.0, 14.0 * x))
             for unit in game.end_phase():
                 place = game.placements[unit]
                 assert place is not None

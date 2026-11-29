@@ -1,0 +1,237 @@
+"""The search's learned judge (`judge.py`): its data, its training, and the search scored by it."""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+import torch
+
+from seaglass_rl import checkpoint, judge, ladder, search
+from seaglass_rl.play import GameSpec, LobbyConfig, PlayOptions, play_games
+from seaglass_rl.probe import ProbeSpec
+from seaglass_rl.search import SearchSpec
+from seaglass_rl.transformer import EntityTransformer
+
+SMALL = dict(d_model=32, layers=2, heads=2, ff=64, head_dim=32, card_embed_dim=8)
+
+
+def _model(seed: int = 0) -> EntityTransformer:
+    torch.manual_seed(seed)
+    m = EntityTransformer(seed=seed, kind_prior=True, value_places=8, **SMALL)
+    m.eval()
+    return m
+
+
+@pytest.fixture(scope="module")
+def trained(tmp_path_factory):
+    root = tmp_path_factory.mktemp("judge")
+    init = root / "init.pt"
+    checkpoint.save(init, _model(), args={"max_steps_per_turn": 30})
+    meta = judge.generate(str(init), root / "data", lobbies=3, workers=0, seed=77, chunk=2, horizons=(1, 2))
+    out = root / "with_judge.pt"
+    history = judge.run_train(str(init), str(root / "data"), str(out), horizon=1, epochs=1, minibatch=64, holdout=0.34, device="cpu")
+    return init, root / "data", meta, out, history
+
+
+def test_strength_targets_are_the_boards_measured_strength_by_turn() -> None:
+    config = LobbyConfig(max_turns=8)
+    specs = [GameSpec(seed=11, controllers=["a"] * 8)]
+    opts = PlayOptions(aux_strength=True, aux_horizons=(0, 2), allow_reposition=False)
+    (res,) = play_games(config, specs, {"a": _model()}, opts, record=("a",))
+    assert len(res.trajectories) == 8
+    for t in res.trajectories:
+        target, mask, turn = t["aux_target"], t["aux_mask"], t["aux_turn"]
+        assert target.shape == mask.shape == (len(t["actions"]), 2) and len(turn) == len(t["actions"])
+        # The hero phase has no turn and no target; a decision's two targets are its turn's and two on.
+        assert not mask[turn == 0].any()
+        assert (target[mask] >= 0).all() and float(target[mask].max()) < 24
+        last = int(turn.max())
+        assert not mask[turn > last - 2, 1].any()
+        for k in np.unique(turn[turn > 0]):
+            rows = turn == k
+            assert len(np.unique(target[rows], axis=0)) == 1
+            if mask[rows, 1].all() and (turn == k + 2).any():
+                assert target[rows, 1][0] == target[turn == k + 2, 0][0]
+    with pytest.raises(ValueError):
+        play_games(config, specs, {"a": _model()}, PlayOptions(aux_strength=True, aux_probe=ProbeSpec()), record=("a",))
+
+
+def test_generate_keeps_one_row_for_each_turn_a_seat_ends(trained) -> None:
+    _, data_dir, meta, _, _ = trained
+    assert len(list(data_dir.glob("shard_*.npz"))) == 2
+    on_disk = json.loads((data_dir / "meta.json").read_text())
+    assert on_disk["lobbies"] == 3 and on_disk["horizons"] == [1, 2] and on_disk["rows"] == meta["rows"]
+    data = judge.load_data(data_dir)
+    n = len(data["now"])
+    assert n == meta["rows"] > 0
+    assert data["ahead"].shape == data["ahead_ok"].shape == (n, 2)
+    assert len(data["num_ptr"]) == n + 1 and len(data["player_vec"]) == len(data["slot_card_ids"]) == n
+    assert sorted(np.unique(data["game"])) == [0, 1, 2]
+    # A seat's rows are one a turn, in order, and the strength a turn on is the next row's strength now.
+    seat = (data["game"] == 0) & (data["place"] == 1)
+    turns = data["turn"][seat]
+    assert list(turns) == sorted(set(turns)) and turns[0] >= 1
+    ok = data["ahead_ok"][seat, 0]
+    np.testing.assert_array_equal(data["ahead"][seat, 0][ok][:-1], data["now"][seat][1:][ok[:-1]][: int(ok.sum()) - 1])
+
+
+def test_train_saves_the_checkpoint_unchanged_with_its_judge(trained) -> None:
+    init, _, _, out, history = trained
+    assert [h["epoch"] for h in history] == [0, 1] and all(np.isfinite(h["rmse"]) for h in history)
+    before, _ = checkpoint.load(init)
+    model, ckpt = checkpoint.load(out)
+    assert not hasattr(before, "judge")
+    for k, v in before.state_dict().items():
+        assert torch.equal(v, model.state_dict()[k])
+    assert not any(k.startswith("judge") for k in model.state_dict())
+    assert ckpt["args"] == {"max_steps_per_turn": 30}
+    saved = ckpt["extra"]["judge"]
+    assert saved["horizon"] == 1 and saved["config"]["value_places"] == 0 and saved["metrics"] == history[-1]
+    # The judge is a network of the model's shape with one output, and no parameter of the model.
+    assert isinstance(model.judge, EntityTransformer) and not model.judge.training
+    assert sum(p.numel() for p in model.parameters()) == sum(p.numel() for p in before.parameters())
+    with pytest.raises(ValueError):
+        judge.run_train(str(init), str(trained[1]), str(out) + ".x", horizon=4, epochs=1, device="cpu")
+
+
+def test_a_judge_starts_from_the_models_own_weights() -> None:
+    model = _model()
+    j = judge.judge_from(model)
+    assert j.config["value_places"] == 0
+    own, theirs = j.state_dict(), model.state_dict()
+    same = [k for k in own if k in theirs and own[k].shape == theirs[k].shape]
+    assert len(same) > len(own) - 4 and all(torch.equal(own[k], theirs[k]) for k in same)
+
+
+def test_the_search_scored_by_the_judge_runs_and_is_deterministic(trained) -> None:
+    from seaglass_rl import curriculum
+
+    init, _, _, out, _ = trained
+    spec = SearchSpec(top_m=3, sims=4, value="judge", temperature=0.0, max_line=8)
+    config = LobbyConfig(max_turns=6)
+    specs = [GameSpec(seed=5, controllers=["a"] + ["heuristic"] * 7)]
+    opts = PlayOptions(search=spec, search_controllers=("a",), allow_reposition=False, forced_curve=curriculum.parse_curve("standard"))
+
+    def play(path):
+        model, _ = checkpoint.load(path)
+        return play_games(config, specs, {"a": model}, opts, record=("a",))
+
+    (r1,) = play(out)
+    (r2,) = play(out)
+    assert r1.placements == r2.placements and sorted(r1.placements) == list(range(1, 9))
+    target = r1.trajectories[0]["search_policy"].astype(np.float32)
+    assert (target.sum(axis=1) > 0).any()
+    # A checkpoint with no judge cannot be searched by one.
+    with pytest.raises(ValueError, match="judge"):
+        play(init)
+
+
+def _shopping_game(seed: int = 3, turn: int = 3):
+    """A lobby at the start of a turn-phase shop (as in `test_search.py`)."""
+    from seaglass_rl.actions import action_from_index
+    from seaglass_rl.play import Seat, _bot
+
+    game = LobbyConfig().make(seed)
+    bots = [_bot("heuristic", p) for p in range(8)]
+    while not game.done:
+        game.begin_phase()
+        if game.phase == "turn" and game.turn >= turn:
+            return game
+        while game.active_players():
+            for p in game.active_players():
+                seat = Seat(game, p)
+                seat.step(action_from_index(bots[p].act(seat)))
+        game.end_phase()
+    raise AssertionError("no such turn")
+
+
+def test_the_judges_growth_is_added_to_the_strength_now(trained) -> None:
+    """With the weight 0 the judge's search is the search by strength as the turn ends."""
+    model, _ = checkpoint.load(trained[3])
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    run = lambda spec: search.search_decision(model, game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    plain = run(SearchSpec(top_m=4, sims=8, value="strength", temperature=0.0))
+    zero = run(SearchSpec(top_m=4, sims=8, value="judge", judge_weight=0.0, temperature=0.0))
+    assert zero.action == plain.action and zero.q == pytest.approx(plain.q)
+    assert zero.forwards > plain.forwards
+    full = run(SearchSpec(top_m=4, sims=8, value="judge", temperature=0.0))
+    assert all(-1.0 <= q <= 1.0 for q in full.q.values()) and min(full.q.values()) <= 0.0 <= max(full.q.values())
+
+
+def test_the_judge_looks_ahead_itself() -> None:
+    with pytest.raises(ValueError):
+        SearchSpec(value="judge", horizon="next_end")
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    ladder._search_args(parser)
+    spec = ladder._search_spec(parser.parse_args(["--search-value", "judge", "--search-judge-weight", "0.5"]))
+    assert (spec.horizon, spec.value, spec.judge_weight) == ("end", "judge", 0.5)
+
+
+def test_the_look_ahead_search_can_trace_its_lines() -> None:
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    spec = SearchSpec(top_m=4, sims=8, horizon="next_end", ahead=2, value="strength", temperature=0.0)
+    run = lambda spec: search.search_decision(_model(), game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    plain = run(spec)
+    traced = run(SearchSpec(**{**spec.__dict__, "trace": True}))
+    # Tracing changes nothing about the search.
+    assert plain.trace is None and traced.action == plain.action and traced.q == plain.q
+    assert 0 < len(traced.trace) <= traced.lines
+    for cand, enc, now, last in traced.trace:
+        assert cand in traced.q and len(enc) == 3 and now >= 0 and (last is None or last >= 0)
+    # A line scored as its first turn ends has no later strength to trace.
+    assert run(SearchSpec(top_m=4, sims=8, value="strength", temperature=0.0, trace=True)).trace == []
+
+
+def test_lines_are_traced_at_decisions_of_ordinary_games(tmp_path) -> None:
+    init = tmp_path / "init.pt"
+    checkpoint.save(init, _model(), args={"max_steps_per_turn": 30})
+    config = LobbyConfig(max_turns=7)
+    meta = judge.generate_lines(str(init), tmp_path / "lines", lobbies=2, seed=5, rate=0.05, ahead=1, top_m=3, sims=4, chunk=1, config=config)
+    data = judge.load_data(tmp_path / "lines")
+    assert meta["kind"] == "lines" and meta["horizons"] == [1] and len(data["now"]) == meta["rows"] > 0
+    ids = judge.decision_ids(data)
+    assert len(np.unique(ids)) == meta["decisions"] > 1
+    for d in np.unique(ids):
+        rows = ids == d
+        assert len(np.unique(data["turn"][rows])) == len(np.unique(data["game"][rows])) == 1
+        assert data["turn"][rows][0] >= 3 and len(np.unique(data["cand"][rows])) >= 2
+    # The games themselves are the ordinary ones: the same lobbies with no tracing end the same way.
+    opts = ladder.checkpoint_options(str(init))
+    specs = [GameSpec(seed=5, controllers=["agent"] * 8)]
+    seen: list[int] = []
+    (a,) = play_games(config, specs, {"agent": checkpoint.load(init)[0]}, opts, record=())
+    hook = lambda g, p, game, mask: seen.append(p)
+    (b,) = play_games(config, specs, {"agent": checkpoint.load(init)[0]}, opts, record=(), on_decision=hook)
+    assert a.placements == b.placements and len(seen) > 8
+    # Training inside each decision reports how the lines of one decision are ordered.
+    out = tmp_path / "with_judge.pt"
+    history = judge.run_train(str(init), str(tmp_path / "lines"), str(out), horizon=1, epochs=1, minibatch=64, holdout=0.5, device="cpu", within=True)
+    assert [h["epoch"] for h in history] == [0, 1] and all(-1.0 <= h[k] <= 1.0 for h in history for k in ("now", "judge", "mix"))
+    model, ckpt = checkpoint.load(out)
+    assert ckpt["extra"]["judge"]["within"] is True and isinstance(model.judge, EntityTransformer)
+
+
+def test_training_inside_decisions_needs_line_data(trained) -> None:
+    _, data_dir, _, out, _ = trained
+    model, _ = checkpoint.load(out)
+    with pytest.raises(ValueError):
+        judge.train(model.judge, judge.load_data(data_dir), 0, within=True)
+
+
+def test_within_report_credits_a_growth_that_orders_a_decisions_lines() -> None:
+    rng = np.random.default_rng(0)
+    decision = np.repeat(np.arange(200), 10)
+    level = np.repeat(rng.normal(0, 2, 200), 10)  # decisions differ far more than the lines inside one
+    now = level + rng.normal(0, 0.2, 2000)
+    growth = rng.normal(0, 0.2, 2000)
+    ahead = now + growth + rng.normal(0, 0.1, 2000)
+    good = judge.within_report(now, ahead, growth, decision)
+    none = judge.within_report(now, ahead, np.zeros(2000), decision)
+    assert good["judge"] > 0.9 > none["judge"] > 0.5 and none["judge"] == pytest.approx(none["now"]) == pytest.approx(good["now"])
+    assert good["w_now"] == pytest.approx(1.0, abs=0.1) and good["w_growth"] == pytest.approx(1.0, abs=0.1)

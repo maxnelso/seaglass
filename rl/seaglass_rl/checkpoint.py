@@ -5,6 +5,10 @@ A checkpoint is one `torch.save` file holding:
 - the feature spec it was trained on (`FEATURE_SPEC`);
 - optionally, the optimizer state, the iteration, the training arguments and any extras.
 
+A checkpoint may carry a judge for the search in `extra["judge"]` (`judge.py`): a second network that
+predicts how much a board grows. `load` builds it and hangs it on the model as `model.judge` (outside
+its parameters and its `state_dict`, so the model trains and saves as it did without one).
+
 `load` refuses a checkpoint whose feature spec doesn't match this code's, because its inputs or
 actions would mean something else.
 """
@@ -89,4 +93,11 @@ def load(path: str | os.PathLike[str]) -> tuple[BattlegroundsMLP, dict[str, Any]
     model = cls(**ckpt["model_config"])
     model.load_state_dict(ckpt["model_state"])
     model.eval()
+    saved = (ckpt.get("extra") or {}).get("judge")
+    if saved:
+        judge = model_from_config(saved["config"])
+        judge.load_state_dict(saved["state"])
+        judge.eval()
+        # Not a submodule: `object.__setattr__` keeps it out of the model's parameters.
+        object.__setattr__(model, "judge", judge)
     return model, ckpt

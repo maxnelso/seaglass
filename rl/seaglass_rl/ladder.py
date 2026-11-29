@@ -817,9 +817,13 @@ def _search_args(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--search-value",
-        choices=("critic", "strength"),
+        choices=("critic", "strength", "judge"),
         default=defaults.value,
-        help="what scores a line: the critic, or the measured strength of its last board (strength.py)",
+        help="what scores a line: the critic, the measured strength of its last board (strength.py), or the strength "
+        "as this turn ends plus the growth the checkpoint's judge predicts (judge.py; not with --search-ahead)",
+    )
+    parser.add_argument(
+        "--search-judge-weight", type=float, default=defaults.judge_weight, help="the weight of the judge's growth"
     )
 
 
@@ -831,6 +835,7 @@ def _search_spec(args: argparse.Namespace) -> SearchSpec:
         horizon="next_end" if args.search_ahead else "end",
         ahead=max(1, args.search_ahead),
         value=args.search_value,
+        judge_weight=args.search_judge_weight,
     )
 
 

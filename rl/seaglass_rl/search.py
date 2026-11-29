@@ -29,6 +29,11 @@ The judge can also be a measurement (`SearchSpec.value = "strength"`): a line pl
 more turns, with a sparring combat between them, and is scored by the measured strength of its last
 board (`strength.py`) in place of the critic's value. That is exact projection of what a move does to
 the board some turns on, with the policy standing in for the player.
+
+Or the measurement now plus a learned look ahead (`SearchSpec.value = "judge"`): a line ends with its
+turn, its board's strength is measured, and the model's judge (`judge.py`, `model.judge`) adds the
+growth it expects of that state over the turns to come. The lines of the look-ahead each sample one
+future; the judge is trained on many, so it scores a state the same way every time.
 """
 
 from __future__ import annotations
@@ -89,7 +94,14 @@ class SearchSpec:
     # as strong as their geometric mean is worth +1, one half as strong -1. Its combats are against
     # a sparring board at `strength.SPAR` of the board's own strength (`opponents` is not used), and a
     # line that is knocked out is worth -1. With the horizon "end" this is the strongest board now.
+    # "judge": the same measurement as the turn ends (the horizon "end"), plus `judge_weight` times
+    # the growth in log2 that the model's judge (`judge.py`) predicts for the state the turn ended in.
     value: str = "critic"
+    judge_weight: float = 1.0
+    # With lines scored by strength some turns on ("strength" with "next_end"): keep every line's
+    # state and measured strength as its first turn ended, next to the strength it is scored by, in
+    # `SearchResult.trace`. They are what a judge is trained on (`judge.py`).
+    trace: bool = False
 
     def __post_init__(self) -> None:
         if self.top_m < 1 or self.sims < 1 or self.max_line < 1 or self.ahead < 1:
@@ -98,10 +110,12 @@ class SearchSpec:
             raise ValueError("temperature must be >= 0")
         if self.horizon not in ("end", "next_start", "next_end"):
             raise ValueError(f"horizon must be end, next_start or next_end, not {self.horizon!r}")
-        if self.value not in ("critic", "strength"):
-            raise ValueError(f"value must be critic or strength, not {self.value!r}")
+        if self.value not in ("critic", "strength", "judge"):
+            raise ValueError(f"value must be critic, strength or judge, not {self.value!r}")
         if self.value == "strength" and self.horizon == "next_start":
             raise ValueError("a line scored by strength ends with a turn: the horizon is end or next_end")
+        if self.value == "judge" and self.horizon != "end":
+            raise ValueError("the judge reads a line as its turn ends and looks ahead itself: the horizon is end")
 
 
 @dataclass
@@ -121,6 +135,11 @@ class SearchResult:
     log_prob: float = 0.0
     # The mixed value `v_mix` of the completed Q.
     v_mix: float = 0.0
+    # With `SearchSpec.trace`: one `(candidate, encoding, strength, last strength)` per line that
+    # reached the end of its first turn: the state it ended that turn in (the end-of-turn
+    # observation), the board's measured strength then, and the strength it was scored by (None for a
+    # line knocked out on the way).
+    trace: list[tuple] | None = None
 
 
 def shopping_flags(opts: "PlayOptions") -> tuple[bool, bool]:
@@ -179,6 +198,19 @@ class ForwardRequest:
         return len(self.pv)
 
 
+# A request for the judge of the model `name` goes to the controller `name + JUDGE`.
+JUDGE = "#judge"
+
+
+def _model_for(models: dict[str, Any], controller: str) -> Any:
+    if not controller.endswith(JUDGE):
+        return models[controller]
+    judge = getattr(models[controller[: -len(JUDGE)]], "judge", None)
+    if judge is None:
+        raise ValueError("the search is scored by the judge, and this checkpoint has none (`judge.py train`)")
+    return judge
+
+
 # What a search is sent back: `(logits, values)` for exactly the rows it asked for.
 ForwardResult = tuple[torch.Tensor, torch.Tensor]
 SearchCoroutine = Generator[ForwardRequest, ForwardResult, "SearchResult"]
@@ -229,10 +261,10 @@ def run_searches(models: dict[str, Any], coros: list[SearchCoroutine]) -> list["
             reqs = [pending[i] for i in idxs]
             if len(reqs) == 1:
                 r = reqs[0]
-                logits, values = _run_request(models[ctrl], r.pv, r.ci, r.nf, r.mask)
+                logits, values = _run_request(_model_for(models, ctrl), r.pv, r.ci, r.nf, r.mask)
             else:
                 logits, values = _run_request(
-                    models[ctrl],
+                    _model_for(models, ctrl),
                     np.concatenate([r.pv for r in reqs]),
                     np.concatenate([r.ci for r in reqs]),
                     np.concatenate([r.nf for r in reqs]),
@@ -258,7 +290,7 @@ def _sample(logits: torch.Tensor, temperature: float, rng: np.random.Generator) 
 
 
 class _Line:
-    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead", "strength")
+    __slots__ = ("cand", "tavern", "steps", "end_enc", "score", "j", "phase", "dead", "strength", "first")
 
     def __init__(self, cand: int, tavern: Any, j: int = 0) -> None:
         self.cand = cand
@@ -274,6 +306,8 @@ class _Line:
         self.dead = False
         # The measured strength of the line's last board (`SearchSpec.value` "strength").
         self.strength = 0.0
+        # With `SearchSpec.trace`: (the encoding, the measured strength) as the line's first turn ended.
+        self.first: tuple | None = None
 
 
 def _opponent_library(spec: SearchSpec) -> dict:
@@ -301,7 +335,21 @@ def _turn_over(
     where `spec.horizon` says: set `ln.end_enc`, or mark it dead, or move it on to the next turn (with
     the Tavern upgrades of the forced curve `curve`, if the seat is on one)."""
     last = spec.horizon == "end" or ln.phase > spec.ahead
+    if spec.value == "judge":
+        # The judge reads the state the turn ends in, as the critic does; the strength is the board's
+        # once the turn has ended.
+        enc = _end_enc(rust, ln.tavern, ctx)
+        if not ended:
+            try:
+                ln.tavern.end_turn()
+            except ValueError:
+                pass
+        obs = ln.tavern.observe()
+        ln.strength = 14.0 * strength.strength(ln.tavern, obs.tavern_tier, _mix(seed, ln.j, ln.phase, 107) & (2**63 - 1))
+        ln.end_enc = enc
+        return
     if spec.value == "strength":
+        enc = _end_enc(rust, ln.tavern, ctx) if spec.trace and ln.phase == 1 and not last else None
         if not ended:
             try:
                 ln.tavern.end_turn()
@@ -309,6 +357,8 @@ def _turn_over(
                 pass
         obs = ln.tavern.observe()
         x = strength.strength(ln.tavern, obs.tavern_tier, _mix(seed, ln.j, ln.phase, 107) & (2**63 - 1))
+        if enc is not None:
+            ln.first = (enc, 14.0 * x)
         if last:
             ln.strength = 14.0 * x
             ln.end_enc = ()
@@ -361,6 +411,25 @@ def _death_value(ctx: Any) -> float:
     units = max(2, int(ctx.units))
     place = max(1, int(ctx.alive_units))
     return 1.0 - 2.0 * (place - 1) / (units - 1)
+
+
+class TavernRoot:
+    """A Tavern copy standing in for the game of `search_coroutine` (as player 0): its lines start from
+    reseeded copies of it, and nothing is played on it. Pass the root's `(encoding, mask)` to the
+    coroutine as `root`."""
+
+    phase = "turn"
+
+    def __init__(self, tavern: Any, ctx: Any) -> None:
+        self.tavern, self.ctx = tavern, ctx
+
+    def context(self, p: int) -> Any:
+        return self.ctx
+
+    def belief_tavern(self, p: int, seed: int) -> Any:
+        c = self.tavern.copy()
+        c.reseed(seed)
+        return c
 
 
 def _sigma(q: np.ndarray | float, max_n: int, spec: SearchSpec) -> np.ndarray | float:
@@ -422,8 +491,11 @@ def search_coroutine(
     if len(legal):
         prior[legal] = np.exp(logits[legal] - lse)
 
+    trace: list[tuple] | None = [] if spec.trace else None
+
     def result(action: int, target: np.ndarray, q: dict, n: dict, lines: int, vmix: float) -> SearchResult:
         return SearchResult(
+            trace=trace,
             action=int(action),
             policy_target=target.astype(np.float32),
             root_value=v0,
@@ -449,7 +521,7 @@ def search_coroutine(
     q_sum = {a: 0.0 for a in cands}
     visits = {a: 0 for a in cands}
     lines_run = 0
-    measured = spec.value == "strength"
+    measured = spec.value in ("strength", "judge")
     # The strength that scores 0: the geometric mean of the first phase's lines.
     par: float | None = None
 
@@ -479,6 +551,12 @@ def search_coroutine(
         scored = [ln for ln in lines if not ln.dead]
         if scored and measured:
             logs = [math.log2(max(ln.strength, 1.0)) for ln in scored]
+            if spec.value == "judge":
+                only_end = np.zeros(ACTION_SPACE_SIZE, dtype=np.bool_)
+                only_end[END_TURN_INDEX] = True
+                _, growth = yield _request(model_name + JUDGE, [ln.end_enc for ln in scored], [only_end] * len(scored))
+                forwards += 1
+                logs = [x + spec.judge_weight * float(g) for x, g in zip(logs, growth.numpy())]
             if par is None:
                 par = sum(logs) / len(logs)
             for ln, x in zip(scored, logs):
@@ -490,6 +568,8 @@ def search_coroutine(
             forwards += 1
             for ln, v in zip(scored, vals.numpy()):
                 ln.score = float(v)
+        if trace is not None:
+            trace.extend((ln.cand, *ln.first, None if ln.dead else ln.strength) for ln in lines if ln.first is not None)
         dead_v = -1.0 if measured else _death_value(ctx)
         for ln in lines:
             if ln.dead:
@@ -550,7 +630,7 @@ def _run_lines(
     def stop(ln: _Line) -> None:
         """The line cannot go on in this turn: the critic scores it where it stands; a measured line
         ends the turn there."""
-        if spec.value == "strength":
+        if spec.value in ("strength", "judge"):
             _turn_over(ln, rust, ctx, spec, seed, curve=curve)
         else:
             ln.end_enc = _end_enc(rust, ln.tavern, ctx)

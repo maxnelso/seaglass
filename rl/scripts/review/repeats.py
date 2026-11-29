@@ -4,8 +4,10 @@ Eight seats of the net (NET) play five-type lobbies. At the start of turn `--tur
 living seats' Taverns are copied as the seat knows them (as `solver.py` takes them), and at each of
 the copy's next `--decisions` decisions the search judged by measured strength is run twice, on two
 seeds of its own: 8 candidates, 32 lines, the policy's first choice inside lines, no noise at the
-root. `--ahead 0` judges the board as the turn ends and `--ahead K` judges it K turns on. The
-network's own first choice is played between the decisions.
+root. `--ahead 0` judges the board as the turn ends and `--ahead K` judges it K turns on. With
+`--value judge` the board is judged as the turn ends with the growth that the checkpoint's judge
+predicts added (`seaglass_rl.judge`, weighted by `--judge-weight`). The network's own first choice is
+played between the decisions.
 
 A search's pick is worth learning from only as far as a second search of the same decision makes it
 again. The summary prints how often the two searches pick the same action, how often a search picks
@@ -13,10 +15,12 @@ the network's first choice, the noise in one candidate's score against the sprea
 scores inside one search, how far a candidate's score in one search follows its score in the other,
 and what one search's pick is worth when the other search is the judge.
 
-    python repeats.py SEED0 N OUT.json [--turn 10] [--decisions 6] [--ahead 2]
+    python repeats.py SEED0 N OUT.json [--turn 10] [--decisions 6] [--ahead 2] [--value judge] [--judge-weight 1] [--reps 2]
     python repeats.py --summary A.json [B.json ...]
 
-The games run in this process; several runs on different seeds can be summarized together.
+The games run in this process; several runs on different seeds can be summarized together. With
+`--reps R` each decision is searched R times (the summary reads the first two): the mean of many
+searches of one decision is a steadier measure of its candidates than any one of them.
 """
 
 import json
@@ -44,6 +48,9 @@ def run(argv):
         return argv[argv.index(name) + 1] if name in argv else default
 
     turn, decisions, ahead = int(opt("--turn", 10)), int(opt("--decisions", 6)), int(opt("--ahead", 2))
+    value, weight, reps = opt("--value", "strength"), float(opt("--judge-weight", 1.0)), int(opt("--reps", 2))
+    if value == "judge":
+        ahead = 0
     model, _ = checkpoint.load(net)
     opts = checkpoint_options(net)
     config = LobbyConfig()
@@ -59,7 +66,13 @@ def run(argv):
     opts.school_buys = "own"
     play.limit_buys = capture
     spec = SearchSpec(
-        top_m=8, sims=32, temperature=0.0, horizon="next_end" if ahead else "end", ahead=max(1, ahead), value="strength"
+        top_m=8,
+        sims=32,
+        temperature=0.0,
+        horizon="next_end" if ahead else "end",
+        ahead=max(1, ahead),
+        value=value,
+        judge_weight=weight,
     )
     rust = features.rust_encoder() if opts.rust_encoder else None
     reposition, freeze = search.shopping_flags(opts)
@@ -85,7 +98,7 @@ def run(argv):
                 p /= p.sum()
                 first = int(p.argmax())
                 res = []
-                for rep in range(2):
+                for rep in range(reps):
                     rng = np.random.default_rng(seed * 31 + player * 7 + step * 3 + rep)
                     line_seed = search.decision_seed(seed * 2 + rep, step * 2 + rep + 1)
                     coro = search.search_coroutine(
@@ -116,7 +129,8 @@ def run(argv):
                     break
         print(f"lobby {g + 1}/{n}: {len(rows)} decisions", flush=True)
     with open(out, "w") as f:
-        json.dump({"net": os.path.basename(net), "turn": turn, "ahead": ahead, "rows": rows}, f)
+        judge = {"judge_weight": weight} if value == "judge" else {}
+        json.dump({"net": os.path.basename(net), "turn": turn, "ahead": ahead, **judge, "rows": rows}, f)
 
 
 def _same(rows):
@@ -132,9 +146,11 @@ def summary(paths):
     for path in paths:
         with open(path) as f:
             d = json.load(f)
-        groups.setdefault((d["turn"], d["ahead"]), []).extend(d["rows"])
-    for (turn, ahead), rows in sorted(groups.items()):
+        groups.setdefault((d["turn"], d["ahead"], d.get("judge_weight", 0.0)), []).extend(d["rows"])
+    for (turn, ahead, weight), rows in sorted(groups.items()):
         judge = f"strength {ahead} turns on" if ahead else "strength as the turn ends"
+        if weight:
+            judge += f" plus the judge's growth (weight {weight:g})"
         print(f"== turn {turn}, judged by {judge}: {len(rows)} decisions, {st.mean(r['legal'] for r in rows):.1f} legal actions")
         print(f"   the two searches pick the same action {_same(rows):.1%} | a search picks the network's first choice {_first(rows):.1%}")
         for lo, hi in ((0, 0.6), (0.6, 0.9), (0.9, 1.01)):
