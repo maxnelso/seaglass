@@ -1,16 +1,19 @@
 """Distilling the in-turn search into the network (expert iteration, offline).
 
     python -m seaglass_rl.distill generate --model runs/solo/latest.pt --lobbies 2000 --out runs/distill/data --workers 6
+    # the same with the search judged by measured strength two turns on (strength.py) in place of the critic
+    python -m seaglass_rl.distill generate --model NET --lobbies 800 --out DATA --search-value strength --search-ahead 2
     python -m seaglass_rl.distill train --init runs/solo/latest.pt --data runs/distill/data --out runs/distill/student.pt
     # the gate: the distilled network against the one it started from, both without search
     python -m seaglass_rl.ladder versus runs/distill/student.pt runs/solo/latest.pt --games 200
 
 `generate` plays Solo lobbies in which `--search-seats` seats are the model with search (`searcher`,
 Gumbel noise at the root, as in Gumbel MuZero) and the rest the same checkpoint without search
-(`rival`), under the checkpoint's own move rules. Only the searchers are recorded: for each decision,
-the packed observation, the action played, the search's improved policy (`search_policy`, zero where
-the decision was not searched: `searched` marks the others) and the seat's final place. One `.npz`
-shard per `--chunk` lobbies, plus `meta.json`.
+(`rival`), under the checkpoint's own move rules. The search takes the ladder's flags (`--search-m`,
+`--search-sims`, `--search-temperature`, `--search-ahead`, `--search-value`). Only the searchers are
+recorded: for each decision, the packed observation, the action played, the search's improved policy
+(`search_policy`, zero where the decision was not searched: `searched` marks the others) and the
+seat's final place. One `.npz` shard per `--chunk` lobbies, plus `meta.json`.
 
 `train` starts from the checkpoint and fits three terms, on minibatches densified from the packed data:
 - the policy: cross-entropy of the network's masked log-softmax against `search_policy`, on the
@@ -45,7 +48,7 @@ import torch.nn.functional as F
 from . import checkpoint, packing
 from .actions import ACTION_SPACE_SIZE
 from .device import add_device_arg, default_threads, default_workers, pick_device
-from .ladder import _commit_info, _engine_fingerprint, checkpoint_options
+from .ladder import _commit_info, _engine_fingerprint, _search_args, _search_spec, checkpoint_options
 from .play import GameSpec, LobbyConfig, Player
 from .search import SearchSpec
 
@@ -445,9 +448,7 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--workers", type=int, default=default_workers())
     g.add_argument("--seed", type=int, default=9_000_000)
     g.add_argument("--chunk", type=int, default=50, help="lobbies per shard")
-    defaults = SearchSpec()
-    g.add_argument("--search-m", type=int, default=defaults.top_m)
-    g.add_argument("--search-sims", type=int, default=defaults.sims)
+    _search_args(g)
     t = sub.add_parser("train", help="fit the network to the search's targets")
     t.add_argument("--init", required=True, help="the network to fine-tune, or with --student the teacher")
     t.add_argument("--data", required=True, help="a data directory, or several, comma-separated")
@@ -478,7 +479,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "generate":
         generate(
             args.model, args.out, args.lobbies, args.search_seats, args.workers, args.seed, args.chunk,
-            SearchSpec(top_m=args.search_m, sims=args.search_sims),
+            _search_spec(args),
         )
     else:
         torch.set_num_threads(args.threads)

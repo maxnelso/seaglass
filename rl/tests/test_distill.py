@@ -86,6 +86,27 @@ def test_places_match_the_games_placements(tmp_path) -> None:
     assert sorted(set(data["places"].tolist())) == sorted(set(expected))
 
 
+def test_generate_takes_the_strength_judge_and_its_flags(tmp_path, monkeypatch) -> None:
+    """The searchers' targets can come from the search judged by measured strength a turn on, and the
+    command line's search flags reach the spec."""
+    ckpt = tmp_path / "init.pt"
+    checkpoint.save(ckpt, _model(seed=4), args={"max_steps_per_turn": 30})
+    spec = SearchSpec(top_m=2, sims=2, temperature=0.0, horizon="next_end", ahead=2, value="strength")
+    meta = distill.generate(str(ckpt), tmp_path / "d", lobbies=1, search_seats=1, seed=77, chunk=1, spec=spec)
+    assert (meta["search"]["value"], meta["search"]["ahead"], meta["search"]["gumbel_noise"]) == ("strength", 2, True)
+    data = distill.load_data(tmp_path / "d")
+    rows = data["search_policy"][data["searched"]].astype(np.float32)
+    assert len(rows) > 0 and np.allclose(rows.sum(axis=1), 1.0, atol=2e-2)
+
+    seen = {}
+    monkeypatch.setattr(distill, "generate", lambda *a, **k: seen.update(spec=a[7]))
+    argv = ["generate", "--model", "m.pt", "--lobbies", "1", "--out", "o", "--search-temperature", "0"]
+    distill.main(argv + ["--search-value", "strength", "--search-ahead", "2", "--search-sims", "32"])
+    assert seen["spec"] == SearchSpec(sims=32, temperature=0.0, horizon="next_end", ahead=2, value="strength")
+    distill.main(["generate", "--model", "m.pt", "--lobbies", "1", "--out", "o"])
+    assert seen["spec"] == SearchSpec()
+
+
 def test_train_saves_a_loadable_checkpoint(generated, tmp_path) -> None:
     ckpt, data_dir, _ = generated
     out = tmp_path / "student.pt"
