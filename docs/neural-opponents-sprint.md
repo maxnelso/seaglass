@@ -1216,6 +1216,15 @@ Four seats search by the judge and four by strength as the turn ends, in the sam
 - **So the judge at weight 8 was 0.16 places ahead of an opponent that is itself 0.20 behind the search at weight 1.** Weight 1 is the setting for both searches from here on.
 - **The copies overrate a search that follows its scores further.** A copy grades the board with the measure the search maximizes, the sparring board it beats half the time. A lobby grades it against the boards of seven other seats, and a search that trusts one measurement of 32 lines more also ends more turns with Gold unspent. A setting of the search is tested in lobbies from here on, and the copies are kept for comparing judges at one setting.
 
+**Against plain seats the judge's search places 4.04** (Mac mini, 2026-11-29, 5:39 to 6:33 PM Pacific, code at `a56fe48`). The first lobby test again, now with the learned judge at weight 1 and no Health table: four searching seats against four plain seats, 400 lobbies on the seeds of the table under *A solver seat in real lobbies*, in that table's columns:
+
+| The search's judge | Lobbies | Searching side's place | Health on turn 10 | Seats alive on turn 13 | Board stats on turn 10 | Turn 13 | Turn 15 | Win rate against human boards, turn 13 | Seconds a lobby |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| The learned judge | 400 | 4.04 ± 0.08 | 23.8, 19.1 | 54%, 39% | 676, 656 | 1,825, 1,821 | 3,315, 3,498 | 3.3%, 3.0% | 8.2 |
+
+- **It is the best of the four searches against plain seats, within the noise of the nearest two.** On the lobbies they share it is 0.30 ± 0.18 places better than the critic's search (200 lobbies), 0.10 ± 0.17 better than the search by strength as the turn ends (200), and level with the look-ahead of two turns (0.00 ± 0.26 on 100) at about a quarter of its time.
+- **Against plain seats it wins early and on Health.** Its seats finish first 17% of the time and eighth 8%, and the plain seats the reverse. Its boards are 15% larger on turn 5, 11% on turn 7 and 3% on turn 10, it holds 4.7 more Health on turn 10, and 54% of its seats are alive on turn 13 against 39%. From turn 12 the boards are level, as medians over the seats alive, and its side has kept more of its weaker seats alive.
+
 **A judge of four turns, made from lines of two, predicts better and builds the weaker board from turn 10** (`judge train --bootstrap`). Each traced line keeps the state it reached two turns on. The two-turn judge scores that state, and a new judge learns to predict the score from the state the line's first turn ended in. It looks four turns ahead with no line played past two, and the luck of the last two turns is already averaged out of its targets. It was trained in the cloud on 279,204 lines of 60 lobbies (four passes, four minutes) and checked against 138,270 lines of 30 other lobbies that were played four turns on (`judge lines --ahead 4`, `judge check`):
 
 | Turns | A line's strength four turns on follows its strength now (correlation inside a decision) | It follows the two-turn judge | It follows the four-turn judge |
