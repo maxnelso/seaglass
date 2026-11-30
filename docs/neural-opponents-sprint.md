@@ -1561,12 +1561,12 @@ A board school lobby does that with no change to the reward:
 | :--- | :--- | :--- | :--- |
 | 1 | 3.94 ± 0.06 | all | all |
 | 2 | 3.93 ± 0.12 | all | all |
-| 3 | 3.93 ± 0.12 | all | all |
+| 3 | 3.93 ± 0.12 | 99.5% | 99.6% |
 | 5 | 4.41 ± 0.13 | 78% | 92% |
 | 8 | 4.94 ± 0.13 | 39% | 60% |
 | The game's own damage, played to its end | 5.19 ± 0.04 | | |
 
-- **Caps up to 3 knock nobody out by turn 16,** so they pay for the early board no more than a cap of 1 does.
+- **Caps up to 3 knock almost nobody out by turn 16,** so they pay for the early board no more than a cap of 1 does.
 - **At a cap of 5 the larger late board and the larger early board are worth the same,** and from 8 the early board wins. The lobbies in which a seat has to do both are the ones with caps of about 5 to 8.
 - **The school can now draw each lobby's cap from a list** (`train_lobby --school-boards-cap 1,5,8,game`, where `game` is the game's own damage). The network sees its lobby's cap, so one run holds the whole range from the lobby that pays only for the late board to the game with its late places decided by the boards. That is the run after run H.
 
