@@ -1,0 +1,49 @@
+Rounds of distilling the judge's search (Mac mini, 2026-11-30, code at d86c3a2; `distill generate --search-value judge`, `distill train --target-step 1.0 --lr 3e-5`, two epochs).
+Each round plays 800 lobbies with four seats searching by the judge, the network under the search being the last round's student (round 1: run F's last network, runs/judge/f_judge_h2.pt) and the judge the first one throughout. The round's student starts from that network.
+Each student then meets the first start in 6,000 lobbies with no search (seed 7400000), once with both sides taking their most likely action and once with both sampling. Rounds 4 and 5 were not run.
+The 6,000-lobby result files are large and stay on the Mac mini (runs/judge/rounds/versus_r<N>_{greedy,sampled}_s7400000.json); the same command on the same seed writes them again.
+  python -m seaglass_rl.ladder versus STUDENT runs/judge/f_judge_h2.pt --games 6000 --seed 7400000 --no-yardstick [--greedy-a --greedy-b]
+
+round 1, most likely action:
+  versus | 6000 lobbies, 4 seats each | seed 7400000 | commit d86c3a2c | engine 4309cc24d2eb | 225s
+    a: avg place 4.46 ± 0.02 (2σ) | top 4 50% | 1st 12% | 24000 seat-games  <- runs/judge/student_a.pt [most likely action] [forced curve: standard]
+    b: avg place 4.54 ± 0.02 (2σ) | top 4 50% | 1st 13% | 24000 seat-games  <- runs/judge/f_judge_h2.pt [most likely action] [forced curve: standard]
+  a - 4.5: -0.04 ± 0.02 (2σ); negative: a is better
+round 1, sampled:
+  versus | 6000 lobbies, 4 seats each | seed 7400000 | commit d86c3a2c | engine 4309cc24d2eb | 224s
+    a: avg place 4.51 ± 0.02 (2σ) | top 4 50% | 1st 12% | 24000 seat-games  <- runs/judge/student_a.pt [forced curve: standard]
+    b: avg place 4.49 ± 0.02 (2σ) | top 4 50% | 1st 13% | 24000 seat-games  <- runs/judge/f_judge_h2.pt [forced curve: standard]
+  a - 4.5: +0.01 ± 0.02 (2σ); negative: a is better
+round 2, most likely action:
+  versus | 6000 lobbies, 4 seats each | seed 7400000 | commit d86c3a2c | engine 4309cc24d2eb | 222s
+    a: avg place 4.49 ± 0.02 (2σ) | top 4 50% | 1st 12% | 24000 seat-games  <- runs/judge/rounds/round_2.pt [most likely action] [forced curve: standard]
+    b: avg place 4.51 ± 0.02 (2σ) | top 4 50% | 1st 13% | 24000 seat-games  <- runs/judge/f_judge_h2.pt [most likely action] [forced curve: standard]
+  a - 4.5: -0.01 ± 0.02 (2σ); negative: a is better
+round 2, sampled:
+  versus | 6000 lobbies, 4 seats each | seed 7400000 | commit d86c3a2c | engine 4309cc24d2eb | 223s
+    a: avg place 4.51 ± 0.02 (2σ) | top 4 50% | 1st 12% | 24000 seat-games  <- runs/judge/rounds/round_2.pt [forced curve: standard]
+    b: avg place 4.49 ± 0.02 (2σ) | top 4 50% | 1st 13% | 24000 seat-games  <- runs/judge/f_judge_h2.pt [forced curve: standard]
+  a - 4.5: +0.01 ± 0.02 (2σ); negative: a is better
+round 3, most likely action:
+  versus | 6000 lobbies, 4 seats each | seed 7400000 | commit d86c3a2c | engine 4309cc24d2eb | 222s
+    a: avg place 4.52 ± 0.02 (2σ) | top 4 50% | 1st 11% | 24000 seat-games  <- runs/judge/rounds/round_3.pt [most likely action] [forced curve: standard]
+    b: avg place 4.48 ± 0.02 (2σ) | top 4 50% | 1st 14% | 24000 seat-games  <- runs/judge/f_judge_h2.pt [most likely action] [forced curve: standard]
+  a - 4.5: +0.02 ± 0.02 (2σ); negative: a is better
+round 3, sampled:
+  versus | 6000 lobbies, 4 seats each | seed 7400000 | commit d86c3a2c | engine 4309cc24d2eb | 223s
+    a: avg place 4.57 ± 0.02 (2σ) | top 4 48% | 1st 10% | 24000 seat-games  <- runs/judge/rounds/round_3.pt [forced curve: standard]
+    b: avg place 4.43 ± 0.02 (2σ) | top 4 52% | 1st 15% | 24000 seat-games  <- runs/judge/f_judge_h2.pt [forced curve: standard]
+  a - 4.5: +0.07 ± 0.02 (2σ); negative: a is better
+
+round 2, distill generate (last line) and distill train:
+  549134 decisions (504656 searched) from 800 lobbies in 7111s
+  549134 decisions (504656 searched), 800 games | fine-tuning with 0.18M parameters
+  epoch 0/2 | held-out policy ce 0.655 | agree 86.2% (init 86.2%) | value ce 1.586 | kl to init 0.0000 | 0s
+  epoch 1/2 | held-out policy ce 0.638 | agree 85.9% (init 86.2%) | value ce 1.592 | kl to init 0.0111 | 49s
+  epoch 2/2 | held-out policy ce 0.636 | agree 86.0% (init 86.2%) | value ce 1.596 | kl to init 0.0126 | 49s
+round 3, distill generate (last line) and distill train:
+  547939 decisions (503572 searched) from 800 lobbies in 6875s
+  547939 decisions (503572 searched), 800 games | fine-tuning with 0.18M parameters
+  epoch 0/2 | held-out policy ce 0.720 | agree 84.7% (init 84.7%) | value ce 1.583 | kl to init 0.0000 | 0s
+  epoch 1/2 | held-out policy ce 0.705 | agree 84.5% (init 84.7%) | value ce 1.579 | kl to init 0.0098 | 48s
+  epoch 2/2 | held-out policy ce 0.703 | agree 84.5% (init 84.7%) | value ce 1.584 | kl to init 0.0119 | 49s
