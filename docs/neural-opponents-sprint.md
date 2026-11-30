@@ -1458,6 +1458,16 @@ The second test trained the starting network on the same data for longer, with n
 - **This network cannot move a minion once it is played.** Every run since Stage 2 trains with `--no-reposition`, so the place a minion is played to is its place in the fight, and a spell's or a Magnetic minion's target is for good. The search reads the fights and puts each card where the board fights best. The network scores a place from a number for the position alone.
 - **The same split in real lobbies** (400 lobbies each against plain seats, where the full search places 4.04 ± 0.08) is running on the Mac mini.
 
+**The order of the finished board alone is worth nothing** (`ladder versus --position-a`, `positioning.py`; cloud, 2026-11-30). The gain where both play a card could be the place a minion takes in the fight, or it could be the order and the targets of the plays that build the board. The first can be tested alone. One side's boards are put in order by search as each of its turns ends: the orders tried are scored by fights against the opponent boards the seat has met in the lobby (filled up with reference boards of that turn), the best is applied, and nothing else in the side's play changes. Run F's last network that way against itself as it is, 2,000 lobbies each on the same seeds:
+
+| The side's boards are ordered by | Its place | The plain side |
+| :--- | :--- | :--- |
+| 16 orders a turn, 2 fights each against 4 boards | 4.54 ± 0.04 | 4.46 |
+| 48 orders a turn, 8 fights each against 8 boards | 4.52 ± 0.04 | 4.48 |
+
+- **A search over the board's order gains no places,** as it gained none for the cloned network early in the sprint (5.21 against 5.22). The network's own places for its minions are as good as a search over orders finds against the boards it has met.
+- **So the search's gain where it plays a card is most likely in what the play does to the board:** which card comes first, which Mech a Magnetic minion joins, which minion a spell lands on. Those change the board's stats, and no reordering afterwards can make them. This is a reading by elimination. The split above was not made finer than plays against other actions.
+
 **With every card on offer the solver finds the pieces people build around, and the network from real shops is level with it** (`rl/scripts/review/openshop.py`; cloud, 2026-11-30). The first projection test offered a board one Tier 5 or 6 minion and let the stat-greedy stand-in play on from real shops, and Drakkari Enchanter, Brann and Titus measured as a loss. This test takes shop luck out of the question. In each of 24 five-type lobbies of run F's last network, two living seats' Taverns are copied at the start of turn 8, and each copy is played to the end of turn 13 on the standard curve, on the same seeds, by each of these:
 
 - **The network** itself, from the real shops.
@@ -1506,12 +1516,12 @@ A board school lobby does that with no change to the reward:
 
 | Four seats each | Place by the boards of turn 16 | Median board on turn 13 | Turn 16 | Wins against the human boards on turn 16 |
 | :--- | :--- | :--- | :--- | :--- |
-| Run F's last network against itself | 4.47 and 4.53 ± 0.13 | 1,622 and 1,614 | 3,239 and 3,072 | 5.9% and 6.1% |
-| Run F's last network | 4.18 ± 0.13 | 1,570 | 3,036 | 5.7% |
-| against iteration 1870, from before the schools | 4.82 | 1,394 | 2,760 | 5.1% |
+| Run F's last network against itself | 4.46 and 4.54 ± 0.12 | 1,590 and 1,518 | 3,138 and 3,043 | 6.4% and 6.0% |
+| Run F's last network | 4.15 ± 0.13 | 1,626 | 3,114 | 6.0% |
+| against iteration 1870, from before the schools | 4.85 | 1,355 | 2,692 | 5.2% |
 
 - **Left alone to turn 16 the network's board doubles from turn 13** (1,600 to 3,100 stats), and it beats the human boards 6% of the time.
-- **The school runs moved the late board by a tenth.** The network that came out of the curve, the type school and the buy limit holds 3,036 stats on turn 16 where the network from before them holds 2,760, and takes 0.32 ± 0.13 places from it when only that board counts. In the game itself it is 0.20 ahead.
+- **The school runs moved the late board by a tenth to a sixth.** The network that came out of the curve, the type school and the buy limit holds 3,114 stats on turn 16 where the network from before them holds 2,692, and takes 0.35 ± 0.13 places from it when only that board counts. A first sample of 200 lobbies gave 3,036 against 2,760 and 0.32. In the game itself it is 0.20 ahead.
 - **The first board school run starts on the Mac mini when the search tests end:** from run F's last network, three quarters of the lobbies school lobbies ending on turns 12 to 16, 1,200 iterations. Its own reading is the learner's median board in the school lobbies, iteration by iteration, and then the school's network against run F's in lobbies of turn 13 and turn 16 and in the game as it is.
 - **Either answer is worth having.** If the board grows severalfold, the network can scale when it is paid to, and the work that follows is bringing the damage back without losing that. If it does not, the reward was never what held the late game back: it is what this network and this trainer can learn of it, and no curriculum on the reward would have changed that.
 
