@@ -182,7 +182,7 @@ python -m seaglass_rl.ladder rate runs/solo/latest.pt --search --search-m 8 --se
 python -m seaglass_rl.ladder versus runs/solo/latest.pt runs/solo/latest.pt --search-a --games 200 --out results/search.json
 ```
 
-`versus` is the most sensitive check: agents `a` and `b` take 4 seats each in every Solo lobby (seats shuffled by the seed alone) and it reports `a`'s average place (4.5 is level) with its standard error clustered by lobby, top-4 and first-place rates for both, and the places by lobby. The two may be the same checkpoint, with only one searching. Both must play under the same move rules, and if both search they must use the same `SearchSpec`. `rate --search` rates the agent with search on the ladder; a bot cannot search.
+`versus` is the most sensitive check: agents `a` and `b` take 4 seats each in every Solo lobby (seats shuffled by the seed alone) and it reports `a`'s average place (4.5 is level) with its standard error clustered by lobby, top-4 and first-place rates for both, and the places by lobby. The two may be the same checkpoint, with only one searching. Both must play under the same move rules, and if both search they must use the same `SearchSpec`. `rate --search` rates the agent with search on the ladder; a bot cannot search. `--seats-a N` gives `a` N of each lobby's 8 seats and `b` the rest: what a way of playing is worth as the lobby around it changes, from one seat among seven of the other to the reverse (4.5 is still level for either side's seats).
 
 ### Distilling search (`distill.py`)
 

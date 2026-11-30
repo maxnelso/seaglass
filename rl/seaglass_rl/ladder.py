@@ -604,6 +604,7 @@ def versus(
     damage_cap: int | None = None,
     position_a: PositionSpec | None = None,
     position_b: PositionSpec | None = None,
+    seats_a: int = 4,
 ) -> dict[str, Any]:
     """Agents `a` and `b` (checkpoint paths or `(model_config, state_dict)` pairs; they may be the
     same checkpoint, with only one searching) take 4 seats each in `games` 8-seat Solo lobbies, the
@@ -611,6 +612,10 @@ def versus(
     `b`'s place statistics (4.5 is level; the standard error is clustered by lobby, and since the
     places of a lobby sum to 36, `b`'s mean is `9 - a`'s and the two errors are the same) and the
     places by lobby.
+
+    With `seats_a` other than 4, `a` takes that many seats of each lobby and `b` the rest: what a
+    style is worth as the lobby around it changes, from one seat of `a` among seven of `b` to the
+    reverse. 4.5 is still level for either side's seats.
 
     One `PlayOptions` governs a game, so both agents must play under the same move rules
     (`checkpoint_options` of each, or `options_a`/`options_b`): anything else raises `ValueError`.
@@ -636,6 +641,8 @@ def versus(
     config = config or LobbyConfig()
     if config.duos or config.players != 8:
         raise ValueError("versus plays 8-player Solo lobbies")
+    if not 1 <= seats_a <= 7:
+        raise ValueError("a takes 1 to 7 of a lobby's 8 seats")
     for x in (a, b):
         if isinstance(x, str) and x in BOTS:
             raise ValueError(f"{x!r} is a bot: versus compares two models")
@@ -675,7 +682,7 @@ def versus(
     rng = random.Random(seed)
     specs, a_units = [], {}
     for g in range(games):
-        seats = [AGENT] * 4 + [RIVAL] * 4
+        seats = [AGENT] * seats_a + [RIVAL] * (8 - seats_a)
         rng.shuffle(seats)
         units = tuple(u for u, s in enumerate(seats) if s == AGENT)
         # The probe scores a's boards; the yardstick scores both sides'.
@@ -712,6 +719,7 @@ def versus(
         "meta": {
             "games": games,
             "seed": seed,
+            "seats_a": seats_a,
             "a": label(a),
             "b": label(b),
             "search_a": dataclasses.asdict(search_a) if search_a is not None else None,
@@ -748,7 +756,7 @@ def versus(
         out["final_stats"] = {
             k: {
                 "boards": len(v),
-                "alive": len(v) / (4 * games),
+                "alive": len(v) / ((seats_a if k == "a" else 8 - seats_a) * games),
                 "median": float(np.median(v)) if v else None,
                 "mean": float(np.mean(v)) if v else None,
             }
@@ -776,8 +784,10 @@ def format_versus(res: dict[str, Any]) -> str:
         order = f" [board order by search: {pos['max_evals']} orders, {pos['sims']} fights against {pos['max_opponents']} boards]" if pos else ""
         return f"{meta[side]}" + (f" [{_search_label(s)}]" if s else "") + greedy + order + (f" [forced curve: {forced}]" if forced else "")
 
+    seats_a = meta.get("seats_a", 4)
+    seats = "4 seats each" if seats_a == 4 else f"{seats_a} of the 8 seats are a's, {8 - seats_a} b's"
     lines = [
-        f"versus | {meta['games']} lobbies, 4 seats each | seed {meta['seed']} | commit {commit} | "
+        f"versus | {meta['games']} lobbies, {seats} | seed {meta['seed']} | commit {commit} | "
         f"engine {meta['engine'] or '?'} | {meta['seconds']:.0f}s",
         "  " + _line("a", res["a"]) + f"  <- {name('a')}",
         "  " + _line("b", res["b"]) + f"  <- {name('b')}",
@@ -1044,6 +1054,14 @@ def main(argv: list[str] | None = None) -> None:
         default=None,
         help="a flat damage cap in every lobby (with --final-turn, 1 keeps every seat in to the last turn)",
     )
+    v.add_argument(
+        "--seats-a",
+        type=int,
+        default=4,
+        metavar="N",
+        help="a takes N of each lobby's 8 seats and b the rest (default 4): what a's play is worth as the lobby "
+        "around it changes; 4.5 is level for either side's seats",
+    )
     v.add_argument("--out", default=None, metavar="FILE.json", help="write the full result here")
     v.add_argument("--json", action="store_true", help="print the full result as JSON")
     c = sub.add_parser("compare", help="compare two result files")
@@ -1104,6 +1122,7 @@ def main(argv: list[str] | None = None) -> None:
             damage_cap=args.damage_cap,
             position_a=_position_spec(args.position_a),
             position_b=_position_spec(args.position_b),
+            seats_a=args.seats_a,
         )
         if args.out:
             os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

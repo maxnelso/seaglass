@@ -638,6 +638,24 @@ def test_versus_plays_board_school_lobbies() -> None:
     assert "final_stats" not in ladder.versus(agent, agent, games=1, workers=0, yardstick=None, config=LobbyConfig(max_turns=3))
 
 
+def test_versus_seats_one_side_on_any_number_of_a_lobbys_seats() -> None:
+    m = _model()
+    agent = (dict(m.config), m.state_dict())
+    out = ladder.versus(agent, agent, games=3, workers=0, yardstick=None, final_turn=4, damage_cap=1, seats_a=1)
+    assert out["meta"]["seats_a"] == 1
+    assert out["a"]["seat_games"] == 3 and out["b"]["seat_games"] == 21
+    assert all(len(g["a_places"]) == 1 and len(g["b_places"]) == 7 for g in out["lobbies"])
+    assert all(sorted(g["a_places"] + g["b_places"]) == list(range(1, 9)) for g in out["lobbies"])
+    # Under a damage cap of 1 every seat is alive on the last turn, on either side.
+    assert out["final_stats"]["a"]["alive"] == out["final_stats"]["b"]["alive"] == 1.0
+    assert "1 of the 8 seats are a's, 7 b's" in ladder.format_versus(out)
+    # The default is the 4 seats each of every earlier result, and its header is unchanged.
+    even = ladder.versus(agent, agent, games=1, workers=0, yardstick=None, config=LobbyConfig(max_turns=3))
+    assert even["meta"]["seats_a"] == 4 and "4 seats each" in ladder.format_versus(even)
+    with pytest.raises(ValueError):
+        ladder.versus(agent, agent, games=1, workers=0, yardstick=None, seats_a=8)
+
+
 def test_a_round_robin_counts_a_pair_the_engine_cannot_fight_as_drawn() -> None:
     from collections import namedtuple
 
