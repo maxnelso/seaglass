@@ -38,6 +38,7 @@ python scripts/review/student_fit.py --data DATA --init $NET --frac 0.25 --epoch
 python scripts/review/search_changes.py DATA $NET
 python scripts/review/openshop.py 9910000 6 $REVIEW_DIR/open_0.json --arms net,real,endturn,offered,open,solver,netoffered
 python scripts/review/openshop.py --summary $REVIEW_DIR/open_*.json
+python scripts/review/lateboards.py A.pt B.pt 7800000 400 $REVIEW_DIR/lateboards.json --turn 16   # what two nets' late boards are made of
 ```
 
 `watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
@@ -66,6 +67,7 @@ python scripts/review/openshop.py --summary $REVIEW_DIR/open_*.json
 | `student_fit.py` | Learning curves of a student of a `distill generate` data set: the KL from the search's policy to the student on the held-out games and on its own, by passes, for a share of the games (`--frac`), a student of another size (`--student`), one that reads the board at a Play's position (`--play-target`) or a deeper one (`--deeper N`). Each report splits the held-out KL by whether the search's pick plays a card. |
 | `search_changes.py` | What the search's policy changes in the net's, on the held-out games of a `distill generate` data set: how often the search's pick is not the net's first choice by kind of action, the share of the KL those decisions hold, and for plays whether it is another card or the same card to another place. |
 | `openshop.py` | What a solver builds when the shop holds every card: Tavern copies from turn 8 played to turn 13 by the net, by the stat-greedy stand-in from real shops, with an open shop of every minion of the lobby's types, and with one piece a turn chosen by projecting two turns on (bought from the open shop for the stand-in or for the net). Nothing but the net is learned and no card is named. |
+| `lateboards.py` | What two nets' late boards are made of, head to head in board school lobbies (`GameSpec.final_turn`): the boards of the last turn are read back from the replays, and for each side it prints the median board, the largest minion's share of it, and the minions most often on the boards with the stats of the boards that hold them. |
 | `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
 | `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
 
