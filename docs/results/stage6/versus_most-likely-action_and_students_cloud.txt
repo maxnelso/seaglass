@@ -1,0 +1,28 @@
+Plain lobby tests in the cloud, 2026-11-29 (rl/seaglass_rl/ladder.py versus, four seats each; run F's last network with the Mac's judge is the start; code at aa4ae63).
+Each line: side a's place less 4.5 (negative: a is better), two standard errors clustered by lobby, lobbies; then each part by its seed.
+
+The plain network taking its most likely action against itself sampled: -0.038 ± 0.039 (2000 lobbies)
+    seed 7000000: -0.112 ± 0.084 (400)
+    seed 7200000: -0.020 ± 0.044 (1600)
+Both sides the plain network taking its most likely action (control): +0.011 ± 0.022 (6400 lobbies)
+    seed 7000000: -0.011 ± 0.087 (400)
+    seed 7300000: +0.013 ± 0.022 (6000)
+Student a (step 1.0, lr 3e-5) against the start, both sampled (the Mac's 400 lobbies were -0.04 ± 0.08): -0.005 ± 0.020 (7600 lobbies)
+    seed 7200000: -0.021 ± 0.043 (1600)
+    seed 7300000: -0.000 ± 0.022 (6000)
+Student a against the start, both taking their most likely action: -0.042 ± 0.019 (8000 lobbies)
+    seed 7000000: -0.156 ± 0.088 (400)
+    seed 7200000: -0.038 ± 0.043 (1600)
+    seed 7300000: -0.035 ± 0.022 (6000)
+Student of the search's pick alone (one-hot target, lr 1e-4, 4 epochs) against the start, both sampled: -0.004 ± 0.084 (400 lobbies)
+    seed 7000000: -0.004 ± 0.084 (400)
+The same, both taking their most likely action: +0.046 ± 0.082 (400 lobbies)
+    seed 7000000: +0.046 ± 0.082 (400)
+Student of the search's pick alone (lr 3e-4, 4 epochs) against the start, both sampled: -0.089 ± 0.090 (400 lobbies)
+    seed 7000000: -0.089 ± 0.090 (400)
+The same, both taking their most likely action: -0.056 ± 0.085 (400 lobbies)
+    seed 7000000: -0.056 ± 0.085 (400)
+
+Held-out games of the distillation data (5% of 800 lobbies): the first choice is the search's on 86.3% of decisions for the start;
+after four epochs toward the search's pick as a one-hot target, 85.4% at lr 1e-4 and 84.3% at lr 3e-4 (cross-entropy to the pick 0.453, then 0.432 and 0.445).
+The search's policy in the data: 82% on one action on average, entropy 0.46, and under 60% on its first action on 22% of decisions.
