@@ -1,0 +1,21 @@
+versus | 400 lobbies, 4 seats each | seed 7000000 | commit 9b6081cf | engine 4309cc24d2eb | 3040s
+  a: avg place 4.66 ± 0.09 (2σ) | top 4 47% | 1st 11% | 1600 seat-games  <- runs/judge/f_judge_h2.pt [forced curve: standard]
+  b: avg place 4.34 ± 0.09 (2σ) | top 4 53% | 1st 14% | 1600 seat-games  <- runs/judge/f_judge_h2.pt [search m=8 sims=32 T=0.0 scored by judge at end accept=place] [forced curve: standard]
+a - 4.5: +0.16 ± 0.09 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 144, t5+ 0.1 | T10 tier 5.0, stats 667, t5+ 1.7, human 0.0% h@10% 9.1% | T13 tier 6.0, stats 1,877, t5+ 2.6, human 3.0% h@10% 31.5% | last boards: dragon 32%, none 28%, mech 25%, pirate 9%
+  b: T7 tier 4.0, stats 146, t5+ 0.2 | T10 tier 5.0, stats 658, t5+ 1.7, human 0.1% h@10% 9.4% | T13 tier 6.0, stats 1,968, t5+ 2.6, human 3.7% h@10% 33.9% | last boards: dragon 34%, mech 24%, none 24%, pirate 8%
+
+By turn (a, b): seats alive | Health | median board stats | gold left
+  turn 5: 100.0%, 100.0% | 39.6, 39.4 | 48, 48 | 0.13, 0.10
+  turn 6: 100.0%, 100.0% | 36.3, 36.4 | 96, 98 | 0.57, 0.53
+  turn 7: 100.0%, 100.0% | 32.3, 32.9 | 144, 146 | 0.47, 0.43
+  turn 8: 99.7%, 99.7% | 28.2, 28.9 | 260, 262 | 0.50, 0.49
+  turn 9: 96.1%, 96.0% | 23.8, 24.7 | 420, 417 | 0.36, 0.31
+  turn 10: 86.6%, 88.8% | 20.6, 21.7 | 667, 658 | 0.17, 0.13
+  turn 11: 72.9%, 77.9% | 18.8, 19.4 | 910, 914 | 0.07, 0.04
+  turn 12: 58.8%, 63.4% | 17.9, 18.1 | 1,292, 1,370 | 0.03, 0.01
+  turn 13: 43.7%, 49.1% | 17.4, 17.8 | 1,877, 1,968 | 0.06, 0.00
+  turn 14: 31.1%, 36.0% | 17.1, 18.1 | 2,639, 2,766 | 0.17, 0.00
+  turn 15: 18.5%, 23.0% | 16.1, 17.7 | 3,455, 3,568 | 0.24, 0.01
+Places 1 to 8, a: [172, 182, 201, 193, 207, 216, 213, 216]
+Places 1 to 8, b: [228, 218, 199, 207, 193, 184, 187, 184]
