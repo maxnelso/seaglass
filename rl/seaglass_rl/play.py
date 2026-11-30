@@ -481,8 +481,9 @@ class GameResult:
     # the player's unit was alive when the shopping ended.
     turn_stats: list[list[TurnStat]] = field(default_factory=list)
     # A board school game (`GameSpec.final_turn`) that reached its last turn: each player's board
-    # stats when that turn's shopping ended (0 for a player knocked out before it). Empty otherwise.
-    final_stats: list[int] = field(default_factory=list)
+    # stats when that turn's shopping ended (None for a player knocked out before it). Empty
+    # otherwise.
+    final_stats: list[int | None] = field(default_factory=list)
 
     def save_replay(self, path: str | os.PathLike[str]) -> None:
         if self.replay is None:
@@ -1011,7 +1012,7 @@ def play_games(
                 replay=bytes(game.replay_bytes()) if opts.keep_replays else None,
                 turn_stats=stats[g] if opts.turn_stats else [],
                 final_stats=(
-                    [strength.stats(finals[g][p][1]) if p in finals[g] else 0 for p in range(config.players)]
+                    [strength.stats(finals[g][p][1]) if p in finals[g] else None for p in range(config.players)]
                     if g in board_places
                     else []
                 ),

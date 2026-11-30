@@ -132,7 +132,7 @@ Both schools above left the reward where it was, and in these lobbies it goes to
 - **The reward is still the place.** The critic and the trainer are unchanged, no stats are counted and no card is named. The seat whose board beats the other seats' boards wins.
 - **The network can tell a school lobby from the game:** the lobby's damage cap is one of its features.
 - **`--school-boards-share 0.75`** plays a quarter of the training lobbies as the game is.
-- **`--school-boards-cap` takes the scaffold away.** Raised step by step, it brings the game's knockouts back while the late board still decides the places of the seats that are left.
+- **`--school-boards-cap` takes the scaffold away.** Raised, it brings the game's knockouts back while the late board still decides the places of the seats that are left: a seat knocked out before the last turn keeps the place the game gave it, behind every seat still in. With several caps, for example `--school-boards-cap 1,5,8,game`, each school lobby draws its own, and `game` is the game's own damage. The network sees the cap of its lobby. The log's `board_alive` is the share of the learner's seats still in on the last turn.
 - **The evaluation is the game as it is,** and `--pure` refuses the school. The log has the school's own reading for each iteration: `board_stats`, the learner's median board in the school lobbies' last turn, and `real_place`, its place in the other lobbies.
 - **`ladder versus A B --final-turn 16 --damage-cap 1`** plays two networks head to head in school lobbies: which one builds the stronger board by that turn.
 

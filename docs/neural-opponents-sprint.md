@@ -1555,6 +1555,21 @@ A board school lobby does that with no change to the reward:
 - **Most of the cost came before the gain.** At iteration 50 the late board was up by 12% for 0.06 places in the game. To iteration 200 the early board went on shrinking and the cost grew to 0.54, with nothing added to the late board. The step from 1.13 to 1.35 came after that.
 - **What a quarter of a run says.** What the lobby pays for was a limit: this network scales more when it is paid to, by more in 300 iterations than every earlier school moved it. A third is not severalfold, and the run has three quarters to go. And a school that pays nothing for the first ten turns is unlearning them: under a damage cap of 1 the early board is free, and the network gave it up in the game as well. So the step after this run brings the damage back inside the school lobbies, so that a seat has to live to the turn its board is judged on.
 
+**The two styles are level at a damage cap of 5, and the early board wins from 8** (`ladder versus --final-turn 16 --damage-cap N`; cloud, 2026-11-30). The same two networks, run H's at iteration 300 and run F's last, in school lobbies of turn 16 under higher flat damage caps, 200 lobbies each (800 at a cap of 1). A seat knocked out before turn 16 keeps the place the game gave it, behind every seat still in:
+
+| Flat damage cap | Place of run H's network | Its seats alive on turn 16 | Run F's seats alive on turn 16 |
+| :--- | :--- | :--- | :--- |
+| 1 | 3.94 ± 0.06 | all | all |
+| 2 | 3.93 ± 0.12 | all | all |
+| 3 | 3.93 ± 0.12 | all | all |
+| 5 | 4.41 ± 0.13 | 78% | 92% |
+| 8 | 4.94 ± 0.13 | 39% | 60% |
+| The game's own damage, played to its end | 5.19 ± 0.04 | | |
+
+- **Caps up to 3 knock nobody out by turn 16,** so they pay for the early board no more than a cap of 1 does.
+- **At a cap of 5 the larger late board and the larger early board are worth the same,** and from 8 the early board wins. The lobbies in which a seat has to do both are the ones with caps of about 5 to 8.
+- **The school can now draw each lobby's cap from a list** (`train_lobby --school-boards-cap 1,5,8,game`, where `game` is the game's own damage). The network sees its lobby's cap, so one run holds the whole range from the lobby that pays only for the late board to the game with its late places decided by the boards. That is the run after run H.
+
 *What the tests say so far.*
 
 - **The measurement is a sound judge of a piece.** With nothing learned and no card named it tells an engine from one-shot power, credits an enabler next to its engine, and as the judge of the network's own search it leaves the stronger board on the copies (1.29 times the network's, against 1.08 for the critic) and wins the real lobby by twice the critic's margin.

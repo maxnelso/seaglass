@@ -739,12 +739,19 @@ def versus(
         "lobbies": lobbies,
     }
     if final_turn is not None:
+        # The boards of the seats alive on the last turn; under a cap above 1 not every seat is.
         final: dict[str, list[int]] = {"a": [], "b": []}
         for r in results:
             for u, x in enumerate(r.final_stats):
-                final["a" if u in a_units[r.seed] else "b"].append(int(x))
+                if x is not None:
+                    final["a" if u in a_units[r.seed] else "b"].append(int(x))
         out["final_stats"] = {
-            k: {"boards": len(v), "median": float(np.median(v)) if v else None, "mean": float(np.mean(v)) if v else None}
+            k: {
+                "boards": len(v),
+                "alive": len(v) / (4 * games),
+                "median": float(np.median(v)) if v else None,
+                "mean": float(np.mean(v)) if v else None,
+            }
             for k, v in final.items()
         }
     if probe is not None or yardstick is not None:
@@ -790,6 +797,8 @@ def format_versus(res: dict[str, Any]) -> str:
                 f"  board stats as turn {last}'s shopping ends, median (mean): a {fs['a']['median']:,.0f} "
                 f"({fs['a']['mean']:,.0f}) | b {fs['b']['median']:,.0f} ({fs['b']['mean']:,.0f})"
             )
+            if any(fs[k].get("alive", 1.0) < 1.0 for k in ("a", "b")):
+                lines.append(f"  seats alive on turn {last}: a {fs['a']['alive']:.1%} | b {fs['b']['alive']:.1%}")
     if "by_turn" in res:
         labels = _human_labels(meta)
         for side in ("a", "b"):

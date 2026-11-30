@@ -189,10 +189,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--school-boards-cap",
-        type=int,
-        default=1,
+        default="1",
+        metavar="N|N,N,...",
         help="with --school-boards: the flat damage cap of a school lobby (default 1: nobody is knocked out before "
-        "the last turn). Raised step by step, it brings the game's own pressure back",
+        "the last turn). Raised, it brings the game's own pressure back: a seat has to live to the turn its board is "
+        "judged on. With several, for example 1,3,5,game, each school lobby draws its cap from them; `game` is the "
+        "game's own damage",
     )
     p.add_argument(
         "--school-boards-share",
@@ -416,7 +418,7 @@ def make_specs(
     force_share: float = 1.0,
     type_mix: TypeMix = (),
     buys_share: float = 1.0,
-    board_school: tuple[int, int, int, float] | None = None,
+    board_school: tuple[int, int, int | tuple[int | None, ...], float] | None = None,
 ) -> list[GameSpec]:
     """The iteration's games: the learner in `learner_units` random units, the league in the rest.
     Each opponent seat is a rule bot from `bots` (uniformly) with chance `p_bot`, or a snapshot from
@@ -428,7 +430,8 @@ def make_specs(
     (`GameSpec.free_units`) with chance `1 - buys_share`. With a `board_school` (the first and the
     last of its last turns, flat damage cap, share), that share of the games ends on a turn drawn
     from that range under that cap and is placed by its boards (`GameSpec.final_turn`,
-    `GameSpec.damage_cap`)."""
+    `GameSpec.damage_cap`). The cap may be several caps, one drawn for each school game, and None
+    among them is the game's own damage."""
     specs = []
     # Their own streams, so the seating is the same with and without a curve, a mix, a buy limit or
     # a board school.
@@ -455,6 +458,10 @@ def make_specs(
             else tuple(u for u in range(config.units) if buys_rng.random() >= buys_share)
         )
         boards = board_school is not None and board_rng.random() < board_school[3]
+        final_turn = board_rng.randint(board_school[0], board_school[1]) if boards else None
+        caps = board_school[2] if boards else None
+        # One cap is not drawn, so a run with one cap has the lobbies it had before there were several.
+        cap = board_rng.choice(caps) if isinstance(caps, tuple) and len(caps) > 1 else caps[0] if isinstance(caps, tuple) else caps
         specs.append(
             GameSpec(
                 seed=seed + g,
@@ -462,15 +469,26 @@ def make_specs(
                 unforced_units=unforced,
                 tribes=tribes,
                 free_units=free,
-                final_turn=board_rng.randint(board_school[0], board_school[1]) if boards else None,
-                damage_cap=board_school[2] if boards else None,
+                final_turn=final_turn,
+                damage_cap=cap,
             )
         )
     return specs
 
 
-def board_school(args: argparse.Namespace) -> tuple[int, int, int, float] | None:
-    """`--school-boards` (a last turn, or `first-last`) and its cap and share, as `make_specs`
+def board_caps(text: Any) -> tuple[int | None, ...]:
+    """`--school-boards-cap`: one flat damage cap or several, `game` for the game's own damage."""
+    try:
+        caps = tuple(None if part.strip() == "game" else int(part) for part in str(text).split(","))
+    except ValueError:
+        raise SystemExit(f"--school-boards-cap: not a damage cap or a list of them: {text!r} (1, or 1,3,5,game)")
+    if any(cap is not None and cap < 1 for cap in caps):
+        raise SystemExit("--school-boards-cap is a flat damage cap: at least 1")
+    return caps
+
+
+def board_school(args: argparse.Namespace) -> tuple[int, int, tuple[int | None, ...], float] | None:
+    """`--school-boards` (a last turn, or `first-last`) and its caps and share, as `make_specs`
     takes them."""
     text = getattr(args, "school_boards", None)
     if text is None:
@@ -480,7 +498,7 @@ def board_school(args: argparse.Namespace) -> tuple[int, int, int, float] | None
         turns = (int(first), int(last or first))
     except ValueError:
         raise SystemExit(f"--school-boards: not a turn or a range of turns: {text!r} (16, or 12-16)")
-    return (*turns, args.school_boards_cap, args.school_boards_share)
+    return (*turns, board_caps(args.school_boards_cap), args.school_boards_share)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -538,8 +556,6 @@ def main(argv: list[str] | None = None) -> None:
                 f"--school-boards is the school lobby's last turn, or the range it is drawn from: 1..{config.max_turns} "
                 "(--max-turns), the first no later than the last"
             )
-        if args.school_boards_cap < 1:
-            raise SystemExit("--school-boards-cap is a flat damage cap: at least 1")
         if not 0.0 < args.school_boards_share <= 1.0:
             raise SystemExit("--school-boards-share is a share of the training lobbies: above 0, 1 at most")
         if args.pure:
@@ -658,15 +674,18 @@ def main(argv: list[str] | None = None) -> None:
             if mix:
                 row["school_games"] = sum(spec.tribes is not None for spec in specs)
             if args.school_boards is not None:
-                # The school's own reading: the learner's boards as its lobbies end.
+                # The school's own reading: the learner's boards as its lobbies end. Under a cap above 1
+                # a seat can be knocked out before the last turn: its board is not one of them.
                 final = [
                     r.final_stats[u]
                     for r in results
                     for u in range(config.units)
                     if r.final_stats and r.controllers[u] == LEARNER
                 ]
+                alive = [x for x in final if x is not None]
                 row["board_games"] = sum(bool(r.final_stats) for r in results)
-                row["board_stats"] = float(np.median(final)) if final else None
+                row["board_stats"] = float(np.median(alive)) if alive else None
+                row["board_alive"] = len(alive) / len(final) if final else None
                 real = [
                     r.placements[u]
                     for r in results
@@ -740,7 +759,9 @@ def main(argv: list[str] | None = None) -> None:
                 f"ent {row['entropy']:.2f} kl {row['kl']:.3f} ev {row['explained_var']:.2f} | "
                 + (f"aux {row['aux_loss']:.3f} | " if args.aux_coef > 0 else "")
                 + (
-                    f"boards {row['board_stats']:.0f} in {row['board_games']} school lobbies | "
+                    f"boards {row['board_stats']:.0f} in {row['board_games']} school lobbies"
+                    + (f" ({row['board_alive']:.0%} alive)" if row["board_alive"] < 1.0 else "")
+                    + " | "
                     if row.get("board_stats") is not None
                     else ""
                 )

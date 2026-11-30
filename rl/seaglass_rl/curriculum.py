@@ -49,8 +49,12 @@ round robin of fights between them in the combat simulator (`strength.round_robi
 the place, as in any lobby, so the critic and the trainer are unchanged, no stats are counted and
 no card is named: the seat that builds the board that beats the other seats' boards wins. The
 network sees the lobby's damage cap among its features, so it can tell a school lobby from the
-game. Raising the cap step by step brings the game's own pressure back, and that is how this
-scaffold is taken away again. It changes what a lobby is won by, so `train_lobby --pure` refuses
+game. Raising the cap brings the game's own pressure back, and that is how this scaffold is taken
+away again: a seat knocked out before the last turn keeps the place the game gave it, behind every
+seat still in, so a seat has to live to the turn its board is judged on. Under a cap of 1 the first
+ten turns are free, and the first run gave them up in the game as well (run H), so a run may draw
+each school lobby's cap from several, up to the game's own damage
+(`train_lobby --school-boards-cap 1,5,8,game`). It changes what a lobby is won by, so `train_lobby --pure` refuses
 it, and the trainer's checks are the game as it is. `ladder versus --final-turn` plays two
 networks head to head in school lobbies: which one builds the stronger board by that turn.
 """
