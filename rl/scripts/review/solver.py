@@ -22,6 +22,13 @@ seeds:
     now1       `now` in the first turn only: the net plays the turns after it with no search
     judge1     `judge` in the first turn only, likewise. Against `now1` two turns on, this is the
                judge's own question: which first turn leaves the stronger board when the net plays on
+    plan8      no search at the decisions: the turn is played 8 times over from the same state
+               (once by the net's first choices, the rest sampled), and the actions of the turn whose
+               end the judge scores highest are made. The plans have another luck than the turn
+               itself, so the seat plans again whenever what it sees is no longer what the plan saw
+               (after a refresh, a Discover or any other draw). `plan32` plays it 32 times over
+    seen8      the same with the turn's own luck in the plans (`seen32` likewise): the seat has in
+               effect seen its refreshes before choosing, which no seat in a game can. An upper bound
 
 Combats on the way are `project.py`'s sparring combats, and a board's strength is its measure (the
 total stats of the sparring board it beats half the time, `seaglass_rl.strength`). The net's own
@@ -55,7 +62,7 @@ import sys
 import numpy as np
 from project import A, MAX_STEPS, _step, can_roll, plans, project, take_upgrade
 from seaglass_rl import checkpoint, curriculum, features, play, search
-from seaglass_rl.actions import END_TURN_INDEX, action_from_index
+from seaglass_rl.actions import ACTION_SPACE_SIZE, END_TURN_INDEX, action_from_index
 from seaglass_rl.ladder import checkpoint_options
 from seaglass_rl.play import GameSpec, LobbyConfig
 from seaglass_rl.search import SearchSpec
@@ -63,7 +70,7 @@ from seaglass_rl.strength import stats, strength
 
 NET = os.environ.get("NET", "runs/capacity/small/latest.pt")
 MAX_ROLLS = 6
-ARMS = ("plain", "solver", "net", "critic", "now", "strength", "judge", "now1", "judge1")
+ARMS = ("plain", "solver", "net", "critic", "now", "strength", "judge", "now1", "judge1", "plan8", "plan32", "seen8", "seen32")
 
 
 def solver_turn(t, curve, last_turn: int, samples: int, seed: int, horizon: int | None = None) -> list[str]:
@@ -150,6 +157,115 @@ def net_turn(model, opts, ctx, t, curve, spec: SearchSpec | None, rng, seed: int
     return made
 
 
+def _best_plan(model, opts, ctx, base, luck: int, plans_n: int, rng, steps_left: int, judge_weight: float) -> list[int]:
+    """The actions of the best of `plans_n` whole turns from `base`'s state, each played on a copy
+    with the luck `luck` (the first by the net's first choices, the others sampled as in a game). The
+    judge scores the state each ends in with its measured strength."""
+    rust = features.rust_encoder() if opts.rust_encoder else None
+    reposition, freeze = search.shopping_flags(opts)
+    copies = [base.copy() for _ in range(plans_n)]
+    for c in copies:
+        c.reseed(luck)
+    acts: list[list[int]] = [[] for _ in copies]
+    running = list(range(plans_n))
+    while running:
+        batch, encs, masks = [], [], []
+        for i in running:
+            mask = features.fast_mask_tavern(rust, copies[i], reposition, freeze, opts.prune_dominated)
+            if len(acts[i]) >= steps_left or not mask.any():
+                continue
+            batch.append(i)
+            encs.append(features.fast_encode_tavern(rust, copies[i], ctx, False))
+            masks.append(mask)
+        if not batch:
+            break
+        logits, _ = search._forward(model, encs, masks)
+        greedy = search._sample(logits, 0.0, rng)
+        sampled = search._sample(logits, 1.0, rng)
+        running = []
+        for row, i in enumerate(batch):
+            a = int(greedy[row] if i == 0 else sampled[row])
+            if a == END_TURN_INDEX:
+                continue
+            try:
+                done = copies[i].step(action_from_index(a))
+            except ValueError:
+                continue
+            acts[i].append(a)
+            if not done:
+                running.append(i)
+    only_end = np.zeros(ACTION_SPACE_SIZE, dtype=np.bool_)
+    only_end[END_TURN_INDEX] = True
+    encs = [search._end_enc(rust, c, ctx) for c in copies]
+    logs = []
+    for c in copies:
+        try:
+            c.end_turn()
+        except ValueError:
+            pass
+        logs.append(math.log2(max(1.0, 14.0 * strength(c, c.observe().tavern_tier, search._mix(luck, 107) & (2**63 - 1)))))
+    share, rest = search._forward(search._model_for({"": model}, "" + search.JUDGE), encs, [only_end] * len(copies))
+    scores = [float(w) * x + judge_weight * float(h) for x, w, h in zip(logs, share.numpy(), rest.numpy())]
+    return acts[int(np.argmax(scores))]
+
+
+def _seen(rust, t, ctx) -> bytes:
+    """Everything the net reads of the Tavern `t`, to tell whether two Taverns still agree."""
+    return b"".join(np.ascontiguousarray(part).tobytes() for part in features.fast_encode_tavern(rust, t, ctx, False))
+
+
+def plan_turn(model, opts, ctx, t, curve, plans_n: int, rng, seed: int, judge_weight: float = 1.0, foresight: bool = True) -> list[str]:
+    """The turn on the copy `t` with no search at its decisions: the turn is played `plans_n` times
+    over and the actions of the turn the judge scores highest are made on `t`.
+
+    With `foresight` the plans have `t`'s own luck, so the whole plan is carried out as planned: the
+    seat has in effect seen its refreshes before choosing, which no seat in a game can. Without it
+    the plans have another luck, and the seat plans again from where it stands whenever what it sees
+    is no longer what the plan saw (after a refresh, a Discover or any other draw)."""
+    take_upgrade(t, curve)
+    rust = features.rust_encoder() if opts.rust_encoder else None
+    made: list[str] = []
+    if foresight:
+        luck = seed & (2**63 - 1)
+        t.reseed(luck)
+        for a in _best_plan(model, opts, ctx, t, luck, plans_n, rng, opts.max_steps_per_turn, judge_weight):
+            action = action_from_index(a)
+            made.append(action.kind)
+            try:
+                if t.step(action):
+                    break
+            except ValueError:
+                break
+        return made
+    for again in range(opts.max_steps_per_turn):
+        luck = search._mix(seed, again, 211) & (2**63 - 1)
+        acts = _best_plan(model, opts, ctx, t, luck, plans_n, rng, opts.max_steps_per_turn - len(made), judge_weight)
+        shadow = t.copy()
+        shadow.reseed(luck)
+        agree = True
+        for a in acts:
+            action = action_from_index(a)
+            try:
+                over = t.step(action)
+            except ValueError:
+                agree = False
+                break
+            made.append(action.kind)
+            if over:
+                return made
+            try:
+                shadow.step(action)
+            except ValueError:
+                agree = False
+                break
+            if _seen(rust, t, ctx) != _seen(rust, shadow, ctx):
+                agree = False
+                break
+        if agree or len(made) >= opts.max_steps_per_turn:
+            break
+    return made
+
+
 def run(argv: list[str]) -> dict:
     seed0, n, out = int(argv[0]), int(argv[1]), argv[2]
     args = argv[3:]
@@ -217,6 +333,12 @@ def run(argv: list[str]) -> dict:
                 elif arm == "solver":
                     shop = lambda t, k: made.append(solver_turn(t, opts.forced_curve, last_turn, samples, s + 7919 * k, horizon))
                 else:
+                    if arm.startswith(("plan", "seen")):
+                        shop = lambda t, k, arm=arm: made.append(plan_turn(model, opts, ctx, t, opts.forced_curve, int(arm[4:]), rng, s + 7919 * k, judge_weight, foresight=arm.startswith("seen")))
+                        lines[arm] = project(t, ahead, opts.forced_curve, s, shop=shop)
+                        moves[arm] = made
+                        last[arm] = [u.name for u in t.observe().board]
+                        continue
                     if arm == "net":
                         spec_of = lambda k: None
                     elif arm.endswith("1"):  # the search in the first turn only

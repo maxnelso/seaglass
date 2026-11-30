@@ -223,22 +223,28 @@ def generate_lines(
     sims: int = 32,
     chunk: int = 10,
     config: LobbyConfig | None = None,
+    future_plans: int = 0,
 ) -> dict[str, Any]:
     """Play `lobbies` Solo lobbies of the checkpoint and trace the look-ahead search's lines at a
     share `rate` of the shopping decisions from turn `min_turn` on (see the module docstring). One
     row per line: the state its first turn ended in, `now` and `ahead` (log2 of the strength then
     and `ahead` turns on; `ahead_ok` is False for a line knocked out on the way), the state its last
     turn ended in (`last_*`), its `decision` (unique in the directory), its `cand`idate action and
-    its `turn`."""
+    its `turn`. With `future_plans` the turns after a line's first are played as the best of that
+    many whole-turn plans by the checkpoint's own judge (`SearchSpec.future_plans`): the lines for a
+    judge of the next round."""
     config = config or LobbyConfig()
     if config.duos:
         raise ValueError("the judge's data is from Solo lobbies")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     model, _ = checkpoint.load(model_path)
+    if future_plans > 1 and getattr(model, "judge", None) is None:
+        raise ValueError("the plans of a line's later turns are scored by the checkpoint's judge, and this checkpoint has none")
     opts = checkpoint_options(model_path)
     spec = SearchSpec(
-        top_m=top_m, sims=sims, temperature=0.0, gumbel_noise=True, horizon="next_end", ahead=ahead, value="strength", trace=True
+        top_m=top_m, sims=sims, temperature=0.0, gumbel_noise=True, horizon="next_end", ahead=ahead, value="strength", trace=True,
+        future_plans=future_plans,
     )
     rust = features.rust_encoder() if opts.rust_encoder else None
     only_end = np.zeros((1, ACTION_SPACE_SIZE), dtype=np.bool_)
@@ -1016,6 +1022,10 @@ def main(argv: list[str] | None = None) -> None:
     n.add_argument("--search-m", type=int, default=8)
     n.add_argument("--search-sims", type=int, default=32)
     n.add_argument("--chunk", type=int, default=10, help="lobbies per shard")
+    n.add_argument(
+        "--future-plans", type=int, default=0,
+        help="play a line's later turns as the best of this many whole-turn plans by the checkpoint's judge (0: the policy plays them)",
+    )
     t = sub.add_parser("train", help="fit a judge to the strength some turns on and save the checkpoint with it")
     t.add_argument("--init", required=True, help="the checkpoint the judge is for (it is saved unchanged, with the judge)")
     t.add_argument("--data", required=True, help="a data directory, or several, comma-separated")
@@ -1063,7 +1073,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "lines":
         generate_lines(
             args.model, args.out, args.lobbies, args.seed, args.rate, args.min_turn, args.ahead, args.search_m,
-            args.search_sims, args.chunk,
+            args.search_sims, args.chunk, future_plans=args.future_plans,
         )
     else:
         torch.set_num_threads(args.threads)

@@ -236,6 +236,44 @@ def test_the_look_ahead_search_can_trace_its_lines() -> None:
     assert run(SearchSpec(top_m=4, sims=8, value="strength", temperature=0.0, trace=True)).trace == []
 
 
+def test_one_plan_for_a_lines_later_turns_is_the_policys_own_play() -> None:
+    # A single plan is the policy's first choices, made on a copy with another luck and planned again
+    # whenever the line no longer sees what the copy saw: step for step the policy's own turn.
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    spec = SearchSpec(top_m=4, sims=8, horizon="next_end", ahead=2, value="strength", temperature=0.0, trace=True)
+    run = lambda spec: search.search_decision(_model(), game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    plain, planned = run(spec), run(SearchSpec(**{**spec.__dict__, "future_plans": 1}))
+    assert planned.action == plain.action and planned.q == plain.q and len(planned.trace) == len(plain.trace) > 0
+    for a, b in zip(plain.trace, planned.trace):
+        assert (a[0], a[2], a[3]) == (b[0], b[2], b[3])
+    with pytest.raises(ValueError, match="past this turn"):
+        SearchSpec(value="strength", future_plans=2)
+    with pytest.raises(ValueError, match="past this turn"):
+        SearchSpec(horizon="next_end", future_plans=2)
+
+
+def test_a_lines_later_turns_can_be_played_by_the_judges_plans(trained, tmp_path) -> None:
+    init, _, _, out, _ = trained
+    game = _shopping_game(seed=3, turn=5)
+    p = game.active_players()[0]
+    spec = SearchSpec(top_m=4, sims=8, horizon="next_end", ahead=2, value="strength", temperature=0.0, trace=True, future_plans=3)
+    run = lambda path: search.search_decision(checkpoint.load(path)[0], game, p, PlayOptions(), spec, np.random.default_rng(0), 7)
+    a, b = run(out), run(out)
+    assert a.action == b.action and a.q == b.q and 0 < len(a.trace) <= a.lines
+    for cand, enc, now, last, end in a.trace:
+        if end is not None:  # two turns on, as with the policy's own futures
+            assert last >= 0 and round(float(end[0][0]) * 20) == round(float(enc[0][0]) * 20) + 2
+    # The plans are scored by the checkpoint's judge.
+    with pytest.raises(ValueError, match="has none"):
+        run(init)
+    config = LobbyConfig(max_turns=6)
+    meta = judge.generate_lines(str(out), tmp_path / "lines", lobbies=1, seed=5, rate=0.05, ahead=1, top_m=3, sims=4, chunk=1, config=config, future_plans=2)
+    assert meta["search"]["future_plans"] == 2 and meta["rows"] > 0
+    with pytest.raises(ValueError, match="has none"):
+        judge.generate_lines(str(init), tmp_path / "none", lobbies=1, seed=5, rate=0.05, ahead=1, top_m=3, sims=4, config=config, future_plans=2)
+
+
 def test_lines_are_traced_at_decisions_of_ordinary_games(tmp_path) -> None:
     init = tmp_path / "init.pt"
     checkpoint.save(init, _model(), args={"max_steps_per_turn": 30})
