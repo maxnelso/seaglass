@@ -12,7 +12,7 @@ from seaglass_rl.actions import ACTION_KIND_IDS, ACTION_SPACE_SIZE, ACTION_TO_IN
 from seaglass_rl.features import NUM_SLOTS, PLAYER_DIM, SLOT_NUM_DIM, encode_observation
 from seaglass_rl.play import GameSpec, LobbyConfig, PlayOptions, Seat, play_games
 from seaglass_rl.ppo import build_batch, ppo_update
-from seaglass_rl.transformer import HAND_OFFSET, EntityTransformer, _action_table
+from seaglass_rl.transformer import BOARD_OFFSET, HAND_OFFSET, EntityTransformer, _action_table, with_more_layers, with_play_target
 
 SMALL = dict(d_model=32, layers=2, heads=2, ff=64, head_dim=32, card_embed_dim=8)
 
@@ -150,6 +150,65 @@ def test_swapping_two_hand_cards_swaps_their_play_and_pass_logits(observations) 
     # Everything else stays put.
     others = sorted(set(range(ACTION_SPACE_SIZE)) - set(hand_actions(a)) - set(hand_actions(b)))
     assert torch.allclose(logits2[0, others], logits[0, others], atol=1e-5)
+
+
+def test_play_target_starts_as_the_same_network_and_reads_the_minion_at_the_place(observations, tmp_path) -> None:
+    """`with_play_target`: the same scores until it is trained; then a Play's score depends on the
+    board minion at its position directly, and the checkpoint round-trips."""
+    base = _random_model(4, kind_prior=True)
+    model = with_play_target(base).eval()
+    assert model.config["play_target"] is True and "play_target" not in base.config
+    batch = _tensors(observations, slice(0, 32))
+    for a, b in zip(base(*batch), model(*batch)):
+        assert torch.equal(a, b)
+    for a, b in zip(base(*batch[:3]), model(*batch[:3])):  # with no mask too
+        assert torch.equal(a, b)
+    table = _action_table()
+    play = ACTION_TO_INDEX[("play", 0, 2)]
+    assert table["at"][play] == BOARD_OFFSET + 2 and table["left"][play] == BOARD_OFFSET + 1
+    assert table["left"][ACTION_TO_INDEX[("play", 0, 0)]] == -1 and table["at"][ACTION_TO_INDEX[("buy", 0, None)]] == -1
+    # Train-like change: only the map of the token at the place moves.
+    with torch.no_grad():
+        model.w_at.weight.normal_(std=1.0)
+    row = next(int(r) for r in np.flatnonzero((observations["slot_card_ids"][:, BOARD_OFFSET : BOARD_OFFSET + 3] != 0).all(1)))
+    pv, ci, nf, _ = _tensors(observations, [row])
+    logits, _ = model(pv, ci, nf)
+    plain, _ = base(pv, ci, nf)
+    plays = [ACTION_TO_INDEX[("play", 0, y)] for y in range(7)]
+    others = [i for i, kind in enumerate(ACTION_KIND_IDS) if table["at"][i] < 0]
+    assert not torch.allclose(logits[0, plays[:3]], plain[0, plays[:3]], atol=1e-3)
+    assert torch.equal(logits[0, others], plain[0, others])
+    path = tmp_path / "pt.pt"
+    checkpoint.save(path, model, iteration=1)
+    loaded, _ = checkpoint.load(path)
+    assert loaded.config == model.config and loaded.play_target
+    for a, b in zip(model(*batch), loaded(*batch)):
+        assert torch.equal(a, b)
+
+
+def test_more_layers_start_as_the_same_network(observations, tmp_path) -> None:
+    """`with_more_layers`: the deeper network scores and values as the one it came from, trains, and
+    its checkpoint round-trips."""
+    base = _random_model(5, kind_prior=True, value_places=8)
+    model = with_more_layers(base, 2).eval()
+    assert model.config["layers"] == base.config["layers"] + 2 and with_more_layers(base, 0) is base
+    batch = _tensors(observations, slice(0, 32))
+    for a, b in zip(base(*batch), model(*batch)):
+        assert torch.allclose(a, b, atol=1e-5)
+    model.train()
+    for a, b in zip(base(*batch), model(*batch)):  # the training path, which skips torch's fast path
+        assert torch.allclose(a, b, atol=1e-5)
+    # The new layers get a gradient through their zeroed ends.
+    logits, value = model(*batch)
+    (torch.logsumexp(logits, -1).sum() + value.sum()).backward()
+    last = model.encoder.layers[-1]
+    assert float(last.linear2.weight.grad.abs().sum()) > 0 and float(last.self_attn.out_proj.weight.grad.abs().sum()) > 0
+    path = tmp_path / "deep.pt"
+    checkpoint.save(path, model.eval(), iteration=1)
+    loaded, _ = checkpoint.load(path)
+    assert loaded.config == model.config
+    for a, b in zip(model(*batch), loaded(*batch)):
+        assert torch.equal(a, b)
 
 
 def test_the_kind_prior_spreads_a_zeroed_actor_over_kinds() -> None:

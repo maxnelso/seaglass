@@ -1,0 +1,40 @@
+What the judge's search changes in the network's policy (rl/scripts/review/search_changes.py; cloud, 2026-11-30, code at 38e68ae with the script uncommitted).
+The first round's data (the Mac's runs/judge/distill: 800 lobbies, four seats searching by the judge, 8 candidates, 32 lines) and the network it was searched from (runs/judge/f_judge_h2.pt); the held-out games are distill train's (5%, seed 0):
+  python scripts/review/search_changes.py runs/judge/distill runs/judge/f_judge_h2.pt
+
+25,673 searched decisions of the held-out games | KL from the search's policy to the network's 0.142
+the search's pick is not the network's first choice on 13.7% of them; they hold 67.0% of the KL
+the network's first choice | share of decisions | the search keeps it | the search picks the same kind
+  play: 39.6% | 78.3% | 99.3%
+  refresh: 17.1% | 93.4% | 93.4%
+  buy: 15.6% | 92.8% | 94.5%
+  end_turn: 8.1% | 96.0% | 96.0%
+  sell: 8.1% | 91.2% | 94.4%
+  choose_discover: 6.8% | 81.4% | 100.0%
+  activate: 1.8% | 84.9% | 92.9%
+  dark_discovery: 1.7% | 93.5% | 93.5%
+  choose_trinket: 1.3% | 86.5% | 100.0%
+the network's first choice -> the search's pick, where they differ | share of decisions | share of the KL
+  play -> play: 8.34% | 31.8%
+  choose_discover -> choose_discover: 1.25% | 4.4%
+  refresh -> buy: 0.50% | 3.0%
+  buy -> refresh: 0.41% | 1.7%
+  buy -> buy: 0.26% | 2.8%
+  sell -> sell: 0.26% | 2.0%
+  refresh -> play: 0.23% | 1.3%
+  refresh -> sell: 0.22% | 2.4%
+  buy -> dark_discovery: 0.22% | 3.2%
+  choose_trinket -> choose_trinket: 0.17% | 2.2%
+  end_turn -> refresh: 0.16% | 0.2%
+  sell -> end_turn: 0.16% | 0.6%
+both play a card | share of decisions | share of the KL
+  the same card to another place, a minion: 2.87% | 11.7%
+  another card first, a spell: 1.94% | 6.1%
+  the same card to another place, a spell: 1.83% | 7.2%
+  the same card to another place, a Magnetic minion: 0.76% | 2.6%
+  another card first, a minion: 0.66% | 3.4%
+  another card first, a Magnetic minion: 0.28% | 0.9%
+a card is played to another place or another card is played first: 8.3% of decisions, 61% of those that differ, 31.8% of the KL
+another choice of the same kind (a Discover, a purchase, a sale): 2.1% of decisions, 15% of those that differ, 11.8% of the KL
+another kind of action: 3.3% of decisions, 24% of those that differ, 23.4% of the KL
+of them, a purchase, a sale, a refresh or the end of the turn on one side: 3.2% of decisions

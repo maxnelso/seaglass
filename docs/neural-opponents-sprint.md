@@ -1403,6 +1403,57 @@ The second test trained the starting network on the same data for longer, with n
 - **More data of this kind would add little.** A quarter of the games reaches 0.126 and all of them 0.124. On a quarter and on a tenth, the KL on the network's own games keeps falling while the held-out KL turns up: past the first few hundred steps it is memorising.
 - **What limits the student is not the amount of search.** It is what this network (176k parameters) takes from a state about the search's choice, or how it is trained. Rounds of the same recipe should then add little, which the Mac mini's rounds 2 to 5 test directly. A wider student on the same data is the test of the network's size.
 
+**What the search changes is mostly where a card is played** (`rl/scripts/review/search_changes.py`; cloud, 2026-11-30). The same held-out decisions, read by kind. The search's pick, the top of its policy, is the network's first choice on 86.3% of the 25,673. The rest:
+
+| Where the search's pick is not the network's first choice | Share of all decisions | Share of the KL |
+| :--- | :--- | :--- |
+| Both play a card: a minion to another place on the board | 2.9% | 11.7% |
+| Both play a card: a spell on another target | 1.8% | 7.2% |
+| Both play a card: a Magnetic minion onto another Mech | 0.8% | 2.6% |
+| Both play a card: another card first | 2.9% | 10.4% |
+| Another choice of the same kind (a Discover, a trinket, a purchase, a sale) | 2.1% | 11.8% |
+| Another kind of action (a purchase where the network refreshes, and the like) | 3.3% | 23.4% |
+| All | 13.7% | 67.0% |
+
+- **Six changes in ten are about a card that both would play.** The search keeps the network's purchase on 93% of the decisions where the network would buy, its refresh on 93%, its sale on 91% and the end of its turn on 96%. It keeps a play on 78%.
+- **A purchase, a sale, a refresh or the end of the turn changes on one decision in thirty,** about six times in a seat's game. Whatever a searching seat gains in what it builds comes from those.
+- **The network scores a place without looking at it.** A Play is scored from the card's own token, the player's token and a number for the board position (`transformer.py`). The minion that stands there, which a spell would be cast on or a Magnetic minion played onto, reaches the score only through what the card's token has gathered about the whole board. A purchase, a sale and a Discover are each scored from the token of the card they are about.
+
+**With every card on offer the solver finds the pieces people build around, and the network from real shops is level with it** (`rl/scripts/review/openshop.py`; cloud, 2026-11-30). The first projection test offered a board one Tier 5 or 6 minion and let the stat-greedy stand-in play on from real shops, and Drakkari Enchanter, Brann and Titus measured as a loss. This test takes shop luck out of the question. In each of 24 five-type lobbies of run F's last network, two living seats' Taverns are copied at the start of turn 8, and each copy is played to the end of turn 13 on the standard curve, on the same seeds, by each of these:
+
+- **The network** itself, from the real shops.
+- **The stand-in** from the real shops: the move that leaves the most stats.
+- **The stand-in with an open shop.** Besides the real shop it can buy any minion of the lobby's types at or under its Tavern Tier, one of a card a turn, and it judges a move by the board's stats as the turn would end.
+- **The solver.** The open-shop player, and before each turn's shopping one piece chosen by projection: every card of the open shop is bought and played on a copy, the open-shop player plays that turn and two more on two seeds, and the card whose board is strongest then is bought and never sold (at most five pieces). A board's strength counts there as at most twice its stats, because a Venomous board beats any sparring board.
+- **One piece a turn offered to a seat that plays on from real shops,** chosen the same way out of every card of the open shop. Once for the stand-in, with the stand-in playing the turns of the projection, and once for the network, with the network playing them.
+
+Nothing but the network is learned and no card is named. Median board stats as the turn ends, with the median strength on turn 13, for the 46 boards alive to turn 13 under every player:
+
+| Played by | Shops | Turn 8 | 10 | 12 | 13 | Turn 13 over the network's board |
+| :--- | :--- | ---: | ---: | ---: | :--- | :--- |
+| The network | real | 256 | 692 | 1,210 | 1,502 (2,310) | 1 |
+| The network, offered one piece a turn | real | 251 | 693 | 1,534 | 2,021 (2,828) | 1.14 (0.99 to 1.31) |
+| The stand-in | real | 226 | 382 | 494 | 628 (714) | 0.41 (0.35 to 0.49) |
+| The stand-in, offered one piece a turn | real | 233 | 454 | 900 | 1,225 (1,544) | 0.73 (0.61 to 0.87) |
+| The stand-in with the open shop | open | 254 | 560 | 986 | 1,184 (1,400) | 0.76 (0.65 to 0.89) |
+| The solver | open | 256 | 570 | 1,189 | 1,800 (2,504) | 1.09 (0.88 to 1.35) |
+
+A second set on the same boards opens every Tavern Tier up to 6 from turn 8, three of a card a turn (47 boards alive under every player):
+
+| Played by | Shops | Turn 8 | 10 | 12 | 13 | Turn 13 over the network's board |
+| :--- | :--- | ---: | ---: | ---: | :--- | :--- |
+| The network | real | 257 | 695 | 1,227 | 1,508 (2,324) | 1 |
+| The stand-in with every Tier open | open | 392 | 731 | 1,104 | 1,473 (1,904) | 0.96 (0.77 to 1.20) |
+| The solver with every Tier open | open | 484 | 1,380 | 2,611 | 4,319 (5,054) | 2.20 (1.76 to 2.75) |
+
+- **The solver picks the pieces people build around.** With every Tier open its most chosen pieces are Brann Bronzebeard (15 times), Drakkari Enchanter (13), Annoy-o-Module and Young Murk-Eye (11 each), Spark Snapper (9) and Resourceful Robot (7). Its boards of turn 13 hold Drakkari Enchanter on 22 of 47, Utility Drone on 16, Brann on 15 and Resourceful Robot on 13. The four largest (8,400 to 11,700 stats) are one comp: Drakkari Enchanter with two Utility Drones and two Resourceful Robots. Brann, Drakkari and Young Murk-Eye together are the engine of the yardstick's end-of-turn Murloc board, and the solver's largest Murloc board is those three with Hackerfins (6,589 stats). At the seat's own Tier the pieces come later (Drakkari on turn 10, with Tier 5) and the boards are the same kind: Drakkari on 23 of 46.
+- **What changed from the first projection test is the future.** There the turns after the purchase were played from real shops by a player who counts stats now, and Drakkari, Brann and Titus cost 6% to 12%. Here the player after the purchase counts stats as the turn ends and can buy the second piece. Projection did not have to be told about a card. It needed a continuation that uses it.
+- **The network plays a turn much better than the stand-in.** From the same real shops its board is 2.4 times the stand-in's by turn 13. So the stand-in with every card of its Tier on offer ends under the network (0.76), and the solver on top of it ends level with it (1.09, 0.88 to 1.35). Every projection of this stage that the stand-in played out understated the network.
+- **Being handed the right piece is worth a fifth to the network.** One projected piece a turn out of every card of its Tier, with the network's own play as the future, makes its board 1.14 times in stats and 1.21 times in strength (1.05 to 1.40) by turn 13. The pieces chosen for it are the ones it already plays (Charging Czarina, Snarky Shark, Spark Snapper, Resourceful Robot, Razorfen Flapper, Utility Drone). Drakkari and Brann are not among the 25 most chosen: under the network's own play they are still worth nothing. The judge's search gets 1.14 to 1.39 times out of real shops on the copies of turn 10.
+- **The same offer is worth two thirds to the stand-in** (1.66 times, 1.36 to 2.02), which leaves it at 0.73 of the network.
+- **With no shop luck at all the solver is 2.2 times the network, and a fifth of a human board at best.** Every Tier open from turn 8 and three of a card a turn give a median of 4,319 stats on turn 13, 28% of the boards above 5,000 and three of 47 above 10,000 (the largest 11,736). The yardstick's end-of-turn Murloc board has 56,504 on turn 15, 47,000 of it on one Glambot. Its Mech boards have 56,668 and 168,062, both on Polarizing Beatboxer, a Tier 7 minion that this open shop does not hold.
+- **So exact projection does find the engines, and that is not what the network lacks most.** The test gave away two things: the piece in the shop when it is wanted, and a player who goes on to use it. With the first alone the network gains a fifth. With both, a stat-greedy player reaches twice the network. What is left to a human board after both is five times and more, and it is not a matter of which minion to buy.
+
 *What the tests say so far.*
 
 - **The measurement is a sound judge of a piece.** With nothing learned and no card named it tells an engine from one-shot power, credits an enabler next to its engine, and as the judge of the network's own search it leaves the stronger board on the copies (1.29 times the network's, against 1.08 for the critic) and wins the real lobby by twice the critic's margin.

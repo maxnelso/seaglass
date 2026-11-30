@@ -11,7 +11,13 @@ The first line is what there is to learn: the search's entropy on the held-out d
 starting network's cross-entropy against it. Their difference is the KL at step 0. Part of that is
 noise between searches (`target_noise.py`), which no student can close.
 
+`--play-target` gives the student the board tokens at a Play's position (`transformer.with_play_target`)
+and `--deeper N` gives it N more encoder layers (`transformer.with_more_layers`). Either is the same
+network until it is trained; `--new-lr` is the learning rate of the new weights. Each report splits
+the held-out KL by whether the search's pick plays a card or does something else.
+
     python student_fit.py --data DATA --init CKPT [--frac 1] [--epochs 3] [--lr 1e-4] [--anchor 0] [--vf 0] [--minibatch 2048] [--every 0.5]
+                          [--student d,l,h,ff] [--play-target] [--deeper N] [--new-lr LR]
 """
 
 import argparse
@@ -23,6 +29,8 @@ import torch
 import torch.nn.functional as F
 
 from seaglass_rl import checkpoint, distill
+from seaglass_rl.actions import ACTION_SPACE_SIZE, action_from_index
+from seaglass_rl.transformer import with_more_layers, with_play_target
 
 
 def main() -> None:
@@ -38,6 +46,9 @@ def main() -> None:
     p.add_argument("--student", default=None, help="d_model,layers,heads,ff of a fresh student")
     p.add_argument("--every", type=float, default=0.5, help="passes between reports")
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--play-target", action="store_true", help="score a Play with the board tokens at its position too")
+    p.add_argument("--new-lr", type=float, default=None, help="the learning rate of the new maps and layers (default: --lr)")
+    p.add_argument("--deeper", type=int, default=0, help="add this many encoder layers that start as the identity")
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     torch.manual_seed(0)
@@ -45,6 +56,10 @@ def main() -> None:
     teacher, _ = checkpoint.load(a.init)
     init = copy.deepcopy(teacher).eval().requires_grad_(False)
     model = distill.student_from(teacher, a.student, 0) if a.student else teacher
+    if a.play_target:
+        model = with_play_target(model)
+    model = with_more_layers(model, a.deeper)
+    is_play = torch.tensor([action_from_index(i).kind == "play" for i in range(ACTION_SPACE_SIZE)])
     dev = torch.device("cpu")
     tr, val = distill.split_games(data["game"], 0.05, 0)
     rng = np.random.default_rng(0)
@@ -56,8 +71,8 @@ def main() -> None:
     @torch.no_grad()
     def measure(rows):
         model.eval()
-        kl = ent = 0.0
-        n = agree = moved_n = 0
+        kl = ent = kl_play = 0.0
+        n = agree = moved_n = n_play = 0
         moved = 0.0
         for s in range(0, len(rows), 4096):
             b = distill.batch_tensors(data, rows[s : s + 4096], dev)
@@ -67,7 +82,11 @@ def main() -> None:
             tgt, logp = b["target"][sm], F.log_softmax(logits[sm], -1)
             logt = tgt.clamp_min(1e-30).log()
             zero = torch.zeros_like(tgt)
-            kl += float(torch.where(tgt > 0, tgt * (logt - logp), zero).sum())
+            row_kl = torch.where(tgt > 0, tgt * (logt - logp), zero).sum(-1)
+            kl += float(row_kl.sum())
+            plays = is_play[tgt.argmax(-1)]
+            kl_play += float(row_kl[plays].sum())
+            n_play += int(plays.sum())
             ent += float(-torch.where(tgt > 0, tgt * logt, zero).sum())
             n += int(sm.sum())
             agree += int((logits[sm].argmax(-1) == tgt.argmax(-1)).sum())
@@ -76,7 +95,7 @@ def main() -> None:
             moved_n += len(rows[s : s + 4096])
         model.train()
         n = max(1, n)
-        return kl / n, agree / n, moved / max(1, moved_n), ent / n
+        return kl / n, agree / n, moved / max(1, moved_n), ent / n, kl_play / max(1, n_play), (kl - kl_play) / max(1, n - n_play), n_play / n
 
     per_pass = int(np.ceil(len(tr) / a.minibatch))
     total = int(round(a.epochs * per_pass))
@@ -88,13 +107,21 @@ def main() -> None:
         f"{total} steps of {a.minibatch} | lr {a.lr} anchor {a.anchor} vf {a.vf}"
     )
     print(f"held-out: the search's entropy {v[3]:.3f} | the starting network's cross-entropy {v[3] + v[0]:.3f} when it is the student", flush=True)
-    opt = torch.optim.Adam(model.parameters(), lr=a.lr)
+    print(f"held-out: the search's pick plays a card on {v[6]:.1%} of the decisions")
+    first_new = model.config["layers"] - a.deeper
+
+    def is_new(name: str) -> bool:
+        return name in ("w_at.weight", "w_left.weight") or (name.startswith("encoder.layers.") and int(name.split(".")[2]) >= first_new)
+
+    fresh = [q for name, q in model.named_parameters() if is_new(name)]
+    rest = [q for name, q in model.named_parameters() if not is_new(name)]
+    opt = torch.optim.Adam([{"params": rest, "lr": a.lr}, {"params": fresh, "lr": a.new_lr or a.lr}])
     t0 = time.time()
 
     def report(step: int) -> None:
         v, t = measure(val), measure(sample)
         print(
-            f"step {step} ({step / per_pass:.2f} passes) | held-out KL {v[0]:.4f} agree {v[1]:.1%} | "
+            f"step {step} ({step / per_pass:.2f} passes) | held-out KL {v[0]:.4f} (the pick is a play {v[4]:.4f}, another action {v[5]:.4f}) agree {v[1]:.1%} | "
             f"training KL {t[0]:.4f} agree {t[1]:.1%} | KL to the start {v[2]:.4f} | {time.time() - t0:.0f}s",
             flush=True,
         )

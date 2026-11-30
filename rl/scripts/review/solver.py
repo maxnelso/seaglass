@@ -53,6 +53,7 @@ inside lines. The games run in this process; several runs on different seeds can
 together.
 """
 
+import dataclasses
 import json
 import math
 import os
@@ -70,7 +71,8 @@ from seaglass_rl.strength import stats, strength
 
 NET = os.environ.get("NET", "runs/capacity/small/latest.pt")
 MAX_ROLLS = 6
-ARMS = ("plain", "solver", "net", "critic", "now", "strength", "judge", "now1", "judge1", "plan8", "plan32", "seen8", "seen32")
+ARMS = ("plain", "solver", "net", "likely", "critic", "now", "strength", "judge", "judgeplace", "judgeother", "now1", "judge1", "plan8", "plan32", "seen8", "seen32")
+ACCEPT = {"judge": "all", "judgeplace": "place", "judgeother": "other"}  # `SearchSpec.accept` of the judge's arms
 
 
 def solver_turn(t, curve, last_turn: int, samples: int, seed: int, horizon: int | None = None) -> list[str]:
@@ -305,8 +307,8 @@ def run(argv: list[str]) -> dict:
 
     def searching(k: int, value: str) -> SearchSpec:
         """The search of the k-th projected turn: `strength` looks to the last turn, or `horizon` on."""
-        if value == "judge":
-            return SearchSpec(top_m=top, sims=sims, temperature=line_t, value="judge", judge_weight=judge_weight, c_scale=judge_scale)
+        if value in ACCEPT:
+            return SearchSpec(top_m=top, sims=sims, temperature=line_t, value="judge", judge_weight=judge_weight, c_scale=judge_scale, accept=ACCEPT[value])
         on = min(ahead - k, horizon or ahead) if value == "strength" else 0
         scale = now_scale if value == "now" else 1.0
         return SearchSpec(top_m=top, sims=sims, temperature=line_t, horizon="next_end" if on else "end", ahead=max(1, on), value="critic" if value == "critic" else "strength", c_scale=scale)
@@ -339,13 +341,14 @@ def run(argv: list[str]) -> dict:
                         moves[arm] = made
                         last[arm] = [u.name for u in t.observe().board]
                         continue
-                    if arm == "net":
+                    if arm in ("net", "likely"):
                         spec_of = lambda k: None
                     elif arm.endswith("1"):  # the search in the first turn only
                         spec_of = lambda k, arm=arm: searching(k, arm[:-1]) if k == 0 else None
                     else:
                         spec_of = lambda k, arm=arm: searching(k, arm)
-                    shop = lambda t, k: made.append(net_turn(model, opts, ctx, t, opts.forced_curve, spec_of(k), rng, s + 7919 * k))
+                    how = dataclasses.replace(opts, deterministic=True) if arm == "likely" else opts
+                    shop = lambda t, k, how=how: made.append(net_turn(model, how, ctx, t, opts.forced_curve, spec_of(k), rng, s + 7919 * k))
                 lines[arm] = project(t, ahead, opts.forced_curve, s, shop=shop)
                 moves[arm] = made
                 last[arm] = [u.name for u in t.observe().board]

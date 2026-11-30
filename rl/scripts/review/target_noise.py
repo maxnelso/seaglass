@@ -167,6 +167,15 @@ def summary(paths) -> None:
     _summarize(every, "all")
     _summarize([r for r in every if len(r["legal"]) <= 30], "30 legal actions or fewer")
     _summarize([r for r in every if len(r["legal"]) > 30], "more than 30")
+    from seaglass_rl.actions import action_from_index
+
+    def first_kind(r) -> str:
+        return action_from_index(r["legal"][int(np.argmax(r["net"]))]).kind
+
+    _summarize([r for r in every if first_kind(r) == "play"], "the network's first choice plays a card")
+    _summarize([r for r in every if first_kind(r) != "play"], "the network's first choice is another action")
+    for kind in ("buy", "refresh", "sell", "end_turn"):
+        _summarize([r for r in every if first_kind(r) == kind], f"  of them {kind}")
 
 
 if __name__ == "__main__":

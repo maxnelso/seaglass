@@ -453,7 +453,8 @@ def _search_label(s: dict[str, Any]) -> str:
         horizon = f"{s.get('ahead', 1)} turn(s) on"
     where = "" if horizon == "end" and s.get("value", "critic") == "critic" else f" scored by {s.get('value', 'critic')} at {horizon}"
     scale = f" c_scale={s['c_scale']:g}" if s.get("c_scale", 1.0) != 1.0 else ""
-    return f"search m={s['top_m']} sims={s['sims']} T={s['temperature']}" + (" gumbel" if s["gumbel_noise"] else "") + where + scale
+    accept = f" accept={s['accept']}" if s.get("accept", "all") != "all" else ""
+    return f"search m={s['top_m']} sims={s['sims']} T={s['temperature']}" + (" gumbel" if s["gumbel_noise"] else "") + where + scale + accept
 
 
 def _human_labels(meta: dict[str, Any]) -> list[str]:

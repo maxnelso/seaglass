@@ -69,6 +69,36 @@ def test_top_m_1_sims_1_is_the_policy_argmax() -> None:
     assert res.lines == 0 and list(res.visits) == []
 
 
+def test_accept_makes_only_the_search_picks_of_one_kind() -> None:
+    """`SearchSpec.accept` runs the same search and makes its pick only for one kind of change."""
+    model, opts = _model(), PlayOptions()
+    seen = set()
+    for seed in range(3, 9):
+        game = _shopping_game(seed=seed, turn=4)
+        p = game.active_players()[0]
+        enc = search.features.encode_observation(game.observe(p), game.context(p), arranging=False)
+        mask = action_mask(Seat(game, p), allow_reposition=False, allow_freeze=False, prune_dominated=False)
+        logits, _ = search._forward(model, [enc], [mask])
+        first = int(logits[0].argmax())
+        res = {
+            accept: search_decision(model, game, p, opts, SearchSpec(top_m=4, sims=8, temperature=0.0, accept=accept), np.random.default_rng(0), 5)
+            for accept in ("all", "place", "other", "none")
+        }
+        pick = res["all"].action
+        assert res["none"].action == first
+        assert all(np.array_equal(r.policy_target, res["all"].policy_target) and r.q == res["all"].q for r in res.values())
+        place = action_from_index(pick).kind == "play" and action_from_index(first).kind == "play"
+        if pick == first:
+            assert res["place"].action == res["other"].action == first
+        else:
+            assert res["place"].action == (pick if place else first)
+            assert res["other"].action == (first if place else pick)
+            seen.add(place)
+    assert seen, "no board where the search's pick is not the policy's first choice"
+    with pytest.raises(ValueError):
+        SearchSpec(accept="plays")
+
+
 def test_result_is_legal_deterministic_and_bounded() -> None:
     model, game = _model(1), _shopping_game()
     opts = PlayOptions()

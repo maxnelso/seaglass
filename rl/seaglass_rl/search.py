@@ -113,6 +113,12 @@ class SearchSpec:
     # line sees what the copy saw; after a refresh or any other draw the line plans again. This is
     # what a judge of a later round is trained on: futures played by a seat that uses this judge.
     future_plans: int = 0
+    # Which of the search's picks are made. "all": every one. Where the pick is not the policy's first
+    # choice, "place" makes it only if both play a card (the same card to another place, or another
+    # card first) and "other" only if they do not (another purchase, sale, refresh, Discover or end
+    # of the turn); otherwise the policy's first choice is made. "none": always the first choice.
+    # The search runs the same either way: this splits its gain by the kind of decision it changes.
+    accept: str = "all"
 
     def __post_init__(self) -> None:
         if self.top_m < 1 or self.sims < 1 or self.max_line < 1 or self.ahead < 1:
@@ -121,6 +127,8 @@ class SearchSpec:
             raise ValueError("temperature must be >= 0")
         if self.horizon not in ("end", "next_start", "next_end"):
             raise ValueError(f"horizon must be end, next_start or next_end, not {self.horizon!r}")
+        if self.accept not in ("all", "place", "other", "none"):
+            raise ValueError(f"accept must be all, place, other or none, not {self.accept!r}")
         if self.value not in ("critic", "strength", "judge"):
             raise ValueError(f"value must be critic, strength or judge, not {self.value!r}")
         if self.value == "strength" and self.horizon == "next_start":
@@ -607,6 +615,11 @@ def search_coroutine(
         alive = alive[: (len(alive) + 1) // 2]
 
     action = alive[0]
+    first = int(legal[np.argmax(logits[legal])])
+    if spec.accept != "all" and action != first:
+        place = action_from_index(action).kind == "play" and action_from_index(first).kind == "play"
+        if spec.accept == "none" or place != (spec.accept == "place"):
+            action = first
     q = {a: mean_q(a) for a in cands if visits[a]}
     n = {a: visits[a] for a in cands if visits[a]}
     # A measured Q is against the decision's own lines: the actions not tried are worth their mean.

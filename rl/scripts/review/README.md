@@ -35,6 +35,9 @@ python scripts/review/targets.py DATA $NET STUDENT.pt
 python scripts/review/engines.py LINES_A,LINES_B --pairs 800                    # the output folders of `judge lines`
 python scripts/review/target_noise.py 9810000 30 $REVIEW_DIR/noise_t10.json --turn 10 --reps 4
 python scripts/review/student_fit.py --data DATA --init $NET --frac 0.25 --epochs 12
+python scripts/review/search_changes.py DATA $NET
+python scripts/review/openshop.py 9910000 6 $REVIEW_DIR/open_0.json --arms net,real,endturn,offered,open,solver,netoffered
+python scripts/review/openshop.py --summary $REVIEW_DIR/open_*.json
 ```
 
 `watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
@@ -60,7 +63,9 @@ python scripts/review/student_fit.py --data DATA --init $NET --frac 0.25 --epoch
 | `targets.py` | What a `distill generate` data set's targets look like on its held-out games, next to the net the search started from and the students trained on it: how sharp each distribution is, how often its first choice is the search's, and which kinds of action the search prefers where it differs. |
 | `engines.py` | What each card on the board as the turn ends adds to the board's strength now and some turns on, read from the look-ahead search's traced lines (`judge lines`). The lines of one decision start from the same Tavern, so both strengths are regressed on the count of each card inside each decision, with errors clustered by lobby. `--turns LO-HI` reads a part of the game, `--cards NAME,...` prints the cards asked for, `--with NAME` reads each card with and without NAME beside it, and `--pairs N` adds a term for every pair that is together in some lines and not in others of N decisions or more. The futures are played by the network the lines were traced with, so a card it cannot use shows nothing. |
 | `target_noise.py` | How much of the judge's search's policy is noise: the same decisions of the net's Tavern copies are searched four times as `distill generate` searches them, and the KL from one search's policy to the net's is split into the part that differs between searches and the part a student could learn. |
-| `student_fit.py` | Learning curves of a student of a `distill generate` data set: the KL from the search's policy to the student on the held-out games and on its own, by passes, for a share of the games (`--frac`) or a student of another size (`--student`). |
+| `student_fit.py` | Learning curves of a student of a `distill generate` data set: the KL from the search's policy to the student on the held-out games and on its own, by passes, for a share of the games (`--frac`), a student of another size (`--student`), one that reads the board at a Play's position (`--play-target`) or a deeper one (`--deeper N`). Each report splits the held-out KL by whether the search's pick plays a card. |
+| `search_changes.py` | What the search's policy changes in the net's, on the held-out games of a `distill generate` data set: how often the search's pick is not the net's first choice by kind of action, the share of the KL those decisions hold, and for plays whether it is another card or the same card to another place. |
+| `openshop.py` | What a solver builds when the shop holds every card: Tavern copies from turn 8 played to turn 13 by the net, by the stat-greedy stand-in from real shops, with an open shop of every minion of the lobby's types, and with one piece a turn chosen by projecting two turns on (bought from the open shop for the stand-in or for the net). Nothing but the net is learned and no card is named. |
 | `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
 | `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
 
