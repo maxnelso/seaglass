@@ -8,6 +8,7 @@
     python -m seaglass_rl.ladder versus a.pt b.pt --search-a --games 200  # head to head, 4 seats each
     # two searches head to head: a's lines scored by its judge, b's by the strength as the turn ends
     python -m seaglass_rl.ladder versus j.pt j.pt --search-a --search-b --search-value judge --search-b-set value=strength
+    python -m seaglass_rl.ladder versus a.pt b.pt --greedy-a --greedy-b  # both take their most likely action
 
 The agent takes 2 of the 8 seats of every Solo lobby. The other 6 are the ladder's anchors, rule
 bots that must not change between runs. The seeds are fixed, and the seat shuffle does not depend on
@@ -594,6 +595,8 @@ def versus(
     probe: ProbeSpec | None = None,
     workers: int | None = None,
     yardstick: YardstickSpec | None = None,
+    greedy_a: bool = False,
+    greedy_b: bool = False,
 ) -> dict[str, Any]:
     """Agents `a` and `b` (checkpoint paths or `(model_config, state_dict)` pairs; they may be the
     same checkpoint, with only one searching) take 4 seats each in `games` 8-seat Solo lobbies, the
@@ -606,6 +609,8 @@ def versus(
     (`checkpoint_options` of each, or `options_a`/`options_b`): anything else raises `ValueError`.
     Each side that searches does so under its own `SearchSpec` (`search_a`, `search_b`), so two
     searches, or two judges of one search, can meet head to head.
+    With `greedy_a` or `greedy_b` that side's seats take the network's most likely action where they do
+    not search, and the other side samples as in training.
 
     The forced curve is per side: each agent's seats are forced as its own options say
     (`forced_curve`), so a network trained on a curve can meet one trained without. If both are
@@ -635,6 +640,7 @@ def versus(
         search_by=search_by,
         forced_curve=next(iter(curves.values()), None),
         forced_controllers=tuple(curves) or None,
+        greedy_controllers=tuple(c for c, on in ((AGENT, greedy_a), (RIVAL, greedy_b)) if on),
     )
     if probe is not None or yardstick is not None:
         options = dataclasses.replace(options, turn_stats=True, probe=probe, yardstick=yardstick)
@@ -680,6 +686,8 @@ def versus(
             "b": label(b),
             "search_a": dataclasses.asdict(search_a) if search_a is not None else None,
             "search_b": dataclasses.asdict(search_b) if search_b is not None else None,
+            "greedy_a": greedy_a,
+            "greedy_b": greedy_b,
             "rules": {r: str(getattr(options, r)) for r in _RULES},
             "forced_a": curve_label(curves[AGENT]) if AGENT in curves else None,
             "forced_b": curve_label(curves[RIVAL]) if RIVAL in curves else None,
@@ -713,7 +721,8 @@ def format_versus(res: dict[str, Any]) -> str:
     def name(side: str) -> str:
         s = meta[f"search_{side}"]
         forced = meta.get(f"forced_{side}")
-        return f"{meta[side]}" + (f" [{_search_label(s)}]" if s else "") + (f" [forced curve: {forced}]" if forced else "")
+        greedy = " [most likely action]" if meta.get(f"greedy_{side}") else ""
+        return f"{meta[side]}" + (f" [{_search_label(s)}]" if s else "") + greedy + (f" [forced curve: {forced}]" if forced else "")
 
     lines = [
         f"versus | {meta['games']} lobbies, 4 seats each | seed {meta['seed']} | commit {commit} | "
@@ -928,6 +937,8 @@ def main(argv: list[str] | None = None) -> None:
         default=None,
         help="one step cap for both sides (default: each checkpoint's own, which must then be equal)",
     )
+    v.add_argument("--greedy-a", action="store_true", help="a takes its network's most likely action where it does not search")
+    v.add_argument("--greedy-b", action="store_true", help="b takes its network's most likely action where it does not search")
     v.add_argument("--no-yardstick", action="store_true", help="skip the fights against human winner boards and the tables by turn")
     v.add_argument("--out", default=None, metavar="FILE.json", help="write the full result here")
     v.add_argument("--json", action="store_true", help="print the full result as JSON")
@@ -983,6 +994,8 @@ def main(argv: list[str] | None = None) -> None:
             search_b=spec_with(spec, args.search_b_set) if args.search_b else None,
             workers=args.workers,
             yardstick=None if args.no_yardstick else YardstickSpec(),
+            greedy_a=args.greedy_a,
+            greedy_b=args.greedy_b,
         )
         if args.out:
             os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

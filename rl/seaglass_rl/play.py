@@ -245,6 +245,9 @@ class PlayOptions:
     allow_freeze: bool = True
     prune_dominated: bool = False
     deterministic: bool = False
+    # The controllers whose model seats take their most likely action while the others sample
+    # (`deterministic` is every model seat). A seat that searches samples only where it does not search.
+    greedy_controllers: tuple[str, ...] = ()
     gamma: float = 0.99
     shaping: float = 0.0
     # The Health potential's coefficient (`potential`).
@@ -866,7 +869,8 @@ def play_games(
                 ci = np.stack([r[2][1] for r in rows])
                 nf = np.stack([r[2][2] for r in rows])
                 mk = np.stack([r[3] for r in rows])
-                acts, lps, vals = model.act_batch(pv, ci, nf, mk, deterministic=opts.deterministic)
+                greedy = opts.deterministic or ctrl in opts.greedy_controllers
+                acts, lps, vals = model.act_batch(pv, ci, nf, mk, deterministic=greedy)
                 for i, (g, p, enc, mask, phi, board) in enumerate(rows):
                     st = seats[g][p]
                     if st.traj is not None:

@@ -97,6 +97,25 @@ def test_rate_a_model() -> None:
     assert "avg place" in ladder.format_report(res)
 
 
+def test_one_side_can_take_its_most_likely_action() -> None:
+    """`greedy_controllers`: with every model seat on the list a lobby is the `deterministic` lobby,
+    action for action, and `versus` with `greedy_a` plays and records it."""
+    m = BattlegroundsMLP(seed=0, kind_prior=True)
+    config = LobbyConfig(max_turns=4)
+    specs = [GameSpec(seed=11, controllers=["learner"] * 8)]
+    (a,) = play_games(config, specs, {"learner": m}, PlayOptions(deterministic=True))
+    (b,) = play_games(config, specs, {"learner": m}, PlayOptions(greedy_controllers=("learner",)))
+    (c,) = play_games(config, specs, {"learner": m}, PlayOptions())
+    assert a.placements == b.placements
+    assert all(list(x["actions"]) == list(y["actions"]) for x, y in zip(a.trajectories, b.trajectories))
+    assert any(list(x["actions"]) != list(y["actions"]) for x, y in zip(a.trajectories, c.trajectories))
+    agent = (dict(m.config), m.state_dict())
+    out = ladder.versus(agent, agent, games=2, workers=0, config=config, greedy_a=True, yardstick=None)
+    assert out["meta"]["greedy_a"] and not out["meta"]["greedy_b"]
+    assert "[most likely action]" in ladder.format_versus(out).splitlines()[1]
+    assert "[most likely action]" not in ladder.format_versus(out).splitlines()[2]
+
+
 def test_compare() -> None:
     kw = dict(probe=None, player=Player(0))
     a = ladder.rate("heuristic", games=4, **kw)
