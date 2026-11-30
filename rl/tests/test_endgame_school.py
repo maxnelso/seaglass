@@ -463,3 +463,162 @@ def test_train_lobby_school_buys_options_and_guards(tmp_path) -> None:
     assert row["school_games"] == 2 and "eval" in row
     _, ckpt = checkpoint.load(run / "latest.pt")
     assert ckpt["args"]["school_buys"] == "own" and ckpt["args"]["school_buys_share"] == 0.5
+
+
+# -- Board school -----------------------------------------------------------------------------------
+
+
+def test_a_round_robin_ranks_the_boards_by_fighting_each_other() -> None:
+    from seaglass_rl import strength
+
+    config = LobbyConfig(max_turns=6)
+    taverns: dict[int, object] = {}
+
+    def on_turn_end(g, p, game, obs):
+        if game.turn == 6:
+            taverns[p] = game.belief_tavern(p, 5)
+
+    play_games(config, [GameSpec(seed=21, controllers=["heuristic"] * 8, damage_cap=1)], {}, record=(), on_turn_end=on_turn_end)
+    players = sorted(taverns)
+    assert len(players) == 8
+    held = [taverns[p] for p in players]
+    boards = [list(t.observe().board) for t in held]
+    tiers = [t.observe().tavern_tier for t in held]
+    scores = strength.round_robin(held, boards, tiers, seed=3)
+    # Every fight is one board's win and the other's loss, so the results add up to half the boards.
+    assert all(0.0 <= s <= 1.0 for s in scores) and sum(scores) == pytest.approx(4.0)
+    assert scores == strength.round_robin(held, boards, tiers, seed=3)
+    assert len(set(scores)) > 1
+    # An empty board loses to every other board.
+    emptied = strength.round_robin(held, [[]] + boards[1:], tiers, seed=3)
+    assert emptied[0] == 0.0 and sum(emptied) == pytest.approx(4.0)
+    assert strength.round_robin(held[:1], boards[:1], tiers[:1], seed=3) == [0.5]
+
+
+def test_a_board_school_game_ends_on_its_last_turn_and_is_placed_by_its_boards(monkeypatch) -> None:
+    from seaglass_rl import strength
+
+    config = LobbyConfig()
+    bots = ["heuristic"] * 8
+    school = GameSpec(seed=21, controllers=bots, final_turn=5, damage_cap=1)
+    assert school.config(config).max_turns == 5 and school.config(config).flat_damage_cap == 1
+    # With the boards' stats as the round robin's result, the places are the order of the stats.
+    with monkeypatch.context() as patch:
+        patch.setattr(strength, "round_robin", lambda taverns, boards, tiers, seed, fights=16: [float(strength.stats(b)) for b in boards])
+        by_stats, plain = play_games(config, [school, GameSpec(seed=21, controllers=bots, damage_cap=1)], {}, record=())
+    assert by_stats.turns == 5 and sorted(by_stats.placements) == list(range(1, 9))
+    assert len(by_stats.final_stats) == 8 and min(by_stats.final_stats) > 0
+    order = sorted(range(8), key=lambda u: by_stats.placements[u])
+    assert [by_stats.final_stats[u] for u in order] == sorted(by_stats.final_stats, reverse=True)
+    # A game with no last turn of its own is the lobby's game, with its places.
+    assert plain.turns > 5 and plain.final_stats == []
+    # The real round robin places every unit once, and the same way every time.
+    (a,) = play_games(config, [school], {}, record=())
+    (b,) = play_games(config, [school], {}, record=())
+    assert sorted(a.placements) == list(range(1, 9)) and a.placements == b.placements
+    assert a.final_stats == by_stats.final_stats
+
+
+def test_a_board_school_seat_is_rewarded_for_its_board_place() -> None:
+    model = _model()
+    spec = GameSpec(seed=33, controllers=[LEARNER] * 8, final_turn=4, damage_cap=1)
+    (res,) = play_games(LobbyConfig(), [spec], {LEARNER: model}, PlayOptions(allow_reposition=False, max_steps_per_turn=12), record=(LEARNER,))
+    assert res.turns == 4 and len(res.trajectories) == 8
+    places = sorted(int(t["place"]) for t in res.trajectories)
+    assert places == list(range(1, 9)) == sorted(res.placements)
+    from seaglass_rl.play import placement_reward
+
+    for t in res.trajectories:
+        # The whole reward of a seat's game is the reward of its place by the boards.
+        assert float(np.sum(t["rewards"])) == pytest.approx(placement_reward(int(t["place"]), 8))
+
+
+def test_make_specs_draws_board_school_lobbies_by_share() -> None:
+    import random
+
+    config = LobbyConfig()
+    plain = train_lobby.make_specs(config, 400, 4, [], ["heuristic"], 1.0, random.Random(0), seed=5)
+    assert all(s.final_turn is None and s.damage_cap is None for s in plain)
+    mixed = train_lobby.make_specs(config, 400, 4, [], ["heuristic"], 1.0, random.Random(0), seed=5, board_school=(16, 16, 1, 0.75))
+    assert [s.controllers for s in mixed] == [s.controllers for s in plain]
+    school = [s for s in mixed if s.final_turn is not None]
+    assert 270 < len(school) < 330
+    assert all(s.final_turn == 16 and s.damage_cap == 1 for s in school)
+    assert all(s.damage_cap is None for s in mixed if s.final_turn is None)
+    # A range of last turns: every turn of it is drawn, and nothing outside it.
+    ranged = train_lobby.make_specs(config, 400, 4, [], ["heuristic"], 1.0, random.Random(0), seed=5, board_school=(12, 16, 2, 1.0))
+    assert {s.final_turn for s in ranged} == {12, 13, 14, 15, 16} and all(s.damage_cap == 2 for s in ranged)
+    assert train_lobby.board_school(train_lobby.parse_args(["--run-dir", "x"])) is None
+    assert train_lobby.board_school(train_lobby.parse_args(["--run-dir", "x", "--school-boards", "16"])) == (16, 16, 1, 1.0)
+    on = train_lobby.parse_args(["--run-dir", "x", "--school-boards", "12-16", "--school-boards-cap", "3", "--school-boards-share", "0.5"])
+    assert train_lobby.board_school(on) == (12, 16, 3, 0.5)
+
+
+def test_train_lobby_runs_a_board_school_iteration(tmp_path) -> None:
+    for extra in (
+        ["--school-boards", "0"],
+        ["--school-boards", "40"],
+        ["--school-boards", "16-12"],
+        ["--school-boards", "late"],
+        ["--school-boards", "6", "--school-boards-cap", "0"],
+        ["--school-boards", "6", "--school-boards-share", "0"],
+        ["--pure", "--school-boards", "6"],
+    ):
+        with pytest.raises(SystemExit):
+            train_lobby.main(["--run-dir", str(tmp_path / "bad"), "--iterations", "1", "--workers", "0", "--device", "cpu", *extra])
+    run = tmp_path / "boards"
+    train_lobby.main(
+        [
+            "--run-dir", str(run), "--iterations", "1", "--games", "2", "--workers", "0", "--device", "cpu",
+            "--threads", "1", "--minibatch", "256", "--epochs", "1", "--no-reposition", "--max-steps-per-turn", "12",
+            "--school-boards", "4", "--eval-games", "2", "--no-eval-probe", "--no-eval-yardstick",
+        ]
+    )  # fmt: skip
+    (row,) = [json.loads(line) for line in (run / "log.jsonl").read_text().splitlines()]
+    assert row["board_games"] == 2 and row["board_stats"] > 0 and row["real_place"] is None and row["turns"] == 4.0
+    assert "eval" in row
+    _, ckpt = checkpoint.load(run / "latest.pt")
+    assert ckpt["args"]["school_boards"] == "4" and ckpt["args"]["school_boards_cap"] == 1
+
+
+def test_versus_plays_board_school_lobbies() -> None:
+    m = _model()
+    agent = (dict(m.config), m.state_dict())
+    out = ladder.versus(agent, agent, games=2, workers=0, yardstick=None, final_turn=4, damage_cap=1)
+    assert out["meta"]["final_turn"] == 4 and out["meta"]["damage_cap"] == 1
+    assert out["final_stats"]["a"]["boards"] == out["final_stats"]["b"]["boards"] == 8
+    text = ladder.format_versus(out)
+    assert "the last turn is 4" in text and "flat damage cap 1" in text and "board stats as turn 4's shopping ends" in text
+    assert "final_stats" not in ladder.versus(agent, agent, games=1, workers=0, yardstick=None, config=LobbyConfig(max_turns=3))
+
+
+def test_a_round_robin_counts_a_pair_the_engine_cannot_fight_as_drawn() -> None:
+    from collections import namedtuple
+
+    from seaglass_rl import strength
+
+    Fights = namedtuple("Fights", "a_win_rate draw_rate")
+
+    class PanicException(BaseException):
+        pass
+
+    class Tavern:
+        def __init__(self, wins: float, panics: bool = False) -> None:
+            self.wins, self.panics = wins, panics
+
+        def equity_against(self, board, tier, n, base_seed):
+            if self.panics:
+                raise PanicException("combat")
+            return Fights(self.wins, 0.0)
+
+    # The first board always wins as the Tavern and always loses as the bare board of the second,
+    # whose own fights panic: 1 and 0.5 for the first, 0 and 0.5 for the second.
+    scores = strength.round_robin([Tavern(1.0), Tavern(0.0, panics=True)], [["x"], ["y"]], [1, 1], seed=0)
+    assert scores == [0.75, 0.25]
+
+    class Broken:
+        def equity_against(self, board, tier, n, base_seed):
+            raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        strength.round_robin([Broken(), Broken()], [["x"], ["y"]], [1, 1], seed=0)

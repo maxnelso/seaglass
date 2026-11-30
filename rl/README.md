@@ -32,7 +32,7 @@ flowchart LR
 | `positioning.py` | Board order by search: the environment orders a model's board at the end of each turn (`--auto-position`). |
 | `probe.py` | The per-turn board probe: the win rate of an end-of-turn board against a frozen library of reference boards from the same turn. |
 | `yardstick.py` | The human yardstick: the win rate of an agent's late boards against a fixed set of human winner boards (`data/human_boards/`). |
-| `curriculum.py` | Training scaffolds: the forced leveling curve of "endgame school" (`train_lobby --force-curve`) and the lobbies of fewer minion types of "type school" (`--school-tribes`). |
+| `curriculum.py` | Training scaffolds: the forced leveling curve of "endgame school" (`train_lobby --force-curve`), the lobbies of fewer minion types of "type school" (`--school-tribes`) and the lobbies placed by their late boards of "board school" (`--school-boards`). |
 | `checkpoint.py` | `save` / `load`. A checkpoint stores the model's config and weights, the optimizer state, and the feature spec it was trained on; loading one with another feature spec fails. |
 | `features.py`, `actions.py`, `model.py` | The observation encoding, the 330 flat actions with their legality mask, and the network. |
 | `seaglass.Encoder` (`engine/src/python/encode.rs`) | The observation encoding and the legality mask, ported to Rust bit for bit (about 10x faster per call; a self-play core plays about 1.8x (transformer) to 2x (MLP) as many games per second). `features.py` and `actions.py` stay the reference and own the layout: `features.encoder_spec()` hands Rust the vocabularies, the action table and every offset, and the Rust code holds only the formulas (`tests/test_rust_encoder.py` checks every decision of whole lobbies for exact equality). `play_games` uses it by default for model and recorded-bot seats when the extension has it; `PlayOptions(rust_encoder=False)` switches back to the Python path. Rebuild the extension after changing the layout in `features.py`: a layout whose blocks do not add up is rejected at construction. |
@@ -122,6 +122,26 @@ PYTHONPATH=. NET=runs/types/latest.pt python scripts/review/bytype.py 9800000 40
 ```
 
 `versus` forces each side as its own checkpoint was trained (`--force-a`, `--force-b` override), and reports both sides' Tier, board stats and human win rate by turn.
+
+### Board school (`--school-boards`, `curriculum.py`)
+
+Both schools above left the reward where it was, and in these lobbies it goes to the board of turns 8 to 11: a lobby ends about five turns after Tier 6, so a board that would be twice the size on turn 14 never pays. A board school lobby pays for the late board and nothing else.
+
+`--school-boards 16` ends a training lobby with turn 16's combats and places its seats by their boards as that turn's shopping ended: a round robin of fights between the boards in the combat simulator (`strength.round_robin`). The lobby has a flat damage cap of 1 (`--school-boards-cap`), so nobody is knocked out on the way. `--school-boards 12-16` draws each school lobby's last turn from that range, so no seat knows which turn its board is judged on.
+
+- **The reward is still the place.** The critic and the trainer are unchanged, no stats are counted and no card is named. The seat whose board beats the other seats' boards wins.
+- **The network can tell a school lobby from the game:** the lobby's damage cap is one of its features.
+- **`--school-boards-share 0.75`** plays a quarter of the training lobbies as the game is.
+- **`--school-boards-cap` takes the scaffold away.** Raised step by step, it brings the game's knockouts back while the late board still decides the places of the seats that are left.
+- **The evaluation is the game as it is,** and `--pure` refuses the school. The log has the school's own reading for each iteration: `board_stats`, the learner's median board in the school lobbies' last turn, and `real_place`, its place in the other lobbies.
+- **`ladder versus A B --final-turn 16 --damage-cap 1`** plays two networks head to head in school lobbies: which one builds the stronger board by that turn.
+
+```bash
+python -m seaglass_rl.train_lobby --run-dir runs/boards --init runs/school/f/latest.pt \
+    --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
+    --school-boards 16 --school-boards-share 0.75
+python -m seaglass_rl.ladder versus runs/boards/latest.pt runs/school/f/latest.pt --final-turn 16 --damage-cap 1
+```
 
 ### Rating agents (`ladder.py`)
 

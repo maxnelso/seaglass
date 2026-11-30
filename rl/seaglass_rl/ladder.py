@@ -9,6 +9,8 @@
     # two searches head to head: a's lines scored by its judge, b's by the strength as the turn ends
     python -m seaglass_rl.ladder versus j.pt j.pt --search-a --search-b --search-value judge --search-b-set value=strength
     python -m seaglass_rl.ladder versus a.pt b.pt --greedy-a --greedy-b  # both take their most likely action
+    python -m seaglass_rl.ladder versus a.pt b.pt --final-turn 16 --damage-cap 1  # which builds the stronger board by turn 16
+    python -m seaglass_rl.ladder versus a.pt a.pt --position-a on        # what a board's order by search is worth
 
 The agent takes 2 of the 8 seats of every Solo lobby. The other 6 are the ladder's anchors, rule
 bots that must not change between runs. The seeds are fixed, and the seat shuffle does not depend on
@@ -598,6 +600,10 @@ def versus(
     yardstick: YardstickSpec | None = None,
     greedy_a: bool = False,
     greedy_b: bool = False,
+    final_turn: int | None = None,
+    damage_cap: int | None = None,
+    position_a: PositionSpec | None = None,
+    position_b: PositionSpec | None = None,
 ) -> dict[str, Any]:
     """Agents `a` and `b` (checkpoint paths or `(model_config, state_dict)` pairs; they may be the
     same checkpoint, with only one searching) take 4 seats each in `games` 8-seat Solo lobbies, the
@@ -616,7 +622,17 @@ def versus(
     The forced curve is per side: each agent's seats are forced as its own options say
     (`forced_curve`), so a network trained on a curve can meet one trained without. If both are
     forced, the curves must be the same. With `yardstick`, both sides' boards are scored against the
-    human winner boards and the result has both sides' tables by turn (`by_turn`)."""
+    human winner boards and the result has both sides' tables by turn (`by_turn`).
+
+    With `final_turn` every lobby is a board school lobby (`GameSpec.final_turn`): it ends with that
+    turn's combats and the units alive then are placed by their boards, so the places say which
+    side builds the stronger board by that turn. `damage_cap` is the lobbies' flat damage cap
+    (`GameSpec.damage_cap`); with 1 nobody is knocked out on the way. The result then has each
+    side's median board stats on the last turn (`final_stats`).
+
+    With `position_a` or `position_b` that side's boards are ordered by search with the combat
+    simulator as each of its turns ends (`positioning.py`), whatever its checkpoint was trained
+    with, and the other side's are not: what a board's order alone is worth."""
     config = config or LobbyConfig()
     if config.duos or config.players != 8:
         raise ValueError("versus plays 8-player Solo lobbies")
@@ -625,6 +641,13 @@ def versus(
             raise ValueError(f"{x!r} is a bot: versus compares two models")
     opts_a = options_a or checkpoint_options(a)
     opts_b = options_b or checkpoint_options(b)
+    positions = {c: s for c, s in ((AGENT, position_a), (RIVAL, position_b)) if s is not None}
+    if len(set(positions.values())) > 1:
+        raise ValueError("both sides order their boards by search: they must do so under the same spec")
+    if positions:
+        # The order is the environment's on the sides that asked for it, whatever the checkpoints say.
+        opts_a = dataclasses.replace(opts_a, auto_position=None)
+        opts_b = dataclasses.replace(opts_b, auto_position=None)
     diff = [r for r in _RULES if getattr(opts_a, r) != getattr(opts_b, r)]
     if diff:
         raise ValueError(f"a and b play under different move rules ({', '.join(diff)}); versus needs equal rules")
@@ -643,6 +666,10 @@ def versus(
         forced_controllers=tuple(curves) or None,
         greedy_controllers=tuple(c for c, on in ((AGENT, greedy_a), (RIVAL, greedy_b)) if on),
     )
+    if positions:
+        options = dataclasses.replace(
+            options, auto_position=next(iter(positions.values())), auto_position_controllers=tuple(positions)
+        )
     if probe is not None or yardstick is not None:
         options = dataclasses.replace(options, turn_stats=True, probe=probe, yardstick=yardstick)
     rng = random.Random(seed)
@@ -653,7 +680,9 @@ def versus(
         units = tuple(u for u, s in enumerate(seats) if s == AGENT)
         # The probe scores a's boards; the yardstick scores both sides'.
         scored = tuple(range(8)) if yardstick is not None else units if probe is not None else ()
-        specs.append(GameSpec(seed=seed + g, controllers=seats, probe_units=scored))
+        specs.append(
+            GameSpec(seed=seed + g, controllers=seats, probe_units=scored, final_turn=final_turn, damage_cap=damage_cap)
+        )
         a_units[seed + g] = units
     sources = {AGENT: a, RIVAL: b}
     label = lambda x: "<state_dict>" if isinstance(x, (tuple, list)) else str(x)  # noqa: E731
@@ -689,6 +718,10 @@ def versus(
             "search_b": dataclasses.asdict(search_b) if search_b is not None else None,
             "greedy_a": greedy_a,
             "greedy_b": greedy_b,
+            "final_turn": final_turn,
+            "damage_cap": damage_cap,
+            "position_a": dataclasses.asdict(position_a) if position_a is not None else None,
+            "position_b": dataclasses.asdict(position_b) if position_b is not None else None,
             "rules": {r: str(getattr(options, r)) for r in _RULES},
             "forced_a": curve_label(curves[AGENT]) if AGENT in curves else None,
             "forced_b": curve_label(curves[RIVAL]) if RIVAL in curves else None,
@@ -705,6 +738,15 @@ def versus(
         "b": _place_stats(places[RIVAL]),
         "lobbies": lobbies,
     }
+    if final_turn is not None:
+        final: dict[str, list[int]] = {"a": [], "b": []}
+        for r in results:
+            for u, x in enumerate(r.final_stats):
+                final["a" if u in a_units[r.seed] else "b"].append(int(x))
+        out["final_stats"] = {
+            k: {"boards": len(v), "median": float(np.median(v)) if v else None, "mean": float(np.mean(v)) if v else None}
+            for k, v in final.items()
+        }
     if probe is not None or yardstick is not None:
         seats = {AGENT: [], RIVAL: []}
         for r in results:
@@ -723,7 +765,9 @@ def format_versus(res: dict[str, Any]) -> str:
         s = meta[f"search_{side}"]
         forced = meta.get(f"forced_{side}")
         greedy = " [most likely action]" if meta.get(f"greedy_{side}") else ""
-        return f"{meta[side]}" + (f" [{_search_label(s)}]" if s else "") + greedy + (f" [forced curve: {forced}]" if forced else "")
+        pos = meta.get(f"position_{side}")
+        order = f" [board order by search: {pos['max_evals']} orders, {pos['sims']} fights against {pos['max_opponents']} boards]" if pos else ""
+        return f"{meta[side]}" + (f" [{_search_label(s)}]" if s else "") + greedy + order + (f" [forced curve: {forced}]" if forced else "")
 
     lines = [
         f"versus | {meta['games']} lobbies, 4 seats each | seed {meta['seed']} | commit {commit} | "
@@ -732,12 +776,26 @@ def format_versus(res: dict[str, Any]) -> str:
         "  " + _line("b", res["b"]) + f"  <- {name('b')}",
         f"a - 4.5: {res['a']['avg_place'] - 4.5:+.2f} ± {2 * res['a']['stderr']:.2f} (2σ); negative: a is better",
     ]
+    last = meta.get("final_turn")
+    if last is not None:
+        cap = meta.get("damage_cap")
+        lines.insert(
+            1,
+            f"  board school lobbies: the last turn is {last}, placed by a round robin of the boards"
+            + (f", flat damage cap {cap}" if cap is not None else ""),
+        )
+        fs = res.get("final_stats") or {}
+        if all(fs.get(k, {}).get("median") is not None for k in ("a", "b")):
+            lines.append(
+                f"  board stats as turn {last}'s shopping ends, median (mean): a {fs['a']['median']:,.0f} "
+                f"({fs['a']['mean']:,.0f}) | b {fs['b']['median']:,.0f} ({fs['b']['mean']:,.0f})"
+            )
     if "by_turn" in res:
         labels = _human_labels(meta)
         for side in ("a", "b"):
             table = _turns(res["by_turn"][side])
             cells = []
-            for t in (7, 10, 13):
+            for t in sorted({7, 10, 13} | ({last} if last is not None else set())):
                 if t not in table:
                     continue
                 e = table[t]
@@ -814,6 +872,19 @@ def format_compare(c: dict[str, Any]) -> str:
 
 
 # -- Command line ---------------------------------------------------------------------------------
+
+
+def _position_spec(text: str | None) -> PositionSpec | None:
+    """`versus --position-a/-b`: None, `on` (the default spec) or `orders,fights,boards`."""
+    if text is None or text == "off":
+        return None
+    if text == "on":
+        return PositionSpec()
+    try:
+        orders, fights, boards = (int(x) for x in text.split(","))
+    except ValueError:
+        raise SystemExit(f"not a positioning spec: {text!r} (on, or ORDERS,FIGHTS,BOARDS)")
+    return PositionSpec(max_evals=orders, sims=fights, max_opponents=boards)
 
 
 def _search_args(parser: argparse.ArgumentParser) -> None:
@@ -941,6 +1012,29 @@ def main(argv: list[str] | None = None) -> None:
     v.add_argument("--greedy-a", action="store_true", help="a takes its network's most likely action where it does not search")
     v.add_argument("--greedy-b", action="store_true", help="b takes its network's most likely action where it does not search")
     v.add_argument("--no-yardstick", action="store_true", help="skip the fights against human winner boards and the tables by turn")
+    for side in ("a", "b"):
+        v.add_argument(
+            f"--position-{side}",
+            default=None,
+            metavar="on|ORDERS,FIGHTS,BOARDS",
+            help=f"order {side}'s boards by search with the combat simulator as each of its turns ends (positioning.py), "
+            "the other side's not: on, or the orders tried a turn, the fights for each against each opponent board, and "
+            "the opponent boards (on is 16,2,4)",
+        )
+    v.add_argument(
+        "--final-turn",
+        type=int,
+        default=None,
+        metavar="TURN",
+        help="board school lobbies (curriculum.py): every lobby ends with this turn's combats and is placed by a round "
+        "robin of the boards, so the places say which side builds the stronger board by that turn",
+    )
+    v.add_argument(
+        "--damage-cap",
+        type=int,
+        default=None,
+        help="a flat damage cap in every lobby (with --final-turn, 1 keeps every seat in to the last turn)",
+    )
     v.add_argument("--out", default=None, metavar="FILE.json", help="write the full result here")
     v.add_argument("--json", action="store_true", help="print the full result as JSON")
     c = sub.add_parser("compare", help="compare two result files")
@@ -997,6 +1091,10 @@ def main(argv: list[str] | None = None) -> None:
             yardstick=None if args.no_yardstick else YardstickSpec(),
             greedy_a=args.greedy_a,
             greedy_b=args.greedy_b,
+            final_turn=args.final_turn,
+            damage_cap=args.damage_cap,
+            position_a=_position_spec(args.position_a),
+            position_b=_position_spec(args.position_b),
         )
         if args.out:
             os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

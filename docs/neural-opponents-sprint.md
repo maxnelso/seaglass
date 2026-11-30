@@ -1401,7 +1401,7 @@ The second test trained the starting network on the same data for longer, with n
 - **So there is about 0.075 to learn in this data, and student a learned a fifth of it** for a twelfth of the search's places.
 - **Longer training closes a quarter and stops.** On all the data the held-out KL has 0.015 of its 0.018 after half a pass and is flat from a pass and a half (0.1250, 0.1249, 0.1237, 0.1242).
 - **More data of this kind would add little.** A quarter of the games reaches 0.126 and all of them 0.124. On a quarter and on a tenth, the KL on the network's own games keeps falling while the held-out KL turns up: past the first few hundred steps it is memorising.
-- **What limits the student is not the amount of search.** It is what this network (176k parameters) takes from a state about the search's choice, or how it is trained. Rounds of the same recipe should then add little, which the Mac mini's rounds 2 to 5 test directly. A wider student on the same data is the test of the network's size.
+- **What limits the student is not the amount of search.** It is what this network (176k parameters) takes from a state about the search's choice, or how it is trained. Rounds of the same recipe should then add little, which the Mac mini's rounds test directly (below). A deeper student on the same data is the test of the network's size (below, after what the search changes).
 
 **What the search changes is mostly where a card is played** (`rl/scripts/review/search_changes.py`; cloud, 2026-11-30). The same held-out decisions, read by kind. The search's pick, the top of its policy, is the network's first choice on 86.3% of the 25,673. The rest:
 
@@ -1418,6 +1418,33 @@ The second test trained the starting network on the same data for longer, with n
 - **Six changes in ten are about a card that both would play.** The search keeps the network's purchase on 93% of the decisions where the network would buy, its refresh on 93%, its sale on 91% and the end of its turn on 96%. It keeps a play on 78%.
 - **A purchase, a sale, a refresh or the end of the turn changes on one decision in thirty,** about six times in a seat's game. Whatever a searching seat gains in what it builds comes from those.
 - **The network scores a place without looking at it.** A Play is scored from the card's own token, the player's token and a number for the board position (`transformer.py`). The minion that stands there, which a spell would be cast on or a Magnetic minion played onto, reaches the score only through what the card's token has gathered about the whole board. A purchase, a sale and a Discover are each scored from the token of the card they are about.
+
+**A network that looks at the place it plays to learns no more of it, and neither does a deeper one** (`student_fit.py --play-target`, `--deeper`; cloud, 2026-11-30). Two students on the same data, each starting as the same function as the network. One adds the minion at a Play's place and the minion before it to the Play's score (`EntityTransformer(play_target=True)`, `with_play_target`). The other has three more layers that start as the identity (`with_more_layers`, 0.28M parameters). Each trained for a pass and a half at the rate of the longest run above, the new weights at 10 and 3 times that rate. The held-out KL from the search's policy, and its two parts by what the search picks:
+
+| Student | Held-out KL | Where the search's pick plays a card (40% of decisions) | Where it is another action |
+| :--- | :--- | :--- | :--- |
+| The starting network | 0.142 | 0.180 | 0.117 |
+| The network as it is | 0.1250 | | |
+| With the place's minion in a Play's score | 0.1249 | 0.174 | 0.093 |
+| With three more layers | 0.1249 | 0.174 | 0.093 |
+
+- **All three stop at the same KL.** Neither what a Play's score reads nor the network's depth is what stops the student.
+- **What trains in is the search's other choices.** Where the search picks a purchase, a sale, a refresh, a Discover or the end of the turn, the students close a fifth of the KL (0.117 to 0.093). Where it picks a play they close a thirtieth (0.180 to 0.174).
+- **The plays are where the search's policy is noise.** In the repeated searches, where the network's first choice plays a card, 63% of the KL is noise between searches and two searches pick the same action 63% of the time. For the other actions it is 33% and 82%. The mean of four searches has the network's own purchase, sale or refresh on top 95% to 96% of the time, and its own play 83%.
+- **So most of what the search changes is the kind of choice a policy cannot take from it.** Six of its ten changes are where or in what order cards are played. The search makes them from the lines it happened to play, differently each time, and a student sees them as noise around what it already does. How much of the search's gain those changes carry is the next test.
+
+**On the copies, most of the search's gain is where and in what order it plays cards** (`SearchSpec.accept`, `solver.py --arms judgeplace,judgeother`; cloud, 2026-11-30). The search can be run as ever and its pick made only for one kind of change: only where it and the network's first choice both play a card (`accept="place"`), or only where they do not (`accept="other"`). Elsewhere the seat makes the network's first choice. 200 boards copied at the start of turn 10 and played to turn 13 on the same seeds, the search at weight 1. Strength over the plain network's board, board by board:
+
+| Played by | Turn 10 | 11 | 12 | 13 |
+| :--- | :--- | :--- | :--- | :--- |
+| The network's most likely action, no search | 1.01 ± 0.02 | 1.00 ± 0.03 | 1.01 ± 0.04 | 0.99 ± 0.04 |
+| The judge's search | 1.08 ± 0.02 | 1.13 ± 0.03 | 1.16 ± 0.04 | 1.21 ± 0.05 |
+| Its picks made only where both play a card | 1.06 ± 0.02 | 1.10 ± 0.03 | 1.14 ± 0.04 | 1.16 ± 0.05 |
+| Its picks made only elsewhere | 1.04 ± 0.02 | 1.05 ± 0.03 | 1.07 ± 0.04 | 1.09 ± 0.05 |
+
+- **Where and in what order cards are played carries about three quarters of the gain** (1.16 of 1.21 on turn 13), and what is bought, sold and refreshed carries under half (1.09). The two multiply to about the whole.
+- **This network cannot move a minion once it is played.** Every run since Stage 2 trains with `--no-reposition`, so the place a minion is played to is its place in the fight, and a spell's or a Magnetic minion's target is for good. The search reads the fights and puts each card where the board fights best. The network scores a place from a number for the position alone.
+- **The same split in real lobbies** (400 lobbies each against plain seats, where the full search places 4.04 ± 0.08) is running on the Mac mini.
 
 **With every card on offer the solver finds the pieces people build around, and the network from real shops is level with it** (`rl/scripts/review/openshop.py`; cloud, 2026-11-30). The first projection test offered a board one Tier 5 or 6 minion and let the stat-greedy stand-in play on from real shops, and Drakkari Enchanter, Brann and Titus measured as a loss. This test takes shop luck out of the question. In each of 24 five-type lobbies of run F's last network, two living seats' Taverns are copied at the start of turn 8, and each copy is played to the end of turn 13 on the standard curve, on the same seeds, by each of these:
 
@@ -1453,6 +1480,28 @@ A second set on the same boards opens every Tavern Tier up to 6 from turn 8, thr
 - **The same offer is worth two thirds to the stand-in** (1.66 times, 1.36 to 2.02), which leaves it at 0.73 of the network.
 - **With no shop luck at all the solver is 2.2 times the network, and a fifth of a human board at best.** Every Tier open from turn 8 and three of a card a turn give a median of 4,319 stats on turn 13, 28% of the boards above 5,000 and three of 47 above 10,000 (the largest 11,736). The yardstick's end-of-turn Murloc board has 56,504 on turn 15, 47,000 of it on one Glambot. Its Mech boards have 56,668 and 168,062, both on Polarizing Beatboxer, a Tier 7 minion that this open shop does not hold.
 - **So exact projection does find the engines, and that is not what the network lacks most.** The test gave away two things: the piece in the shop when it is wanted, and a player who goes on to use it. With the first alone the network gains a fifth. With both, a stat-greedy player reaches twice the network. What is left to a human board after both is five times and more, and it is not a matter of which minion to buy.
+
+**A lobby that pays for the late board ("board school")** (`curriculum.py`, `GameSpec.final_turn`, `strength.round_robin`, `train_lobby --school-boards`, `ladder versus --final-turn`; cloud, 2026-11-30). Three readings point the same way. Places in these lobbies go to the board of turn 11, and a lobby ends about five turns after Tier 6. With every card of its Tier on offer, a player that builds an engine is behind the network to turn 12 and level with it on turn 13, and the network handed the right piece every turn is a fifth stronger by then. And nothing the search chooses trains into the policy. So an engine does not pay in the lobbies the network learns from, and no teacher can show it one. What is left is to pay the network for the thing the solver measures.
+
+A board school lobby does that with no change to the reward:
+
+- **It ends with one late turn's combats** (`GameSpec.final_turn`), under a flat damage cap of 1 (`GameSpec.damage_cap`), so no seat is knocked out on the way.
+- **Its seats are placed by their boards as that turn's shopping ended.** Every pair of boards fights 16 times from each side in the combat simulator (`strength.round_robin`), and the places follow the results. No stats are counted and no card is named. A board that only looks large loses to the board that beats it.
+- **The reward is the place, as in any lobby,** so the critic and the trainer are unchanged. The lobby's damage cap is one of the network's features, so it can tell a school lobby from the game.
+- **`train_lobby --school-boards 12-16`** draws each school lobby's last turn from that range, so no seat knows which turn its board is judged on. `--school-boards-share` is the share of training lobbies that are school lobbies, and `--school-boards-cap` raises the damage again step by step, which is how the scaffold is taken away. `--pure` refuses it, and the trainer's checks are the game as it is.
+
+`ladder versus --final-turn 16 --damage-cap 1` plays two networks head to head in such lobbies: which one builds the stronger board by turn 16. 200 lobbies each, every seat on the standard curve:
+
+| Four seats each | Place by the boards of turn 16 | Median board on turn 13 | Turn 16 | Wins against the human boards on turn 16 |
+| :--- | :--- | :--- | :--- | :--- |
+| Run F's last network against itself | 4.47 and 4.53 ± 0.13 | 1,622 and 1,614 | 3,239 and 3,072 | 5.9% and 6.1% |
+| Run F's last network | 4.18 ± 0.13 | 1,570 | 3,036 | 5.7% |
+| against iteration 1870, from before the schools | 4.82 | 1,394 | 2,760 | 5.1% |
+
+- **Left alone to turn 16 the network's board doubles from turn 13** (1,600 to 3,100 stats), and it beats the human boards 6% of the time.
+- **The school runs moved the late board by a tenth.** The network that came out of the curve, the type school and the buy limit holds 3,036 stats on turn 16 where the network from before them holds 2,760, and takes 0.32 ± 0.13 places from it when only that board counts. In the game itself it is 0.20 ahead.
+- **The first board school run starts on the Mac mini when the search tests end:** from run F's last network, three quarters of the lobbies school lobbies ending on turns 12 to 16, 1,200 iterations. Its own reading is the learner's median board in the school lobbies, iteration by iteration, and then the school's network against run F's in lobbies of turn 13 and turn 16 and in the game as it is.
+- **Either answer is worth having.** If the board grows severalfold, the network can scale when it is paid to, and the work that follows is bringing the damage back without losing that. If it does not, the reward was never what held the late game back: it is what this network and this trainer can learn of it, and no curriculum on the reward would have changed that.
 
 *What the tests say so far.*
 

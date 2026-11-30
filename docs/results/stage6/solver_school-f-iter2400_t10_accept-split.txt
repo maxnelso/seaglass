@@ -1,0 +1,27 @@
+Copies test of the two kinds of change the judge's search makes (rl/scripts/review/solver.py --arms net,likely,judge,judgeplace,judgeother --judge-scale 1; cloud, 2026-11-30, code at be50b44; run F's last network, iteration 2400, with the judge trained on the Mac's 2,752,084 lines, runs/judge/f_judge_h2.pt).
+200 boards from the start of turn 10 (seeds 9980000, 9981000, 9982000, 9983000; 25 lobbies each, 2 boards a lobby), turns 10 to 13, the standard curve, the search at weight 1 (8 candidates, 32 lines).
+likely: the network's most likely action at every decision, no search.
+judge: the judge's search at every shopping decision, its pick made (SearchSpec.accept = all).
+judgeplace: the same search, and where its pick is not the network's first choice the pick is made only if both play a card (accept = place: another place or target for the card, or another card first).
+judgeother: the pick is made only where the two are not both plays (accept = other: a purchase, a sale, a refresh, a Discover, the end of the turn).
+game: the seat's own board in the lobby it was copied from.
+  NET=runs/judge/f_judge_h2.pt python scripts/review/solver.py 998S000 25 OUT_S.json --turn 10 --ahead 3 --boards 2 --arms net,likely,judge,judgeplace,judgeother --judge-scale 1   (S = 0, 1, 2, 3)
+  python scripts/review/solver.py --summary OUT_0.json OUT_1.json OUT_2.json OUT_3.json
+
+as the turn ends                 turn 10               turn 11               turn 12               turn 13
+net                     638 /  1,050 (200)      844 /  1,386 (200)    1,192 /  1,960 (200)    1,612 /  2,856 (200)
+likely                  634 /  1,029 (200)      867 /  1,372 (199)    1,229 /  1,946 (198)    1,630 /  2,597 (198)
+judge                   659 /  1,092 (200)      904 /  1,498 (198)    1,338 /  2,324 (196)    1,790 /  3,185 (196)
+judgeplace              648 /  1,078 (200)      890 /  1,470 (199)    1,303 /  2,233 (198)    1,704 /  2,968 (194)
+judgeother              652 /  1,064 (200)      891 /  1,463 (198)    1,284 /  2,065 (198)    1,848 /  3,052 (197)
+game                    664 /  1,036 (200)      964 /  1,491 (168)    1,326 /  2,240 (146)    1,968 /  3,353 (110)
+median stats / median strength (boards)
+
+strength over the arm `net`, board by board (geometric mean, a board's ratio at most 4 and at least 1/4; two sigma; the boards ahead):
+likely               1.01x ±2% 38% (200)   1.00x ±3% 47% (199)   1.01x ±4% 50% (198)   0.99x ±4% 46% (198)
+judge                1.08x ±2% 58% (200)   1.13x ±3% 68% (198)   1.16x ±4% 73% (196)   1.21x ±5% 75% (196)
+judgeplace           1.06x ±2% 53% (200)   1.10x ±3% 64% (199)   1.14x ±4% 67% (198)   1.16x ±5% 66% (194)
+judgeother           1.04x ±2% 48% (200)   1.05x ±3% 54% (198)   1.07x ±4% 62% (198)   1.09x ±5% 64% (197)
+game                 1.01x ±3% 50% (200)   1.00x ±5% 51% (168)   1.02x ±5% 49% (146)   1.02x ±7% 52% (110)
+
+minions on the last boards of `judge`: Holy Vanguard 60, Charging Czarina 58, Hopebringer 52, Crimson Vindicator 50, Persistent Poet 50, Falling Sky Golem 48, Amber Guardian 39, Runic Arcanist 34, Cord Puller 34, Conveyor Construct 32, Bronze Warden 28, Utility Drone 27, Resourceful Robot 27, Timecap'n Hooktail 26, Spark Snapper 23

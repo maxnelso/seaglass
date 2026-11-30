@@ -263,6 +263,9 @@ class PlayOptions:
     # Order every model seat's board by search with the combat simulator just before its turn ends
     # (`positioning.py`; Solo only). The moves are counted as "auto_position", never recorded.
     auto_position: "PositionSpec | None" = None
+    # The controllers whose seats `auto_position` orders (None: every model seat), so that one side
+    # of a head-to-head can have it.
+    auto_position_controllers: tuple[str, ...] | None = None
     # Encode the observations and build the masks of the model and recorded-bot seats with the Rust
     # encoder (`features.rust_encoder`; bit-identical to the Python reference, about 10x faster), when
     # the installed extension has one. False: the Python `encode_observation` and `action_mask`.
@@ -324,6 +327,11 @@ class GameSpec:
     free_units: tuple[int, ...] = ()
     # This game's flat damage cap, in place of `LobbyConfig.flat_damage_cap` (None: the config's).
     damage_cap: int | None = None
+    # Board school (`curriculum.py`): the game ends with this turn's combats, in place of
+    # `LobbyConfig.max_turns`, and the units alive when that turn's shopping ended are placed by
+    # their boards (`strength.round_robin`), not by Health and Armor. Solo only. None: the game's
+    # own end.
+    final_turn: int | None = None
 
     def config(self, config: LobbyConfig) -> LobbyConfig:
         """`config` with this game's own settings."""
@@ -332,6 +340,8 @@ class GameSpec:
             own["tribes"] = self.tribes
         if self.damage_cap is not None:
             own["flat_damage_cap"] = self.damage_cap
+        if self.final_turn is not None:
+            own["max_turns"] = self.final_turn
         return replace(config, **own) if own else config
 
 
@@ -470,6 +480,9 @@ class GameResult:
     # Each player's turns (`PlayOptions.turn_stats`; empty without it): one entry per turn in which
     # the player's unit was alive when the shopping ended.
     turn_stats: list[list[TurnStat]] = field(default_factory=list)
+    # A board school game (`GameSpec.final_turn`) that reached its last turn: each player's board
+    # stats when that turn's shopping ended (0 for a player knocked out before it). Empty otherwise.
+    final_stats: list[int] = field(default_factory=list)
 
     def save_replay(self, path: str | os.PathLike[str]) -> None:
         if self.replay is None:
@@ -549,8 +562,15 @@ def play_games(
         raise ValueError("the auxiliary targets are the probe's or the measured strength, not both")
     if (opts.turn_stats or opts.probe is not None or aux_on) and config.duos:
         raise ValueError("turn stats, the probe and the auxiliary targets are Solo-only")
-    if opts.aux_strength:
+    board_school = any(spec.final_turn is not None for spec in specs)
+    if board_school and config.duos:
+        raise ValueError("board school (GameSpec.final_turn) is Solo-only")
+    if opts.aux_strength or board_school:
         from . import strength
+    # Board school: game -> player -> (the Tavern, its board, its Tier) as the last turn's shopping ended.
+    finals: dict[int, dict[int, tuple[Any, list, int]]] = {}
+    # Board school: game -> each unit's place by its board, where it is not the lobby's own.
+    board_places: dict[int, dict[int, int]] = {}
     searching = opts.search is not None and bool(opts.search_controllers)
     search_by = dict(opts.search_by)
     if searching and config.duos:
@@ -655,6 +675,8 @@ def play_games(
         pos = opts.auto_position
         game, st = games[g], seats[g][p]
         if pos is None or st.bot is not None or game.is_done(p):
+            return
+        if opts.auto_position_controllers is not None and st.controller not in opts.auto_position_controllers:
             return
         obs = views[g][p].observe()
         board = list(obs.board)
@@ -947,8 +969,29 @@ def play_games(
                             specs[g].seed * 1_000_003 + p * 1_009 + game.turn,
                         )
                         traj.probe_by_turn[game.turn] = math.log2(max(1.0, 14.0 * x))
-            for unit in game.end_phase():
-                place = game.placements[unit]
+            if specs[g].final_turn is not None and game.phase == "turn" and game.turn == specs[g].final_turn:
+                # The boards that fight the last combats are the ones the game is placed by.
+                finals[g] = {}
+                for p in range(config.players):
+                    if game.alive[game.unit_of(p)]:
+                        t = game.belief_tavern(p, specs[g].seed * 1_000_003 + p * 1_009 + game.turn)
+                        seen = t.observe()
+                        finals[g][p] = (t, list(seen.board), seen.tavern_tier)
+            placed = game.end_phase()
+            if g in finals and game.done:
+                # Solo: a unit is its player. The places these units hold, handed out by board.
+                units = sorted(finals[g])
+                scores = strength.round_robin(
+                    [finals[g][u][0] for u in units],
+                    [finals[g][u][1] for u in units],
+                    [finals[g][u][2] for u in units],
+                    specs[g].seed * 1_000_033 + 7,
+                )
+                order = sorted(range(len(units)), key=lambda i: (-scores[i], game.placements[units[i]]))
+                held = sorted(game.placements[u] for u in units)
+                board_places[g] = {units[i]: held[rank] for rank, i in enumerate(order)}
+            for unit in placed:
+                place = board_places.get(g, {}).get(unit, game.placements[unit])
                 assert place is not None
                 for p in game.unit_players(unit):
                     traj = seats[g][p].traj
@@ -962,11 +1005,16 @@ def play_games(
             GameResult(
                 seed=spec.seed,
                 controllers=list(spec.controllers),
-                placements=[int(p) for p in game.placements],
+                placements=[int(board_places.get(g, {}).get(u, p)) for u, p in enumerate(game.placements)],
                 turns=game.turn,
                 trajectories=trajs,
                 replay=bytes(game.replay_bytes()) if opts.keep_replays else None,
                 turn_stats=stats[g] if opts.turn_stats else [],
+                final_stats=(
+                    [strength.stats(finals[g][p][1]) if p in finals[g] else 0 for p in range(config.players)]
+                    if g in board_places
+                    else []
+                ),
             )
         )
     return results

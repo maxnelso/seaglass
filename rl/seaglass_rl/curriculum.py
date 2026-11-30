@@ -1,5 +1,5 @@
-"""Training scaffolds: the forced leveling curve ("endgame school") and lobbies of fewer minion
-types ("type school").
+"""Training scaffolds: the forced leveling curve ("endgame school"), lobbies of fewer minion
+types ("type school") and lobbies placed by their boards on a late turn ("board school").
 
 Self-play alone settled on Tavern Tiers 2 and 3 (`docs/review-2026-11-27.md`): leveling costs tempo
 now, its payoff is several turns and several specific cards away, and nobody in the pool shows the
@@ -37,6 +37,22 @@ Under the full limit the learner made two more types work and did not play them 
 freely: the masked buys were never trained against the type's minions. `--school-buys-share` below 1
 leaves each unit of a school lobby off the limit with that chance (`GameSpec.free_units`), next to
 limited seats that play the type. That is how the limit is taken away again.
+
+The board school is the third scaffold. Every school so far left the reward where it was, and in
+these lobbies the reward goes to the board of turn 8 to 11: a lobby ends about five turns after Tier
+6, so a board that would be twice the size on turn 14 never pays (`docs/neural-opponents-sprint.md`,
+Stage 6 Progress). The solver tests measured what is missing as the board's strength some turns on.
+A board school lobby pays for exactly that. It ends with one late turn's combats
+(`GameSpec.final_turn`), under a flat damage cap of 1 so that nobody is knocked out on the way
+(`GameSpec.damage_cap`), and the seats are placed by their boards as that turn's shopping ended: a
+round robin of fights between them in the combat simulator (`strength.round_robin`). The reward is
+the place, as in any lobby, so the critic and the trainer are unchanged, no stats are counted and
+no card is named: the seat that builds the board that beats the other seats' boards wins. The
+network sees the lobby's damage cap among its features, so it can tell a school lobby from the
+game. Raising the cap step by step brings the game's own pressure back, and that is how this
+scaffold is taken away again. It changes what a lobby is won by, so `train_lobby --pure` refuses
+it, and the trainer's checks are the game as it is. `ladder versus --final-turn` plays two
+networks head to head in school lobbies: which one builds the stronger board by that turn.
 """
 
 from __future__ import annotations
