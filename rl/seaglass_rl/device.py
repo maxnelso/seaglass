@@ -10,6 +10,7 @@ another job shares it:
     export SEAGLASS_DEVICE=cpu      # auto, cpu, mps, cuda or cuda:N
     export SEAGLASS_WORKERS=4       # self-play worker processes
     export SEAGLASS_THREADS=2       # torch threads in the trainer process
+    export SEAGLASS_MAX_LOBBIES=16  # lobbies one worker plays at once (default: its whole share)
 
 Without them, workers and threads default to half the CPU cores (threads at most 8). A flag on the
 command line wins over both.
@@ -26,6 +27,7 @@ import torch
 DEVICE_ENV = "SEAGLASS_DEVICE"
 WORKERS_ENV = "SEAGLASS_WORKERS"
 THREADS_ENV = "SEAGLASS_THREADS"
+MAX_LOBBIES_ENV = "SEAGLASS_MAX_LOBBIES"
 
 DEVICE_HELP = (
     "where the updates run: auto (CUDA, then MPS, then CPU), cpu, mps, cuda or cuda:N "
@@ -103,6 +105,14 @@ def default_threads() -> int:
     if env is not None:
         return env
     return max(1, min(8, cpu_count() // 2))
+
+
+def max_lobbies() -> int | None:
+    """The most lobbies one worker plays at once: `$SEAGLASS_MAX_LOBBIES`, else None (each worker
+    plays its whole share of the games together). Memory grows with the lobbies in play, not with
+    the workers: search games hold every line's Tavern, about 0.1 GB per lobby at peak, so 400
+    search lobbies at once need 20 GB or more. A cap splits the games into more, smaller jobs."""
+    return _env_count(MAX_LOBBIES_ENV)
 
 
 def cpu_state_dict(model: torch.nn.Module) -> dict[str, torch.Tensor]:

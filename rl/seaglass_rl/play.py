@@ -61,6 +61,7 @@ from .actions import (
     action_mask,
 )
 from .bots import HeuristicBot, RandomBot
+from .device import max_lobbies
 from .gamerbot import NineKGamerBot
 from .env import FORCED, compute_board_power
 from . import features, packing
@@ -1131,6 +1132,10 @@ class Player:
         if self.pool is None:
             return _play_chunk((config, specs, used_by(specs), options, record, seed))
         n = max(1, min(self.workers, len(specs)))
+        cap = max_lobbies()
+        if cap is not None:
+            # More jobs than workers: the pool hands out the next one as a worker frees up.
+            n = max(n, math.ceil(len(specs) / cap))
         chunks = [specs[i::n] for i in range(n)]
         jobs = []
         for i, c in enumerate(chunks):

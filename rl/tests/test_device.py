@@ -13,6 +13,7 @@ from seaglass_rl.device import (
     cpu_state_dict,
     default_threads,
     default_workers,
+    max_lobbies,
     mps_available,
     pick_device,
     to_cpu,
@@ -73,6 +74,39 @@ def test_default_workers_and_threads(monkeypatch) -> None:
             default_workers()
         with pytest.raises(ValueError):
             default_threads()
+
+
+def test_max_lobbies(monkeypatch) -> None:
+    monkeypatch.delenv("SEAGLASS_MAX_LOBBIES", raising=False)
+    assert max_lobbies() is None
+    monkeypatch.setenv("SEAGLASS_MAX_LOBBIES", "16")
+    assert max_lobbies() == 16
+    for bad in ("abc", "0", "-2"):
+        monkeypatch.setenv("SEAGLASS_MAX_LOBBIES", bad)
+        with pytest.raises(ValueError):
+            max_lobbies()
+
+
+def test_player_splits_games_into_capped_jobs(monkeypatch) -> None:
+    """With a cap, the games go out as more, smaller jobs than workers: every game still plays once."""
+    from seaglass_rl.play import GameSpec, LobbyConfig, Player
+
+    seen: list[int] = []
+
+    def fake_map(self, jobs):
+        seen.extend(len(job[1]) for job in jobs)
+        return [[spec.seed for spec in job[1]] for job in jobs]
+
+    monkeypatch.setattr(Player, "_map", fake_map)
+    player = Player(0)
+    player.pool, player.workers = object(), 3  # a stand-in pool: `_map` is faked
+    specs = [GameSpec(seed=g, controllers=["heuristic"] * 8) for g in range(40)]
+    monkeypatch.delenv("SEAGLASS_MAX_LOBBIES", raising=False)
+    assert sorted(player.play(LobbyConfig(), specs, {})) == list(range(40)) and len(seen) == 3
+    seen.clear()
+    monkeypatch.setenv("SEAGLASS_MAX_LOBBIES", "6")
+    assert sorted(player.play(LobbyConfig(), specs, {})) == list(range(40))
+    assert len(seen) == 7 and max(seen) <= 6
 
 
 def test_to_cpu_and_cpu_state_dict_copy() -> None:

@@ -186,6 +186,8 @@ Self-play always runs on the CPU, in `--workers` processes. Only the gradient up
 Three environment variables set the defaults for the whole machine; a flag wins over them:
 `SEAGLASS_DEVICE` (`auto`, `cpu`, `mps`, `cuda`), `SEAGLASS_WORKERS` (self-play processes) and `SEAGLASS_THREADS` (torch threads in the trainer). Without them, workers and threads default to half the cores (threads at most 8). While another job shares the machine, turn things down: `SEAGLASS_WORKERS=3 SEAGLASS_THREADS=2 python -m seaglass_rl.train_lobby --run-dir runs/solo`, or add `--device cpu` to leave the GPU to it.
 
+Memory grows with the lobbies in play at once, not with the workers: each worker plays its whole share of the games together. Search games are heavy (about 0.1 GB per lobby at peak), so a 400-lobby search `versus` can need 20 GB or more however many workers it has. `SEAGLASS_MAX_LOBBIES=16` caps the lobbies one worker plays at once by splitting the games into more, smaller jobs. With a cap, the policy's random draws differ from an uncapped run with the same seeds, since each job seeds its own models, so compare the results statistically, not game by game.
+
 How much the GPU helps depends on the model's size. On an M-series Mac (MPS), the update of a 224-wide, 6-layer transformer runs about 2x faster than on the CPU, but the default MLP and the default 64-wide transformer gain little. The first iterations are slower while MPS compiles each new batch shape.
 
 ### Simplifications compared with the real game
