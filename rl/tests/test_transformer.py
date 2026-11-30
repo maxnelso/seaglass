@@ -268,3 +268,36 @@ def test_the_transformer_plays_trains_and_clones(duos: bool) -> None:
     data = collect(config, games=1, workers=0, options=PlayOptions(shaping=0.3), seed=5)
     stats = train(model, data, epochs=1, lr=3e-3, minibatch=128, holdout=0.2)
     assert 0.0 <= stats["accuracy"] <= 1.0 and np.isfinite(stats["value_mse"])
+
+
+def test_phase_nets_play_each_turn_with_its_own_network(observations, tmp_path) -> None:
+    from seaglass_rl import phases
+
+    early, late = _random_model(1), _random_model(2)
+    model = phases.join(early, late, turn=5)
+    pv, ci, nf, mk = _tensors(observations, slice(0, 64))
+    turns = torch.round(pv[:, 0] * phases.TURN_SCALE)
+    assert (turns < 5).any() and (turns >= 5).any()
+    with torch.no_grad():
+        got = model(pv, ci, nf, mk, return_value_logits=True)
+        a, b = early(pv, ci, nf, mk, return_value_logits=True), late(pv, ci, nf, mk, return_value_logits=True)
+    for k in range(3):
+        if a[k] is None:
+            assert got[k] is None
+            continue
+        # Each row is the output of the network whose turn it is, and the two do differ.
+        assert torch.allclose(got[k][turns < 5], a[k][turns < 5], atol=1e-6)
+        assert torch.allclose(got[k][turns >= 5], b[k][turns >= 5], atol=1e-6)
+    assert not torch.allclose(a[0][turns >= 5], b[0][turns >= 5])
+    # It saves and loads as any checkpoint, and plays a lobby.
+    path = tmp_path / "phases.pt"
+    checkpoint.save(path, model, args={"max_steps_per_turn": 12})
+    loaded, ckpt = checkpoint.load(path)
+    assert type(loaded).__name__ == "PhaseNets" and loaded.turn == 5 and ckpt["model_config"]["arch"] == "phases"
+    with torch.no_grad():
+        assert torch.equal(loaded(pv, ci, nf, mk)[0], got[0])
+    spec = GameSpec(seed=3, controllers=["agent"] * 4)
+    (res,) = play_games(LobbyConfig(players=4, max_turns=7), [spec], {"agent": loaded}, PlayOptions(max_steps_per_turn=12), record=())
+    assert sorted(res.placements) == [1, 2, 3, 4]
+    with pytest.raises(ValueError):
+        phases.PhaseNets(0, dict(early.config), dict(late.config))

@@ -27,6 +27,7 @@ from .card_features import STATIC_DIM
 from .device import cpu_state_dict, to_cpu
 from .features import NUM_SLOTS, PLAYER_DIM, SLOT_NUM_DIM, VOCAB_SIZE
 from .model import BattlegroundsMLP, Judge
+from .phases import PhaseNets
 from .transformer import EntityTransformer
 
 # What a model's inputs and outputs mean. A model only works with the code that encodes them.
@@ -44,9 +45,15 @@ FEATURE_SPEC: dict[str, int] = {
 MODELS: dict[str, type[torch.nn.Module]] = {
     "BattlegroundsMLP": BattlegroundsMLP,
     "EntityTransformer": EntityTransformer,
+    "PhaseNets": PhaseNets,
 }
 # The class each `model.config["arch"]` builds (a config without one is an MLP's).
-ARCHS: dict[str, type[torch.nn.Module]] = {"mlp": BattlegroundsMLP, "transformer": EntityTransformer}
+ARCHS: dict[str, type[torch.nn.Module]] = {
+    "mlp": BattlegroundsMLP,
+    "transformer": EntityTransformer,
+    # Two networks as one player, by turn (`phases.py`).
+    "phases": PhaseNets,
+}
 
 
 def model_from_config(config: dict[str, Any]) -> torch.nn.Module:
