@@ -33,6 +33,8 @@ python scripts/review/solver.py 9970000 12 $REVIEW_DIR/solver.json --arms plain,
 python scripts/review/repeats.py 9990000 16 $REVIEW_DIR/repeats.json --turn 10 --ahead 2
 python scripts/review/targets.py DATA $NET STUDENT.pt
 python scripts/review/engines.py LINES_A,LINES_B --pairs 800                    # the output folders of `judge lines`
+python scripts/review/target_noise.py 9810000 30 $REVIEW_DIR/noise_t10.json --turn 10 --reps 4
+python scripts/review/student_fit.py --data DATA --init $NET --frac 0.25 --epochs 12
 ```
 
 `watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
@@ -57,6 +59,8 @@ python scripts/review/engines.py LINES_A,LINES_B --pairs 800                    
 | `repeats.py` | Whether the search's pick repeats: the same decisions of the net's Tavern copies are searched twice on different seeds, judged by measured strength as the turn ends (`--ahead 0`) or some turns on. It prints how often the two searches pick the same action, how often a search picks the net's first choice, the noise in a candidate's score, and what one search's pick is worth when the other is the judge. |
 | `targets.py` | What a `distill generate` data set's targets look like on its held-out games, next to the net the search started from and the students trained on it: how sharp each distribution is, how often its first choice is the search's, and which kinds of action the search prefers where it differs. |
 | `engines.py` | What each card on the board as the turn ends adds to the board's strength now and some turns on, read from the look-ahead search's traced lines (`judge lines`). The lines of one decision start from the same Tavern, so both strengths are regressed on the count of each card inside each decision, with errors clustered by lobby. `--turns LO-HI` reads a part of the game, `--cards NAME,...` prints the cards asked for, `--with NAME` reads each card with and without NAME beside it, and `--pairs N` adds a term for every pair that is together in some lines and not in others of N decisions or more. The futures are played by the network the lines were traced with, so a card it cannot use shows nothing. |
+| `target_noise.py` | How much of the judge's search's policy is noise: the same decisions of the net's Tavern copies are searched four times as `distill generate` searches them, and the KL from one search's policy to the net's is split into the part that differs between searches and the part a student could learn. |
+| `student_fit.py` | Learning curves of a student of a `distill generate` data set: the KL from the search's policy to the student on the held-out games and on its own, by passes, for a share of the games (`--frac`) or a student of another size (`--student`). |
 | `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
 | `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
 

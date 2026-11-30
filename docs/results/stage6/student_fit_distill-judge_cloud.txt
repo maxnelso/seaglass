@@ -1,0 +1,39 @@
+Learning curves of a student of the judge's search (rl/scripts/review/student_fit.py; cloud CPU, 2026-11-30, code at e47127b with the script uncommitted).
+Data: the Mac's 543,769 decisions of 800 lobbies (distill_judge_data_meta.json). Start: runs/judge/f_judge_h2.pt. No anchor to the start and no place term (--anchor 0 --vf 0); 40 games held out (27,926 decisions, 25,673 searched).
+On the held-out searched decisions the search's entropy is 0.476 and the starting network's cross-entropy against it 0.618 (the 0.618 of distill train's epoch 0): a KL of 0.142.
+The logs are from the script's first version, which printed 'train KL' for 'training KL' and 'kl to the start' for 'KL to the start'. The second and third runs were stopped where they end here.
+
+A quarter of the games, twelve passes (--frac 0.25 --epochs 12 --lr 1e-4):
+  129516 training rows of 190 games, 27926 held out | 0.18M parameters | 768 steps of 2048 | lr 0.0001 anchor 0.0 vf 0.0 wd 0.0
+  step 0 (0.00 passes) | held-out KL 0.1422 agree 86.3% | train KL 0.1502 agree 87.2% | kl to the start 0.0000 | 17s
+  step 64 (1.00 passes) | held-out KL 0.1329 agree 85.7% | train KL 0.1354 agree 86.3% | kl to the start 0.0143 | 115s
+  step 128 (2.00 passes) | held-out KL 0.1296 agree 85.8% | train KL 0.1292 agree 86.7% | kl to the start 0.0175 | 214s
+  step 192 (3.00 passes) | held-out KL 0.1279 agree 86.1% | train KL 0.1258 agree 86.9% | kl to the start 0.0157 | 310s
+  step 256 (4.00 passes) | held-out KL 0.1287 agree 86.1% | train KL 0.1249 agree 86.9% | kl to the start 0.0173 | 408s
+  step 320 (5.00 passes) | held-out KL 0.1271 agree 86.1% | train KL 0.1227 agree 86.9% | kl to the start 0.0187 | 509s
+  step 384 (6.00 passes) | held-out KL 0.1277 agree 86.0% | train KL 0.1223 agree 86.9% | kl to the start 0.0190 | 608s
+  step 448 (7.00 passes) | held-out KL 0.1305 agree 85.7% | train KL 0.1244 agree 86.7% | kl to the start 0.0216 | 706s
+  step 512 (8.00 passes) | held-out KL 0.1298 agree 85.9% | train KL 0.1222 agree 86.8% | kl to the start 0.0210 | 802s
+  step 576 (9.00 passes) | held-out KL 0.1260 agree 86.1% | train KL 0.1184 agree 87.1% | kl to the start 0.0188 | 977s
+  step 640 (10.00 passes) | held-out KL 0.1272 agree 86.1% | train KL 0.1187 agree 87.2% | kl to the start 0.0190 | 1452s
+  step 704 (11.00 passes) | held-out KL 0.1270 agree 86.0% | train KL 0.1174 agree 87.2% | kl to the start 0.0205 | 2157s
+  step 768 (12.00 passes) | held-out KL 0.1289 agree 85.8% | train KL 0.1179 agree 87.0% | kl to the start 0.0224 | 2678s
+
+All the games, three passes (--epochs 5 --lr 1e-4, stopped after three):
+  515843 training rows of 760 games, 27926 held out | 0.18M parameters | 1260 steps of 2048 | lr 0.0001 anchor 0.0 vf 0.0 wd 0.0
+  step 0 (0.00 passes) | held-out KL 0.1422 agree 86.3% | train KL 0.1604 agree 86.4% | kl to the start 0.0000 | 17s
+  step 126 (0.50 passes) | held-out KL 0.1274 agree 86.0% | train KL 0.1403 agree 86.0% | kl to the start 0.0148 | 194s
+  step 252 (1.00 passes) | held-out KL 0.1279 agree 85.8% | train KL 0.1394 agree 85.8% | kl to the start 0.0172 | 370s
+  step 378 (1.50 passes) | held-out KL 0.1250 agree 86.1% | train KL 0.1354 agree 86.3% | kl to the start 0.0182 | 552s
+  step 504 (2.00 passes) | held-out KL 0.1249 agree 86.2% | train KL 0.1350 agree 86.2% | kl to the start 0.0190 | 731s
+  step 630 (2.50 passes) | held-out KL 0.1237 agree 86.2% | train KL 0.1333 agree 86.2% | kl to the start 0.0178 | 1029s
+  step 756 (3.00 passes) | held-out KL 0.1242 agree 86.0% | train KL 0.1329 agree 86.1% | kl to the start 0.0196 | 2283s
+
+A tenth of the games, twenty passes at three times the rate (--frac 0.1 --epochs 40 --lr 3e-4 --minibatch 1024, stopped after twenty):
+  52840 training rows of 76 games, 27926 held out | 0.18M parameters | 2080 steps of 1024 | lr 0.0003 anchor 0.0 vf 0.0 wd 0.0
+  step 0 (0.00 passes) | held-out KL 0.1422 agree 86.3% | train KL 0.1483 agree 87.0% | kl to the start 0.0000 | 40s
+  step 208 (4.00 passes) | held-out KL 0.1359 agree 85.2% | train KL 0.1163 agree 86.9% | kl to the start 0.0264 | 390s
+  step 416 (8.00 passes) | held-out KL 0.1403 agree 84.8% | train KL 0.1113 agree 87.1% | kl to the start 0.0316 | 616s
+  step 624 (12.00 passes) | held-out KL 0.1394 agree 84.9% | train KL 0.1050 agree 87.7% | kl to the start 0.0320 | 796s
+  step 832 (16.00 passes) | held-out KL 0.1445 agree 84.5% | train KL 0.1037 agree 87.6% | kl to the start 0.0368 | 978s
+  step 1040 (20.00 passes) | held-out KL 0.1481 agree 84.1% | train KL 0.1016 agree 87.8% | kl to the start 0.0416 | 1151s

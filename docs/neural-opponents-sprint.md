@@ -1377,6 +1377,32 @@ Four seats search by the judge and four by strength as the turn ends, in the sam
 - **A test of 400 lobbies cannot see any of this.** It is good to 0.08 places, and the first 400 lobbies of the two tests above had said 0.11 and 0.16. Tests with no search are 2,000 lobbies or more from here on.
 - **It is a twelfth of the teacher's lead, and the first of any search's lead to train in.** The judge's search is 0.46 places better than 4.5 against plain seats, and its student 0.04. That is worth having only if a second round adds a second one. Four more rounds are queued on the Mac mini: each takes the last student as the network under the same judge's search, and each student meets the first start in 6,000 lobbies both ways.
 
+**Half of the search's policy is noise, and the network takes in a quarter of the rest** (`rl/scripts/review/target_noise.py`, `student_fit.py`; cloud, 2026-11-30). Two tests of why the student has a twelfth. On the held-out games of the round's data the search's policy has an entropy of 0.476 nats and the starting network's cross-entropy against it is 0.618, so the KL from the search's policy to the network's is 0.142. Student a ends at 0.602: it closed 0.016 of it.
+
+The first test searched the same decision four times, as the data's generation searches it (8 candidates, 32 lines, Gumbel noise at the root): two seats' first ten decisions of one turn in 30 lobbies, for four turns. The KL from one search's policy to the network's splits into the KL from the searches to their own mean, which is noise, and the rest, which a student could learn:
+
+| Turn | Decisions | KL from one search to the network | Noise between searches | Left to learn | Two searches pick the same action |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 4 | 414 | 0.096 | 0.011 (11%) | 0.086 | 86% |
+| 7 | 521 | 0.113 | 0.046 (40%) | 0.068 | 75% |
+| 10 | 591 | 0.223 | 0.122 (55%) | 0.101 | 73% |
+| 13 | 589 | 0.148 | 0.083 (56%) | 0.066 | 68% |
+| All | 2,115 | 0.150 ± 0.016 | 0.070 ± 0.007 (47%) | 0.080 | 75% |
+
+The second test trained the starting network on the same data for longer, with no anchor to the start and no place term, and followed the KL on the held-out games and on a sample of the games it trained on:
+
+| Trained on | Passes | KL on held-out games | KL on its own games |
+| :--- | :--- | :--- | :--- |
+| All 760 games | 3 | 0.142 to 0.124 | 0.160 to 0.133 |
+| A quarter of them | 12 | 0.142 to 0.126 at best (9 passes), 0.129 at the end | 0.150 to 0.118 |
+| A tenth, at three times the rate | 20 | 0.142 to 0.136 at best (4 passes), 0.148 at the end | 0.148 to 0.102 |
+
+- **About half of what the search changes is the same from search to search** (0.080 of 0.150 nats; the sample's 0.150 is the data's 0.142 within its error). An early turn's search is nearly all signal. From turn 10 more than half is noise, and where there are more than 30 legal actions two searches pick the same one a third of the time.
+- **So there is about 0.075 to learn in this data, and student a learned a fifth of it** for a twelfth of the search's places.
+- **Longer training closes a quarter and stops.** On all the data the held-out KL has 0.015 of its 0.018 after half a pass and is flat from a pass and a half (0.1250, 0.1249, 0.1237, 0.1242).
+- **More data of this kind would add little.** A quarter of the games reaches 0.126 and all of them 0.124. On a quarter and on a tenth, the KL on the network's own games keeps falling while the held-out KL turns up: past the first few hundred steps it is memorising.
+- **What limits the student is not the amount of search.** It is what this network (176k parameters) takes from a state about the search's choice, or how it is trained. Rounds of the same recipe should then add little, which the Mac mini's rounds 2 to 5 test directly. A wider student on the same data is the test of the network's size.
+
 *What the tests say so far.*
 
 - **The measurement is a sound judge of a piece.** With nothing learned and no card named it tells an engine from one-shot power, credits an enabler next to its engine, and as the judge of the network's own search it leaves the stronger board on the copies (1.29 times the network's, against 1.08 for the critic) and wins the real lobby by twice the critic's margin.
