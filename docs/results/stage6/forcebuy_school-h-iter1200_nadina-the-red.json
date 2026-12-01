@@ -1,0 +1,108 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Nadina the Red"
+ ],
+ "partners": [
+  "Persistent Poet",
+  "Hopebringer",
+  "Heroic Broodmother"
+ ],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7900000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.08518353347331865,
+ "sides": {
+  "bonus": {
+   "place": 4.49875,
+   "boards": 1600,
+   "median_stats": 5393.0,
+   "mean_stats": 7094.033125,
+   "actions": {
+    "ChooseDiscover": 192,
+    "Play": 702,
+    "Buy": 644
+   },
+   "held": {
+    "Nadina the Red": 0.356875,
+    "Persistent Poet": 0.205,
+    "Hopebringer": 0.2175,
+    "Heroic Broodmother": 0.134375
+   },
+   "with_card": {
+    "boards": 571,
+    "median": 4780
+   },
+   "partners": {
+    "Persistent Poet": {
+     "boards": 328,
+     "median": 4248.5,
+     "with_card": 137,
+     "median_with_card": 3955,
+     "median_without_card": 4730
+    },
+    "Hopebringer": {
+     "boards": 348,
+     "median": 3944.0,
+     "with_card": 149,
+     "median_with_card": 3488,
+     "median_without_card": 4630
+    },
+    "Heroic Broodmother": {
+     "boards": 215,
+     "median": 3436,
+     "with_card": 80,
+     "median_with_card": 2805.5,
+     "median_without_card": 3774
+    }
+   }
+  },
+  "plain": {
+   "place": 4.50125,
+   "boards": 1600,
+   "median_stats": 5437.5,
+   "mean_stats": 7114.3775,
+   "actions": {
+    "ChooseDiscover": 197,
+    "Play": 158,
+    "Sell": 134,
+    "Buy": 1
+   },
+   "held": {
+    "Nadina the Red": 0.01625,
+    "Persistent Poet": 0.213125,
+    "Hopebringer": 0.235625,
+    "Heroic Broodmother": 0.154375
+   },
+   "with_card": {
+    "boards": 26,
+    "median": 2947.5
+   },
+   "partners": {
+    "Persistent Poet": {
+     "boards": 341,
+     "median": 4288,
+     "with_card": 6,
+     "median_with_card": 2465.5,
+     "median_without_card": 4293
+    },
+    "Hopebringer": {
+     "boards": 377,
+     "median": 4038,
+     "with_card": 11,
+     "median_with_card": 2704,
+     "median_without_card": 4089.0
+    },
+    "Heroic Broodmother": {
+     "boards": 247,
+     "median": 3282,
+     "with_card": 6,
+     "median_with_card": 2695.5,
+     "median_without_card": 3297
+    }
+   }
+  }
+ }
+}

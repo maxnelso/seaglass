@@ -42,6 +42,8 @@ python scripts/review/lateboards.py A.pt B.pt 7800000 400 $REVIEW_DIR/lateboards
 python scripts/review/lateboards.py A.pt B.pt 7800000 400 $REVIEW_DIR/boards_t7.json --turn 7     # the same for an early board
 python scripts/review/lateboards.py A.pt B.pt 7800000 400 $REVIEW_DIR/comps.json --comps hspulse-2026-11-30   # and which published comps the boards hold
 python scripts/review/triples.py A.pt B.pt 7800000 400 $REVIEW_DIR/triples.json --turn 16        # when two nets cash in their triples
+python scripts/review/buyprobs.py NET.pt 7800000 32 $REVIEW_DIR/buyprobs.json                      # the net's chance of buying each high-Tier minion on offer
+python scripts/review/forcebuy.py NET.pt 7900000 400 $REVIEW_DIR/force.json --cards "Drakkari Enchanter" --partners "Utility Drone"   # what the net builds when made to buy a card
 ```
 
 `watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
@@ -72,6 +74,8 @@ python scripts/review/triples.py A.pt B.pt 7800000 400 $REVIEW_DIR/triples.json 
 | `openshop.py` | What a solver builds when the shop holds every card: Tavern copies from turn 8 played to turn 13 by the net, by the stat-greedy stand-in from real shops, with an open shop of every minion of the lobby's types, and with one piece a turn chosen by projecting two turns on (bought from the open shop for the stand-in or for the net). Nothing but the net is learned and no card is named. |
 | `lateboards.py` | What two nets' late boards are made of, head to head in board school lobbies (`GameSpec.final_turn`): the boards of the last turn are read back from the replays, and for each side it prints the median board, the largest minion's share of it, and the minions most often on the boards with the stats of the boards that hold them. `--comps hspulse-2026-11-30` adds, for each published comp of that human board set, the share of each side's boards that hold all of the comp's core cards. |
 | `triples.py` | When two nets cash in their triples, head to head in board school lobbies or the game (`--turn 0`): the Triple Rewards each side plays a seat, the Tavern Tier it plays them at (the reward Discovers from the Tier above), and the golden minions and rewards a seat holds in its hand over a combat, turn by turn. |
+| `buyprobs.py` | How likely a net is to buy each minion of Tier 5 and higher when it is on offer and affordable, in board school lobbies of its own eight seats: the decisions with the card on offer, the mean and median chance of buying it, and how often it was bought. A card at one in a million is never sampled in training (`explore.py`). |
+| `forcebuy.py` | What a net builds when it is made to buy cards it never buys: four seats play with a bonus on buying and playing the named cards, four without, in board school lobbies. It prints each side's places and boards, the actions on the named cards, and the boards that hold each `--partners` card with and without a named card. A measurement only: the cards are named for the test, never in training. |
 | `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
 | `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
 

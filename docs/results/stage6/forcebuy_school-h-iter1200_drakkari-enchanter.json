@@ -1,0 +1,126 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Drakkari Enchanter"
+ ],
+ "partners": [
+  "Utility Drone",
+  "Resourceful Robot",
+  "Spark Snapper",
+  "Auto Reveille"
+ ],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7900000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.09045835972285812,
+ "sides": {
+  "bonus": {
+   "place": 4.396875,
+   "boards": 1600,
+   "median_stats": 5668.0,
+   "mean_stats": 7506.529375,
+   "actions": {
+    "Buy": 916,
+    "Play": 747,
+    "Sell": 31,
+    "ChooseDiscover": 10
+   },
+   "held": {
+    "Drakkari Enchanter": 0.36625,
+    "Utility Drone": 0.261875,
+    "Resourceful Robot": 0.239375,
+    "Spark Snapper": 0.250625,
+    "Auto Reveille": 0.24375
+   },
+   "with_card": {
+    "boards": 586,
+    "median": 5428.0
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 419,
+     "median": 8736,
+     "with_card": 133,
+     "median_with_card": 9190,
+     "median_without_card": 8255.5
+    },
+    "Resourceful Robot": {
+     "boards": 383,
+     "median": 8216,
+     "with_card": 119,
+     "median_with_card": 9870,
+     "median_without_card": 7727.0
+    },
+    "Spark Snapper": {
+     "boards": 401,
+     "median": 9388,
+     "with_card": 117,
+     "median_with_card": 10061,
+     "median_without_card": 8804.5
+    },
+    "Auto Reveille": {
+     "boards": 390,
+     "median": 8899.5,
+     "with_card": 112,
+     "median_with_card": 9344.5,
+     "median_without_card": 8720.0
+    }
+   }
+  },
+  "plain": {
+   "place": 4.603125,
+   "boards": 1600,
+   "median_stats": 5310.5,
+   "mean_stats": 7056.60125,
+   "actions": {
+    "Play": 11,
+    "Sell": 12,
+    "Buy": 1,
+    "ChooseDiscover": 4
+   },
+   "held": {
+    "Drakkari Enchanter": 0,
+    "Utility Drone": 0.27375,
+    "Resourceful Robot": 0.25375,
+    "Spark Snapper": 0.216875,
+    "Auto Reveille": 0.230625
+   },
+   "with_card": {
+    "boards": 0,
+    "median": null
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 438,
+     "median": 7346.0,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 7346.0
+    },
+    "Resourceful Robot": {
+     "boards": 406,
+     "median": 7566.5,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 7566.5
+    },
+    "Spark Snapper": {
+     "boards": 347,
+     "median": 8671,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 8671
+    },
+    "Auto Reveille": {
+     "boards": 369,
+     "median": 8147,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 8147
+    }
+   }
+  }
+ }
+}

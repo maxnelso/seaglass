@@ -34,6 +34,7 @@ flowchart LR
 | `yardstick.py` | The human yardstick: the win rate of an agent's late boards against a fixed set of human winner boards (`data/human_boards/`). |
 | `curriculum.py` | Training scaffolds: the forced leveling curve of "endgame school" (`train_lobby --force-curve`), the lobbies of fewer minion types of "type school" (`--school-tribes`) and the lobbies placed by their late boards of "board school" (`--school-boards`). |
 | `phases.py` | Two networks as one player: one plays the turns before a given turn, the other the turns from it (`python -m seaglass_rl.phases EARLY.pt LATE.pt --turn 10 --out PHASES.pt`). The result is a checkpoint that `ladder versus` and the ladders play as any other. It is a measuring tool, for example for which turns a school's network wins or loses its places on; nothing in it is trained. |
+| `explore.py` | An exploration bonus for the minions a run has stopped buying (`train_lobby --explore-cards`): a bonus on each such card's Buy and Play logits that the trainer sets from how often the learner buys it, and one learned weight a card that keeps what the purchases were worth. `python -m seaglass_rl.explore show CKPT` lists a checkpoint's cards. |
 | `checkpoint.py` | `save` / `load`. A checkpoint stores the model's config and weights, the optimizer state, and the feature spec it was trained on; loading one with another feature spec fails. |
 | `features.py`, `actions.py`, `model.py` | The observation encoding, the 330 flat actions with their legality mask, and the network. |
 | `seaglass.Encoder` (`engine/src/python/encode.rs`) | The observation encoding and the legality mask, ported to Rust bit for bit (about 10x faster per call; a self-play core plays about 1.8x (transformer) to 2x (MLP) as many games per second). `features.py` and `actions.py` stay the reference and own the layout: `features.encoder_spec()` hands Rust the vocabularies, the action table and every offset, and the Rust code holds only the formulas (`tests/test_rust_encoder.py` checks every decision of whole lobbies for exact equality). `play_games` uses it by default for model and recorded-bot seats when the extension has it; `PlayOptions(rust_encoder=False)` switches back to the Python path. Rebuild the extension after changing the layout in `features.py`: a layout whose blocks do not add up is rejected at construction. |
@@ -143,6 +144,25 @@ python -m seaglass_rl.train_lobby --run-dir runs/boards --init runs/school/f/lat
     --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
     --school-boards 16 --school-boards-share 0.75
 python -m seaglass_rl.ladder versus runs/boards/latest.pt runs/school/f/latest.pt --final-turn 16 --damage-cap 1
+```
+
+### Trying the cards a run has stopped buying (`--explore-cards`, `explore.py`)
+
+A trained network buys about ten of the 87 minions of Tavern Tier 5 and higher and gives half of the rest a chance under one in 10,000 when they are on offer and affordable (`scripts/review/buyprobs.py`). Self-play samples from the policy, so those cards are never bought again, and the entropy bonus does not reach them: the gradient on an action's logit scales with its chance. Forced to buy one of them, the same network can build a larger board (`scripts/review/forcebuy.py`).
+
+`--explore-cards 0.02` gives every minion of Tier 5 or higher (`--explore-tier`) two numbers, added to the logits of buying it and of playing it and taken from the logit of selling it (`EntityTransformer(card_bonus=True)`):
+
+- **The bonus** is set by the trainer after each iteration, by one rule for every card: it rises while the learner buys the card at fewer than 2% of the decisions at which it is on offer and affordable, and falls to zero once the network buys it that often by itself. The target holds for the first 0.6 of the run and is zero from 0.9 on.
+- **The learned bias** is a weight, trained by the update at `--explore-lr` (default 0.02, 400 times the rate of the school runs; annealed with `--lr`) for the cards that have had a bonus. The network's own logit for such a card is some twenty nats down, further than a run's learning rate moves it. The bias moves with what the purchases led to: up, and the bonus gives way to it, or down, and the card is dropped again when the bonus goes. It is kept above -5, so no card falls out of the bonus's reach while the target is on.
+- **No card is named** and the update stays on-policy: both numbers are part of the policy that plays and of the policy the update differentiates.
+- **The run is rated as, and ends as, the network with no bonus** and the bias it learned (`explore.settled`). Snapshots keep the bonus they played with, so `python -m seaglass_rl.explore settle SNAPSHOT.pt OUT.pt` comes before a test of one; `strip` drops the bias as well and gives the plain network under it.
+- **What to read:** the log's `explore` entry (`cards` with a bonus, `buys` of them a learner seat-game, `tried`, and `bias_up` / `bias_down`, the cards whose bias has moved a nat), and `explore.json` in the run folder, each card's bonus, bias and buy rate at the last check.
+
+```bash
+python -m seaglass_rl.train_lobby --run-dir runs/explore --init runs/school/h/latest.pt \
+    --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
+    --school-boards 12-16 --school-boards-share 0.75 --explore-cards 0.02
+python -m seaglass_rl.explore show runs/explore/latest.pt
 ```
 
 ### Rating agents (`ladder.py`)

@@ -1,0 +1,16 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7900000 | runs/school/h/latest.pt
+four seats with a bonus of 25 on buying and playing Balinda Stonehearth and against selling, four seats without
+bonus: place 4.54 ± 0.09 (2σ over lobbies) | board stats median 5,538 mean 7,206 | 538 of 1600 boards hold a named card (median 4,922)
+  actions on the named cards: Buy 654, ChooseDiscover 143, Play 650, Sell 5
+  boards with: Balinda Stonehearth 33.6% | Utility Drone 26.3% | Hopebringer 22.2% | Felboar 13.6% | Living Azerite 8.5%
+  boards with Utility Drone: 421, median 7,940 | with a named card 116, median 7,008 | without, median 8,769
+  boards with Hopebringer: 356, median 4,008 | with a named card 114, median 3,422 | without, median 4,430
+  boards with Felboar: 217, median 7,660 | with a named card 88, median 6,913 | without, median 7,672
+  boards with Living Azerite: 136, median 5,139 | with a named card 39, median 6,361 | without, median 4,900
+plain: place 4.46 ± 0.09 (2σ over lobbies) | board stats median 5,484 mean 7,720 | 8 of 1600 boards hold a named card (median 3,372)
+  actions on the named cards: Buy 4, ChooseDiscover 126, Play 123, Sell 117
+  boards with: Balinda Stonehearth 0.5% | Utility Drone 27.0% | Hopebringer 22.2% | Felboar 13.1% | Living Azerite 8.1%
+  boards with Utility Drone: 432, median 7,932 | with a named card 0, median none | without, median 7,932
+  boards with Hopebringer: 356, median 4,168 | with a named card 2, median 7,178 | without, median 4,168
+  boards with Felboar: 210, median 6,644 | with a named card 2, median 2,667 | without, median 6,725
+  boards with Living Azerite: 129, median 4,699 | with a named card 0, median none | without, median 4,699

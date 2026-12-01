@@ -55,7 +55,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from . import checkpoint
+from . import checkpoint, explore
 from .behavior import behavior_stats, format_behavior
 from .curriculum import CURVES, TypeMix, draw_types, parse_curve, parse_type_mix
 from .device import add_device_arg, cpu_state_dict, default_threads, default_workers, empty_cache, pick_device
@@ -201,6 +201,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=float,
         default=1.0,
         help="with --school-boards: the share of the training lobbies that are school lobbies (default 1)",
+    )
+    p.add_argument(
+        "--explore-cards",
+        type=float,
+        default=0.0,
+        metavar="RATE",
+        help="an exploration bonus for the minions the policy has stopped buying (`explore.py`): each "
+        "high-Tier minion gets a bonus on buying and playing it, and against selling it, that moves so the "
+        "learner buys it at about RATE of the decisions at which it is on offer and affordable, and falls "
+        "to zero once the network buys it that often itself. The target holds for the first 0.6 of the run "
+        "and is zero from 0.9 on. What the purchases were worth is learned by one weight a card "
+        "(--explore-lr), which the run keeps. Transformer only (0: off)",
+    )
+    p.add_argument("--explore-tier", type=int, default=5, help="with --explore-cards: minions of this Tavern Tier or higher")
+    p.add_argument(
+        "--explore-lr",
+        type=float,
+        default=2e-2,
+        help="with --explore-cards: the learning rate of the cards' learned bias (annealed with --lr under --anneal-lr)",
     )
     p.add_argument("--snapshot-every", type=int, default=10)
     p.add_argument("--pool-recent", type=int, default=4, help="the latest snapshots that are opponents every iteration")
@@ -582,8 +601,22 @@ def main(argv: list[str] | None = None) -> None:
             "expectation of the placement reward is the return only then. Use --value-head scalar "
             "otherwise."
         )
+    explorer = None
+    if args.explore_cards > 0:
+        if not isinstance(model, EntityTransformer):
+            raise SystemExit("--explore-cards needs a transformer: the bonus is read from each action's card slot")
+        try:
+            explorer = explore.CardExplorer(args.explore_cards, min_tier=args.explore_tier)
+        except ValueError as e:
+            raise SystemExit(f"--explore-cards: {e}") from None
+        model = explore.with_card_bonus(model)
     model.to(device).eval()
-    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, eps=1e-5)
+    if explorer is not None:
+        optimizer = torch.optim.Adam(explore.param_groups(model, args.lr, args.explore_lr), eps=1e-5)
+    else:
+        optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, eps=1e-5)
+    # Each parameter group's rate, for --anneal-lr (read before a resumed optimizer's own).
+    rates = [g["lr"] for g in optimizer.param_groups]
     if args.resume and "optimizer_state" in ckpt:
         optimizer.load_state_dict(ckpt["optimizer_state"])
     (run / "args.json").write_text(json.dumps(vars(args), indent=2))
@@ -615,8 +648,8 @@ def main(argv: list[str] | None = None) -> None:
             t0 = time.time()
             if args.anneal_lr:
                 frac = 1.0 - (it - start - 1) / args.iterations
-                for g in optimizer.param_groups:
-                    g["lr"] = args.lr * frac
+                for g, rate in zip(optimizer.param_groups, rates):
+                    g["lr"] = rate * frac
             opponents = opponent_set(pool, args.pool_recent, args.pool_history, rng)
             source = (dict(model.config), cpu_state_dict(model))
             attempt = 0
@@ -693,6 +726,10 @@ def main(argv: list[str] | None = None) -> None:
                     if not r.final_stats and r.controllers[u] == LEARNER
                 ]
                 row["real_place"] = float(np.mean(real)) if real else None
+            if explorer is not None:
+                # The update above differentiated the policy that played, bonus included. The bonus
+                # moves now, for the next iteration's play.
+                row["explore"] = explorer.update(model, trajs, (it - start) / args.iterations)
             if it % args.snapshot_every == 0:
                 snap = run / "snapshots" / f"iter_{it:05d}.pt"
                 checkpoint.save(snap, model, iteration=it, args=vars(args))
@@ -700,11 +737,21 @@ def main(argv: list[str] | None = None) -> None:
             out_of_time = args.time_limit is not None and time.time() - t_start >= args.time_limit * 3600
             last = it == start + args.iterations or out_of_time
             if it % args.eval_every == 0 or last:
-                checkpoint.save(run / "latest.pt", model, optimizer, iteration=it, args=vars(args))
+                # A run with a bonus ends as the network without it (the learned bias stays); until
+                # then `latest.pt` keeps the bonus, for --resume. The checks rate the network without it.
+                if explorer is not None:
+                    rated = explore.settled_source(model)
+                    (run / "explore.json").write_text(json.dumps({"iteration": it, "cards": explorer.report(model)}, indent=1))
+                    checkpoint.save(
+                        run / "latest.pt", explore.settled(model) if last else model, optimizer, iteration=it, args=vars(args)
+                    )
+                else:
+                    rated = (dict(model.config), cpu_state_dict(model))
+                    checkpoint.save(run / "latest.pt", model, optimizer, iteration=it, args=vars(args))
                 replays = str(run / "replays" / f"iter_{it:05d}") if args.replays else None
                 if args.eval_ladder == "heuristic":
                     res = evaluate(
-                        (dict(model.config), cpu_state_dict(model)),
+                        rated,
                         ["heuristic"],
                         config,
                         games=args.eval_games or 96,
@@ -719,7 +766,7 @@ def main(argv: list[str] | None = None) -> None:
                 else:
                     try:
                         res = ladder.rate(
-                            (dict(model.config), cpu_state_dict(model)),
+                            rated,
                             ladder=args.eval_ladder,
                             games=args.eval_games,
                             config=config,
@@ -763,6 +810,13 @@ def main(argv: list[str] | None = None) -> None:
                     + (f" ({row['board_alive']:.0%} alive)" if row["board_alive"] < 1.0 else "")
                     + " | "
                     if row.get("board_stats") is not None
+                    else ""
+                )
+                + (
+                    f"explore {row['explore']['cards']} cards, bonus {row['explore']['bonus_mean']:.1f}, "
+                    f"{row['explore']['buys']:.2f} buys a seat, bias {row['explore']['bias_min']:+.1f} to "
+                    f"{row['explore']['bias_max']:+.1f} | "
+                    if explorer is not None
                     else ""
                 )
                 + f"play {row['play_s']}s upd {row['update_s']}s | {time.time() - t_start:.0f}s",

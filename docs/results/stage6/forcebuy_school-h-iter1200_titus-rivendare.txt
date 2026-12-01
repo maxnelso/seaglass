@@ -1,0 +1,14 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7900000 | runs/school/h/latest.pt
+four seats with a bonus of 25 on buying and playing Titus Rivendare and against selling, four seats without
+bonus: place 4.54 ± 0.09 (2σ over lobbies) | board stats median 5,456 mean 7,477 | 586 of 1600 boards hold a named card (median 4,884)
+  actions on the named cards: Buy 900, ChooseDiscover 1, Play 748, Sell 35
+  boards with: Titus Rivendare 36.6% | Utility Drone 24.9% | Hopebringer 21.4% | Crimson Vindicator 24.4%
+  boards with Utility Drone: 398, median 8,120 | with a named card 113, median 7,773 | without, median 8,244
+  boards with Hopebringer: 343, median 4,107 | with a named card 128, median 3,176 | without, median 4,672
+  boards with Crimson Vindicator: 391, median 4,095 | with a named card 146, median 3,355 | without, median 4,653
+plain: place 4.46 ± 0.09 (2σ over lobbies) | board stats median 5,488 mean 7,391 | 0 of 1600 boards hold a named card (median none)
+  actions on the named cards: ChooseDiscover 2, Play 6, Sell 7
+  boards with: Titus Rivendare 0.0% | Utility Drone 25.1% | Hopebringer 23.5% | Crimson Vindicator 23.1%
+  boards with Utility Drone: 402, median 8,137 | with a named card 0, median none | without, median 8,137
+  boards with Hopebringer: 376, median 3,950 | with a named card 0, median none | without, median 3,950
+  boards with Crimson Vindicator: 369, median 4,332 | with a named card 0, median none | without, median 4,332

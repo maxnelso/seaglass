@@ -33,6 +33,14 @@ A Play or a Reposition names a board position, and above it knows that position 
 onto, and the neighbours a minion would stand between. Both start at zero, so a network that gains
 them (`with_play_target`) scores every action as it did.
 
+With `card_bonus` the network carries two numbers for each card, added to the logits of buying that
+card and of playing it from the hand, and taken from the logit of selling it. `card_bonus` is a
+buffer the trainer sets (`explore.py`): an exploration bonus that makes the policy try a card it
+has stopped buying, and fades. `card_bias` is a weight the update trains, for the cards that have
+had a bonus (`card_tried`): what the purchases turned out to be worth, which stays when the bonus
+is gone. Both are part of the policy that plays and of the policy the update differentiates. At
+zero the network scores every action as it did (`with_card_bonus`).
+
 Three things keep it cheap enough for CPU rollouts and updates:
 - Each row's non-empty slots are packed to the front (`_pack`), and the rows are run through the
   encoder in buckets of similar length (`_encode`), each cut to its longest row. A typical
@@ -53,6 +61,7 @@ import torch.nn as nn
 
 from .actions import (
     ACTION_KIND_IDS,
+    ACTION_KINDS,
     ACTION_SPACE_SIZE,
     ACTIONS,
     MAX_BOARD,
@@ -212,6 +221,7 @@ class EntityTransformer(nn.Module):
         value_places: int = 0,
         aux_heads: int = 0,
         play_target: bool = False,
+        card_bonus: bool = False,
     ) -> None:
         super().__init__()
         assert arch == "transformer", arch
@@ -235,6 +245,8 @@ class EntityTransformer(nn.Module):
         }
         if play_target:  # only when on: a checkpoint without it stays readable by code that predates it
             self.config["play_target"] = True
+        if card_bonus:
+            self.config["card_bonus"] = True
         # The kind prior, as in `BattlegroundsMLP`.
         self.kind_prior = kind_prior
         kind_onehot = np.zeros((num_actions, NUM_ACTION_KINDS), dtype=np.float32)
@@ -310,6 +322,22 @@ class EntityTransformer(nn.Module):
             self.w_left = nn.Linear(d_model, head_dim, bias=False)
             nn.init.zeros_(self.w_at.weight)
             nn.init.zeros_(self.w_left.weight)
+        # With `card_bonus`: two numbers for each card, added to its Buy and Play logits and taken
+        # from its Sell logit (module docstring): the trainer's bonus, and a bias the update trains
+        # for the cards that have had one. Saved with the weights, so the rollout workers play with both.
+        self.has_card_bonus = card_bonus
+        if card_bonus:
+            self.register_buffer("card_bonus", torch.zeros(vocab_size))
+            self.register_buffer("card_tried", torch.zeros(vocab_size))
+            self.card_bias = nn.Parameter(torch.zeros(vocab_size))
+            sign = np.zeros(NUM_ACTION_KINDS, dtype=np.float32)
+            for kind, to in (("buy", 1.0), ("play", 1.0), ("sell", -1.0)):
+                sign[ACTION_KINDS.index(kind)] = to
+            self.register_buffer("bonus_sign", torch.from_numpy(sign), persistent=False)
+            # The slot whose card an action is about: its source slot (any slot for an action with
+            # none, whose kind has no sign).
+            slot = np.minimum(table["src"], NUM_SLOTS - 1).astype(np.int64)
+            self.register_buffer("bonus_slot", torch.from_numpy(slot), persistent=False)
         # Start near the uniform policy (over kinds, with the kind prior).
         nn.init.normal_(self.actor_out.weight, std=0.01)
         nn.init.zeros_(self.actor_out.bias)
@@ -435,6 +463,13 @@ class EntityTransformer(nn.Module):
                     r = rows[with_slot]
                     pre = pre.index_add(0, with_slot, w(h[start[r] + token_of_slot[r, slot[with_slot]]]))
         scores = self.actor_out(torch.relu(pre)).squeeze(-1)
+        if self.has_card_bonus:
+            # The card in the action's own slot: the shop slot of a Buy, the hand slot of a Play,
+            # the board slot of a Sell.
+            sign = self.bonus_sign[self.act_kind[acts]]
+            card = slot_card_ids[rows, self.bonus_slot[acts]].long()
+            wanted = self.card_bonus + self.card_tried * self.card_bias
+            scores = scores + (sign * wanted[card]).to(scores.dtype)
 
         aux = self.aux(h_player) if return_aux and self.aux_heads > 0 else None
 
@@ -524,6 +559,42 @@ def with_play_target(model: EntityTransformer) -> EntityTransformer:
     missing, unexpected = new.load_state_dict(model.state_dict(), strict=False)
     assert set(missing) <= {"w_at.weight", "w_left.weight"} and not unexpected, (missing, unexpected)
     return new
+
+
+CARD_BONUS_STATE = ("card_bonus", "card_tried", "card_bias")
+
+
+def with_card_bonus(model: EntityTransformer) -> EntityTransformer:
+    """`model` with `card_bonus` on: the same weights, and every card's bonus and bias at zero (or
+    as they were), so it scores every action as `model` does until a bonus is set."""
+    if model.has_card_bonus:
+        return model
+    new = EntityTransformer(**{**model.config, "card_bonus": True})
+    missing, unexpected = new.load_state_dict(model.state_dict(), strict=False)
+    assert set(missing) <= set(CARD_BONUS_STATE) and not unexpected, (missing, unexpected)
+    return new.to(next(model.parameters()).device).train(model.training)
+
+
+def settled(model: EntityTransformer) -> EntityTransformer:
+    """A copy of `model` with every card's bonus at zero and the learned bias kept: the network a
+    run with a bonus is rated as, and ends as."""
+    if not model.has_card_bonus:
+        return model
+    new = EntityTransformer(**model.config)
+    new.load_state_dict(model.state_dict())
+    with torch.no_grad():
+        new.card_bonus.zero_()
+    return new.to(next(model.parameters()).device).train(model.training)
+
+
+def without_card_bonus(model: EntityTransformer) -> EntityTransformer:
+    """`model` with neither the bonus nor the learned bias: the plain network under them."""
+    if not model.has_card_bonus:
+        return model
+    config = {k: v for k, v in model.config.items() if k != "card_bonus"}
+    new = EntityTransformer(**config)
+    new.load_state_dict({k: v for k, v in model.state_dict().items() if k not in CARD_BONUS_STATE})
+    return new.to(next(model.parameters()).device).train(model.training)
 
 
 def with_more_layers(model: EntityTransformer, extra: int) -> EntityTransformer:

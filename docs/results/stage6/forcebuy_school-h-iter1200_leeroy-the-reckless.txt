@@ -1,0 +1,12 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7900000 | runs/school/h/latest.pt
+four seats with a bonus of 25 on buying and playing Leeroy the Reckless and against selling, four seats without
+bonus: place 4.52 ± 0.09 (2σ over lobbies) | board stats median 5,264 mean 6,904 | 603 of 1600 boards hold a named card (median 4,514)
+  actions on the named cards: Buy 902, ChooseDiscover 13, Play 779, Sell 10
+  boards with: Leeroy the Reckless 37.7% | Utility Drone 25.9% | Hopebringer 21.1%
+  boards with Utility Drone: 415, median 7,390 | with a named card 111, median 6,737 | without, median 7,496
+  boards with Hopebringer: 338, median 3,986 | with a named card 135, median 3,573 | without, median 4,311
+plain: place 4.48 ± 0.09 (2σ over lobbies) | board stats median 5,646 mean 7,321 | 0 of 1600 boards hold a named card (median none)
+  actions on the named cards: ChooseDiscover 7, Play 9, Sell 9
+  boards with: Leeroy the Reckless 0.0% | Utility Drone 25.6% | Hopebringer 23.9%
+  boards with Utility Drone: 410, median 8,009 | with a named card 0, median none | without, median 8,009
+  boards with Hopebringer: 382, median 3,938 | with a named card 0, median none | without, median 3,938
