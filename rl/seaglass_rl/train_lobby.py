@@ -217,6 +217,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--explore-tier", type=int, default=5, help="with --explore-cards: minions of this Tavern Tier or higher")
     p.add_argument(
+        "--explore-keep",
+        type=float,
+        default=0.0,
+        metavar="NATS",
+        help="with --explore-cards: this much more is taken from the logit of selling a card that has had a bonus, while "
+        "the target rate is on, so a card that is tried stays on the board (0: none, as run J; a trial used 20)",
+    )
+    p.add_argument(
         "--explore-lr",
         type=float,
         default=5e-3,
@@ -607,7 +615,7 @@ def main(argv: list[str] | None = None) -> None:
         if not isinstance(model, EntityTransformer):
             raise SystemExit("--explore-cards needs a transformer: the bonus is read from each action's card slot")
         try:
-            explorer = explore.CardExplorer(args.explore_cards, min_tier=args.explore_tier)
+            explorer = explore.CardExplorer(args.explore_cards, min_tier=args.explore_tier, keep=args.explore_keep)
         except ValueError as e:
             raise SystemExit(f"--explore-cards: {e}") from None
         model = explore.with_card_bonus(model)

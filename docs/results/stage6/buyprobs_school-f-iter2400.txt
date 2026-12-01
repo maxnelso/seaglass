@@ -1,92 +1,93 @@
-runs/school/f/latest.pt | 32 board school lobbies | seed 7950000 | 29,166 decisions from turn 9 with a Buy legal | 87 minions of Tier 5+ were on offer
-  mean chance of buying under 0.0001: 21 of 87
-  mean chance of buying under 0.001: 36 of 87
-  mean chance of buying under 0.01: 54 of 87
+runs/school/f/latest.pt | 32 board school lobbies | seed 7950000 | 28,664 decisions from turn 9 with a Buy legal | 87 minions of Tier 5+ were on offer
+  mean chance of buying under 0.0001: 12 of 87
+  mean chance of buying under 0.001: 26 of 87
+  mean chance of buying under 0.01: 51 of 87
+  check: the chances add up to 954 purchases of these minions and 940 were made; a recorded log chance and the one worked out here differ by 1.6e-02 at most
   card (Tier) | decisions on offer and affordable | mean chance of buying it | median | times bought
-  Mindbender Ghur'sha (5) | 291 | 0.00000 | 9.7e-12 | 0
-  Harbinger Aph'lass (5) | 320 | 0.00000 | 1.8e-11 | 0
-  De-volition-ist (5) | 245 | 0.00000 | 5.9e-11 | 0
-  Magicfin Mycologist (6) | 302 | 0.00000 | 2.0e-11 | 0
-  Lurking Leviathan (5) | 409 | 0.00000 | 1.8e-11 | 0
-  Mysterious K'Thir (5) | 325 | 0.00000 | 9.4e-10 | 0
-  Faceless Converter (5) | 320 | 0.00000 | 2.5e-10 | 0
-  N'raqi Frostcaller (5) | 273 | 0.00000 | 7.7e-11 | 0
-  The Shadow of Doubt (6) | 170 | 0.00001 | 2.5e-09 | 2
-  Brann Bronzebeard (5) | 881 | 0.00001 | 3.0e-10 | 1
-  Drustfallen Butcher (5) | 240 | 0.00001 | 3.0e-09 | 0
-  Tichondrius (5) | 505 | 0.00001 | 1.3e-10 | 1
-  Turbo Hogrider (6) | 251 | 0.00003 | 3.3e-09 | 2
-  Eternal Tycoon (5) | 411 | 0.00003 | 5.4e-09 | 2
-  Sewer Escapee (5) | 441 | 0.00003 | 1.5e-10 | 0
-  Sewer Lord (5) | 326 | 0.00003 | 2.0e-09 | 0
-  Bile Spitter (5) | 467 | 0.00003 | 5.4e-11 | 2
-  Ghastcoiler (5) | 394 | 0.00005 | 1.2e-09 | 0
-  Deathstrider (6) | 226 | 0.00006 | 6.3e-09 | 0
-  Lichling Hoarder (5) | 447 | 0.00007 | 1.4e-10 | 0
-  Primalfin Lookout (5) | 339 | 0.00008 | 9.8e-09 | 1
-  Choral Mrrrglr (6) | 268 | 0.00010 | 7.5e-09 | 0
-  Goldrinn, the Great Wolf (5) | 395 | 0.00015 | 1.1e-08 | 2
-  Silent Deliverer (6) | 248 | 0.00018 | 3.9e-08 | 0
-  Hooktusk, Master Marauder (6) | 258 | 0.00019 | 6.5e-08 | 2
-  Barrier Banshee (5) | 368 | 0.00020 | 4.1e-09 | 0
-  Drakkari Enchanter (5) | 705 | 0.00022 | 1.2e-10 | 0
-  N'raqi Sapper (5) | 206 | 0.00027 | 1.4e-08 | 14
-  Unbound Tempest (6) | 330 | 0.00030 | 8.4e-09 | 1
-  Balinda Stonehearth (6) | 598 | 0.00031 | 9.9e-09 | 1
-  Forsaken Weaver (6) | 153 | 0.00034 | 3.6e-08 | 0
-  Cataclysmic Harbinger (5) | 858 | 0.00039 | 2.4e-09 | 0
-  Eredar Escapist (6) | 398 | 0.00071 | 1.6e-09 | 3
-  Twisted Wrathguard (6) | 344 | 0.00081 | 4.2e-08 | 1
-  Young Murk-Eye (6) | 293 | 0.00087 | 1.7e-10 | 0
-  Draconic Warden (5) | 483 | 0.00100 | 1.3e-07 | 0
-  Devilish Distractor (5) | 590 | 0.00105 | 9.9e-10 | 1
-  Leeroy the Reckless (5) | 826 | 0.00113 | 4.2e-09 | 1
-  Enterprising Escapee (5) | 331 | 0.00135 | 4.5e-08 | 4
-  Deathly Striker (6) | 192 | 0.00136 | 1.6e-07 | 0
-  Insatiable Ur'zul (5) | 762 | 0.00153 | 6.1e-09 | 2
-  Titus Rivendare (5) | 830 | 0.00174 | 1.2e-09 | 1
-  Rodeo Performer (5) | 918 | 0.00227 | 1.1e-08 | 5
-  Tyrael (6) | 444 | 0.00270 | 1.2e-08 | 0
-  Kalecgos, Arcane Aspect (5) | 500 | 0.00279 | 2.2e-07 | 2
-  Deft Deserter (5) | 593 | 0.00287 | 1.5e-09 | 2
-  Hackerfin (5) | 293 | 0.00308 | 1.0e-06 | 7
-  Razorfen Vineweaver (5) | 402 | 0.00374 | 4.2e-09 | 3
-  Dark Puppeteer (6) | 146 | 0.00404 | 3.5e-08 | 0
-  Hot-Air Surveyor (5) | 446 | 0.00465 | 4.0e-09 | 1
-  Shamanic Tidecaller (5) | 429 | 0.00583 | 5.5e-09 | 6
-  Turquoise Skitterer (5) | 374 | 0.00638 | 2.1e-07 | 6
-  Sanguine Refiner (5) | 432 | 0.00724 | 1.3e-08 | 2
-  Proud Privateer (5) | 384 | 0.00884 | 6.0e-07 | 14
-  Nadina the Red (6) | 623 | 0.01292 | 4.0e-07 | 3
-  Air Revenant (5) | 603 | 0.01327 | 1.9e-07 | 3
-  Living Azerite (5) | 608 | 0.01347 | 2.1e-07 | 8
-  Snazzy Phantom (6) | 245 | 0.01441 | 4.1e-07 | 0
-  Felboar (5) | 584 | 0.01464 | 6.6e-08 | 16
-  Elite Navigator (5) | 285 | 0.01573 | 2.6e-06 | 18
-  Victorious Geomant (6) | 256 | 0.01693 | 1.6e-07 | 4
-  Firelands Fugitive (5) | 589 | 0.01832 | 1.9e-07 | 5
-  Costume Enthusiast (5) | 316 | 0.01997 | 2.5e-08 | 5
-  Sky Admiral Rogers (6) | 200 | 0.02094 | 2.9e-05 | 4
-  Ravaging Scorpid (6) | 208 | 0.03688 | 3.1e-07 | 11
-  Shipwrecked Rascal (5) | 284 | 0.04121 | 1.1e-04 | 29
-  Sanguine Champion (6) | 207 | 0.04820 | 1.8e-05 | 12
-  Gatekeeper Amalgam (6) | 518 | 0.06485 | 3.1e-05 | 38
-  Elemental of Surprise (6) | 305 | 0.06821 | 2.0e-04 | 14
-  Ultraviolet Ascendant (6) | 283 | 0.06847 | 1.3e-04 | 10
-  Auto Reveille (6) | 183 | 0.09673 | 2.0e-05 | 9
-  Champion of Sargeras (7) | 4 | 0.10232 | 3.1e-03 | 1
-  Veteran Brigand (6) | 220 | 0.11565 | 2.9e-04 | 12
-  Ship Master Eudora (5) | 345 | 0.13025 | 3.1e-04 | 15
-  Heroic Broodmother (6) | 273 | 0.15731 | 1.4e-03 | 23
-  Nightmare Par-tea Guest (5) | 664 | 0.16595 | 6.5e-04 | 109
-  Firescale Hoarder (5) | 273 | 0.18271 | 1.2e-02 | 109
-  Felfire Conjurer (5) | 544 | 0.19408 | 2.2e-03 | 81
-  Spark Snapper (5) | 261 | 0.26937 | 1.4e-02 | 16
-  Eternal Summoner (5) | 198 | 0.41614 | 4.9e-02 | 55
-  Utility Drone (6) | 102 | 0.44687 | 1.8e-01 | 16
-  Resourceful Robot (5) | 159 | 0.49972 | 5.1e-01 | 32
-  Falling Sky Golem (6) | 81 | 0.53875 | 6.8e-01 | 25
-  Charging Czarina (5) | 129 | 0.65874 | 9.9e-01 | 51
-  Hopebringer (5) | 126 | 0.67015 | 1.0e+00 | 70
-  Crimson Vindicator (6) | 50 | 0.93842 | 1.0e+00 | 43
-  The Last One Standing (7) | 1 | 0.98978 | 9.9e-01 | 1
+  Lurking Leviathan (5) | 399 | 0.00000 | 2.6e-15 | 0
+  N'raqi Frostcaller (5) | 271 | 0.00000 | 7.2e-15 | 0
+  Deathstrider (6) | 226 | 0.00000 | 1.7e-14 | 0
+  Lichling Hoarder (5) | 442 | 0.00000 | 3.0e-15 | 0
+  Choral Mrrrglr (6) | 268 | 0.00000 | 2.3e-13 | 0
+  Faceless Converter (5) | 319 | 0.00000 | 8.1e-14 | 0
+  Drustfallen Butcher (5) | 237 | 0.00001 | 2.6e-13 | 0
+  Drakkari Enchanter (5) | 699 | 0.00001 | 2.6e-14 | 0
+  Magicfin Mycologist (6) | 302 | 0.00001 | 6.4e-14 | 0
+  De-volition-ist (5) | 244 | 0.00002 | 1.7e-15 | 0
+  Ghastcoiler (5) | 393 | 0.00006 | 1.2e-12 | 0
+  Tyrael (6) | 443 | 0.00009 | 2.7e-13 | 0
+  Young Murk-Eye (6) | 293 | 0.00013 | 7.9e-13 | 0
+  Cataclysmic Harbinger (5) | 844 | 0.00015 | 3.4e-13 | 0
+  Draconic Warden (5) | 479 | 0.00015 | 2.2e-12 | 0
+  Barrier Banshee (5) | 362 | 0.00021 | 3.2e-14 | 0
+  Sewer Lord (5) | 321 | 0.00025 | 2.9e-12 | 0
+  Hot-Air Surveyor (5) | 444 | 0.00031 | 1.1e-13 | 1
+  Harbinger Aph'lass (5) | 318 | 0.00037 | 2.0e-15 | 0
+  Unbound Tempest (6) | 330 | 0.00040 | 2.0e-12 | 1
+  Sewer Escapee (5) | 434 | 0.00056 | 2.9e-13 | 0
+  Silent Deliverer (6) | 247 | 0.00058 | 2.4e-12 | 0
+  Mindbender Ghur'sha (5) | 288 | 0.00066 | 4.9e-16 | 0
+  Mysterious K'Thir (5) | 320 | 0.00094 | 1.7e-13 | 0
+  Leeroy the Reckless (5) | 818 | 0.00097 | 8.9e-13 | 1
+  Brann Bronzebeard (5) | 869 | 0.00100 | 2.1e-12 | 1
+  Balinda Stonehearth (6) | 598 | 0.00112 | 1.3e-14 | 1
+  Titus Rivendare (5) | 824 | 0.00123 | 8.3e-14 | 1
+  Primalfin Lookout (5) | 337 | 0.00133 | 2.1e-13 | 1
+  Dark Puppeteer (6) | 146 | 0.00145 | 6.1e-12 | 0
+  Devilish Distractor (5) | 579 | 0.00178 | 1.7e-13 | 1
+  Twisted Wrathguard (6) | 343 | 0.00189 | 3.1e-13 | 1
+  Tichondrius (5) | 501 | 0.00195 | 2.5e-14 | 1
+  Turbo Hogrider (6) | 251 | 0.00215 | 1.0e-13 | 2
+  Insatiable Ur'zul (5) | 748 | 0.00219 | 1.0e-12 | 2
+  Kalecgos, Arcane Aspect (5) | 498 | 0.00226 | 7.7e-12 | 2
+  Deft Deserter (5) | 588 | 0.00228 | 1.0e-13 | 2
+  Deathly Striker (6) | 192 | 0.00244 | 1.1e-11 | 0
+  Bile Spitter (5) | 464 | 0.00252 | 1.3e-12 | 2
+  Eternal Tycoon (5) | 409 | 0.00272 | 4.6e-12 | 2
+  Rodeo Performer (5) | 914 | 0.00437 | 1.5e-11 | 5
+  Forsaken Weaver (6) | 153 | 0.00446 | 6.4e-12 | 0
+  Air Revenant (5) | 597 | 0.00464 | 7.4e-12 | 3
+  Eredar Escapist (6) | 398 | 0.00526 | 1.3e-12 | 3
+  Nadina the Red (6) | 623 | 0.00541 | 2.1e-12 | 3
+  Snazzy Phantom (6) | 245 | 0.00542 | 4.0e-12 | 0
+  Enterprising Escapee (5) | 327 | 0.00578 | 3.7e-12 | 4
+  Sanguine Refiner (5) | 425 | 0.00585 | 1.9e-12 | 2
+  Goldrinn, the Great Wolf (5) | 391 | 0.00671 | 6.4e-12 | 2
+  Firelands Fugitive (5) | 583 | 0.00776 | 1.1e-11 | 5
+  Razorfen Vineweaver (5) | 397 | 0.00926 | 1.3e-12 | 3
+  Hooktusk, Master Marauder (6) | 258 | 0.01038 | 5.1e-10 | 2
+  Shamanic Tidecaller (5) | 427 | 0.01300 | 2.9e-12 | 6
+  Turquoise Skitterer (5) | 370 | 0.01390 | 2.6e-10 | 6
+  The Shadow of Doubt (6) | 169 | 0.01523 | 2.2e-11 | 2
+  Living Azerite (5) | 601 | 0.01617 | 1.1e-10 | 8
+  Sky Admiral Rogers (6) | 200 | 0.01827 | 1.1e-09 | 4
+  Costume Enthusiast (5) | 310 | 0.01856 | 1.5e-11 | 5
+  Victorious Geomant (6) | 255 | 0.01899 | 1.0e-12 | 4
+  Felboar (5) | 574 | 0.02758 | 3.6e-10 | 16
+  Proud Privateer (5) | 378 | 0.03150 | 6.3e-10 | 14
+  Hackerfin (5) | 289 | 0.03189 | 3.1e-09 | 7
+  Ultraviolet Ascendant (6) | 283 | 0.04184 | 1.5e-09 | 10
+  Elemental of Surprise (6) | 305 | 0.04288 | 5.1e-09 | 14
+  Ship Master Eudora (5) | 343 | 0.04986 | 7.7e-10 | 15
+  N'raqi Sapper (5) | 205 | 0.05227 | 6.6e-10 | 14
+  Ravaging Scorpid (6) | 208 | 0.05352 | 2.1e-11 | 11
+  Auto Reveille (6) | 183 | 0.05811 | 8.0e-09 | 9
+  Veteran Brigand (6) | 220 | 0.06300 | 3.4e-09 | 12
+  Sanguine Champion (6) | 207 | 0.06317 | 1.2e-08 | 12
+  Spark Snapper (5) | 251 | 0.06692 | 3.5e-09 | 16
+  Elite Navigator (5) | 280 | 0.07166 | 6.2e-08 | 18
+  Gatekeeper Amalgam (6) | 518 | 0.07547 | 6.6e-08 | 38
+  Heroic Broodmother (6) | 273 | 0.09252 | 8.8e-08 | 23
+  Shipwrecked Rascal (5) | 281 | 0.11725 | 7.9e-07 | 29
+  Champion of Sargeras (7) | 4 | 0.15106 | 2.6e-03 | 1
+  Felfire Conjurer (5) | 539 | 0.15428 | 1.1e-06 | 81
+  Nightmare Par-tea Guest (5) | 661 | 0.17063 | 2.5e-06 | 109
+  Utility Drone (6) | 102 | 0.17343 | 4.1e-05 | 16
+  Resourceful Robot (5) | 154 | 0.18962 | 1.1e-05 | 32
+  Eternal Summoner (5) | 190 | 0.29207 | 1.2e-03 | 55
+  Falling Sky Golem (6) | 81 | 0.32174 | 7.5e-03 | 25
+  Firescale Hoarder (5) | 270 | 0.39364 | 2.8e-02 | 109
+  Charging Czarina (5) | 128 | 0.40728 | 3.5e-02 | 51
+  Hopebringer (5) | 123 | 0.55877 | 9.0e-01 | 70
+  Crimson Vindicator (6) | 50 | 0.86143 | 1.0e+00 | 43
+  The Last One Standing (7) | 1 | 0.99479 | 9.9e-01 | 1

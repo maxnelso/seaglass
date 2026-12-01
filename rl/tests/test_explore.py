@@ -31,14 +31,17 @@ def _batch(seed: int = 0, rows: int = 12):
     return pv, ids, nf, mask
 
 
-def _wanted(base: torch.Tensor, moved: torch.Tensor, unmasked: torch.Tensor, ids, mask, by_card: torch.Tensor) -> None:
-    """`moved` is `base` with `by_card` added to each card's Buy and Play logits and taken from its Sell logit."""
+def _wanted(base: torch.Tensor, moved: torch.Tensor, unmasked: torch.Tensor, ids, mask, by_card: torch.Tensor, keep=None) -> None:
+    """`moved` is `base` with `by_card` added to each card's Buy and Play logits and taken from its Sell
+    logit, and `keep` taken from its Sell logit alone."""
     slot = {"buy": SHOP_OFFSET, "play": HAND_OFFSET, "sell": BOARD_OFFSET}
     sign = {"buy": 1.0, "play": 1.0, "sell": -1.0}
     for a, action in enumerate(ACTIONS):
         want = torch.zeros(len(ids))
         if action.kind in slot:
             want = sign[action.kind] * by_card[ids[:, slot[action.kind] + action.args[0]]]
+        if action.kind == "sell" and keep is not None:
+            want = want - keep[ids[:, BOARD_OFFSET + action.args[0]]]
         legal = mask[:, a]
         assert torch.allclose((moved - base)[legal, a], want[legal], atol=1e-5), action
         assert torch.allclose(unmasked[:, a], want, atol=1e-5), action
@@ -76,13 +79,22 @@ def test_a_card_bonus_moves_only_that_cards_buy_play_and_sell_logits(tmp_path) -
     logits = model(pv, ids, nf, mask)[0]
     torch.log_softmax(logits, dim=-1)[mask].sum().backward()
     assert float(model.card_bias.grad[tried == 0].abs().sum()) == 0.0 and float(model.card_bias.grad.abs().sum()) > 0.0
-    # Both are saved with the weights. Settled, the bonus is gone and the bias stays; with neither it
-    # is the plain network.
+    # What is kept is taken from the Sell logit alone: a card that is being tried stays on the board.
+    keep = torch.rand(VOCAB_SIZE, generator=g) * 20.0
+    with torch.no_grad():
+        model.card_keep.copy_(keep)
+        held = model(pv, ids, nf, mask)[0]
+        unmasked = model(pv, ids, nf)[0] - plain(pv, ids, nf)[0]
+    _wanted(base, held, unmasked, ids, mask, bonus + tried * bias, keep)
+    # All of it is saved with the weights. Settled, the bonus and what is kept are gone and the bias
+    # stays; with none of it, it is the plain network.
     checkpoint.save(tmp_path / "bonus.pt", model, iteration=3)
     loaded, _ = checkpoint.load(tmp_path / "bonus.pt")
     assert loaded.has_card_bonus and torch.equal(loaded.card_bonus, bonus) and torch.equal(loaded.card_bias, bias)
+    assert torch.equal(loaded.card_keep, keep)
     kept = settled(loaded)
     assert kept is not loaded and float(kept.card_bonus.abs().sum()) == 0.0 and torch.equal(loaded.card_bonus, bonus)
+    assert float(kept.card_keep.abs().sum()) == 0.0 and torch.equal(loaded.card_keep, keep)
     assert torch.equal(kept.card_bias, bias) and torch.equal(kept.card_tried, tried)
     with torch.no_grad():
         unmasked = kept(pv, ids, nf)[0] - plain(pv, ids, nf)[0]
@@ -90,9 +102,14 @@ def test_a_card_bonus_moves_only_that_cards_buy_play_and_sell_logits(tmp_path) -
     config, state = explore.settled_source(loaded)
     assert config == kept.config and all(torch.equal(v, kept.state_dict()[k]) for k, v in state.items())
     back = without_card_bonus(loaded)
-    assert "card_bonus" not in back.config and not set(back.state_dict()) & {"card_bonus", "card_tried", "card_bias"}
+    assert "card_bonus" not in back.config
+    assert not set(back.state_dict()) & {"card_bonus", "card_tried", "card_bias", "card_keep"}
     with torch.no_grad():
         assert torch.equal(back(pv, ids, nf, mask)[0], base)
+    # A checkpoint saved before `card_keep` (run J's snapshots) loads with nothing kept.
+    old = EntityTransformer(**loaded.config)
+    old.load_state_dict({k: v for k, v in loaded.state_dict().items() if k != "card_keep"})
+    assert float(old.card_keep.abs().sum()) == 0.0 and torch.equal(old.card_bonus, bonus)
     assert with_card_bonus(model) is model and without_card_bonus(plain) is plain and settled(plain) is plain
     # The optimizer's two groups: the cards' bias at its own rate, everything else at the run's.
     rest, card = explore.param_groups(model, 5e-5, 3e-3)
@@ -130,7 +147,7 @@ def test_the_bonus_follows_how_often_a_card_is_bought() -> None:
     assert all(np.array_equal(a, b) for a, b in zip(explore.shop_counts(packed), (offers, buys)))
 
     model = with_card_bonus(EntityTransformer(d_model=32, layers=1, heads=2, ff=32, head_dim=16))
-    explorer = explore.CardExplorer(0.01, min_tier=5, step=0.3)
+    explorer = explore.CardExplorer(0.01, min_tier=5, step=0.3, keep=20.0)
     row = explorer.update(model, trajs, 0.0)
     bonus = model.card_bonus.numpy().copy()
     # A card never bought goes up by the largest step, one bought more often than the target stays at
@@ -178,11 +195,25 @@ def test_the_bonus_follows_how_often_a_card_is_bought() -> None:
     assert len(report) == len(cards) and report[0]["card"] == explore.card_names()[never][0]
     assert report[0]["bias"] == explorer.max_bonus and report[0]["tried"] and report[0]["offers"] > 400
     assert {r["card"]: r for r in report}[explore.card_names()[often][0]]["bias"] == 0.0
-    # The target falls in a line after `hold`, and from `end` on there is no bonus. A card stays tried.
+    # A card that has had a bonus is kept on the board while the target is on, and no other card is.
+    assert row["keep"] == explorer.keep == 20.0 and model.card_keep[never] == 20.0 and float(model.card_keep.sum()) == 20.0
+    assert report[0]["keep"] == 20.0 and {r["card"]: r for r in report}[explore.card_names()[often][0]]["keep"] == 0.0
+    # The target falls in a line after `hold`, and what is kept with it. From `end` on there is no
+    # bonus and nothing is kept. A card stays tried.
     assert explorer.target(0.6) == 0.01 and explorer.target(0.75) == pytest.approx(0.005) and explorer.target(0.9) == 0.0
+    row = explorer.update(model, trajs, 0.75)
+    assert row["keep"] == pytest.approx(10.0) and float(model.card_keep[never]) == pytest.approx(10.0)
     row = explorer.update(model, trajs, 0.95)
     assert float(model.card_bonus.abs().sum()) == 0.0 and row["cards"] == 0 and row["target"] == 0.0
+    assert float(model.card_keep.abs().sum()) == 0.0 and row["keep"] == 0.0
     assert model.card_tried[never] == 1.0 and row["tried"] == 1 and row["buys"] == 0.0
+    # By default nothing is kept: the Sell logit moves only as the Buy logit does (run J).
+    loose = explore.CardExplorer(0.01, min_offers=1.0)
+    again = with_card_bonus(EntityTransformer(d_model=32, layers=1, heads=2, ff=32, head_dim=16))
+    row = loose.update(again, trajs, 0.0)
+    assert row["cards"] >= 1 and row["keep"] == 0.0 and float(again.card_keep.abs().sum()) == 0.0
+    with pytest.raises(ValueError):
+        explore.CardExplorer(0.01, keep=-1.0)
     for bad in (0.0, 1.0):
         with pytest.raises(ValueError):
             explore.CardExplorer(bad)
@@ -204,7 +235,7 @@ def test_train_lobby_explores_cards_and_ends_with_no_bonus(tmp_path, capsys, mon
     monkeypatch.setattr(explore, "CardExplorer", lambda rate, **kw: explorer(rate, min_offers=1.0, **kw))
     train_lobby.main(
         ["--run-dir", str(run), *common, "--model", "transformer", "--explore-cards", "0.01", "--explore-tier", "1",
-         "--explore-lr", "0.01", "--anneal-lr"]
+         "--explore-lr", "0.01", "--explore-keep", "7", "--anneal-lr"]
     )  # fmt: skip
     rows = [json.loads(line) for line in (run / "log.jsonl").read_text().splitlines()]
     assert len(rows) == 2 and all("explore" in r and "eval" in r for r in rows)
@@ -213,8 +244,11 @@ def test_train_lobby_explores_cards_and_ends_with_no_bonus(tmp_path, capsys, mon
     # A snapshot keeps the bonus it played with; the run's last checkpoint has none, and the bias it learned.
     snap, _ = checkpoint.load(run / "snapshots" / "iter_00001.pt")
     assert snap.has_card_bonus and int((snap.card_bonus > 0).sum()) == rows[0]["explore"]["cards"]
+    # And what it kept: `--explore-keep` against selling each card that has had a bonus.
+    assert rows[0]["explore"]["keep"] == 7.0 and torch.equal(snap.card_keep, 7.0 * snap.card_tried)
     last, ckpt = checkpoint.load(run / "latest.pt")
     assert last.has_card_bonus and float(last.card_bonus.abs().sum()) == 0.0 and ckpt["args"]["explore_cards"] == 0.01
+    assert float(last.card_keep.abs().sum()) == 0.0 and ckpt["args"]["explore_keep"] == 7.0
     assert int(last.card_tried.sum()) == rows[1]["explore"]["tried"]
     # The second iteration's update moved the bias of cards tried in the first, and of no other card.
     moved = last.card_bias != 0
@@ -230,9 +264,14 @@ def test_train_lobby_explores_cards_and_ends_with_no_bonus(tmp_path, capsys, mon
     assert f"{rows[0]['explore']['cards']} cards with a bonus" in capsys.readouterr().out
     explore.main(["settle", str(run / "snapshots" / "iter_00002.pt"), str(tmp_path / "settled.pt")])
     kept, _ = checkpoint.load(tmp_path / "settled.pt")
-    assert kept.has_card_bonus and float(kept.card_bonus.abs().sum()) == 0.0
+    assert kept.has_card_bonus and float(kept.card_bonus.abs().sum()) == 0.0 and float(kept.card_keep.abs().sum()) == 0.0
+    explore.main(["keep", str(run / "snapshots" / "iter_00002.pt"), "12.5", str(tmp_path / "held.pt")])
+    held, _ = checkpoint.load(tmp_path / "held.pt")
+    assert torch.equal(held.card_keep, 12.5 * held.card_tried) and "12.5 against selling" in capsys.readouterr().out
     explore.main(["strip", str(run / "snapshots" / "iter_00001.pt"), str(tmp_path / "plain.pt")])
     plain, _ = checkpoint.load(tmp_path / "plain.pt")
     assert not plain.has_card_bonus and "card_bonus" not in plain.config
+    with pytest.raises(SystemExit):  # nothing was tried in a network with no card bonus
+        explore.main(["keep", str(tmp_path / "plain.pt"), "5", str(tmp_path / "no.pt")])
     for (name, a), b in zip(((n, p) for n, p in snap.named_parameters() if n != "card_bias"), plain.parameters()):
         assert torch.equal(a, b), name

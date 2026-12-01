@@ -38,8 +38,11 @@ card and of playing it from the hand, and taken from the logit of selling it. `c
 buffer the trainer sets (`explore.py`): an exploration bonus that makes the policy try a card it
 has stopped buying, and fades. `card_bias` is a weight the update trains, for the cards that have
 had a bonus (`card_tried`): what the purchases turned out to be worth, which stays when the bonus
-is gone. Both are part of the policy that plays and of the policy the update differentiates. At
-zero the network scores every action as it did (`with_card_bonus`).
+is gone. Both are part of the policy that plays and of the policy the update differentiates. A
+third number, `card_keep`, is a buffer the trainer sets and is taken from the Sell logit alone: a
+network sells a card it has stopped buying as surely as it leaves it in the shop, so a card bought
+on the bonus is kept on the board only if selling it is held down by more than buying it was
+pushed up. At zero the network scores every action as it did (`with_card_bonus`).
 
 Three things keep it cheap enough for CPU rollouts and updates:
 - Each row's non-empty slots are packed to the front (`_pack`), and the rows are run through the
@@ -324,11 +327,14 @@ class EntityTransformer(nn.Module):
             nn.init.zeros_(self.w_left.weight)
         # With `card_bonus`: two numbers for each card, added to its Buy and Play logits and taken
         # from its Sell logit (module docstring): the trainer's bonus, and a bias the update trains
-        # for the cards that have had one. Saved with the weights, so the rollout workers play with both.
+        # for the cards that have had one. A third, the trainer's `card_keep`, is taken from the
+        # Sell logit alone: a card that is being tried stays on the board. Saved with the weights,
+        # so the rollout workers play with all of them.
         self.has_card_bonus = card_bonus
         if card_bonus:
             self.register_buffer("card_bonus", torch.zeros(vocab_size))
             self.register_buffer("card_tried", torch.zeros(vocab_size))
+            self.register_buffer("card_keep", torch.zeros(vocab_size))
             self.card_bias = nn.Parameter(torch.zeros(vocab_size))
             sign = np.zeros(NUM_ACTION_KINDS, dtype=np.float32)
             for kind, to in (("buy", 1.0), ("play", 1.0), ("sell", -1.0)):
@@ -409,6 +415,12 @@ class EntityTransformer(nn.Module):
     BUCKETS: int = 8
     MIN_BUCKET_ROWS: int = 16
 
+    def load_state_dict(self, state_dict, *args, **kwargs):  # type: ignore[override]
+        # A checkpoint saved before `card_keep`: nothing kept.
+        if self.has_card_bonus and "card_bonus" in state_dict and "card_keep" not in state_dict:
+            state_dict = {**state_dict, "card_keep": torch.zeros_like(state_dict["card_bonus"])}
+        return super().load_state_dict(state_dict, *args, **kwargs)
+
     def forward(
         self,
         player_vec: torch.Tensor,
@@ -469,7 +481,8 @@ class EntityTransformer(nn.Module):
             sign = self.bonus_sign[self.act_kind[acts]]
             card = slot_card_ids[rows, self.bonus_slot[acts]].long()
             wanted = self.card_bonus + self.card_tried * self.card_bias
-            scores = scores + (sign * wanted[card]).to(scores.dtype)
+            push = sign * wanted[card] - (sign < 0).to(sign.dtype) * self.card_keep[card]
+            scores = scores + push.to(scores.dtype)
 
         aux = self.aux(h_player) if return_aux and self.aux_heads > 0 else None
 
@@ -561,7 +574,7 @@ def with_play_target(model: EntityTransformer) -> EntityTransformer:
     return new
 
 
-CARD_BONUS_STATE = ("card_bonus", "card_tried", "card_bias")
+CARD_BONUS_STATE = ("card_bonus", "card_tried", "card_bias", "card_keep")
 
 
 def with_card_bonus(model: EntityTransformer) -> EntityTransformer:
@@ -576,14 +589,15 @@ def with_card_bonus(model: EntityTransformer) -> EntityTransformer:
 
 
 def settled(model: EntityTransformer) -> EntityTransformer:
-    """A copy of `model` with every card's bonus at zero and the learned bias kept: the network a
-    run with a bonus is rated as, and ends as."""
+    """A copy of `model` with every card's bonus and `card_keep` at zero and the learned bias kept:
+    the network a run with a bonus is rated as, and ends as."""
     if not model.has_card_bonus:
         return model
     new = EntityTransformer(**model.config)
     new.load_state_dict(model.state_dict())
     with torch.no_grad():
         new.card_bonus.zero_()
+        new.card_keep.zero_()
     return new.to(next(model.parameters()).device).train(model.training)
 
 

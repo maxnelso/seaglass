@@ -1,0 +1,280 @@
+j80_keep20.pt | 2,000 lobbies as the run draws them | seed 7970000 | tryvalue.py --pairs, purchases with each other card on the board (25 or more)
+Drakkari Enchanter: 1181 purchases at 40562 offers | mean advantage -0.07, of the other offers +0.08
+with this card on the board | purchases | their mean advantage ± one standard error | the other offers' with it | the difference
+Tichondrius | 32 | +0.11 ± 0.19 | -0.14 | +0.25
+The Last One Standing | 90 | +0.35 ± 0.09 | +0.24 | +0.12
+Razorfen Flapper | 131 | +0.16 ± 0.10 | +0.09 | +0.08
+Shipwrecked Rascal | 44 | +0.18 ± 0.13 | +0.11 | +0.07
+Geomagus Roogug | 69 | +0.28 ± 0.12 | +0.23 | +0.04
+Nightmare Corroder | 57 | +0.24 ± 0.13 | +0.21 | +0.04
+Turquoise Skitterer | 60 | +0.06 ± 0.11 | +0.03 | +0.03
+Trapped Clapper | 49 | +0.31 ± 0.13 | +0.32 | -0.00
+Bigwig Bandit | 27 | +0.10 ± 0.20 | +0.10 | -0.00
+Ghastcoiler | 33 | -0.06 ± 0.15 | -0.04 | -0.01
+Utility Drone | 53 | -0.02 ± 0.12 | -0.01 | -0.02
+Enterprising Escapee | 48 | -0.17 ± 0.15 | -0.15 | -0.02
+Snazzy Phantom | 31 | -0.09 ± 0.15 | -0.06 | -0.03
+Resourceful Robot | 68 | -0.09 ± 0.09 | -0.06 | -0.03
+Intrepid Botanist | 28 | -0.06 ± 0.20 | +0.02 | -0.08
+Lurking Leviathan | 28 | -0.20 ± 0.14 | -0.13 | -0.07
+Sacrificial Wrathguard | 73 | -0.03 ± 0.13 | +0.04 | -0.07
+N'raqi Sapper | 50 | -0.03 ± 0.14 | +0.05 | -0.08
+Mechagnome Interpreter | 36 | -0.16 ± 0.20 | -0.05 | -0.11
+Twisted Wrathguard | 61 | +0.14 ± 0.14 | +0.22 | -0.08
+Deft Deserter | 39 | +0.01 ± 0.16 | +0.10 | -0.10
+Cord Puller | 46 | -0.14 ± 0.14 | -0.05 | -0.09
+Ship Master Eudora | 42 | +0.11 ± 0.13 | +0.19 | -0.08
+Timecap'n Hooktail | 38 | -0.03 ± 0.19 | +0.09 | -0.12
+Sanguine Champion | 79 | +0.22 ± 0.12 | +0.30 | -0.08
+Imp-lusionist | 30 | +0.07 ± 0.16 | +0.17 | -0.10
+Veteran Brigand | 36 | +0.26 ± 0.17 | +0.38 | -0.12
+Dark Puppeteer | 65 | -0.10 ± 0.15 | +0.01 | -0.11
+N'raqi Frostcaller | 31 | +0.07 ± 0.24 | +0.25 | -0.18
+Aureate Laureate | 62 | -0.07 ± 0.13 | +0.04 | -0.11
+Victorious Geomant | 41 | +0.33 ± 0.14 | +0.45 | -0.12
+Firelands Fugitive | 39 | -0.07 ± 0.16 | +0.07 | -0.14
+Magicfin Mycologist | 34 | -0.17 ± 0.19 | -0.01 | -0.16
+Nadina the Red | 85 | +0.07 ± 0.12 | +0.18 | -0.11
+Bramble Tunneler | 60 | +0.08 ± 0.13 | +0.21 | -0.13
+Primalfin Lookout | 35 | -0.17 ± 0.16 | -0.00 | -0.17
+Gem Rat | 59 | +0.06 ± 0.16 | +0.25 | -0.18
+Titus Rivendare | 90 | -0.10 ± 0.10 | +0.02 | -0.12
+Eternal Knight | 29 | +0.08 ± 0.20 | +0.32 | -0.24
+Tyrael | 61 | -0.01 ± 0.10 | +0.11 | -0.12
+Young Murk-Eye | 28 | -0.22 ± 0.20 | +0.03 | -0.26
+Sewer Escapee | 29 | -0.18 ± 0.19 | +0.07 | -0.25
+Sky Admiral Rogers | 50 | +0.00 ± 0.14 | +0.20 | -0.19
+Gearfin | 34 | -0.21 ± 0.18 | +0.04 | -0.25
+Sanguine Refiner | 106 | +0.17 ± 0.10 | +0.31 | -0.14
+Eternal Summoner | 53 | -0.14 ± 0.13 | +0.03 | -0.18
+Falling Sky Golem | 40 | -0.36 ± 0.16 | -0.13 | -0.23
+Razorfen Vineweaver | 83 | +0.05 ± 0.11 | +0.21 | -0.15
+Blade Collector | 34 | +0.04 ± 0.16 | +0.28 | -0.24
+Charging Czarina | 64 | -0.33 ± 0.13 | -0.13 | -0.20
+Ultraviolet Ascendant | 52 | -0.11 ± 0.15 | +0.12 | -0.24
+Mysterious K'Thir | 44 | -0.16 ± 0.19 | +0.15 | -0.30
+Gormling Gourmet | 36 | -0.10 ± 0.16 | +0.16 | -0.26
+Turbo Hogrider | 62 | -0.09 ± 0.13 | +0.14 | -0.22
+Holy Vanguard | 174 | +0.08 ± 0.08 | +0.21 | -0.13
+Lichling Hoarder | 25 | -0.24 ± 0.20 | +0.09 | -0.34
+Proud Privateer | 44 | -0.06 ± 0.13 | +0.15 | -0.21
+Heroic Broodmother | 27 | -0.30 ± 0.21 | +0.07 | -0.37
+Ravaging Scorpid | 86 | -0.20 ± 0.10 | -0.02 | -0.17
+Felfire Conjurer | 73 | -0.18 ± 0.13 | +0.05 | -0.24
+Deathstrider | 25 | -0.39 ± 0.19 | -0.04 | -0.34
+Leyline Surfacer | 31 | +0.13 ± 0.14 | +0.39 | -0.26
+Spark Snapper | 71 | -0.29 ± 0.11 | -0.08 | -0.21
+Unbound Tempest | 25 | -0.10 ± 0.17 | +0.22 | -0.31
+Silent Deliverer | 53 | -0.09 ± 0.12 | +0.15 | -0.24
+Felboar | 126 | +0.25 ± 0.09 | +0.43 | -0.18
+Auto Reveille | 60 | -0.36 ± 0.13 | -0.09 | -0.27
+Crimson Vindicator | 25 | -0.24 ± 0.15 | +0.07 | -0.32
+Brann Bronzebeard | 108 | -0.14 ± 0.10 | +0.06 | -0.20
+Forsaken Weaver | 60 | -0.37 ± 0.13 | -0.08 | -0.29
+Sewer Lord | 41 | -0.32 ± 0.14 | -0.01 | -0.31
+Flaming Enforcer | 141 | +0.10 ± 0.08 | +0.28 | -0.18
+Kalecgos, Arcane Aspect | 28 | -0.44 ± 0.17 | -0.05 | -0.40
+Nightmare Par-tea Guest | 315 | +0.02 ± 0.06 | +0.16 | -0.14
+Leeroy the Reckless | 123 | -0.00 ± 0.09 | +0.21 | -0.21
+Bile Spitter | 40 | -0.25 ± 0.15 | +0.11 | -0.36
+Air Revenant | 52 | +0.10 ± 0.13 | +0.43 | -0.33
+Conveyor Construct | 71 | -0.38 ± 0.12 | -0.09 | -0.29
+Drakkari Enchanter | 93 | -0.17 ± 0.10 | +0.08 | -0.25
+Gatekeeper Amalgam | 199 | -0.03 ± 0.07 | +0.16 | -0.19
+Eternal Tycoon | 27 | -0.37 ± 0.13 | -0.01 | -0.35
+De-volition-ist | 29 | -0.19 ± 0.13 | +0.18 | -0.37
+Living Azerite | 58 | -0.07 ± 0.14 | +0.33 | -0.40
+Heroic Underdog | 44 | -0.27 ± 0.12 | +0.09 | -0.36
+Persistent Poet | 49 | -0.49 ± 0.16 | +0.01 | -0.50
+Balinda Stonehearth | 147 | -0.09 ± 0.08 | +0.17 | -0.25
+Cataclysmic Harbinger | 157 | -0.17 ± 0.07 | +0.06 | -0.23
+Humon'gozz | 212 | -0.11 ± 0.07 | +0.15 | -0.26
+Hot-Air Surveyor | 47 | -0.12 ± 0.11 | +0.29 | -0.41
+Rodeo Performer | 155 | -0.32 ± 0.08 | +0.02 | -0.33
+Dark Paradox | 319 | -0.24 ± 0.05 | +0.03 | -0.27
+Hopebringer | 28 | -0.94 ± 0.15 | +0.04 | -0.99
+
+Brann Bronzebeard: 990 purchases at 41260 offers | mean advantage -0.03, of the other offers +0.09
+with this card on the board | purchases | their mean advantage ± one standard error | the other offers' with it | the difference
+The Last One Standing | 69 | +0.43 ± 0.11 | +0.24 | +0.19
+Faceless Converter | 29 | +0.17 ± 0.16 | -0.08 | +0.24
+Choral Mrrrglr | 33 | +0.11 ± 0.13 | -0.06 | +0.17
+Geomagus Roogug | 27 | +0.50 ± 0.16 | +0.29 | +0.21
+Enterprising Escapee | 53 | -0.09 ± 0.13 | -0.19 | +0.10
+Ghastcoiler | 33 | +0.07 ± 0.12 | -0.01 | +0.07
+Shipwrecked Rascal | 46 | +0.19 ± 0.14 | +0.13 | +0.06
+Ravaging Scorpid | 66 | -0.01 ± 0.10 | -0.05 | +0.04
+Sewer Lord | 39 | +0.12 ± 0.15 | +0.07 | +0.05
+Bile Spitter | 45 | +0.14 ± 0.12 | +0.10 | +0.04
+Gunpowder Courier | 54 | +0.23 ± 0.11 | +0.20 | +0.03
+Deathstrider | 29 | -0.16 ± 0.15 | -0.19 | +0.04
+Gormling Gourmet | 44 | +0.15 ± 0.13 | +0.12 | +0.03
+Bigwig Bandit | 46 | +0.13 ± 0.15 | +0.11 | +0.02
+Dark Puppeteer | 75 | -0.00 ± 0.10 | -0.01 | +0.00
+Razorfen Flapper | 46 | +0.26 ± 0.17 | +0.27 | -0.00
+Hooktusk, Master Marauder | 28 | +0.19 ± 0.16 | +0.20 | -0.01
+Turquoise Skitterer | 40 | +0.01 ± 0.13 | +0.02 | -0.02
+Nightmare Corroder | 40 | +0.20 ± 0.15 | +0.22 | -0.02
+Bramble Tunneler | 27 | +0.16 ± 0.21 | +0.20 | -0.04
+Lurking Leviathan | 38 | -0.25 ± 0.14 | -0.22 | -0.03
+Brann Bronzebeard | 77 | +0.08 ± 0.10 | +0.10 | -0.02
+Primalfin Lookout | 60 | -0.18 ± 0.11 | -0.15 | -0.03
+Felfire Conjurer | 57 | +0.10 ± 0.13 | +0.15 | -0.05
+Forsaken Weaver | 42 | -0.03 ± 0.14 | +0.03 | -0.06
+Sanguine Champion | 27 | +0.10 ± 0.23 | +0.21 | -0.11
+Turbo Hogrider | 37 | -0.01 ± 0.19 | +0.09 | -0.10
+N'raqi Frostcaller | 29 | +0.06 ± 0.15 | +0.16 | -0.09
+Silent Deliverer | 63 | +0.00 ± 0.11 | +0.08 | -0.07
+Magicfin Mycologist | 48 | -0.05 ± 0.11 | +0.02 | -0.07
+Nadina the Red | 83 | +0.12 ± 0.10 | +0.19 | -0.06
+Razorfen Vineweaver | 40 | +0.20 ± 0.18 | +0.32 | -0.12
+Aureate Laureate | 77 | +0.00 ± 0.11 | +0.08 | -0.08
+Eternal Knight | 25 | +0.20 ± 0.17 | +0.33 | -0.14
+Titus Rivendare | 84 | -0.09 ± 0.10 | -0.01 | -0.08
+Eternal Summoner | 34 | +0.10 ± 0.17 | +0.25 | -0.15
+Firelands Fugitive | 26 | +0.03 ± 0.18 | +0.18 | -0.15
+Gearfin | 50 | -0.08 ± 0.12 | +0.04 | -0.12
+Timecap'n Hooktail | 39 | -0.06 ± 0.16 | +0.10 | -0.16
+Eternal Tycoon | 27 | -0.12 ± 0.19 | +0.06 | -0.19
+Lichling Hoarder | 27 | -0.23 ± 0.17 | -0.06 | -0.17
+Resourceful Robot | 53 | -0.20 ± 0.14 | -0.05 | -0.15
+Proud Privateer | 65 | +0.17 ± 0.11 | +0.29 | -0.12
+Balinda Stonehearth | 162 | -0.02 ± 0.07 | +0.06 | -0.07
+Sacrificial Wrathguard | 36 | +0.00 ± 0.18 | +0.20 | -0.20
+Conveyor Construct | 59 | -0.25 ± 0.12 | -0.12 | -0.13
+Living Azerite | 36 | +0.11 ± 0.18 | +0.32 | -0.21
+Felboar | 56 | +0.19 ± 0.13 | +0.33 | -0.14
+N'raqi Sapper | 42 | +0.13 ± 0.13 | +0.29 | -0.16
+Draconic Warden | 34 | -0.24 ± 0.11 | -0.10 | -0.14
+Heroic Underdog | 41 | -0.04 ± 0.16 | +0.16 | -0.21
+Hot-Air Surveyor | 32 | -0.14 ± 0.15 | +0.07 | -0.21
+Sky Admiral Rogers | 70 | -0.08 ± 0.12 | +0.08 | -0.17
+Twisted Wrathguard | 41 | +0.05 ± 0.16 | +0.28 | -0.23
+Blade Collector | 45 | -0.06 ± 0.12 | +0.11 | -0.17
+Sewer Escapee | 47 | -0.20 ± 0.13 | -0.02 | -0.18
+Humon'gozz | 187 | +0.15 ± 0.07 | +0.24 | -0.10
+Persistent Poet | 46 | -0.21 ± 0.13 | -0.01 | -0.19
+Cataclysmic Harbinger | 143 | -0.03 ± 0.08 | +0.08 | -0.11
+Unbound Tempest | 30 | -0.07 ± 0.17 | +0.20 | -0.26
+Air Revenant | 27 | +0.02 ± 0.18 | +0.31 | -0.29
+Mysterious K'Thir | 33 | -0.09 ± 0.15 | +0.16 | -0.25
+Auto Reveille | 63 | -0.26 ± 0.11 | -0.08 | -0.18
+Utility Drone | 50 | -0.26 ± 0.13 | -0.05 | -0.21
+Trapped Clapper | 30 | +0.10 ± 0.15 | +0.35 | -0.25
+Gatekeeper Amalgam | 180 | +0.03 ± 0.07 | +0.15 | -0.12
+Flaming Enforcer | 96 | +0.18 ± 0.10 | +0.35 | -0.17
+Young Murk-Eye | 31 | -0.16 ± 0.14 | +0.08 | -0.24
+Elite Navigator | 27 | -0.16 ± 0.14 | +0.10 | -0.25
+Snazzy Phantom | 26 | -0.16 ± 0.14 | +0.09 | -0.25
+Tyrael | 45 | -0.23 ± 0.14 | +0.02 | -0.25
+Cord Puller | 34 | -0.45 ± 0.16 | -0.15 | -0.30
+Runic Arcanist | 30 | -0.23 ± 0.15 | +0.05 | -0.28
+Leeroy the Reckless | 110 | +0.10 ± 0.08 | +0.27 | -0.17
+Charging Czarina | 51 | -0.38 ± 0.12 | -0.12 | -0.26
+Holy Vanguard | 133 | -0.02 ± 0.08 | +0.16 | -0.18
+Dark Paradox | 242 | -0.09 ± 0.06 | +0.05 | -0.14
+Sanguine Refiner | 52 | -0.06 ± 0.14 | +0.26 | -0.32
+Nightmare Par-tea Guest | 286 | +0.00 ± 0.06 | +0.14 | -0.14
+Ship Master Eudora | 55 | -0.13 ± 0.12 | +0.17 | -0.30
+Drakkari Enchanter | 106 | -0.12 ± 0.08 | +0.08 | -0.20
+Rodeo Performer | 163 | -0.17 ± 0.07 | +0.04 | -0.20
+Spark Snapper | 58 | -0.40 ± 0.11 | -0.08 | -0.32
+Falling Sky Golem | 52 | -0.47 ± 0.14 | -0.06 | -0.41
+Amber Guardian | 25 | -0.44 ± 0.15 | +0.02 | -0.46
+Ultraviolet Ascendant | 43 | -0.22 ± 0.14 | +0.23 | -0.44
+Hopebringer | 36 | -0.48 ± 0.14 | +0.00 | -0.48
+
+Titus Rivendare: 1126 purchases at 40578 offers | mean advantage -0.15, of the other offers +0.07
+with this card on the board | purchases | their mean advantage ± one standard error | the other offers' with it | the difference
+Barrier Banshee | 26 | +0.00 ± 0.19 | -0.11 | +0.11
+Turquoise Skitterer | 42 | +0.02 ± 0.14 | -0.05 | +0.07
+Nightmare Corroder | 43 | +0.37 ± 0.20 | +0.27 | +0.10
+Ghastcoiler | 32 | +0.07 ± 0.15 | +0.01 | +0.07
+Hot-Air Surveyor | 32 | +0.23 ± 0.16 | +0.16 | +0.07
+Razorfen Flapper | 75 | +0.21 ± 0.13 | +0.16 | +0.04
+Lurking Leviathan | 26 | -0.28 ± 0.19 | -0.30 | +0.03
+Turbo Hogrider | 50 | +0.03 ± 0.14 | +0.02 | +0.01
+N'raqi Sapper | 35 | +0.25 ± 0.20 | +0.25 | +0.01
+Trapped Clapper | 33 | +0.38 ± 0.19 | +0.38 | +0.01
+Ship Master Eudora | 31 | +0.03 ± 0.18 | +0.04 | -0.01
+Firelands Fugitive | 33 | -0.15 ± 0.16 | -0.14 | -0.01
+Ravaging Scorpid | 67 | -0.12 ± 0.12 | -0.09 | -0.03
+Sanguine Refiner | 69 | +0.26 ± 0.12 | +0.30 | -0.03
+Magicfin Mycologist | 25 | -0.00 ± 0.16 | +0.06 | -0.06
+Intrepid Botanist | 30 | +0.04 ± 0.13 | +0.10 | -0.06
+Enterprising Escapee | 41 | -0.25 ± 0.15 | -0.17 | -0.07
+Snazzy Phantom | 25 | -0.01 ± 0.26 | +0.11 | -0.12
+Green Volumizer | 29 | -0.18 ± 0.19 | -0.07 | -0.11
+Geomagus Roogug | 45 | +0.23 ± 0.15 | +0.32 | -0.09
+Dark Puppeteer | 59 | -0.03 ± 0.15 | +0.06 | -0.09
+Mysterious K'Thir | 39 | +0.05 ± 0.18 | +0.20 | -0.14
+Polarizing Beatboxer | 28 | +0.00 ± 0.20 | +0.16 | -0.16
+Gormling Gourmet | 34 | -0.09 ± 0.16 | +0.06 | -0.15
+Gem Rat | 30 | +0.16 ± 0.19 | +0.35 | -0.19
+Primalfin Lookout | 36 | -0.33 ± 0.16 | -0.16 | -0.16
+Sanguine Champion | 53 | +0.11 ± 0.13 | +0.24 | -0.13
+Brann Bronzebeard | 102 | -0.15 ± 0.10 | -0.05 | -0.10
+Leeroy the Reckless | 110 | +0.15 ± 0.10 | +0.25 | -0.10
+Eternal Knight | 35 | +0.14 ± 0.17 | +0.33 | -0.19
+Drone Duplicator | 31 | -0.22 ± 0.14 | -0.06 | -0.16
+Kalecgos, Arcane Aspect | 48 | -0.30 ± 0.11 | -0.17 | -0.13
+Razorfen Vineweaver | 69 | +0.02 ± 0.12 | +0.17 | -0.14
+Rodeo Performer | 128 | -0.11 ± 0.08 | -0.01 | -0.10
+Sewer Lord | 30 | -0.29 ± 0.18 | -0.05 | -0.24
+Unbound Tempest | 25 | -0.06 ± 0.23 | +0.26 | -0.32
+Leyline Surfacer | 26 | +0.13 ± 0.18 | +0.38 | -0.25
+Sacrificial Wrathguard | 32 | -0.13 ± 0.19 | +0.16 | -0.29
+Gearfin | 30 | -0.24 ± 0.16 | -0.00 | -0.24
+Eternal Summoner | 33 | -0.02 ± 0.20 | +0.29 | -0.31
+Utility Drone | 80 | -0.16 ± 0.10 | +0.01 | -0.17
+Drakkari Enchanter | 102 | -0.07 ± 0.10 | +0.11 | -0.17
+Bronze Warden | 25 | -0.26 ± 0.15 | +0.02 | -0.28
+Holy Vanguard | 165 | +0.01 ± 0.08 | +0.17 | -0.16
+The Last One Standing | 83 | +0.06 ± 0.10 | +0.26 | -0.21
+Silent Deliverer | 35 | -0.26 ± 0.15 | +0.05 | -0.30
+Bigwig Bandit | 29 | -0.32 ± 0.19 | +0.06 | -0.38
+Forsaken Weaver | 57 | -0.46 ± 0.14 | -0.18 | -0.28
+Aureate Laureate | 52 | -0.20 ± 0.14 | +0.09 | -0.29
+Heroic Underdog | 35 | -0.27 ± 0.15 | +0.05 | -0.32
+Sewer Escapee | 30 | -0.26 ± 0.16 | +0.07 | -0.34
+Hopebringer | 80 | -0.17 ± 0.10 | +0.04 | -0.21
+Gunpowder Courier | 40 | -0.13 ± 0.15 | +0.19 | -0.32
+Air Revenant | 27 | -0.09 ± 0.17 | +0.29 | -0.38
+Living Azerite | 51 | -0.08 ± 0.15 | +0.26 | -0.34
+Bramble Tunneler | 43 | -0.01 ± 0.13 | +0.28 | -0.30
+Cataclysmic Harbinger | 120 | -0.07 ± 0.10 | +0.16 | -0.22
+Humon'gozz | 190 | +0.05 ± 0.07 | +0.23 | -0.18
+Blade Collector | 42 | -0.24 ± 0.14 | +0.09 | -0.33
+Shipwrecked Rascal | 34 | -0.29 ± 0.16 | +0.13 | -0.42
+Sky Admiral Rogers | 46 | -0.21 ± 0.15 | +0.18 | -0.39
+Flaming Enforcer | 108 | -0.02 ± 0.09 | +0.21 | -0.23
+Tyrael | 41 | -0.40 ± 0.17 | +0.06 | -0.46
+Timecap'n Hooktail | 45 | -0.30 ± 0.14 | +0.08 | -0.38
+Gatekeeper Amalgam | 184 | -0.09 ± 0.07 | +0.11 | -0.20
+Mechagnome Interpreter | 37 | -0.56 ± 0.16 | -0.11 | -0.45
+Cord Puller | 57 | -0.47 ± 0.12 | -0.13 | -0.35
+Felboar | 101 | +0.05 ± 0.10 | +0.35 | -0.30
+Bronze Timewalker | 67 | -0.45 ± 0.11 | -0.12 | -0.33
+Ultraviolet Ascendant | 48 | -0.16 ± 0.13 | +0.22 | -0.38
+Balinda Stonehearth | 167 | -0.14 ± 0.07 | +0.09 | -0.23
+Draconic Warden | 36 | -0.57 ± 0.14 | -0.14 | -0.42
+Titus Rivendare | 68 | -0.23 ± 0.10 | +0.08 | -0.31
+Spark Snapper | 125 | -0.40 ± 0.09 | -0.12 | -0.29
+Falling Sky Golem | 59 | -0.47 ± 0.12 | -0.06 | -0.41
+Auto Reveille | 104 | -0.41 ± 0.09 | -0.09 | -0.31
+Conveyor Construct | 80 | -0.48 ± 0.10 | -0.13 | -0.34
+Charging Czarina | 76 | -0.56 ± 0.11 | -0.19 | -0.37
+Crimson Vindicator | 58 | -0.38 ± 0.13 | +0.07 | -0.45
+Heroic Broodmother | 62 | -0.32 ± 0.11 | +0.05 | -0.37
+Resourceful Robot | 95 | -0.38 ± 0.09 | -0.08 | -0.30
+Dark Paradox | 257 | -0.20 ± 0.07 | +0.03 | -0.24
+Nadina the Red | 114 | -0.13 ± 0.08 | +0.15 | -0.28
+Eternal Tycoon | 25 | -0.68 ± 0.22 | +0.14 | -0.82
+Twisted Wrathguard | 50 | -0.43 ± 0.15 | +0.15 | -0.58
+Runic Arcanist | 58 | -0.34 ± 0.10 | +0.06 | -0.41
+Nightmare Par-tea Guest | 281 | -0.08 ± 0.06 | +0.15 | -0.23
+Proud Privateer | 29 | -0.55 ± 0.13 | +0.04 | -0.59
+Amber Guardian | 55 | -0.52 ± 0.10 | -0.06 | -0.46
+Persistent Poet | 120 | -0.40 ± 0.09 | +0.02 | -0.42
+Felfire Conjurer | 87 | -0.37 ± 0.10 | +0.11 | -0.47
+

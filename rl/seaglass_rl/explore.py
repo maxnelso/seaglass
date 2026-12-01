@@ -23,16 +23,25 @@ selling it (`EntityTransformer(card_bonus=True)`):
   at that rate carries its bias up until the bonus has given way to it. A card whose bias falls is
   tried at RATE as before, and is dropped again when the bonus goes.
 
-Both are part of the policy that plays and of the policy the update differentiates, so the update
-stays on-policy. The run is rated as, and ends as, the network with no bonus and the bias it
-learned (`settled`).
+A card bought on the bonus is often sold again. The network sells a card it has stopped buying
+as surely as it leaves it in the shop: with the bonus alone, half of the Drakkari Enchanters and
+most of the Branns that run J bought at iteration 80 were sold again, most of them the same turn
+(`scripts/review/tryvalue.py`). With `--explore-keep NATS`, every card that has had a bonus has
+that much more taken from the logit of selling it while the target is on (`card_keep`), and less
+in proportion as the target falls. It is off by default: kept on the board, run J's purchases
+earned less credit from the trainer, not more (the sprint doc has the numbers).
+
+All of it is part of the policy that plays and of the policy the update differentiates, so the
+update stays on-policy. The run is rated as, and ends as, the network with no bonus, nothing kept
+and the bias it learned (`settled`).
 
 No card is named: the bonus is set from the run's own counts by one rule for every card, and the
 bias by the places the purchases led to.
 
     python -m seaglass_rl.explore show CKPT            # the cards with a bonus or a bias in a checkpoint
-    python -m seaglass_rl.explore settle CKPT OUT      # the same network with no bonus (bias kept)
+    python -m seaglass_rl.explore settle CKPT OUT      # the same network with no bonus and nothing kept (bias kept)
     python -m seaglass_rl.explore strip CKPT OUT       # with neither: the plain network under them
+    python -m seaglass_rl.explore keep CKPT NATS OUT   # the same network with NATS against selling each card tried
 """
 
 from __future__ import annotations
@@ -104,7 +113,9 @@ class CardExplorer:
     `hold` and `end`: the target is that for the first `hold` of the run, falls in a line to zero
     at `end`, and the bonus is zero from there. `step`: how far a bonus moves for each factor of e
     between the rate and the target. `decay`: how much of the earlier iterations' counts is kept. A card moves only
-    once it has been on offer `min_offers` times in the kept counts. The learned bias is kept
+    once it has been on offer `min_offers` times in the kept counts. `keep`: the nats taken from the
+    logit of selling a card that has had a bonus, while the target is at `rate` (less in proportion
+    as the target falls, 0 for none). The learned bias is kept
     between `min_bias` and `max_bonus`: a bias far below zero would put a card out of the bonus's
     reach, and at a chance near zero nothing moves it back (the gradient scales with the chance).
     So while the target is on a card goes on being tried, whatever its first purchases led to, and
@@ -123,14 +134,17 @@ class CardExplorer:
         min_offers: float = 50.0,
         hold: float = 0.6,
         end: float = 0.9,
+        keep: float = 0.0,
     ) -> None:
         if not 0.0 < rate < 1.0:
             raise ValueError("the exploration rate is a share of a card's offers: above 0, below 1")
         if not 0.0 <= hold <= end <= 1.0:
             raise ValueError("hold and end are shares of the run: 0 <= hold <= end <= 1")
+        if keep < 0.0:
+            raise ValueError("keep is taken from a Sell logit: 0 or more")
         self.rate, self.max_bonus, self.step, self.decay, self.min_offers = rate, max_bonus, step, decay, min_offers
         self.min_bias, self.max_rate = min_bias, max(max_rate, rate)
-        self.hold, self.end = hold, end
+        self.hold, self.end, self.keep = hold, end, keep
         self.eligible = eligible(min_tier)
         self.offers = np.zeros(VOCAB_SIZE, dtype=np.float64)
         self.buys = np.zeros(VOCAB_SIZE, dtype=np.float64)
@@ -173,14 +187,19 @@ class CardExplorer:
             bonus[seen] = np.clip(bonus[seen] + self.step * np.maximum(error, -math.log(50.0)), 0.0, self.max_bonus)
             bonus[~self.eligible] = 0.0
         tried |= bonus > 0
+        # A card that is being tried is not sold: as much as the target is on.
+        kept = self.keep * (target / self.rate)
+        keep = np.where(tried & self.eligible, kept, 0.0)
         with torch.no_grad():
             model.card_bonus.copy_(torch.from_numpy(bonus).to(model.card_bonus.dtype))
             model.card_tried.copy_(torch.from_numpy(tried).to(model.card_tried.dtype))
+            model.card_keep.copy_(torch.from_numpy(keep).to(model.card_keep.dtype))
             model.card_bias.clamp_(self.min_bias, self.max_bonus)
         bias = model.card_bias.detach().cpu().numpy()[tried]
         on = bonus > 0
         row.update(
             target=target,
+            keep=kept,
             cards=int(on.sum()),
             bonus_mean=float(bonus[on].mean()) if on.any() else 0.0,
             bonus_max=float(bonus.max()),
@@ -209,6 +228,7 @@ def card_report(
     bonus = model.card_bonus.detach().cpu().numpy()
     tried = model.card_tried.detach().cpu().numpy() > 0
     bias = model.card_bias.detach().cpu().numpy() * tried
+    keep = model.card_keep.detach().cpu().numpy()
     if which is None:
         which = (bonus > 0) | tried
     rows = []
@@ -220,6 +240,7 @@ def card_report(
             "bonus": round(float(bonus[idx]), 3),
             "bias": round(float(bias[idx]), 3),
             "tried": bool(tried[idx]),
+            "keep": round(float(keep[idx]), 3),
         }
         if offers is not None and buys is not None:
             row.update(
@@ -238,13 +259,14 @@ def param_groups(model: torch.nn.Module, lr: float, bias_lr: float) -> list[dict
 
 
 def settled_source(model: torch.nn.Module) -> tuple[dict[str, Any], dict[str, torch.Tensor]]:
-    """`model` as a `(config, state_dict)` source for `play.py`, with no bonus and the learned bias
-    kept: the network that is rated, and that the run ends as."""
+    """`model` as a `(config, state_dict)` source for `play.py`, with no bonus, nothing kept and the
+    learned bias: the network that is rated, and that the run ends as."""
     from .device import cpu_state_dict
 
     state = cpu_state_dict(model)
     if getattr(model, "has_card_bonus", False):
         state["card_bonus"].zero_()
+        state["card_keep"].zero_()
     return dict(model.config), state
 
 
@@ -259,7 +281,8 @@ def main(argv: list[str] | None = None) -> None:
             return
         rows = card_report(model)
         with_bonus = sum(r["bonus"] > 0 for r in rows)
-        print(f"{argv[1]} (iteration {ckpt.get('iteration')}): {with_bonus} cards with a bonus, {len(rows)} tried")
+        kept = max((r["keep"] for r in rows), default=0.0)
+        print(f"{argv[1]} (iteration {ckpt.get('iteration')}): {with_bonus} cards with a bonus, {len(rows)} tried, {kept:g} against selling them")
         print("  card (Tier) | bonus | learned bias")
         for r in rows:
             print(f"  {r['card']} ({r['tier']}) | {r['bonus']:.1f} | {r['bias']:+.2f}")
@@ -270,6 +293,14 @@ def main(argv: list[str] | None = None) -> None:
         checkpoint.save(argv[2], model, iteration=int(ckpt.get("iteration", 0)), args=ckpt.get("args"), extra=ckpt.get("extra"))
         what = "with no card bonus" if argv[0] == "settle" else "with no card bonus and no learned bias"
         print(f"{argv[2]}: {argv[1]} {what}")
+    elif len(argv) == 4 and argv[0] == "keep":
+        model, ckpt = checkpoint.load(argv[1])
+        if not getattr(model, "has_card_bonus", False):
+            raise SystemExit(f"{argv[1]}: no card bonus")
+        with torch.no_grad():
+            model.card_keep.copy_(float(argv[2]) * (model.card_tried > 0).to(model.card_keep.dtype))
+        checkpoint.save(argv[3], model, iteration=int(ckpt.get("iteration", 0)), args=ckpt.get("args"), extra=ckpt.get("extra"))
+        print(f"{argv[3]}: {argv[1]} with {float(argv[2]):g} against selling each of the {int((model.card_tried > 0).sum())} cards tried")
     else:
         raise SystemExit(__doc__)
 
