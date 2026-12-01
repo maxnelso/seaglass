@@ -980,6 +980,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     r.add_argument("--no-probe", action="store_true")
     r.add_argument("--no-yardstick", action="store_true", help="skip the fights against human winner boards (yardstick.py)")
+    r.add_argument("--yardstick", default=YardstickSpec().name, metavar="NAME", help="the set of human boards: data/human_boards/NAME.json")
     r.add_argument(
         "--force-curve",
         default="checkpoint",
@@ -1031,6 +1032,7 @@ def main(argv: list[str] | None = None) -> None:
     v.add_argument("--greedy-a", action="store_true", help="a takes its network's most likely action where it does not search")
     v.add_argument("--greedy-b", action="store_true", help="b takes its network's most likely action where it does not search")
     v.add_argument("--no-yardstick", action="store_true", help="skip the fights against human winner boards and the tables by turn")
+    v.add_argument("--yardstick", default=YardstickSpec().name, metavar="NAME", help="the set of human boards: data/human_boards/NAME.json")
     for side in ("a", "b"):
         v.add_argument(
             f"--position-{side}",
@@ -1088,7 +1090,7 @@ def main(argv: list[str] | None = None) -> None:
             workers=args.workers,
             replay_dir=args.replays,
             search=_search_spec(args) if args.search else None,
-            yardstick=None if args.no_yardstick else YardstickSpec(),
+            yardstick=None if args.no_yardstick else YardstickSpec(name=args.yardstick),
         )
         if args.out:
             os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
@@ -1115,7 +1117,7 @@ def main(argv: list[str] | None = None) -> None:
             search_a=spec if args.search_a else None,
             search_b=spec_with(spec, args.search_b_set) if args.search_b else None,
             workers=args.workers,
-            yardstick=None if args.no_yardstick else YardstickSpec(),
+            yardstick=None if args.no_yardstick else YardstickSpec(name=args.yardstick),
             greedy_a=args.greedy_a,
             greedy_b=args.greedy_b,
             final_turn=args.final_turn,

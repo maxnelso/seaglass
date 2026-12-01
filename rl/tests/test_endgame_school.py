@@ -25,8 +25,9 @@ def _model() -> BattlegroundsMLP:
 # -- The yardstick --------------------------------------------------------------------------------
 
 
-def test_every_human_board_builds_in_this_engine() -> None:
-    spec = YardstickSpec()
+@pytest.mark.parametrize("name", [YardstickSpec().name, "hspulse-2026-11-30"])
+def test_every_human_board_builds_in_this_engine(name: str) -> None:
+    spec = YardstickSpec(name=name)
     data = yardstick.load(spec.name)
     full = yardstick.boards(spec.name)
     assert len(full) == len(data["boards"]) >= 10

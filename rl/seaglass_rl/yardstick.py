@@ -54,8 +54,9 @@ def load(name: str) -> dict[str, Any]:
 
 
 def _slug(card: str) -> str:
-    """The engine's card name in a unit spec (`seaglass.parse_unit`)."""
-    return card.lower().replace(" ", "_").replace("-", "_").replace("'", "_").replace(",", "")
+    """The engine's card name in a unit spec (`seaglass.parse_unit`): spaces, hyphens and apostrophes
+    become underscores, and a comma stays (`kalecgos,_arcane_aspect`)."""
+    return card.lower().replace(" ", "_").replace("-", "_").replace("'", "_")
 
 
 def unit(minion: dict[str, Any], scale: float = 1.0) -> Any:
