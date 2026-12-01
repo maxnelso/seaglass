@@ -1,0 +1,61 @@
+Two networks as one player by turn (rl/seaglass_rl/phases.py): run F's last network (runs/school/f/latest.pt) and run H's last
+network (runs/school/h/latest.pt, iteration 1200), one to a turn and the other from it, against run F's network alone.
+Cloud, 4 workers, 2026-11-30. Each joined checkpoint: python -m seaglass_rl.phases EARLY.pt LATE.pt --turn T --out runs/phases/NAME.pt
+
+### run F's network to turn 7, run H's from turn 8, the game as it is
+versus | 1000 lobbies, 4 seats each | seed 7700000 | commit 2a59379a | engine 380c2c517c8a | 89s
+  a: avg place 4.72 ± 0.05 (2σ) | top 4 45% | 1st 12% | 4000 seat-games  <- runs/phases/f_then_h_t8.pt [forced curve: standard]
+  b: avg place 4.28 ± 0.05 (2σ) | top 4 55% | 1st 13% | 4000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.22 ± 0.05 (2σ); negative: a is better
+
+### run F's network to turn 8, run H's from turn 9, the game as it is
+versus | 1000 lobbies, 4 seats each | seed 7700000 | commit 2a59379a | engine 380c2c517c8a | 89s
+  a: avg place 4.65 ± 0.05 (2σ) | top 4 47% | 1st 11% | 4000 seat-games  <- runs/phases/f_then_h_t9.pt [forced curve: standard]
+  b: avg place 4.35 ± 0.05 (2σ) | top 4 53% | 1st 14% | 4000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.15 ± 0.05 (2σ); negative: a is better
+
+### run F's network to turn 9, run H's from turn 10, the game as it is
+versus | 2000 lobbies, 4 seats each | seed 7700000 | commit 2a59379a | engine 380c2c517c8a | 236s
+  a: avg place 4.58 ± 0.04 (2σ) | top 4 49% | 1st 11% | 8000 seat-games  <- runs/phases/f_then_h_t10.pt [forced curve: standard]
+  b: avg place 4.42 ± 0.04 (2σ) | top 4 51% | 1st 14% | 8000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.08 ± 0.04 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 143, t5+ 0.1 | T10 tier 5.0, stats 625, t5+ 1.6, human 0.0% h@10% 8.7% | T13 tier 6.0, stats 1,769, t5+ 2.3, human 2.6% h@10% 29.5% | last boards: dragon 33%, mech 25%, none 25%, pirate 7%
+  b: T7 tier 4.0, stats 143, t5+ 0.2 | T10 tier 5.0, stats 639, t5+ 1.6, human 0.0% h@10% 8.9% | T13 tier 6.0, stats 1,786, t5+ 2.5, human 2.8% h@10% 30.1% | last boards: dragon 33%, none 27%, mech 23%, pirate 8%
+
+### run F's network to turn 10, run H's from turn 11, the game as it is
+versus | 1000 lobbies, 4 seats each | seed 7700000 | commit 2a59379a | engine 380c2c517c8a | 88s
+  a: avg place 4.55 ± 0.06 (2σ) | top 4 49% | 1st 11% | 4000 seat-games  <- runs/phases/f_then_h_t11.pt [forced curve: standard]
+  b: avg place 4.45 ± 0.06 (2σ) | top 4 51% | 1st 14% | 4000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.05 ± 0.06 (2σ); negative: a is better
+
+### run F's network to turn 11, run H's from turn 12, the game as it is
+versus | 1000 lobbies, 4 seats each | seed 7700000 | commit 2a59379a | engine 380c2c517c8a | 89s
+  a: avg place 4.55 ± 0.06 (2σ) | top 4 49% | 1st 11% | 4000 seat-games  <- runs/phases/f_then_h_t12.pt [forced curve: standard]
+  b: avg place 4.45 ± 0.06 (2σ) | top 4 51% | 1st 14% | 4000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.05 ± 0.06 (2σ); negative: a is better
+
+### run H's network to turn 9, run F's from turn 10, the game as it is
+versus | 1000 lobbies, 4 seats each | seed 7700000 | commit 2a59379a | engine 380c2c517c8a | 92s
+  a: avg place 4.97 ± 0.05 (2σ) | top 4 40% | 1st 15% | 4000 seat-games  <- runs/phases/h_then_f_t10.pt [forced curve: standard]
+  b: avg place 4.03 ± 0.05 (2σ) | top 4 60% | 1st 10% | 4000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.47 ± 0.05 (2σ); negative: a is better
+
+### run F's network to turn 9, run H's from turn 10, school lobbies of turn 16
+versus | 400 lobbies, 4 seats each | seed 7500000 | commit 2a59379a | engine 380c2c517c8a | 84s
+  board school lobbies: the last turn is 16, placed by a round robin of the boards, flat damage cap 1
+  a: avg place 4.27 ± 0.08 (2σ) | top 4 55% | 1st 14% | 1600 seat-games  <- runs/phases/f_then_h_t10.pt [forced curve: standard]
+  b: avg place 4.73 ± 0.08 (2σ) | top 4 45% | 1st 11% | 1600 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: -0.23 ± 0.08 (2σ); negative: a is better
+  board stats as turn 16's shopping ends, median (mean): a 3,695 (5,496) | b 3,234 (3,976)
+  a: T7 tier 4.0, stats 138, t5+ 0.2 | T10 tier 5.0, stats 614, t5+ 1.8, human 0.1% h@10% 8.8% | T13 tier 6.0, stats 1,652, t5+ 2.9, human 2.3% h@10% 28.1% | T16 tier 6.0, stats 3,695, t5+ 3.5, human 7.2% h@10% 55.7% | last boards: dragon 35%, mech 33%, none 12%, demon 7%
+  b: T7 tier 4.0, stats 137, t5+ 0.1 | T10 tier 5.0, stats 629, t5+ 1.7, human 0.0% h@10% 8.7% | T13 tier 6.0, stats 1,654, t5+ 2.6, human 2.1% h@10% 26.5% | T16 tier 6.0, stats 3,234, t5+ 3.0, human 6.1% h@10% 50.1% | last boards: dragon 33%, mech 28%, none 22%, pirate 6%
+
+### run H's network to turn 9, run F's from turn 10, school lobbies of turn 16
+versus | 400 lobbies, 4 seats each | seed 7500000 | commit 2a59379a | engine 380c2c517c8a | 84s
+  board school lobbies: the last turn is 16, placed by a round robin of the boards, flat damage cap 1
+  a: avg place 3.62 ± 0.08 (2σ) | top 4 68% | 1st 19% | 1600 seat-games  <- runs/phases/h_then_f_t10.pt [forced curve: standard]
+  b: avg place 5.38 ± 0.08 (2σ) | top 4 32% | 1st 6% | 1600 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: -0.88 ± 0.08 (2σ); negative: a is better
+  board stats as turn 16's shopping ends, median (mean): a 4,830 (6,179) | b 3,058 (3,884)
+  a: T7 tier 4.0, stats 87, t5+ 0.1 | T10 tier 5.1, stats 602, t5+ 3.1, human 0.0% h@10% 9.1% | T13 tier 6.0, stats 2,170, t5+ 3.9, human 3.8% h@10% 37.3% | T16 tier 6.0, stats 4,830, t5+ 4.2, human 9.6% h@10% 67.8% | last boards: mech 38%, dragon 31%, none 13%, demon 7%
+  b: T7 tier 4.0, stats 138, t5+ 0.1 | T10 tier 5.1, stats 612, t5+ 1.7, human 0.0% h@10% 8.7% | T13 tier 6.0, stats 1,586, t5+ 2.5, human 2.0% h@10% 25.8% | T16 tier 6.0, stats 3,058, t5+ 2.9, human 5.9% h@10% 48.7% | last boards: dragon 32%, mech 27%, none 22%, pirate 7%

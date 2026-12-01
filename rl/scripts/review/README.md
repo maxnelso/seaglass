@@ -39,6 +39,8 @@ python scripts/review/search_changes.py DATA $NET
 python scripts/review/openshop.py 9910000 6 $REVIEW_DIR/open_0.json --arms net,real,endturn,offered,open,solver,netoffered
 python scripts/review/openshop.py --summary $REVIEW_DIR/open_*.json
 python scripts/review/lateboards.py A.pt B.pt 7800000 400 $REVIEW_DIR/lateboards.json --turn 16   # what two nets' late boards are made of
+python scripts/review/lateboards.py A.pt B.pt 7800000 400 $REVIEW_DIR/boards_t7.json --turn 7     # the same for an early board
+python scripts/review/triples.py A.pt B.pt 7800000 400 $REVIEW_DIR/triples.json --turn 16        # when two nets cash in their triples
 ```
 
 `watch.py` writes one `MODE_SEED.json` (the per-turn log of all eight seats) and one `MODE_SEED.replay.pb` (the engine replay) per lobby. It runs one lobby at a time in one process, so start several with different seed ranges to use more cores.
@@ -68,6 +70,7 @@ python scripts/review/lateboards.py A.pt B.pt 7800000 400 $REVIEW_DIR/lateboards
 | `search_changes.py` | What the search's policy changes in the net's, on the held-out games of a `distill generate` data set: how often the search's pick is not the net's first choice by kind of action, the share of the KL those decisions hold, and for plays whether it is another card or the same card to another place. |
 | `openshop.py` | What a solver builds when the shop holds every card: Tavern copies from turn 8 played to turn 13 by the net, by the stat-greedy stand-in from real shops, with an open shop of every minion of the lobby's types, and with one piece a turn chosen by projecting two turns on (bought from the open shop for the stand-in or for the net). Nothing but the net is learned and no card is named. |
 | `lateboards.py` | What two nets' late boards are made of, head to head in board school lobbies (`GameSpec.final_turn`): the boards of the last turn are read back from the replays, and for each side it prints the median board, the largest minion's share of it, and the minions most often on the boards with the stats of the boards that hold them. |
+| `triples.py` | When two nets cash in their triples, head to head in board school lobbies or the game (`--turn 0`): the Triple Rewards each side plays a seat, the Tavern Tier it plays them at (the reward Discovers from the Tier above), and the golden minions and rewards a seat holds in its hand over a combat, turn by turn. |
 | `export.py` | Collects the numbers behind the review's two charts into `chartdata.json`. |
 | `cardtext.py` | Pulls each card's rules text from the engine's doc comments. |
 
