@@ -33,7 +33,7 @@ flowchart LR
 | `probe.py` | The per-turn board probe: the win rate of an end-of-turn board against a frozen library of reference boards from the same turn. |
 | `yardstick.py` | The human yardstick: the win rate of an agent's late boards against a fixed set of human winner boards (`data/human_boards/`). |
 | `curriculum.py` | Training scaffolds: the forced leveling curve of "endgame school" (`train_lobby --force-curve`), the lobbies of fewer minion types of "type school" (`--school-tribes`) and the lobbies placed by their late boards of "board school" (`--school-boards`). |
-| `phases.py` | Two networks as one player: one plays the turns before a given turn, the other the turns from it (`python -m seaglass_rl.phases EARLY.pt LATE.pt --turn 10 --out PHASES.pt`). The result is a checkpoint that `ladder versus` and the ladders play as any other. It is a measuring tool, for example for which turns a school's network wins or loses its places on; nothing in it is trained. |
+| `phases.py` | Two networks as one player: one plays the turns before a given turn, the other the turns from it (`python -m seaglass_rl.phases EARLY.pt LATE.pt --turn 10 --out PHASES.pt`). The result is a checkpoint that `ladder versus` and the ladders play as any other. It measures which turns a school's network wins or loses its places on, and it is the network of a late school run (`train_lobby --late-from`), where the late half alone is trained. |
 | `explore.py` | An exploration bonus for the minions a run has stopped buying (`train_lobby --explore-cards`): a bonus on each such card's Buy and Play logits that the trainer sets from how often the learner buys it, and one learned weight a card that keeps what the purchases were worth. `python -m seaglass_rl.explore show CKPT` lists a checkpoint's cards. |
 | `checkpoint.py` | `save` / `load`. A checkpoint stores the model's config and weights, the optimizer state, and the feature spec it was trained on; loading one with another feature spec fails. |
 | `features.py`, `actions.py`, `model.py` | The observation encoding, the 330 flat actions with their legality mask, and the network. |
@@ -165,6 +165,21 @@ python -m seaglass_rl.train_lobby --run-dir runs/explore --init runs/school/h/la
     --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
     --school-boards 12-16 --school-boards-share 0.75 --explore-cards 0.02
 python -m seaglass_rl.explore show runs/explore/latest.pt
+```
+
+### Late school (`--late-from`, `--early-net`, `phases.py`)
+
+A board school network makes its late board in the first nine turns, on minions that pay later, and loses its places there (`phases.py` joins of runs F and H). The late school takes those turns out of the learner's hands: a frozen network plays every turn before `--late-from` for the learner's seats, and the learner plays, and learns, only from that turn.
+
+- **The run's network is the two as one player** (`PhaseNets`): the early network on its turns, the learner on the rest. That is what plays the training lobbies, is rated by the checks and is saved in `latest.pt` and the snapshots, so earlier snapshots are opponents with the same early game. `ladder versus` and the review scripts read it as any checkpoint.
+- **Only the learner's turns are in the update** (`ppo.build_batch(first_turn=...)`). Their advantages are worked out on the whole trajectory, and a decision's advantage depends only on what came after it. The early network's weights never move and the optimizer holds the late network alone.
+- **The learner starts as the early network** with no `--init`, so the run's network is the early network at iteration 0 and every difference from it is learned on the late turns. With `--init` it starts from that checkpoint, or from the late half of another late school's network (the same learner with an earlier turn handed over).
+- Not with `--explore-cards` or `--pure`.
+
+```bash
+python -m seaglass_rl.train_lobby --run-dir runs/late --early-net runs/school/f/latest.pt --late-from 10 \
+    --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
+    --school-boards 12-16 --school-boards-share 0.75
 ```
 
 ### Rating agents (`ladder.py`)

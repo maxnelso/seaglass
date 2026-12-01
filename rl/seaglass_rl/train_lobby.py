@@ -38,6 +38,11 @@ robin of fights between them, with a flat damage cap (`--school-boards-cap`, def
 nobody is knocked out on the way. With a range (`12-16`) each school lobby draws its last turn, so
 no seat knows which turn its board is judged on. The reward is the place as in any lobby. The
 evaluation is the game as it is.
+`--late-from T --early-net PATH` is the "late school" (`phases.py`): the frozen network of PATH plays
+every turn before T for the learner's seats, and the learner plays, and learns, only from turn T.
+The run's network is the two as one player (`PhaseNets`): that is what plays, is rated and is saved.
+A board school teaches a network to give up its early board for a late one; here the early board is
+not the learner's to give up.
 
 The run directory holds `args.json`, `log.jsonl` (one line per iteration), `latest.pt`,
 `snapshots/iter_XXXXX.pt` and `evals/iter_XXXXX.json` (the full ladder results).
@@ -55,7 +60,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from . import checkpoint, explore
+from . import checkpoint, explore, phases
 from .behavior import behavior_stats, format_behavior
 from .curriculum import CURVES, TypeMix, draw_types, parse_curve, parse_type_mix
 from .device import add_device_arg, cpu_state_dict, default_threads, default_workers, empty_cache, pick_device
@@ -202,6 +207,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=1.0,
         help="with --school-boards: the share of the training lobbies that are school lobbies (default 1)",
     )
+    p.add_argument(
+        "--late-from",
+        type=int,
+        default=None,
+        metavar="TURN",
+        help="the late school: the learner plays and learns only from this turn on, and the frozen network "
+        "of --early-net plays the turns before it. The learner starts from --init, or from the early "
+        "network itself with no --init. The run's network is the two as one player (`phases.py`)",
+    )
+    p.add_argument("--early-net", default=None, help="with --late-from: the checkpoint that plays the turns before it")
     p.add_argument(
         "--explore-cards",
         type=float,
@@ -590,21 +605,46 @@ def main(argv: list[str] | None = None) -> None:
             # A school lobby is not the game: it ends early and is placed by another rule.
             raise SystemExit("--pure trains on the game as it is: no --school-boards")
 
+    if (args.late_from is None) != (args.early_net is None):
+        raise SystemExit("the late school needs both: --late-from TURN and --early-net PATH")
+    if args.late_from is not None:
+        if not 2 <= args.late_from <= config.max_turns:
+            raise SystemExit(f"--late-from is the learner's first turn: 2..{config.max_turns} (--max-turns)")
+        if args.pure:
+            # The early turns are another network's, and that network is not this run's.
+            raise SystemExit("--pure learns the whole game from scratch: no --late-from")
+        if args.explore_cards > 0:
+            raise SystemExit("--explore-cards counts every turn's offers: not with --late-from")
+
     start = 0
     if args.resume:
         model, ckpt = checkpoint.load(args.resume)
         start = int(ckpt["iteration"])
     elif args.init:
         model, _ = checkpoint.load(args.init)
-    else:
+    elif args.late_from is None:
         model = build_model(args, kind_prior=not args.no_kind_prior, units=config.units)
-    if args.aux_coef > 0 and model.config.get("aux_heads", 0) != len(aux_horizons(args)):
+    # The network the update trains: the run's own, or the late one of the two.
+    learner = model if args.late_from is None else None
+    if args.late_from is not None:
+        if args.resume:
+            if not isinstance(model, phases.PhaseNets) or model.turn != args.late_from:
+                raise SystemExit(f"--resume with --late-from {args.late_from}: the checkpoint is not that run's network")
+        else:
+            early, _ = checkpoint.load(args.early_net)
+            # From another late school's network (an earlier turn handed over, say), its late half.
+            late = early if not args.init else model.late if isinstance(model, phases.PhaseNets) else model
+            model = phases.join(early, late, args.late_from)
+        learner = model.late
+        for param in model.early.parameters():
+            param.requires_grad_(False)
+    if args.aux_coef > 0 and learner.config.get("aux_heads", 0) != len(aux_horizons(args)):
         raise SystemExit(
             f"--aux-coef with --aux-horizons {args.aux_horizons} needs {len(aux_horizons(args))} aux heads, but "
-            f"the {'--resume' if args.resume else '--init'} checkpoint has {model.config.get('aux_heads', 0)}. "
+            f"the {'--resume' if args.resume else '--init'} checkpoint has {learner.config.get('aux_heads', 0)}. "
             "A model can't grow a head in place: start fresh with the same horizons."
         )
-    if model.config.get("value_places", 0) > 0 and (args.gamma != 1.0 or args.shaping != 0.0 or args.health_shaping != 0.0):
+    if learner.config.get("value_places", 0) > 0 and (args.gamma != 1.0 or args.shaping != 0.0 or args.health_shaping != 0.0):
         raise SystemExit(
             "a placement critic needs --gamma 1 and no shaping (--shaping 0 --health-shaping 0): the "
             "expectation of the placement reward is the return only then. Use --value-head scalar "
@@ -618,12 +658,12 @@ def main(argv: list[str] | None = None) -> None:
             explorer = explore.CardExplorer(args.explore_cards, min_tier=args.explore_tier, keep=args.explore_keep)
         except ValueError as e:
             raise SystemExit(f"--explore-cards: {e}") from None
-        model = explore.with_card_bonus(model)
+        model = learner = explore.with_card_bonus(model)
     model.to(device).eval()
     if explorer is not None:
         optimizer = torch.optim.Adam(explore.param_groups(model, args.lr, args.explore_lr), eps=1e-5)
     else:
-        optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, eps=1e-5)
+        optimizer = torch.optim.Adam(learner.parameters(), lr=args.lr, eps=1e-5)
     # Each parameter group's rate, for --anneal-lr (read before a resumed optimizer's own).
     rates = [g["lr"] for g in optimizer.param_groups]
     if args.resume and "optimizer_state" in ckpt:
@@ -631,11 +671,12 @@ def main(argv: list[str] | None = None) -> None:
     (run / "args.json").write_text(json.dumps(vars(args), indent=2))
     pool = sorted(str(p) for p in (run / "snapshots").glob("iter_*.pt"))
 
-    n_params = sum(p.numel() for p in model.parameters())
+    n_params = sum(p.numel() for p in learner.parameters())
     print(
         f"[{'Duos' if config.duos else 'Solo'}] {config.players} players, learner in {learner_units}/"
         f"{config.units} units{' (pure self-play: every unit until the first snapshot)' if args.pure else ''}, "
-        f"{args.games} games/iter, {n_params / 1e6:.2f}M params, device {device}",
+        f"{args.games} games/iter, {n_params / 1e6:.2f}M params, device {device}"
+        + (f", learning from turn {args.late_from} ({args.early_net} plays to turn {args.late_from - 1})" if args.late_from else ""),
         flush=True,
     )
     player = Player(args.workers)
@@ -689,9 +730,10 @@ def main(argv: list[str] | None = None) -> None:
                     attempt += 1
             t_play = time.time() - t0
             trajs = [t for r in results for t in r.trajectories]
-            batch = build_batch(trajs, args.gamma, args.lam, args.lam_per)
+            # In the late school only the learner's own turns are its to learn from.
+            batch = build_batch(trajs, args.gamma, args.lam, args.lam_per, first_turn=args.late_from)
             metrics = ppo_update(
-                model,
+                learner,
                 optimizer,
                 batch,
                 epochs=args.epochs,

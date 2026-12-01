@@ -136,7 +136,10 @@ def test_placement_checkpoint_round_trip(arch: str, tmp_path) -> None:
         torch.from_numpy(obs["action_mask"][:4]),
     )
     with torch.no_grad():
-        assert torch.allclose(model(*args)[1], loaded(*args)[1])
+        # The fresh model is in training mode and the loaded one in eval mode, where the encoder takes
+        # another code path: equal to rounding, not bit for bit (a value near zero failed the default).
+        diff = float((model(*args)[1] - loaded(*args)[1]).abs().max())
+        assert diff < 1e-5, diff
     assert b.trajectories
 
 
