@@ -1625,6 +1625,45 @@ The two halves of the game split at turn 10, each player against run F's network
 - **What that says about the school.** Under a cap of 1 the network found that lobby's answer, and it is the answer to a different game. In this form the late board is bought with turns 5 to 9, and the game charges more for those turns than the late board returns to these networks. For the game it has to come cheaper: from the same early board, where run H's late turns alone are worth a seventh more board and no places, or learned under damage, which is run I.
 - **Run H2 asks how far the paid-for board goes.** It is run H again from run H's last network for 1,200 more iterations, queued on the Mac mini behind run I. Run H's board was still growing when it ended and held no engine the network did not have. If twice as long a school only adds to the same Mech boards, the school's limit is what the network explores, and if new pieces turn up on its boards, the lobby's reward can find engines and the open question is their price.
 
+**With the damage back in its school lobbies, the network settles between the two styles and holds neither board in full** (run I on the Mac mini, `runs/school/i`, 2026-11-30, 1,200 iterations in 6 hours). Run I is run H with each school lobby's damage cap drawn from 1, 5, 5, 8 and the game's own. Its last network against run F's last network, four seats each, 2,000 lobbies each on the Mac mini:
+
+| Lobbies | Place of run I's network | Run F's | Median board of turn 13 (I and F) | Turn 16 | Seats alive on turn 16 | Wins against the human boards |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| School lobbies of turn 16, cap 1 | 3.73 ± 0.04 | 5.27 | 2,012 and 1,584 | 4,630 and 3,100 | all | 9.2% and 6.0% on turn 16 |
+| School lobbies of turn 16, cap 5 | 4.03 ± 0.04 | 4.97 | 1,975 and 1,556 | 4,652 and 3,134 | 84.5% and 88.2% | 9.3% and 6.3% on turn 16 |
+| The game as it is | 4.89 ± 0.04 | 4.11 | 2,150 and 1,788, of the seats alive | | | 3.8% and 2.8% on turn 13 |
+
+The two schools side by side, each network against run F's (run F's own numbers in the same lobbies in brackets):
+
+| | Run H, cap 1 | Run I, caps 1 to the game's own |
+| :--- | :--- | :--- |
+| Board of turn 16 over run F's, cap 1 | 1.89 | 1.49 |
+| Place in school lobbies of turn 16, cap 1 | 3.35 ± 0.03 | 3.73 ± 0.04 |
+| Place in school lobbies of turn 16, cap 5 | 3.81 ± 0.08 (cloud, 400 lobbies) | 4.03 ± 0.04 |
+| Places behind in the game as it is | 0.52 ± 0.04 | 0.39 ± 0.04 |
+| Board of turn 7 in the game (142) | 104 | 115 |
+| Seats alive on turn 10 in the game (95%) | 72% | 79% |
+| Its first nine turns with run F's network from turn 10: board of turn 16, places behind | 1.58, 0.47 ± 0.05 | 1.35, 0.27 ± 0.05 |
+| Run F's network to turn 9 and its turns from 10: board of turn 16, places behind | 1.14, 0.08 ± 0.04 | 1.10, 0.09 ± 0.04 |
+| One seat of run F's network among seven of its own: that seat's place | 3.74 ± 0.08 | 3.97 ± 0.09 |
+| One seat of its own among seven of run F's: that seat's place | 5.65 ± 0.12 | 5.15 ± 0.11 |
+
+Run I through the run, its snapshots against run F's network (cloud; the last row is the Mac's):
+
+| Iteration | Places behind in the game as it is | Place in school lobbies of turn 16, cap 1 | Board of turn 16 over run F's |
+| ---: | :--- | :--- | :--- |
+| 300 | 0.36 ± 0.04 | 4.17 ± 0.06 | 1.16 |
+| 600 | 0.58 ± 0.05 | 4.07 ± 0.09 | 1.21 |
+| 900 | 0.53 ± 0.05 | 3.85 ± 0.08 | 1.40 |
+| 1,200 | 0.39 ± 0.04 | 3.73 ± 0.04 | 1.49 |
+
+- **One network does not hold both.** Run I's network has half of run H's gain on the late board (49% more than run F's, against 89%) for three quarters of its cost in the game (0.39 places against 0.52). For each place given up it gets less board than run H's network does. Head to head in the game it is 0.25 ± 0.05 places ahead of run H's network and 0.39 behind run F's.
+- **It is not better at the caps it was trained on.** In school lobbies under a cap of 5, which were two fifths of its school lobbies, it places 4.03. Run H's network, which never saw a cap above 1, places 3.81 there.
+- **Its board is made the same way.** Joined by turn with run F's network, its first nine turns make 1.35 of its 1.49 times the late board and lose 0.27 of its 0.39 places, and its turns from 10 on run F's board add a tenth and lose 0.09. On turn 7 its board holds the Volumizers on 15% to 19% of boards (run F's 9% to 13%) and no Patient Scout, and it sells on turn 6 as run F's network does. On turn 16 it is the same Mech pieces as run H's on fewer boards: Resourceful Robot on 23% (run F's 16%), Utility Drone on 21% (14%), Spark Snapper on 19% (12%), Auto Reveille on 15% (7%).
+- **The same order holds in mixed lobbies.** A seat of run F's network among seven of run I's places 3.97, and a seat of run I's among seven of run F's places 5.15. Run I's seats finish first as often as anyone's (13% to 14%) and eighth more often (27% when alone).
+- **In both runs the cost in the game peaked at the middle and fell by the end, while the late board went on growing.** Run H's was 0.69 to 0.74 places from iteration 300 to 900 and 0.52 at the end. Run I's was 0.58 at iteration 600 and 0.39 at the end. Both runs anneal the learning rate to zero. Either the network learns late in a run to buy the same late board for less, or its play in the game settles as the learning rate falls. Run H2 starts the learning rate again from run H's last network, so its snapshots will say which.
+- **So the school moves a network along a trade and does not move the trade.** Run F's network, run I's and run H's are three points on one line: more late board, fewer places. Where a network sits on it is set by what its lobbies pay for. A stronger player in the game has to be better at both ends at once, and a reward on the late board alone does not ask for that.
+
 *What the tests say so far.*
 
 - **The measurement is a sound judge of a piece.** With nothing learned and no card named it tells an engine from one-shot power, credits an enabler next to its engine, and as the judge of the network's own search it leaves the stronger board on the copies (1.29 times the network's, against 1.08 for the critic) and wins the real lobby by twice the critic's margin.
@@ -1641,7 +1680,7 @@ The two halves of the game split at turn 10, each player against run F's network
 - **So the late game is held back by what the lobby pays for.** An engine bought at Tier 5 pays from turn 12 or 13, and these lobbies are decided by then. The search's own places say the same: six tenths of them come from a larger board on turns 5 to 7. Every school so far changed what the network sees or may buy and left the reward on the board of turn 11. The board school changes the reward itself: the places of a school lobby go to the boards that win on turns 12 to 16.
 - **Paid for it, the network scales: twice the board in one run.** Run H's network holds 5,786 stats on turn 16 where run F's holds 3,066, wins 12.3% against the human boards from 5.8%, and was still growing when the run ended. It is the Mech comp the network already had, on more boards and spent for harder, and no new engine. It cost the early board, in the game as well, where the network is 0.52 places behind run F's.
 - **The late board is bought with the early one, and these lobbies do not pay it back.** Joined by turn, run H's first nine turns make most of its late board (1.58 of the 1.89 times) and lose nearly all of its places (0.47 of 0.52), on minions that pay later such as Patient Scout and the Volumizers. Its late turns on run F's board add a seventh and win nothing. A seat of run F's network among seven of run H's places 3.74, so the style does not hold even among its own kind, though it wins as many lobbies outright.
-- **What is open is whether the late board can come cheaper.** The two styles are level in a lobby with a flat damage cap between 5 and 8. Run I trains on school lobbies across that range and up to the game's own damage, from the same start, and at a quarter of its length it has about half of run H's late board for half the price. Run H2 continues run H to see how far the paid-for board goes and whether a longer school finds a piece the network did not have.
+- **Under damage the late board does not come cheaper.** Run I trained on school lobbies with caps from 1 to the game's own damage, from the same start. Its network has half of run H's gain on the late board for three quarters of its cost in the game, made the same way in the first nine turns, and it is no better than run H's network at the caps it was trained on. The schools move a network along one trade between the early board and the late one. What is open is how far the paid-for board goes and whether a longer school finds a piece the network did not have, which is run H2.
 
 Results are in [`docs/results/stage6/`](results/stage6/). The baselines were written on the code of commit `ab5b139` with only documentation uncommitted, which the files record as a dirty tree. The projection, solver, repeat and target tables (`project_*.txt`, `solver_*.txt`, `repeats_*.txt`, `targets_*.txt`) are the scripts' printed summaries: their raw files are large, and the same command on the same seeds writes them again. The two partial-step students were trained and rated in the cloud with `--target-step` not yet committed, which their files record as a dirty tree.
 
