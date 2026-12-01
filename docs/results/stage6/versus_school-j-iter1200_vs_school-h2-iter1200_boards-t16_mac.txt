@@ -1,0 +1,9 @@
+versus | 2000 lobbies, 4 seats each | seed 7700000 | commit c640c1c5 | engine 4309cc24d2eb | 178s
+  board school lobbies: the last turn is 16, placed by a round robin of the boards, flat damage cap 1
+  a: avg place 4.69 ± 0.04 (2σ) | top 4 47% | 1st 11% | 8000 seat-games  <- runs/school/j/latest.pt [forced curve: standard]
+  b: avg place 4.31 ± 0.04 (2σ) | top 4 53% | 1st 14% | 8000 seat-games  <- runs/school/h2/latest.pt [forced curve: standard]
+a - 4.5: +0.19 ± 0.04 (2σ); negative: a is better
+  board stats as turn 16's shopping ends, median (mean): a 6,008 (132,620) | b 6,948 (10,807)
+  seats alive on turn 16: a 100.0% | b 100.0%
+  a: T7 tier 4.5, stats 60, t5+ 0.1 | T10 tier 5.2, stats 527, t5+ 3.4, human 0.1% h@10% 8.5% | T13 tier 6.0, stats 2,328, t5+ 4.1, human 4.4% h@10% 42.2% | T16 tier 6.0, stats 6,008, t5+ 4.4, human 13.0% h@10% 75.8% | last boards: mech 37%, dragon 33%, demon 8%, none 7%
+  b: T7 tier 4.7, stats 55, t5+ 0.2 | T10 tier 5.4, stats 547, t5+ 3.9, human 0.1% h@10% 8.8% | T13 tier 6.0, stats 2,618, t5+ 4.6, human 5.0% h@10% 45.7% | T16 tier 6.0, stats 6,948, t5+ 4.8, human 14.8% h@10% 78.7% | last boards: mech 40%, dragon 28%, demon 10%, elemental 8%

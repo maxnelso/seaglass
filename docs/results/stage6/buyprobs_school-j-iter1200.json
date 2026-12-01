@@ -1,0 +1,1930 @@
+{
+ "net": "runs/school/j/latest.pt",
+ "lobbies": 32,
+ "seed": 7950000,
+ "from_turn": 9,
+ "decisions": 32774,
+ "log_prob_off": 0.014204740524291992,
+ "cards": [
+  {
+   "card": "Wandering Willbreaker",
+   "tier": 2,
+   "offers": 485,
+   "mean": 0.027380865640945922,
+   "median": 2.044306279813668e-09,
+   "bought": 15
+  },
+  {
+   "card": "Runic Arcanist",
+   "tier": 4,
+   "offers": 605,
+   "mean": 0.030449040091901188,
+   "median": 1.7046190015079787e-09,
+   "bought": 19
+  },
+  {
+   "card": "Wildfire Elemental",
+   "tier": 3,
+   "offers": 1037,
+   "mean": 7.529245562885444e-06,
+   "median": 4.987434284364951e-16,
+   "bought": 0
+  },
+  {
+   "card": "Lurking Lionfish",
+   "tier": 2,
+   "offers": 841,
+   "mean": 1.0868368960793343e-10,
+   "median": 9.238419662556481e-20,
+   "bought": 0
+  },
+  {
+   "card": "Humming Bird",
+   "tier": 2,
+   "offers": 831,
+   "mean": 1.176949187559259e-07,
+   "median": 1.5462968940442497e-16,
+   "bought": 0
+  },
+  {
+   "card": "Ichoron the Protector",
+   "tier": 4,
+   "offers": 978,
+   "mean": 0.014132787437387847,
+   "median": 1.716888957392637e-11,
+   "bought": 14
+  },
+  {
+   "card": "Kalecgos, Arcane Aspect",
+   "tier": 5,
+   "offers": 633,
+   "mean": 0.0031584371619890364,
+   "median": 2.5108335075245576e-14,
+   "bought": 2
+  },
+  {
+   "card": "Treasure Parrot",
+   "tier": 3,
+   "offers": 1190,
+   "mean": 1.3893470158888488e-06,
+   "median": 1.392152520107888e-14,
+   "bought": 0
+  },
+  {
+   "card": "Sprightly Scarab",
+   "tier": 3,
+   "offers": 697,
+   "mean": 5.25509825809785e-09,
+   "median": 1.1304784816620539e-18,
+   "bought": 0
+  },
+  {
+   "card": "Dune Dweller",
+   "tier": 1,
+   "offers": 1165,
+   "mean": 0.002848551768878298,
+   "median": 1.3441074425343813e-12,
+   "bought": 3
+  },
+  {
+   "card": "Iron Groundskeeper",
+   "tier": 3,
+   "offers": 1576,
+   "mean": 0.014513776923860473,
+   "median": 1.1620054224392717e-10,
+   "bought": 21
+  },
+  {
+   "card": "Hoarding Hyena",
+   "tier": 4,
+   "offers": 679,
+   "mean": 1.8839392918639187e-12,
+   "median": 7.688426012534744e-20,
+   "bought": 0
+  },
+  {
+   "card": "Holy Vanguard",
+   "tier": 4,
+   "offers": 1081,
+   "mean": 0.07089871419484871,
+   "median": 1.8192194417565588e-08,
+   "bought": 82
+  },
+  {
+   "card": "Underrot Spawn",
+   "tier": 2,
+   "offers": 613,
+   "mean": 4.68552129423946e-10,
+   "median": 3.85731070040881e-18,
+   "bought": 0
+  },
+  {
+   "card": "Zoatroid",
+   "tier": 1,
+   "offers": 607,
+   "mean": 0.0052262123133184,
+   "median": 5.647428596815274e-13,
+   "bought": 1
+  },
+  {
+   "card": "Bigwig Bandit",
+   "tier": 4,
+   "offers": 619,
+   "mean": 0.028121036886206124,
+   "median": 6.882848069267311e-09,
+   "bought": 21
+  },
+  {
+   "card": "Fire Baller",
+   "tier": 2,
+   "offers": 1229,
+   "mean": 5.21171580906531e-08,
+   "median": 3.911709654366931e-17,
+   "bought": 0
+  },
+  {
+   "card": "Lovesick Balladist",
+   "tier": 4,
+   "offers": 678,
+   "mean": 0.004427383588410216,
+   "median": 7.763309038590765e-14,
+   "bought": 3
+  },
+  {
+   "card": "Disguised Graverobber",
+   "tier": 3,
+   "offers": 1392,
+   "mean": 6.326784413588124e-06,
+   "median": 3.073371434141747e-16,
+   "bought": 0
+  },
+  {
+   "card": "Shipwrecked Rascal",
+   "tier": 5,
+   "offers": 426,
+   "mean": 0.005992578432695089,
+   "median": 2.2945644516381147e-11,
+   "bought": 2
+  },
+  {
+   "card": "Maritime Extortionist",
+   "tier": 4,
+   "offers": 497,
+   "mean": 0.0027850369320290844,
+   "median": 9.666505443317597e-12,
+   "bought": 2
+  },
+  {
+   "card": "Forest Rover",
+   "tier": 2,
+   "offers": 952,
+   "mean": 9.1783194824646e-09,
+   "median": 1.7896487318714712e-16,
+   "bought": 0
+  },
+  {
+   "card": "Deathstrider",
+   "tier": 6,
+   "offers": 335,
+   "mean": 2.23793854550806e-15,
+   "median": 2.0436428015208454e-21,
+   "bought": 0
+  },
+  {
+   "card": "Rodeo Performer",
+   "tier": 5,
+   "offers": 879,
+   "mean": 0.0001686565565120592,
+   "median": 2.0785150063227197e-14,
+   "bought": 0
+  },
+  {
+   "card": "Air Baller",
+   "tier": 4,
+   "offers": 872,
+   "mean": 0.0026116840820169314,
+   "median": 1.915354658185828e-17,
+   "bought": 4
+  },
+  {
+   "card": "Locked-up Mutineer",
+   "tier": 3,
+   "offers": 710,
+   "mean": 1.357253656565032e-10,
+   "median": 5.550620345042384e-18,
+   "bought": 0
+  },
+  {
+   "card": "Decoy Conjurer",
+   "tier": 2,
+   "offers": 1717,
+   "mean": 6.059423812798848e-14,
+   "median": 1.5611050120937977e-20,
+   "bought": 0
+  },
+  {
+   "card": "Ravaging Scorpid",
+   "tier": 6,
+   "offers": 335,
+   "mean": 0.00019194867426262566,
+   "median": 4.864045406751641e-16,
+   "bought": 0
+  },
+  {
+   "card": "Waveling",
+   "tier": 3,
+   "offers": 1206,
+   "mean": 0.0001485793665703016,
+   "median": 6.8751747916588396e-15,
+   "bought": 0
+  },
+  {
+   "card": "Bronze Timewalker",
+   "tier": 4,
+   "offers": 571,
+   "mean": 0.10219119003090113,
+   "median": 7.094939974194858e-06,
+   "bought": 56
+  },
+  {
+   "card": "Headhunter Gryphon",
+   "tier": 4,
+   "offers": 529,
+   "mean": 5.594605680707611e-11,
+   "median": 1.4057819739028714e-18,
+   "bought": 0
+  },
+  {
+   "card": "N'raqi Frostcaller",
+   "tier": 5,
+   "offers": 401,
+   "mean": 8.765329081329628e-11,
+   "median": 4.0751072264470515e-20,
+   "bought": 0
+  },
+  {
+   "card": "Bilgewater Breakout",
+   "tier": 2,
+   "offers": 844,
+   "mean": 0.0003123494524724908,
+   "median": 5.714242826745236e-13,
+   "bought": 0
+  },
+  {
+   "card": "Balinda Stonehearth",
+   "tier": 6,
+   "offers": 539,
+   "mean": 9.799262492479143e-09,
+   "median": 2.0319079633711836e-18,
+   "bought": 0
+  },
+  {
+   "card": "Crackling Cyclone",
+   "tier": 1,
+   "offers": 1186,
+   "mean": 0.009081481892191807,
+   "median": 6.415577636742324e-14,
+   "bought": 11
+  },
+  {
+   "card": "Fetid Corroder",
+   "tier": 3,
+   "offers": 436,
+   "mean": 0.007963370060492553,
+   "median": 1.2245849473346837e-10,
+   "bought": 4
+  },
+  {
+   "card": "Scarlet Survivor",
+   "tier": 1,
+   "offers": 1042,
+   "mean": 1.9230327811949403e-05,
+   "median": 3.56077955004073e-15,
+   "bought": 0
+  },
+  {
+   "card": "Timecap'n Hooktail",
+   "tier": 3,
+   "offers": 1408,
+   "mean": 0.00045296123363311073,
+   "median": 3.0946191179807674e-14,
+   "bought": 1
+  },
+  {
+   "card": "Greedy Conniver",
+   "tier": 3,
+   "offers": 613,
+   "mean": 1.2787515989811066e-05,
+   "median": 2.145822870113683e-15,
+   "bought": 0
+  },
+  {
+   "card": "Mindbending Recruiter",
+   "tier": 4,
+   "offers": 424,
+   "mean": 2.478319700060316e-12,
+   "median": 2.357895138188598e-19,
+   "bought": 0
+  },
+  {
+   "card": "Joyous",
+   "tier": 1,
+   "offers": 604,
+   "mean": 1.2474713024025827e-05,
+   "median": 7.500825487283082e-17,
+   "bought": 0
+  },
+  {
+   "card": "Felfire Conjurer",
+   "tier": 5,
+   "offers": 472,
+   "mean": 0.09500766840651752,
+   "median": 7.010012481600825e-08,
+   "bought": 47
+  },
+  {
+   "card": "Tasty Lobster",
+   "tier": 3,
+   "offers": 709,
+   "mean": 1.4430548769578295e-11,
+   "median": 3.6123579641074234e-19,
+   "bought": 0
+  },
+  {
+   "card": "Intrepid Botanist",
+   "tier": 2,
+   "offers": 1738,
+   "mean": 0.012081616172123841,
+   "median": 1.1999369380066849e-11,
+   "bought": 21
+  },
+  {
+   "card": "Hooktusk, Master Marauder",
+   "tier": 6,
+   "offers": 315,
+   "mean": 0.016037558257256695,
+   "median": 4.266461489654816e-11,
+   "bought": 4
+  },
+  {
+   "card": "Parasitic Fleshling",
+   "tier": 4,
+   "offers": 395,
+   "mean": 7.815927108871218e-12,
+   "median": 4.822597388033691e-19,
+   "bought": 0
+  },
+  {
+   "card": "Proud Privateer",
+   "tier": 5,
+   "offers": 402,
+   "mean": 0.009027083394452901,
+   "median": 1.0781576673113413e-10,
+   "bought": 4
+  },
+  {
+   "card": "Aureate Laureate",
+   "tier": 1,
+   "offers": 797,
+   "mean": 0.014974838582349877,
+   "median": 2.6824913818002116e-11,
+   "bought": 12
+  },
+  {
+   "card": "Tortollan Blue Shell",
+   "tier": 4,
+   "offers": 1244,
+   "mean": 2.3408079645938424e-08,
+   "median": 1.0858924747082259e-17,
+   "bought": 0
+  },
+  {
+   "card": "Tarecgosa",
+   "tier": 2,
+   "offers": 984,
+   "mean": 6.84026463706792e-05,
+   "median": 5.2733230447772096e-14,
+   "bought": 0
+  },
+  {
+   "card": "Enterprising Escapee",
+   "tier": 5,
+   "offers": 430,
+   "mean": 4.873605207947778e-05,
+   "median": 1.3300558677062293e-15,
+   "bought": 0
+  },
+  {
+   "card": "Surfing Sylvar",
+   "tier": 2,
+   "offers": 931,
+   "mean": 0.0010020765240927813,
+   "median": 5.4631067058401664e-14,
+   "bought": 1
+  },
+  {
+   "card": "Goldrinn, the Great Wolf",
+   "tier": 5,
+   "offers": 446,
+   "mean": 2.0058371974509814e-09,
+   "median": 2.882304330393701e-18,
+   "bought": 0
+  },
+  {
+   "card": "Sellemental",
+   "tier": 2,
+   "offers": 1106,
+   "mean": 0.04678903129201403,
+   "median": 5.338135267152211e-09,
+   "bought": 50
+  },
+  {
+   "card": "Flittering Bat",
+   "tier": 1,
+   "offers": 856,
+   "mean": 0.00010775016494126149,
+   "median": 7.757212765121853e-17,
+   "bought": 0
+  },
+  {
+   "card": "Dark Puppeteer",
+   "tier": 6,
+   "offers": 178,
+   "mean": 0.0058635509219233045,
+   "median": 7.289533018005334e-13,
+   "bought": 2
+  },
+  {
+   "card": "Living Prison",
+   "tier": 4,
+   "offers": 726,
+   "mean": 2.54236064714716e-12,
+   "median": 1.6361222803401732e-19,
+   "bought": 0
+  },
+  {
+   "card": "Clever Castaway",
+   "tier": 2,
+   "offers": 762,
+   "mean": 8.219524921445874e-10,
+   "median": 2.1837064418406886e-17,
+   "bought": 0
+  },
+  {
+   "card": "Unwilling Slacker",
+   "tier": 3,
+   "offers": 515,
+   "mean": 5.622230054334847e-07,
+   "median": 4.555998052680973e-16,
+   "bought": 0
+  },
+  {
+   "card": "Heroic Underdog",
+   "tier": 4,
+   "offers": 1299,
+   "mean": 6.829405805225051e-10,
+   "median": 1.5748403823543925e-17,
+   "bought": 0
+  },
+  {
+   "card": "Humon'gozz",
+   "tier": 4,
+   "offers": 1139,
+   "mean": 0.013059319626477902,
+   "median": 1.6894680099355242e-12,
+   "bought": 14
+  },
+  {
+   "card": "Harbinger Aph'lass",
+   "tier": 5,
+   "offers": 321,
+   "mean": 3.050109333665298e-09,
+   "median": 2.40353276053468e-19,
+   "bought": 0
+  },
+  {
+   "card": "Snow Baller",
+   "tier": 2,
+   "offers": 1175,
+   "mean": 0.005974437382567315,
+   "median": 5.389299683605797e-12,
+   "bought": 6
+  },
+  {
+   "card": "Bronze Warden",
+   "tier": 2,
+   "offers": 1166,
+   "mean": 2.1405114930416577e-06,
+   "median": 2.5734033019426407e-15,
+   "bought": 0
+  },
+  {
+   "card": "Glim Guardian",
+   "tier": 1,
+   "offers": 1114,
+   "mean": 4.227342512177921e-07,
+   "median": 2.288890864190552e-15,
+   "bought": 0
+  },
+  {
+   "card": "Mysterious K'Thir",
+   "tier": 5,
+   "offers": 348,
+   "mean": 2.2200954278687262e-13,
+   "median": 2.921800479196049e-20,
+   "bought": 0
+  },
+  {
+   "card": "The Shadow of Doubt",
+   "tier": 6,
+   "offers": 249,
+   "mean": 0.00010780078349888795,
+   "median": 4.532405538121981e-16,
+   "bought": 0
+  },
+  {
+   "card": "Leeroy the Reckless",
+   "tier": 5,
+   "offers": 806,
+   "mean": 6.056729605675307e-10,
+   "median": 2.8060803607299756e-18,
+   "bought": 0
+  },
+  {
+   "card": "Roaring Recruiter",
+   "tier": 3,
+   "offers": 838,
+   "mean": 1.2383451558207913e-09,
+   "median": 8.754573612609049e-16,
+   "bought": 0
+  },
+  {
+   "card": "Draconic Warden",
+   "tier": 5,
+   "offers": 772,
+   "mean": 1.4843738878063888e-07,
+   "median": 1.1922226960620693e-15,
+   "bought": 0
+  },
+  {
+   "card": "Vicious Mindslasher",
+   "tier": 3,
+   "offers": 488,
+   "mean": 9.634797348571803e-13,
+   "median": 7.968979826918588e-20,
+   "bought": 0
+  },
+  {
+   "card": "Blue Whelp",
+   "tier": 3,
+   "offers": 775,
+   "mean": 0.008758000659849679,
+   "median": 1.2267269665355851e-11,
+   "bought": 7
+  },
+  {
+   "card": "En-Djinn Blazer",
+   "tier": 4,
+   "offers": 878,
+   "mean": 6.397944192139161e-07,
+   "median": 1.6810178813517402e-16,
+   "bought": 0
+  },
+  {
+   "card": "Firescale Hoarder",
+   "tier": 5,
+   "offers": 482,
+   "mean": 0.17993403206706984,
+   "median": 0.0001807453081710264,
+   "bought": 85
+  },
+  {
+   "card": "Brain Rotter",
+   "tier": 2,
+   "offers": 587,
+   "mean": 2.4120144852038146e-10,
+   "median": 1.3979188773948861e-21,
+   "bought": 0
+  },
+  {
+   "card": "Drakkari Enchanter",
+   "tier": 5,
+   "offers": 972,
+   "mean": 1.1733271618263802e-13,
+   "median": 1.0191870445747366e-20,
+   "bought": 0
+  },
+  {
+   "card": "Nightmare Corroder",
+   "tier": 4,
+   "offers": 584,
+   "mean": 0.0017557223095487717,
+   "median": 1.184767641455929e-14,
+   "bought": 2
+  },
+  {
+   "card": "Unbound Tempest",
+   "tier": 6,
+   "offers": 499,
+   "mean": 5.842873689485716e-08,
+   "median": 2.9958484145491347e-18,
+   "bought": 0
+  },
+  {
+   "card": "Fruit Vendor",
+   "tier": 3,
+   "offers": 1442,
+   "mean": 0.00278682883203285,
+   "median": 4.2803058325361146e-14,
+   "bought": 4
+  },
+  {
+   "card": "Buzzing Vermin",
+   "tier": 1,
+   "offers": 835,
+   "mean": 1.525859488396424e-09,
+   "median": 4.777573533702124e-18,
+   "bought": 0
+  },
+  {
+   "card": "Drifting Sacrifice",
+   "tier": 3,
+   "offers": 402,
+   "mean": 1.9720537576610294e-12,
+   "median": 1.2962322156784856e-19,
+   "bought": 0
+  },
+  {
+   "card": "De-volition-ist",
+   "tier": 5,
+   "offers": 365,
+   "mean": 3.850841509789874e-15,
+   "median": 1.9470778256686973e-20,
+   "bought": 0
+  },
+  {
+   "card": "Suspicious Prisonguard",
+   "tier": 1,
+   "offers": 1750,
+   "mean": 5.925847188931261e-12,
+   "median": 1.1536453290778265e-18,
+   "bought": 0
+  },
+  {
+   "card": "Hopebringer",
+   "tier": 5,
+   "offers": 155,
+   "mean": 0.4610140378714601,
+   "median": 0.277904748916626,
+   "bought": 71
+  },
+  {
+   "card": "Sewer Lord",
+   "tier": 5,
+   "offers": 639,
+   "mean": 1.4582616603465987e-08,
+   "median": 2.936425992730979e-17,
+   "bought": 0
+  },
+  {
+   "card": "Snarky Shark",
+   "tier": 4,
+   "offers": 586,
+   "mean": 1.9578389931346436e-05,
+   "median": 7.512611341939195e-14,
+   "bought": 0
+  },
+  {
+   "card": "Mindbender Ghur'sha",
+   "tier": 5,
+   "offers": 424,
+   "mean": 1.7777375886670845e-08,
+   "median": 7.794851199392787e-19,
+   "bought": 0
+  },
+  {
+   "card": "Sin'dorei Straight Shot",
+   "tier": 4,
+   "offers": 1395,
+   "mean": 0.0031623376640391274,
+   "median": 6.356899259914693e-15,
+   "bought": 4
+  },
+  {
+   "card": "Cage Gnawer",
+   "tier": 4,
+   "offers": 789,
+   "mean": 1.495442076320901e-08,
+   "median": 1.1521075796395751e-17,
+   "bought": 0
+  },
+  {
+   "card": "Dark Paradox",
+   "tier": 4,
+   "offers": 1265,
+   "mean": 0.01597064083785076,
+   "median": 9.598417546885507e-12,
+   "bought": 17
+  },
+  {
+   "card": "Wolf Pup",
+   "tier": 3,
+   "offers": 805,
+   "mean": 2.0432767888791777e-09,
+   "median": 2.112832800456048e-19,
+   "bought": 0
+  },
+  {
+   "card": "Refreshing Anomaly",
+   "tier": 4,
+   "offers": 1024,
+   "mean": 0.0031067897029201353,
+   "median": 2.2382719592692335e-12,
+   "bought": 2
+  },
+  {
+   "card": "Boom-in-a-Box",
+   "tier": 4,
+   "offers": 1131,
+   "mean": 1.5800223188027164e-08,
+   "median": 8.251668578953796e-17,
+   "bought": 0
+  },
+  {
+   "card": "Living Azerite",
+   "tier": 5,
+   "offers": 654,
+   "mean": 0.02352376628849748,
+   "median": 1.6426755788945258e-12,
+   "bought": 18
+  },
+  {
+   "card": "Firelands Fugitive",
+   "tier": 5,
+   "offers": 638,
+   "mean": 0.00467940788176975,
+   "median": 4.1846904664610916e-15,
+   "bought": 2
+  },
+  {
+   "card": "N'raqi Sapper",
+   "tier": 5,
+   "offers": 443,
+   "mean": 0.00043364283641834505,
+   "median": 1.1427641669861828e-14,
+   "bought": 0
+  },
+  {
+   "card": "Cutthroat K'Thir",
+   "tier": 4,
+   "offers": 442,
+   "mean": 4.71955807585231e-06,
+   "median": 1.1191306877962788e-15,
+   "bought": 0
+  },
+  {
+   "card": "Gunpowder Courier",
+   "tier": 4,
+   "offers": 654,
+   "mean": 0.0016243462937712558,
+   "median": 4.988864139507387e-12,
+   "bought": 1
+  },
+  {
+   "card": "Sky-hatch Runaway",
+   "tier": 4,
+   "offers": 748,
+   "mean": 9.828070122342367e-10,
+   "median": 6.79145849814609e-20,
+   "bought": 0
+  },
+  {
+   "card": "Banana Slamma",
+   "tier": 4,
+   "offers": 523,
+   "mean": 3.84702224211545e-09,
+   "median": 5.1587019640196065e-17,
+   "bought": 0
+  },
+  {
+   "card": "Ship Master Eudora",
+   "tier": 5,
+   "offers": 394,
+   "mean": 0.0039570535267561616,
+   "median": 3.370905341155712e-14,
+   "bought": 1
+  },
+  {
+   "card": "Faceless Operative",
+   "tier": 4,
+   "offers": 549,
+   "mean": 0.00042908403443009017,
+   "median": 5.0424557446735775e-15,
+   "bought": 0
+  },
+  {
+   "card": "Southsea Busker",
+   "tier": 1,
+   "offers": 840,
+   "mean": 4.840897419996179e-06,
+   "median": 8.939618759606829e-15,
+   "bought": 0
+  },
+  {
+   "card": "Titus Rivendare",
+   "tier": 5,
+   "offers": 1006,
+   "mean": 7.791846386340556e-15,
+   "median": 2.1967274574702542e-21,
+   "bought": 0
+  },
+  {
+   "card": "Gatekeeper Amalgam",
+   "tier": 6,
+   "offers": 493,
+   "mean": 0.02514269599451812,
+   "median": 3.724845779040642e-11,
+   "bought": 16
+  },
+  {
+   "card": "Electric Synthesizer",
+   "tier": 2,
+   "offers": 1209,
+   "mean": 0.00361247543837626,
+   "median": 3.4692355325299795e-12,
+   "bought": 3
+  },
+  {
+   "card": "Cataclysmic Harbinger",
+   "tier": 5,
+   "offers": 1141,
+   "mean": 6.952180485258446e-08,
+   "median": 2.648994471406728e-19,
+   "bought": 0
+  },
+  {
+   "card": "Brann Bronzebeard",
+   "tier": 5,
+   "offers": 958,
+   "mean": 0.0007457767011279095,
+   "median": 1.3836075405629123e-16,
+   "bought": 0
+  },
+  {
+   "card": "Air Revenant",
+   "tier": 5,
+   "offers": 657,
+   "mean": 0.005425830282639118,
+   "median": 2.2484256650804908e-15,
+   "bought": 3
+  },
+  {
+   "card": "Nadina the Red",
+   "tier": 6,
+   "offers": 582,
+   "mean": 6.928084687386268e-08,
+   "median": 1.0319075759318856e-15,
+   "bought": 0
+  },
+  {
+   "card": "Flaming Enforcer",
+   "tier": 4,
+   "offers": 978,
+   "mean": 0.06120791887794878,
+   "median": 4.1992095564657994e-11,
+   "bought": 57
+  },
+  {
+   "card": "Patient Scout",
+   "tier": 2,
+   "offers": 1905,
+   "mean": 0.000635966293406831,
+   "median": 1.4263935898314178e-13,
+   "bought": 1
+  },
+  {
+   "card": "Deadly Spore",
+   "tier": 3,
+   "offers": 1381,
+   "mean": 0.0008327114771232242,
+   "median": 1.7479780857634588e-16,
+   "bought": 1
+  },
+  {
+   "card": "Turquoise Skitterer",
+   "tier": 5,
+   "offers": 426,
+   "mean": 1.742743651996444e-06,
+   "median": 1.1397103591014469e-16,
+   "bought": 0
+  },
+  {
+   "card": "Ultraviolet Ascendant",
+   "tier": 6,
+   "offers": 314,
+   "mean": 0.013734498086903319,
+   "median": 5.303731527583639e-14,
+   "bought": 3
+  },
+  {
+   "card": "Lurking Leviathan",
+   "tier": 5,
+   "offers": 472,
+   "mean": 2.6375682936528865e-14,
+   "median": 8.238888537677214e-21,
+   "bought": 0
+  },
+  {
+   "card": "Ghastcoiler",
+   "tier": 5,
+   "offers": 584,
+   "mean": 2.0468945472818955e-08,
+   "median": 1.08168195349186e-19,
+   "bought": 0
+  },
+  {
+   "card": "Amber Guardian",
+   "tier": 3,
+   "offers": 658,
+   "mean": 0.10111454147811681,
+   "median": 1.6387081700486306e-06,
+   "bought": 69
+  },
+  {
+   "card": "Sky Admiral Rogers",
+   "tier": 6,
+   "offers": 298,
+   "mean": 1.0830472956319658e-05,
+   "median": 1.0054911615234481e-13,
+   "bought": 0
+  },
+  {
+   "card": "Elite Navigator",
+   "tier": 5,
+   "offers": 548,
+   "mean": 0.014700182228128172,
+   "median": 9.013365748211655e-11,
+   "bought": 8
+  },
+  {
+   "card": "Leyline Surfacer",
+   "tier": 4,
+   "offers": 968,
+   "mean": 0.01443353786674328,
+   "median": 3.742367743822528e-12,
+   "bought": 14
+  },
+  {
+   "card": "Heroic Broodmother",
+   "tier": 6,
+   "offers": 97,
+   "mean": 0.3137067375159383,
+   "median": 0.0019261748529970646,
+   "bought": 31
+  },
+  {
+   "card": "Azsharan Cutlassier",
+   "tier": 3,
+   "offers": 728,
+   "mean": 0.01533896266097952,
+   "median": 3.952688593100717e-10,
+   "bought": 13
+  },
+  {
+   "card": "Tyrael",
+   "tier": 6,
+   "offers": 791,
+   "mean": 1.5494529138434206e-14,
+   "median": 4.431705707383844e-23,
+   "bought": 0
+  },
+  {
+   "card": "Nightmare Par-tea Guest",
+   "tier": 5,
+   "offers": 835,
+   "mean": 0.0447349496317467,
+   "median": 3.9555207109742696e-08,
+   "bought": 36
+  },
+  {
+   "card": "Tavern Tempest",
+   "tier": 4,
+   "offers": 873,
+   "mean": 4.542605143353553e-09,
+   "median": 8.729174138545547e-17,
+   "bought": 0
+  },
+  {
+   "card": "Abyssal Envoy",
+   "tier": 3,
+   "offers": 430,
+   "mean": 2.2415173948249576e-11,
+   "median": 2.8691453602634485e-19,
+   "bought": 0
+  },
+  {
+   "card": "Blade Collector",
+   "tier": 4,
+   "offers": 517,
+   "mean": 0.011671846592400332,
+   "median": 1.1013842615703595e-10,
+   "bought": 5
+  },
+  {
+   "card": "Faceless Converter",
+   "tier": 5,
+   "offers": 341,
+   "mean": 8.434969916492901e-15,
+   "median": 1.8936680498299841e-22,
+   "bought": 0
+  },
+  {
+   "card": "Hired Mount",
+   "tier": 3,
+   "offers": 894,
+   "mean": 3.869098531744867e-08,
+   "median": 8.52248900042876e-18,
+   "bought": 0
+  },
+  {
+   "card": "Silent Deliverer",
+   "tier": 6,
+   "offers": 204,
+   "mean": 7.624673456733095e-08,
+   "median": 4.000177891428898e-15,
+   "bought": 0
+  },
+  {
+   "card": "Persistent Poet",
+   "tier": 4,
+   "offers": 200,
+   "mean": 0.2846788890184985,
+   "median": 0.006045920075848699,
+   "bought": 56
+  },
+  {
+   "card": "Risen Rider",
+   "tier": 1,
+   "offers": 660,
+   "mean": 2.9841088579414917e-06,
+   "median": 9.010366170086707e-14,
+   "bought": 0
+  },
+  {
+   "card": "Maw Caster",
+   "tier": 4,
+   "offers": 641,
+   "mean": 4.7240001731381806e-07,
+   "median": 4.7166046977288e-17,
+   "bought": 0
+  },
+  {
+   "card": "Green Volumizer",
+   "tier": 2,
+   "offers": 448,
+   "mean": 0.2841993684334788,
+   "median": 0.0006524243508465588,
+   "bought": 126
+  },
+  {
+   "card": "Glambot",
+   "tier": 4,
+   "offers": 430,
+   "mean": 7.276558063389075e-06,
+   "median": 7.352375684087375e-17,
+   "bought": 0
+  },
+  {
+   "card": "Handless Forsaken",
+   "tier": 3,
+   "offers": 569,
+   "mean": 7.919635225989452e-11,
+   "median": 9.852092499601596e-18,
+   "bought": 0
+  },
+  {
+   "card": "Scarlet Skull",
+   "tier": 2,
+   "offers": 667,
+   "mean": 5.825860496754111e-11,
+   "median": 6.671979884234077e-19,
+   "bought": 0
+  },
+  {
+   "card": "Lichling Hoarder",
+   "tier": 5,
+   "offers": 386,
+   "mean": 1.082368971321107e-09,
+   "median": 1.9427327234591387e-18,
+   "bought": 0
+  },
+  {
+   "card": "Drone Duplicator",
+   "tier": 4,
+   "offers": 516,
+   "mean": 2.1845735067016516e-06,
+   "median": 2.4914356622477685e-17,
+   "bought": 0
+  },
+  {
+   "card": "Prosthetic Hand",
+   "tier": 3,
+   "offers": 826,
+   "mean": 0.12032262348078876,
+   "median": 2.0201072459258285e-07,
+   "bought": 99
+  },
+  {
+   "card": "Harmless Bonehead",
+   "tier": 1,
+   "offers": 697,
+   "mean": 1.1969228042386022e-10,
+   "median": 1.2134980295711169e-17,
+   "bought": 0
+  },
+  {
+   "card": "Conveyor Construct",
+   "tier": 4,
+   "offers": 384,
+   "mean": 0.020497037295931272,
+   "median": 9.867347564029849e-11,
+   "bought": 8
+  },
+  {
+   "card": "Cadaver Caretaker",
+   "tier": 3,
+   "offers": 557,
+   "mean": 5.1084352520318715e-09,
+   "median": 2.7946679483419285e-16,
+   "bought": 0
+  },
+  {
+   "card": "Lullabot",
+   "tier": 1,
+   "offers": 601,
+   "mean": 0.005313556769627844,
+   "median": 6.419169883142839e-12,
+   "bought": 2
+  },
+  {
+   "card": "Annoy-o-Module",
+   "tier": 3,
+   "offers": 445,
+   "mean": 0.1983197954063984,
+   "median": 5.5077285651350394e-05,
+   "bought": 89
+  },
+  {
+   "card": "Enchanted Sentinel",
+   "tier": 4,
+   "offers": 484,
+   "mean": 0.036359682014880046,
+   "median": 3.1365606778521737e-09,
+   "bought": 18
+  },
+  {
+   "card": "Nerubian Deathswarmer",
+   "tier": 2,
+   "offers": 782,
+   "mean": 3.463111596818179e-12,
+   "median": 1.118529961111302e-17,
+   "bought": 0
+  },
+  {
+   "card": "Relentless Deflector",
+   "tier": 3,
+   "offers": 536,
+   "mean": 8.899008813299277e-07,
+   "median": 1.4116147537853027e-14,
+   "bought": 0
+  },
+  {
+   "card": "Drustfallen Butcher",
+   "tier": 5,
+   "offers": 336,
+   "mean": 5.4642592245184165e-15,
+   "median": 8.498641425374121e-21,
+   "bought": 0
+  },
+  {
+   "card": "Forsaken Weaver",
+   "tier": 6,
+   "offers": 254,
+   "mean": 5.737025126539561e-14,
+   "median": 2.7687477351315026e-19,
+   "bought": 0
+  },
+  {
+   "card": "Utility Drone",
+   "tier": 6,
+   "offers": 66,
+   "mean": 0.11957179891185919,
+   "median": 5.710050345442141e-06,
+   "bought": 8
+  },
+  {
+   "card": "Elemental of Surprise",
+   "tier": 6,
+   "offers": 268,
+   "mean": 0.08066510340106696,
+   "median": 9.789232202628284e-10,
+   "bought": 21
+  },
+  {
+   "card": "Mummifier",
+   "tier": 3,
+   "offers": 574,
+   "mean": 9.197076253097672e-10,
+   "median": 8.846211509825369e-18,
+   "bought": 0
+  },
+  {
+   "card": "Cord Puller",
+   "tier": 1,
+   "offers": 641,
+   "mean": 0.006053582055472424,
+   "median": 4.6498778270712485e-14,
+   "bought": 5
+  },
+  {
+   "card": "Blue Volumizer",
+   "tier": 2,
+   "offers": 425,
+   "mean": 0.30685252859425177,
+   "median": 0.0023363365326076746,
+   "bought": 125
+  },
+  {
+   "card": "Dead Bellringer",
+   "tier": 4,
+   "offers": 636,
+   "mean": 4.499014928200266e-15,
+   "median": 1.5649397899096444e-21,
+   "bought": 0
+  },
+  {
+   "card": "Auto Accelerator",
+   "tier": 3,
+   "offers": 529,
+   "mean": 0.007817517262299862,
+   "median": 5.5070864535267106e-11,
+   "bought": 2
+  },
+  {
+   "card": "Barrier Banshee",
+   "tier": 5,
+   "offers": 421,
+   "mean": 5.43868616858042e-17,
+   "median": 1.1984198167274842e-22,
+   "bought": 0
+  },
+  {
+   "card": "Accord-o-Tron",
+   "tier": 3,
+   "offers": 438,
+   "mean": 0.17198483850151652,
+   "median": 0.00012271512605366297,
+   "bought": 70
+  },
+  {
+   "card": "Eternal Tycoon",
+   "tier": 5,
+   "offers": 455,
+   "mean": 0.0003794094655637522,
+   "median": 5.183229062968864e-14,
+   "bought": 1
+  },
+  {
+   "card": "Gearfin",
+   "tier": 4,
+   "offers": 733,
+   "mean": 9.896252395836696e-06,
+   "median": 1.2663331820375942e-16,
+   "bought": 0
+  },
+  {
+   "card": "Eternal Summoner",
+   "tier": 5,
+   "offers": 453,
+   "mean": 0.0013995382271944133,
+   "median": 9.710369444290712e-13,
+   "bought": 1
+  },
+  {
+   "card": "Red Volumizer",
+   "tier": 2,
+   "offers": 494,
+   "mean": 0.23335216328936143,
+   "median": 0.0031789089553058147,
+   "bought": 109
+  },
+  {
+   "card": "Snazzy Phantom",
+   "tier": 6,
+   "offers": 322,
+   "mean": 1.6384080130949383e-12,
+   "median": 5.814859178604008e-21,
+   "bought": 0
+  },
+  {
+   "card": "Friendly Geist",
+   "tier": 4,
+   "offers": 489,
+   "mean": 2.052496905476279e-10,
+   "median": 1.337743287272603e-17,
+   "bought": 0
+  },
+  {
+   "card": "Falling Sky Golem",
+   "tier": 6,
+   "offers": 123,
+   "mean": 0.06179301813088383,
+   "median": 5.946125725131424e-07,
+   "bought": 7
+  },
+  {
+   "card": "Mechagnome Interpreter",
+   "tier": 2,
+   "offers": 616,
+   "mean": 0.002205603270864395,
+   "median": 1.2630853136106864e-15,
+   "bought": 2
+  },
+  {
+   "card": "Rescue Bot",
+   "tier": 3,
+   "offers": 610,
+   "mean": 3.2273389099101236e-08,
+   "median": 3.1671103204831144e-16,
+   "bought": 0
+  },
+  {
+   "card": "Auto Reveille",
+   "tier": 6,
+   "offers": 51,
+   "mean": 0.1826428528027274,
+   "median": 3.2026371172833024e-06,
+   "bought": 8
+  },
+  {
+   "card": "Eternal Knight",
+   "tier": 2,
+   "offers": 672,
+   "mean": 1.5602921572815584e-11,
+   "median": 1.3405150454281764e-18,
+   "bought": 0
+  },
+  {
+   "card": "Deathly Striker",
+   "tier": 6,
+   "offers": 252,
+   "mean": 1.0299160839394922e-13,
+   "median": 1.325146895601645e-19,
+   "bought": 0
+  },
+  {
+   "card": "Plaguerunner",
+   "tier": 4,
+   "offers": 431,
+   "mean": 4.460520930357012e-11,
+   "median": 6.046588120956982e-18,
+   "bought": 0
+  },
+  {
+   "card": "Resourceful Robot",
+   "tier": 5,
+   "offers": 230,
+   "mean": 0.09536292111471352,
+   "median": 1.2348788800409238e-06,
+   "bought": 24
+  },
+  {
+   "card": "Charging Czarina",
+   "tier": 5,
+   "offers": 198,
+   "mean": 0.16415124707234768,
+   "median": 0.00011270390677964315,
+   "bought": 34
+  },
+  {
+   "card": "Spark Snapper",
+   "tier": 5,
+   "offers": 191,
+   "mean": 0.058689447775254006,
+   "median": 4.1661810001869526e-08,
+   "bought": 13
+  },
+  {
+   "card": "Roadboar",
+   "tier": 2,
+   "offers": 716,
+   "mean": 9.207875851038237e-07,
+   "median": 4.8301019841410786e-18,
+   "bought": 0
+  },
+  {
+   "card": "Mind Muck",
+   "tier": 2,
+   "offers": 1282,
+   "mean": 0.0009852196046818732,
+   "median": 2.3744324038964086e-16,
+   "bought": 1
+  },
+  {
+   "card": "Laboratory Assistant",
+   "tier": 2,
+   "offers": 1120,
+   "mean": 9.221742832790625e-06,
+   "median": 1.6184942601554498e-18,
+   "bought": 0
+  },
+  {
+   "card": "Eredar Escapist",
+   "tier": 6,
+   "offers": 396,
+   "mean": 0.0011875771269186084,
+   "median": 2.561529382329793e-15,
+   "bought": 1
+  },
+  {
+   "card": "Crater Miner",
+   "tier": 2,
+   "offers": 768,
+   "mean": 0.0032193505942471794,
+   "median": 3.936125683474002e-15,
+   "bought": 3
+  },
+  {
+   "card": "Imp-lusionist",
+   "tier": 4,
+   "offers": 727,
+   "mean": 0.005965981070959657,
+   "median": 1.7289848277591592e-16,
+   "bought": 4
+  },
+  {
+   "card": "Twisted Wrathguard",
+   "tier": 6,
+   "offers": 405,
+   "mean": 0.023078735408832592,
+   "median": 1.0554055086744053e-14,
+   "bought": 8
+  },
+  {
+   "card": "Ashen Corruptor",
+   "tier": 4,
+   "offers": 769,
+   "mean": 2.1778510169802745e-08,
+   "median": 4.953903004494593e-19,
+   "bought": 0
+  },
+  {
+   "card": "Hot-Air Surveyor",
+   "tier": 5,
+   "offers": 495,
+   "mean": 3.084206173194894e-07,
+   "median": 7.759886378297747e-18,
+   "bought": 0
+  },
+  {
+   "card": "Trench Fighter",
+   "tier": 3,
+   "offers": 637,
+   "mean": 7.593239989421681e-09,
+   "median": 2.5695033968173594e-18,
+   "bought": 0
+  },
+  {
+   "card": "Sanguine Refiner",
+   "tier": 5,
+   "offers": 472,
+   "mean": 0.06767497684247847,
+   "median": 3.354380107012389e-10,
+   "bought": 35
+  },
+  {
+   "card": "Soulkeeping Jailer",
+   "tier": 4,
+   "offers": 833,
+   "mean": 0.005962355070280479,
+   "median": 9.284433352228303e-17,
+   "bought": 6
+  },
+  {
+   "card": "Insatiable Ur'zul",
+   "tier": 5,
+   "offers": 522,
+   "mean": 0.006641562286054007,
+   "median": 5.581326586068681e-14,
+   "bought": 4
+  },
+  {
+   "card": "Thorned Trailblazer",
+   "tier": 3,
+   "offers": 636,
+   "mean": 0.0005157667672576341,
+   "median": 8.541984820286022e-17,
+   "bought": 0
+  },
+  {
+   "card": "Imposing Percussionist",
+   "tier": 4,
+   "offers": 769,
+   "mean": 0.00013673872217169562,
+   "median": 8.507570334860223e-16,
+   "bought": 1
+  },
+  {
+   "card": "Bonker",
+   "tier": 4,
+   "offers": 709,
+   "mean": 3.126492141272237e-11,
+   "median": 1.5578866009643702e-20,
+   "bought": 0
+  },
+  {
+   "card": "Wrath Weaver",
+   "tier": 1,
+   "offers": 1215,
+   "mean": 2.6277143254556383e-09,
+   "median": 4.66141866073832e-19,
+   "bought": 0
+  },
+  {
+   "card": "Geomagus Roogug",
+   "tier": 4,
+   "offers": 588,
+   "mean": 0.011166815927822303,
+   "median": 9.083416684325994e-16,
+   "bought": 6
+  },
+  {
+   "card": "Soul Rewinder",
+   "tier": 2,
+   "offers": 1014,
+   "mean": 7.261351203002051e-07,
+   "median": 2.100338340701011e-18,
+   "bought": 0
+  },
+  {
+   "card": "Sacrificial Wrathguard",
+   "tier": 4,
+   "offers": 711,
+   "mean": 0.013981940504649803,
+   "median": 8.915006946774934e-16,
+   "bought": 11
+  },
+  {
+   "card": "Trapped Clapper",
+   "tier": 3,
+   "offers": 965,
+   "mean": 0.01640987166450305,
+   "median": 2.4215077845993714e-14,
+   "bought": 19
+  },
+  {
+   "card": "Deft Deserter",
+   "tier": 5,
+   "offers": 600,
+   "mean": 0.002035881238315208,
+   "median": 2.6374211289625572e-17,
+   "bought": 1
+  },
+  {
+   "card": "Sly Infiltrator",
+   "tier": 3,
+   "offers": 638,
+   "mean": 2.0988810922483015e-08,
+   "median": 8.398091127904257e-17,
+   "bought": 0
+  },
+  {
+   "card": "Prodigious Tusker",
+   "tier": 2,
+   "offers": 871,
+   "mean": 7.1856054782040735e-09,
+   "median": 5.650198699476385e-20,
+   "bought": 0
+  },
+  {
+   "card": "Tusked Camper",
+   "tier": 1,
+   "offers": 706,
+   "mean": 6.569574408071308e-10,
+   "median": 7.878585141837881e-19,
+   "bought": 0
+  },
+  {
+   "card": "Gem Rat",
+   "tier": 3,
+   "offers": 650,
+   "mean": 0.004108693219036673,
+   "median": 1.3721495008922767e-16,
+   "bought": 3
+  },
+  {
+   "card": "Mangled Bandit",
+   "tier": 3,
+   "offers": 702,
+   "mean": 9.696181550487472e-12,
+   "median": 6.569557605305937e-20,
+   "bought": 0
+  },
+  {
+   "card": "Devout Hellcaller",
+   "tier": 3,
+   "offers": 966,
+   "mean": 2.2295642382412183e-08,
+   "median": 4.5438736693960895e-17,
+   "bought": 0
+  },
+  {
+   "card": "Sanguine Champion",
+   "tier": 6,
+   "offers": 155,
+   "mean": 0.12060010970649576,
+   "median": 1.6627338084163057e-07,
+   "bought": 21
+  },
+  {
+   "card": "Malchezaar, Prince of Dance",
+   "tier": 3,
+   "offers": 1056,
+   "mean": 3.99911542292522e-07,
+   "median": 5.945667702168266e-17,
+   "bought": 0
+  },
+  {
+   "card": "Victorious Geomant",
+   "tier": 6,
+   "offers": 291,
+   "mean": 0.0003075268687704868,
+   "median": 5.3283888022619995e-17,
+   "bought": 0
+  },
+  {
+   "card": "Razorfen Vineweaver",
+   "tier": 5,
+   "offers": 521,
+   "mean": 0.025870240289878565,
+   "median": 3.282199544703962e-13,
+   "bought": 12
+  },
+  {
+   "card": "Tichondrius",
+   "tier": 5,
+   "offers": 847,
+   "mean": 0.0023952307682121705,
+   "median": 9.445006314481587e-17,
+   "bought": 2
+  },
+  {
+   "card": "Razorfen Flapper",
+   "tier": 4,
+   "offers": 400,
+   "mean": 0.07223045672564819,
+   "median": 4.4229606643853e-09,
+   "bought": 32
+  },
+  {
+   "card": "Fearless Foodie",
+   "tier": 3,
+   "offers": 754,
+   "mean": 0.026602103029635824,
+   "median": 3.3386324304121584e-12,
+   "bought": 23
+  },
+  {
+   "card": "Felboar",
+   "tier": 5,
+   "offers": 622,
+   "mean": 0.07614290164963279,
+   "median": 6.221227005775987e-11,
+   "bought": 47
+  },
+  {
+   "card": "Ominous Seer",
+   "tier": 1,
+   "offers": 1101,
+   "mean": 0.030394657679560757,
+   "median": 9.089549668495067e-10,
+   "bought": 34
+  },
+  {
+   "card": "Devilish Distractor",
+   "tier": 5,
+   "offers": 725,
+   "mean": 0.00040052964109329857,
+   "median": 1.0585039456001664e-18,
+   "bought": 1
+  },
+  {
+   "card": "Bramble Tunneler",
+   "tier": 4,
+   "offers": 525,
+   "mean": 0.0009820893303756912,
+   "median": 1.5750755001717046e-16,
+   "bought": 0
+  },
+  {
+   "card": "Veteran Brigand",
+   "tier": 6,
+   "offers": 266,
+   "mean": 0.08257760343560136,
+   "median": 1.0177872766803375e-08,
+   "bought": 25
+  },
+  {
+   "card": "Turbo Hogrider",
+   "tier": 6,
+   "offers": 336,
+   "mean": 0.002424895789009213,
+   "median": 1.9196494877905552e-14,
+   "bought": 1
+  },
+  {
+   "card": "Snare Trapper",
+   "tier": 4,
+   "offers": 649,
+   "mean": 0.0001535118398101859,
+   "median": 1.548757888715493e-17,
+   "bought": 0
+  },
+  {
+   "card": "Razorfen Geomancer",
+   "tier": 1,
+   "offers": 772,
+   "mean": 1.3581631928771652e-08,
+   "median": 7.163100878067482e-17,
+   "bought": 0
+  },
+  {
+   "card": "Shoalfin Mystic",
+   "tier": 3,
+   "offers": 546,
+   "mean": 0.09731157330344978,
+   "median": 2.952021418423101e-06,
+   "bought": 53
+  },
+  {
+   "card": "Murcules",
+   "tier": 2,
+   "offers": 828,
+   "mean": 0.0026274736714031683,
+   "median": 3.1930207989357834e-14,
+   "bought": 2
+  },
+  {
+   "card": "Shamanic Tidecaller",
+   "tier": 5,
+   "offers": 405,
+   "mean": 0.018686564236329195,
+   "median": 2.2767517038335683e-12,
+   "bought": 7
+  },
+  {
+   "card": "Bubble Gunner",
+   "tier": 1,
+   "offers": 704,
+   "mean": 0.004422668291010029,
+   "median": 7.052255697817533e-12,
+   "bought": 3
+  },
+  {
+   "card": "Very Hungry Winterfinner",
+   "tier": 2,
+   "offers": 849,
+   "mean": 0.00012028325674180085,
+   "median": 9.628542207586036e-16,
+   "bought": 0
+  },
+  {
+   "card": "Primalfin Lookout",
+   "tier": 5,
+   "offers": 430,
+   "mean": 2.5417283660093554e-07,
+   "median": 1.1158638934769558e-15,
+   "bought": 0
+  },
+  {
+   "card": "Diremuck Forager",
+   "tier": 3,
+   "offers": 540,
+   "mean": 8.854701488633243e-08,
+   "median": 1.7456908982825252e-17,
+   "bought": 0
+  },
+  {
+   "card": "Bile Spitter",
+   "tier": 5,
+   "offers": 472,
+   "mean": 0.012291044468296103,
+   "median": 4.186641268041913e-13,
+   "bought": 6
+  },
+  {
+   "card": "Twilight Tidehunter",
+   "tier": 4,
+   "offers": 696,
+   "mean": 7.795136590867413e-05,
+   "median": 2.9829997684635118e-16,
+   "bought": 0
+  },
+  {
+   "card": "Sewer Escapee",
+   "tier": 5,
+   "offers": 414,
+   "mean": 0.0026745102820782776,
+   "median": 4.260901324154055e-14,
+   "bought": 1
+  },
+  {
+   "card": "Young Murk-Eye",
+   "tier": 6,
+   "offers": 180,
+   "mean": 0.0003063184447740108,
+   "median": 2.1288751172676636e-15,
+   "bought": 0
+  },
+  {
+   "card": "Gormling Gourmet",
+   "tier": 4,
+   "offers": 397,
+   "mean": 0.08220152853913443,
+   "median": 8.022043118671718e-08,
+   "bought": 34
+  },
+  {
+   "card": "Flighty Scout",
+   "tier": 1,
+   "offers": 756,
+   "mean": 1.7961012514796633e-08,
+   "median": 3.874988170484528e-18,
+   "bought": 0
+  },
+  {
+   "card": "Kelp Keeper",
+   "tier": 4,
+   "offers": 575,
+   "mean": 0.0017349229338718547,
+   "median": 3.934338867471769e-16,
+   "bought": 1
+  },
+  {
+   "card": "Bream Counter",
+   "tier": 4,
+   "offers": 513,
+   "mean": 0.000317885626471743,
+   "median": 2.6036908232329644e-19,
+   "bought": 0
+  },
+  {
+   "card": "Hackerfin",
+   "tier": 5,
+   "offers": 323,
+   "mean": 0.10059896452994956,
+   "median": 3.2240300242847297e-06,
+   "bought": 34
+  },
+  {
+   "card": "Choral Mrrrglr",
+   "tier": 6,
+   "offers": 257,
+   "mean": 1.620505368379123e-05,
+   "median": 1.1757915274347567e-15,
+   "bought": 0
+  },
+  {
+   "card": "Tad",
+   "tier": 2,
+   "offers": 614,
+   "mean": 3.916481050078753e-09,
+   "median": 1.2386804679854975e-16,
+   "bought": 0
+  },
+  {
+   "card": "Costume Enthusiast",
+   "tier": 5,
+   "offers": 344,
+   "mean": 0.005872311078623571,
+   "median": 9.521552586633751e-14,
+   "bought": 3
+  },
+  {
+   "card": "Crimson Vindicator",
+   "tier": 6,
+   "offers": 23,
+   "mean": 0.9474698564280635,
+   "median": 0.9999411106109619,
+   "bought": 19
+  },
+  {
+   "card": "Magicfin Mycologist",
+   "tier": 6,
+   "offers": 249,
+   "mean": 0.017019736179761533,
+   "median": 6.482287796816255e-12,
+   "bought": 3
+  }
+ ]
+}
