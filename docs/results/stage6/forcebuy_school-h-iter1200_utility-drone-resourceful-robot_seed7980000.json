@@ -1,0 +1,57 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Utility Drone",
+  "Resourceful Robot"
+ ],
+ "partners": [],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7980000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.08464482319521968,
+ "sides": {
+  "bonus": {
+   "place": 4.515625,
+   "boards": 1600,
+   "median_stats": 5427.0,
+   "mean_stats": 7367.891875,
+   "actions": {
+    "ChooseDiscover": 833,
+    "Play": 1582,
+    "Buy": 476
+   },
+   "held": {
+    "Utility Drone": 0.304375,
+    "Resourceful Robot": 0.29875
+   },
+   "with_card": {
+    "boards": 666,
+    "median": 7456.0
+   },
+   "partners": {}
+  },
+  "plain": {
+   "place": 4.484375,
+   "boards": 1600,
+   "median_stats": 5461.5,
+   "mean_stats": 7321.1975,
+   "actions": {
+    "Buy": 384,
+    "Play": 1464,
+    "ChooseDiscover": 830,
+    "Sell": 65
+   },
+   "held": {
+    "Utility Drone": 0.279375,
+    "Resourceful Robot": 0.264375
+   },
+   "with_card": {
+    "boards": 613,
+    "median": 7554
+   },
+   "partners": {}
+  }
+ }
+}

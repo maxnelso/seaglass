@@ -1,0 +1,8 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7980000 | runs/school/h/latest.pt
+four seats with a bonus of 25 on buying and playing Utility Drone, Resourceful Robot and against selling, four seats without
+bonus: place 4.52 ± 0.08 (2σ over lobbies) | board stats median 5,427 mean 7,368 | 666 of 1600 boards hold a named card (median 7,456)
+  actions on the named cards: Buy 476, ChooseDiscover 833, Play 1582
+  boards with: Utility Drone 30.4% | Resourceful Robot 29.9%
+plain: place 4.48 ± 0.08 (2σ over lobbies) | board stats median 5,462 mean 7,321 | 613 of 1600 boards hold a named card (median 7,554)
+  actions on the named cards: Buy 384, ChooseDiscover 830, Play 1464, Sell 65
+  boards with: Utility Drone 27.9% | Resourceful Robot 26.4%
