@@ -1,0 +1,90 @@
+runs/school/h2/latest.pt | 32 board school lobbies | seed 7950000 | 31,712 decisions from turn 9 with a Buy legal | 85 minions of Tier 5+ were on offer
+  mean chance of buying under 0.0001: 41 of 85
+  mean chance of buying under 0.001: 45 of 85
+  mean chance of buying under 0.01: 57 of 85
+  card (Tier) | decisions on offer and affordable | mean chance of buying it | median | times bought
+  Lurking Leviathan (5) | 503 | 0.00000 | 1.8e-12 | 0
+  Mindbender Ghur'sha (5) | 336 | 0.00000 | 9.4e-12 | 0
+  Faceless Converter (5) | 331 | 0.00000 | 9.6e-12 | 0
+  The Shadow of Doubt (6) | 274 | 0.00000 | 3.2e-11 | 0
+  Drustfallen Butcher (5) | 330 | 0.00000 | 6.4e-11 | 0
+  Barrier Banshee (5) | 395 | 0.00000 | 2.1e-11 | 0
+  Harbinger Aph'lass (5) | 371 | 0.00000 | 8.1e-12 | 0
+  Lichling Hoarder (5) | 431 | 0.00000 | 5.6e-11 | 0
+  Deathstrider (6) | 309 | 0.00000 | 1.0e-10 | 0
+  De-volition-ist (5) | 277 | 0.00000 | 2.8e-12 | 0
+  Sewer Escapee (5) | 420 | 0.00000 | 3.3e-10 | 0
+  Young Murk-Eye (6) | 261 | 0.00000 | 1.6e-10 | 0
+  Titus Rivendare (5) | 995 | 0.00000 | 2.0e-11 | 0
+  N'raqi Frostcaller (5) | 429 | 0.00000 | 1.8e-11 | 0
+  Mysterious K'Thir (5) | 357 | 0.00000 | 1.0e-10 | 0
+  Primalfin Lookout (5) | 424 | 0.00000 | 3.3e-10 | 0
+  Goldrinn, the Great Wolf (5) | 448 | 0.00000 | 1.3e-10 | 0
+  Brann Bronzebeard (5) | 904 | 0.00000 | 4.0e-10 | 0
+  Drakkari Enchanter (5) | 1067 | 0.00000 | 1.6e-10 | 0
+  Eternal Tycoon (5) | 424 | 0.00000 | 7.1e-10 | 0
+  Sewer Lord (5) | 434 | 0.00000 | 6.8e-11 | 0
+  Eredar Escapist (6) | 427 | 0.00000 | 3.0e-10 | 0
+  Leeroy the Reckless (5) | 1096 | 0.00000 | 5.0e-11 | 0
+  N'raqi Sapper (5) | 300 | 0.00000 | 2.7e-09 | 0
+  Cataclysmic Harbinger (5) | 943 | 0.00000 | 9.3e-10 | 0
+  Deathly Striker (6) | 287 | 0.00001 | 8.8e-10 | 0
+  Magicfin Mycologist (6) | 282 | 0.00001 | 1.6e-09 | 0
+  Tyrael (6) | 778 | 0.00001 | 1.1e-10 | 0
+  Ghastcoiler (5) | 470 | 0.00001 | 1.3e-10 | 0
+  Balinda Stonehearth (6) | 629 | 0.00001 | 4.0e-09 | 0
+  Costume Enthusiast (5) | 516 | 0.00001 | 5.2e-10 | 0
+  Snazzy Phantom (6) | 232 | 0.00001 | 1.0e-09 | 0
+  Forsaken Weaver (6) | 232 | 0.00002 | 3.6e-09 | 0
+  Bile Spitter (5) | 429 | 0.00002 | 5.2e-10 | 0
+  Silent Deliverer (6) | 308 | 0.00002 | 2.4e-08 | 0
+  Choral Mrrrglr (6) | 297 | 0.00002 | 3.8e-08 | 0
+  Shamanic Tidecaller (5) | 405 | 0.00003 | 4.7e-09 | 1
+  Kalecgos, Arcane Aspect (5) | 666 | 0.00003 | 1.8e-08 | 0
+  Hooktusk, Master Marauder (6) | 289 | 0.00004 | 1.5e-08 | 0
+  Enterprising Escapee (5) | 446 | 0.00005 | 5.1e-08 | 0
+  Devilish Distractor (5) | 668 | 0.00009 | 3.1e-10 | 0
+  Deft Deserter (5) | 814 | 0.00013 | 6.0e-10 | 2
+  Tichondrius (5) | 669 | 0.00020 | 1.1e-09 | 0
+  Nadina the Red (6) | 549 | 0.00037 | 2.2e-08 | 0
+  Insatiable Ur'zul (5) | 512 | 0.00086 | 3.6e-08 | 2
+  Turquoise Skitterer (5) | 467 | 0.00104 | 1.9e-08 | 0
+  Rodeo Performer (5) | 967 | 0.00135 | 1.7e-07 | 1
+  Ravaging Scorpid (6) | 278 | 0.00214 | 2.9e-08 | 1
+  Dark Puppeteer (6) | 245 | 0.00225 | 4.7e-08 | 1
+  Unbound Tempest (6) | 438 | 0.00329 | 1.0e-08 | 0
+  Proud Privateer (5) | 503 | 0.00350 | 1.5e-06 | 4
+  Draconic Warden (5) | 466 | 0.00370 | 2.1e-07 | 0
+  Ship Master Eudora (5) | 470 | 0.00596 | 3.4e-06 | 1
+  Twisted Wrathguard (6) | 456 | 0.00661 | 1.2e-07 | 7
+  Hackerfin (5) | 497 | 0.00671 | 8.9e-06 | 25
+  Elite Navigator (5) | 433 | 0.00758 | 5.8e-06 | 14
+  Sky Admiral Rogers (6) | 245 | 0.00919 | 2.5e-05 | 1
+  Victorious Geomant (6) | 328 | 0.01860 | 1.6e-07 | 2
+  Shipwrecked Rascal (5) | 444 | 0.01884 | 8.0e-06 | 6
+  Eternal Summoner (5) | 416 | 0.01961 | 1.6e-05 | 7
+  Gatekeeper Amalgam (6) | 591 | 0.02185 | 6.2e-06 | 10
+  Turbo Hogrider (6) | 255 | 0.03504 | 3.4e-06 | 7
+  Firelands Fugitive (5) | 663 | 0.04489 | 1.6e-05 | 11
+  Hot-Air Surveyor (5) | 412 | 0.04552 | 6.6e-06 | 6
+  Razorfen Vineweaver (5) | 416 | 0.05854 | 2.7e-06 | 9
+  Nightmare Par-tea Guest (5) | 952 | 0.09909 | 1.1e-03 | 54
+  Elemental of Surprise (6) | 250 | 0.10383 | 1.3e-04 | 26
+  Firescale Hoarder (5) | 494 | 0.10568 | 1.7e-03 | 66
+  Felboar (5) | 677 | 0.11463 | 2.4e-05 | 53
+  Felfire Conjurer (5) | 604 | 0.11501 | 8.9e-05 | 37
+  Air Revenant (5) | 589 | 0.14779 | 3.6e-04 | 38
+  Living Azerite (5) | 506 | 0.16612 | 2.2e-03 | 48
+  Ultraviolet Ascendant (6) | 318 | 0.16785 | 5.5e-04 | 23
+  Heroic Broodmother (6) | 179 | 0.17503 | 4.7e-03 | 22
+  Sanguine Refiner (5) | 337 | 0.17648 | 1.6e-04 | 31
+  Veteran Brigand (6) | 240 | 0.23233 | 8.4e-03 | 26
+  Falling Sky Golem (6) | 197 | 0.30037 | 1.7e-02 | 19
+  Sanguine Champion (6) | 209 | 0.34454 | 4.5e-02 | 50
+  Charging Czarina (5) | 192 | 0.36028 | 1.0e-01 | 40
+  Hopebringer (5) | 196 | 0.46222 | 3.1e-01 | 78
+  Auto Reveille (6) | 62 | 0.51934 | 5.3e-01 | 17
+  Resourceful Robot (5) | 75 | 0.61129 | 8.1e-01 | 36
+  Crimson Vindicator (6) | 70 | 0.68502 | 9.8e-01 | 38
+  Spark Snapper (5) | 103 | 0.70519 | 9.5e-01 | 33
+  Utility Drone (6) | 40 | 0.73326 | 9.6e-01 | 21
