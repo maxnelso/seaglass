@@ -145,6 +145,27 @@ def test_the_bonus_follows_how_often_a_card_is_bought() -> None:
     # Once the card is bought more often than the target, its bonus comes down again.
     row = explorer.update(model, [_trajectory(never, 400, 200)], 0.3)
     assert model.card_bonus[never] < explorer.max_bonus and row["buys"] == 200.0 and row["tried_buys"] == 200.0
+    # A card whose learned bias has risen is tried more: its target grows by e for each nat, up to
+    # `max_rate`. A card whose bias has fallen keeps the base rate.
+    fresh = with_card_bonus(EntityTransformer(d_model=32, layers=1, heads=2, ff=32, head_dim=16))
+    keen = explore.CardExplorer(0.01, min_tier=5, step=0.3)
+    liked, disliked, plain_card = int(cards[2]), int(cards[3]), int(cards[4])
+    at_3pc = [_trajectory(c, 1000, 30, shop_slot=i) for i, c in enumerate((liked, disliked, plain_card))]
+    with torch.no_grad():
+        fresh.card_tried[[liked, disliked, plain_card]] = 1.0
+        fresh.card_bonus[[liked, disliked, plain_card]] = 5.0
+        fresh.card_bias[liked] = 2.0
+        fresh.card_bias[disliked] = -2.0
+    row = keen.update(fresh, at_3pc, 0.1)
+    # Bought at 3% of its offers: above the base rate of 1%, and below the liked card's 1% * e^2.
+    assert fresh.card_bonus[liked] == pytest.approx(5.0 + 0.3 * (np.log(0.01) + 2.0 - np.log(0.03)), rel=1e-5)
+    assert fresh.card_bonus[disliked] == fresh.card_bonus[plain_card] == pytest.approx(5.0 + 0.3 * np.log(1 / 3), rel=1e-5)
+    assert row["favored"] == 1
+    with torch.no_grad():
+        fresh.card_bias[liked] = 9.0
+    before = float(fresh.card_bonus[liked])
+    keen.update(fresh, at_3pc, 0.1)  # no further than `max_rate`, 20%
+    assert fresh.card_bonus[liked] == pytest.approx(before + 0.3 * (np.log(0.2) - np.log(0.03)), rel=1e-5)
     # The learned bias is reported, and kept within the bonus's own limit.
     with torch.no_grad():
         model.card_bias[never] = 40.0

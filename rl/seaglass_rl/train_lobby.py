@@ -212,13 +212,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "learner buys it at about RATE of the decisions at which it is on offer and affordable, and falls "
         "to zero once the network buys it that often itself. The target holds for the first 0.6 of the run "
         "and is zero from 0.9 on. What the purchases were worth is learned by one weight a card "
-        "(--explore-lr), which the run keeps. Transformer only (0: off)",
+        "(--explore-lr), which the run keeps; a card whose weight has risen is tried up to ten times as "
+        "often. Transformer only (0: off)",
     )
     p.add_argument("--explore-tier", type=int, default=5, help="with --explore-cards: minions of this Tavern Tier or higher")
     p.add_argument(
         "--explore-lr",
         type=float,
-        default=2e-2,
+        default=5e-3,
         help="with --explore-cards: the learning rate of the cards' learned bias (annealed with --lr under --anneal-lr)",
     )
     p.add_argument("--snapshot-every", type=int, default=10)
@@ -815,7 +816,7 @@ def main(argv: list[str] | None = None) -> None:
                 + (
                     f"explore {row['explore']['cards']} cards, bonus {row['explore']['bonus_mean']:.1f}, "
                     f"{row['explore']['buys']:.2f} buys a seat, bias {row['explore']['bias_min']:+.1f} to "
-                    f"{row['explore']['bias_max']:+.1f} | "
+                    f"{row['explore']['bias_max']:+.1f}, {row['explore']['favored']} favored | "
                     if explorer is not None
                     else ""
                 )

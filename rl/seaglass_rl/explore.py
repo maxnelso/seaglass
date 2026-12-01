@@ -15,10 +15,13 @@ selling it (`EntityTransformer(card_bonus=True)`):
   bought less often than that, down to zero once the network buys it that often by itself. The
   target rate holds for the first part of a run and then falls to zero, and the bonus with it.
 - The bias, a weight the update trains at its own learning rate (`--explore-lr`), for the cards
-  that have had a bonus. The network's own logit for such a card sits some twenty nats down, further
-  than a run's learning rate moves it from a few purchases an iteration. The bias is one number, so
-  it moves as fast as the purchases turn out well or badly: up, and the bonus gives way to it; or
-  down, and the card is dropped again when the bonus goes.
+  that have had a bonus. The network's own logit for such a card sits ten to twenty nats down,
+  further than a run's learning rate moves it from a few purchases an iteration. The bias is one
+  number, so it moves as fast as the purchases turn out well or badly. A few purchases an iteration
+  say little about a card, so a card whose bias has risen is tried more: its target rate grows
+  with the bias, by a factor of e for each nat, up to `max_rate`. A card that goes on doing well
+  at that rate carries its bias up until the bonus has given way to it. A card whose bias falls is
+  tried at RATE as before, and is dropped again when the bonus goes.
 
 Both are part of the policy that plays and of the policy the update differentiates, so the update
 stays on-policy. The run is rated as, and ends as, the network with no bonus and the bias it
@@ -96,10 +99,11 @@ def shop_counts(trajectories: list[dict[str, np.ndarray]]) -> tuple[np.ndarray, 
 class CardExplorer:
     """Sets a network's card bonus after each iteration (module docstring).
 
-    `rate`: the share of a card's offers at which the learner should buy it. `hold` and `end`: the
-    target is `rate` for the first `hold` of the run, falls in a line to zero at `end`, and the
-    bonus is zero from there. `step`: how far a bonus moves for each factor of e between the rate
-    and the target. `decay`: how much of the earlier iterations' counts is kept. A card moves only
+    `rate`: the share of a card's offers at which the learner should buy it. `max_rate`: the share
+    for a card whose learned bias has risen (the target is `rate * exp(bias)` between the two).
+    `hold` and `end`: the target is that for the first `hold` of the run, falls in a line to zero
+    at `end`, and the bonus is zero from there. `step`: how far a bonus moves for each factor of e
+    between the rate and the target. `decay`: how much of the earlier iterations' counts is kept. A card moves only
     once it has been on offer `min_offers` times in the kept counts. The learned bias is kept
     between `min_bias` and `max_bonus`: a bias far below zero would put a card out of the bonus's
     reach, and at a chance near zero nothing moves it back (the gradient scales with the chance).
@@ -111,6 +115,7 @@ class CardExplorer:
         self,
         rate: float,
         min_tier: int = 5,
+        max_rate: float = 0.2,
         max_bonus: float = 30.0,
         min_bias: float = -5.0,
         step: float = 0.3,
@@ -124,7 +129,7 @@ class CardExplorer:
         if not 0.0 <= hold <= end <= 1.0:
             raise ValueError("hold and end are shares of the run: 0 <= hold <= end <= 1")
         self.rate, self.max_bonus, self.step, self.decay, self.min_offers = rate, max_bonus, step, decay, min_offers
-        self.min_bias = min_bias
+        self.min_bias, self.max_rate = min_bias, max(max_rate, rate)
         self.hold, self.end = hold, end
         self.eligible = eligible(min_tier)
         self.offers = np.zeros(VOCAB_SIZE, dtype=np.float64)
@@ -155,13 +160,16 @@ class CardExplorer:
         self.offers = self.decay * self.offers + offers
         self.buys = self.decay * self.buys + buys
         target = self.target(frac)
+        # A card's own target: more for a card whose learned bias has risen.
+        more = np.exp(np.clip(model.card_bias.detach().cpu().numpy().astype(np.float64) * tried, 0.0, None))
+        wanted = target * np.minimum(more, self.max_rate / self.rate)
         if target <= 0.0:
             bonus[:] = 0.0
         else:
             seen = self.eligible & (self.offers >= self.min_offers)
             rate = self.buys[seen] / self.offers[seen]
-            # A card never bought counts as bought at a fiftieth of the target, so a step is bounded.
-            error = np.log(target) - np.log(np.maximum(rate, target / 50.0))
+            # A card never bought counts as bought at a fiftieth of its target, so a step is bounded.
+            error = np.log(wanted[seen]) - np.log(np.maximum(rate, wanted[seen] / 50.0))
             bonus[seen] = np.clip(bonus[seen] + self.step * np.maximum(error, -math.log(50.0)), 0.0, self.max_bonus)
             bonus[~self.eligible] = 0.0
         tried |= bonus > 0
@@ -182,6 +190,8 @@ class CardExplorer:
             bias_down=int((bias < -1.0).sum()),
             bias_max=float(bias.max()) if len(bias) else 0.0,
             bias_min=float(bias.min()) if len(bias) else 0.0,
+            # The cards tried at more than the base rate because their bias has risen by half a nat or more.
+            favored=int(((wanted > 1.6 * target) & on).sum()) if target > 0 else 0,
         )
         return row
 
