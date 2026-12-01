@@ -7,7 +7,13 @@ median board, how much of it the largest minion holds, and the minions most ofte
 share of boards that hold the card, the copies on a board that holds it, and the median stats of the
 boards with it. No card is named anywhere in the play.
 
+`--comps NAME` reads the comps of a human board set that lists core cards (`data/human_boards/NAME.json`,
+`hspulse-2026-11-30`) and prints, for each comp, the share of each side's boards that hold every one of
+its core cards and the core cards a board holds on average. It reads the boards only: a network that
+came to a published comp did so with no card named in its training.
+
     python lateboards.py A.pt B.pt SEED N OUT.json [--turn 16] [--damage-cap 1] [--workers 4] [--top 20]
+                         [--comps hspulse-2026-11-30]
 """
 
 import json
@@ -20,6 +26,7 @@ from collections import Counter, defaultdict
 
 import seaglass
 from seaglass_rl.ladder import AGENT, RIVAL, checkpoint_options
+from seaglass_rl import yardstick
 from seaglass_rl.play import GameSpec, HIGH_TIER, LobbyConfig, Player
 
 
@@ -48,6 +55,34 @@ def last_boards(replay: bytes, turn: int) -> dict[int, list]:
 def card(unit) -> str:
     """The unit's card, a golden copy under the card's own name."""
     return unit.name.removeprefix("Golden ")
+
+
+def published_comps(name: str) -> list[dict]:
+    """The comps of a human board set that list core cards: [{"comp", "core", "avg_place"}]."""
+    return [
+        {"comp": b["comp"], "core": list(b["core"]), "avg_place": b.get("avg_place")}
+        for b in yardstick.load(name)["boards"]
+        if b.get("core")
+    ]
+
+
+def comp_summary(boards: list[list], comps: list[dict]) -> list[dict]:
+    """For each comp: the share of the boards with every core card, and the core cards held of a board."""
+    held = [{card(u) for u in b} for b in boards]
+    out = []
+    for c in comps:
+        got = [sum(k in h for k in c["core"]) for h in held]
+        out.append(
+            {
+                "comp": c["comp"],
+                "core": c["core"],
+                "avg_place": c["avg_place"],
+                "all": st.mean(g == len(c["core"]) for g in got),
+                "held": st.mean(got),
+                "cards": {k: st.mean(k in h for h in held) for k in c["core"]},
+            }
+        )
+    return out
 
 
 def side_summary(boards: list[list], top: int) -> dict:
@@ -92,6 +127,7 @@ def main(argv) -> None:
     a, b, seed0, n, out = argv[0], argv[1], int(argv[2]), int(argv[3]), argv[4]
     opt = lambda name, default: argv[argv.index(name) + 1] if name in argv else default  # noqa: E731
     turn, cap, top = int(opt("--turn", 16)), int(opt("--damage-cap", 1)), int(opt("--top", 20))
+    comps = published_comps(opt("--comps", "")) if "--comps" in argv else []
     opts = checkpoint_options(a)
     opts.keep_replays = True
     rng = random.Random(seed0)
@@ -123,6 +159,9 @@ def main(argv) -> None:
         "place": {"a": st.mean(places[AGENT]), "b": st.mean(places[RIVAL])},
         "sides": {"a": side_summary(boards[AGENT], top), "b": side_summary(boards[RIVAL], top)},
     }
+    if comps:
+        res["comps_set"] = opt("--comps", "")
+        res["comps"] = {"a": comp_summary(boards[AGENT], comps), "b": comp_summary(boards[RIVAL], comps)}
     with open(out, "w") as f:
         json.dump(res, f, indent=1)
     print(report(res))
@@ -142,6 +181,18 @@ def report(res: dict) -> str:
         for c in s["cards"]:
             lines.append(
                 f"  {c['card']} ({c['tier']}) | {c['boards']:.0%} | {other.get(c['card'], 0.0):.0%} | {c['copies']:.2f} | {c['golden']:.0%} | {c['median_stats']:,.0f}"
+            )
+    if res.get("comps"):
+        lines.append(
+            f"the published comps of {res['comps_set']}, by their core cards"
+            " | boards with every core card (a, b) | core cards a board holds (a, b) | each core card's boards (a, b)"
+        )
+        rows = sorted(zip(res["comps"]["a"], res["comps"]["b"]), key=lambda ab: -max(ab[0]["all"], ab[1]["all"]))
+        for ca, cb in rows:
+            each = ", ".join(f"{k} {ca['cards'][k]:.1%} {cb['cards'][k]:.1%}" for k in ca["core"])
+            lines.append(
+                f"  {ca['comp']} ({len(ca['core'])} core) | {ca['all']:.1%} {cb['all']:.1%}"
+                f" | {ca['held']:.2f} {cb['held']:.2f} | {each}"
             )
     return "\n".join(lines)
 
