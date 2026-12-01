@@ -1,0 +1,6 @@
+versus | 400 lobbies, 4 seats each | seed 7700000 | commit 624f289c | engine 380c2c517c8a | 59s
+  board school lobbies: the last turn is 16, placed by a round robin of the boards, flat damage cap 1
+  a: avg place 3.13 ± 0.06 (2σ) | top 4 78% | 1st 23% | 1600 seat-games  <- runs/school/h2/latest.pt [forced curve: standard]
+  b: avg place 5.87 ± 0.06 (2σ) | top 4 22% | 1st 2% | 1600 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: -1.37 ± 0.06 (2σ); negative: a is better
+  board stats as turn 16's shopping ends, median (mean): a 7,297 (13,272) | b 3,107 (4,402)
