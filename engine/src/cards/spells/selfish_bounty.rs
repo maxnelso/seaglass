@@ -10,7 +10,7 @@ use crate::tavern::{CardPool, TavernState};
 
 /// Hooks registered for this spell in [`super::behaviors`].
 pub fn hooks() -> CardHooks {
-    spell(cast)
+    spell(cast).reads_board_order()
 }
 
 /// `Selfish Bounty`: give your left-most minion +6/+6.

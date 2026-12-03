@@ -210,6 +210,13 @@ impl PyLobbyGame {
         Ok(self.inner.time_left_ms(p).map(|ms| ms as f64 / 1000.0))
     }
 
+    /// Player `p`'s shopping Repositions per turn while they hold a card that reads board order
+    /// (`TavernState::order_card_moves`).
+    fn order_card_moves(&self, p: usize) -> PyResult<usize> {
+        self.check_player(p)?;
+        Ok(self.lobby().player(p).order_card_moves())
+    }
+
     /// Every unit is placed.
     #[getter]
     fn done(&self) -> bool {

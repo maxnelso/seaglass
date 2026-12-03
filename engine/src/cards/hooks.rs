@@ -322,6 +322,11 @@ macro_rules! card_hooks {
             pub spell_aura: (i32, i32),
             /// What this spell is cast on.
             pub spell_target: SpellTarget,
+            /// A shopping action's effect of this card reads the board's order at that moment (a
+            /// spell in the hand: `Selfish Bounty`'s left-most minion; a minion on the board:
+            /// `Snarky Shark`'s sell). Not a card feature: the RL move rules read it
+            /// (`TavernState::order_card_moves`).
+            pub reads_board_order: bool,
             $( $(#[$meta])* pub $field: Option<$ty>, )*
         }
 
@@ -333,8 +338,15 @@ macro_rules! card_hooks {
                 activate_target: ActivateTargetKind::None,
                 spell_aura: (0, 0),
                 spell_target: SpellTarget::None,
+                reads_board_order: false,
                 $( $field: None, )*
             };
+
+            /// Marks the card as reading the board's order in a shopping action.
+            pub fn reads_board_order(mut self) -> Self {
+                self.reads_board_order = true;
+                self
+            }
 
             $(
                 pub fn $builder(mut self, f: $ty) -> Self {

@@ -19,6 +19,7 @@ pub fn template() -> CardTemplate {
         .with_tribe(Tribe::Beast)
         .with_activate_cost(ACTIVATE_COST)
         .with_activate_target(ActivateTargetKind::ShopCard)
+        .reads_board_order()
         .on_activate(|state, source_pos, target_pos, pool, rng| {
             on_activate(state, source_pos, target_pos, pool, rng)
         })

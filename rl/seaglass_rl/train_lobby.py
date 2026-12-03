@@ -94,6 +94,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--no-reposition", action="store_true")
     p.add_argument(
+        "--shop-reorder",
+        action="store_true",
+        help="allow Reposition while shopping while the seat holds a card that reads board order (the engine "
+        "tags them), at most board size - 1 times a turn; works with --no-reposition",
+    )
+    p.add_argument(
         "--auto-position",
         action="store_true",
         help="order the board at the end of each turn by search with the combat simulator (positioning.py); "
@@ -430,6 +436,7 @@ def play_options(args: argparse.Namespace, deterministic: bool = False, aux: boo
         max_steps_per_turn=args.max_steps_per_turn,
         positioning_phase=not args.no_positioning_phase,
         allow_reposition=not args.no_reposition,
+        shop_reorder=args.shop_reorder,
         allow_freeze=not args.no_freeze,
         prune_dominated=args.prune,
         auto_position=PositionSpec() if args.auto_position else None,

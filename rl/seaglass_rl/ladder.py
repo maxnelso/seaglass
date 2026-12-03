@@ -167,6 +167,7 @@ def checkpoint_options(agent: Any) -> PlayOptions:
         positioning_phase=not a.get("no_positioning_phase", False),
         allow_reposition=not a.get("no_reposition", False),
         allow_freeze=not a.get("no_freeze", False),
+        shop_reorder=bool(a.get("shop_reorder", False)),
         prune_dominated=bool(a.get("prune", False)),
         auto_position=PositionSpec() if a.get("auto_position", False) else None,
         forced_curve=saved_curve(a),
@@ -581,7 +582,7 @@ def format_summary(res: dict[str, Any]) -> str:
 
 RIVAL = "rival"
 # The move rules of `PlayOptions`: one set per game, so `versus` needs both agents to share them.
-_RULES = ("max_steps_per_turn", "positioning_phase", "allow_reposition", "allow_freeze", "prune_dominated", "auto_position")
+_RULES = ("max_steps_per_turn", "positioning_phase", "allow_reposition", "allow_freeze", "shop_reorder", "prune_dominated", "auto_position")
 
 
 def versus(
