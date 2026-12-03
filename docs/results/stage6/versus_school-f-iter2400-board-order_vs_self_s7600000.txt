@@ -1,0 +1,12 @@
+Run F's last network with its boards ordered by the positioning search (side a) against itself as it is (side b).
+ladder versus F F --games 2000 --seed 7600000 --no-yardstick --position-a on | 48,8,8 (cloud, 4 workers)
+
+versus | 2000 lobbies, 4 seats each | seed 7600000 | commit 01da1afe | engine 380c2c517c8a | 282s
+  a: avg place 4.54 ± 0.04 (2σ) | top 4 49% | 1st 12% | 8000 seat-games  <- runs/school/f/latest.pt (iteration 2400) [board order by search: 16 orders, 2 fights against 4 boards] [forced curve: standard]
+  b: avg place 4.46 ± 0.04 (2σ) | top 4 51% | 1st 13% | 8000 seat-games  <- runs/school/f/latest.pt (iteration 2400) [forced curve: standard]
+a - 4.5: +0.04 ± 0.04 (2σ); negative: a is better
+
+versus | 2000 lobbies, 4 seats each | seed 7600000 | commit 9b6081cf | engine 380c2c517c8a | 1027s
+  a: avg place 4.52 ± 0.04 (2σ) | top 4 49% | 1st 12% | 8000 seat-games  <- runs/school/f/latest.pt (iteration 2400) [board order by search: 48 orders, 8 fights against 8 boards] [forced curve: standard]
+  b: avg place 4.48 ± 0.04 (2σ) | top 4 51% | 1st 13% | 8000 seat-games  <- runs/school/f/latest.pt (iteration 2400) [forced curve: standard]
+a - 4.5: +0.02 ± 0.04 (2σ); negative: a is better

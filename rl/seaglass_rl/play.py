@@ -61,6 +61,7 @@ from .actions import (
     action_mask,
 )
 from .bots import HeuristicBot, RandomBot
+from .device import max_lobbies
 from .gamerbot import NineKGamerBot
 from .env import FORCED, compute_board_power
 from . import features, packing
@@ -256,6 +257,9 @@ class PlayOptions:
     shop_reorder: bool = False
     prune_dominated: bool = False
     deterministic: bool = False
+    # The controllers whose model seats take their most likely action while the others sample
+    # (`deterministic` is every model seat). A seat that searches samples only where it does not search.
+    greedy_controllers: tuple[str, ...] = ()
     gamma: float = 0.99
     shaping: float = 0.0
     # The Health potential's coefficient (`potential`).
@@ -271,6 +275,9 @@ class PlayOptions:
     # Order every model seat's board by search with the combat simulator just before its turn ends
     # (`positioning.py`; Solo only). The moves are counted as "auto_position", never recorded.
     auto_position: "PositionSpec | None" = None
+    # The controllers whose seats `auto_position` orders (None: every model seat), so that one side
+    # of a head-to-head can have it.
+    auto_position_controllers: tuple[str, ...] | None = None
     # Encode the observations and build the masks of the model and recorded-bot seats with the Rust
     # encoder (`features.rust_encoder`; bit-identical to the Python reference, about 10x faster), when
     # the installed extension has one. False: the Python `encode_observation` and `action_mask`.
@@ -283,11 +290,18 @@ class PlayOptions:
     # step and the hero phase are played by the policy). With `search=None` nothing changes.
     search: "SearchSpec | None" = None
     search_controllers: tuple[str, ...] = ()
+    # `(controller, spec)` for a searching controller whose search is another one than `search`, so
+    # that two searches can meet in one game (`ladder versus`).
+    search_by: "tuple[tuple[str, SearchSpec], ...]" = ()
     # Auxiliary targets (Solo only): every recorded seat's end-of-turn board is scored with the probe
     # (`probe.py`), and each recorded decision on turn t gets the probe scores of turns t + k for k in
     # `aux_horizons` as `aux_target` / `aux_mask` (`Trajectory.arrays`). The fights are the added cost.
     aux_probe: "ProbeSpec | None" = None
     aux_horizons: tuple[int, ...] = (0, 2, 4)
+    # The same targets with a measurement in place of the probe: log2 of the measured strength of the
+    # seat's board as each turn ends (`strength.py`; 0 for an empty board). No rule bots are played.
+    # Not with `aux_probe`. The data of the search's learned judge (`judge.py`).
+    aux_strength: bool = False
     # With `turn_stats`: also score the end-of-turn board of each unit in `GameSpec.probe_units`
     # against a set of human winner boards (`yardstick.py`).
     yardstick: "YardstickSpec | None" = None
@@ -325,6 +339,11 @@ class GameSpec:
     free_units: tuple[int, ...] = ()
     # This game's flat damage cap, in place of `LobbyConfig.flat_damage_cap` (None: the config's).
     damage_cap: int | None = None
+    # Board school (`curriculum.py`): the game ends with this turn's combats, in place of
+    # `LobbyConfig.max_turns`, and the units alive when that turn's shopping ended are placed by
+    # their boards (`strength.round_robin`), not by Health and Armor. Solo only. None: the game's
+    # own end.
+    final_turn: int | None = None
 
     def config(self, config: LobbyConfig) -> LobbyConfig:
         """`config` with this game's own settings."""
@@ -333,6 +352,8 @@ class GameSpec:
             own["tribes"] = self.tribes
         if self.damage_cap is not None:
             own["flat_damage_cap"] = self.damage_cap
+        if self.final_turn is not None:
+            own["max_turns"] = self.final_turn
         return replace(config, **own) if own else config
 
 
@@ -381,8 +402,9 @@ class Trajectory:
     # With search: each decision's improved policy (`SearchResult.policy_target`), zeros where the
     # decision was not searched. None without search.
     search_policy: list[np.ndarray] | None = None
-    # With `PlayOptions.aux_probe`: each decision's turn (0 in the hero phase), the seat's probe score
-    # by turn (a turn it was alive at the end of and the library covers), and the horizons.
+    # With `PlayOptions.aux_probe` or `aux_strength`: each decision's turn (0 in the hero phase), the
+    # seat's score by turn (the probe's, or log2 of the measured strength; a turn it was alive at the
+    # end of, and for the probe one the library covers), and the horizons.
     decision_turn: list[int] | None = None
     probe_by_turn: dict[int, float] = field(default_factory=dict)
     aux_horizons: tuple[int, ...] = ()
@@ -426,6 +448,7 @@ class Trajectory:
         }
         if self.decision_turn is not None:
             out["aux_target"], out["aux_mask"] = self.aux_arrays()
+            out["aux_turn"] = np.asarray(self.decision_turn, dtype=np.int16)
         if self.search_policy is not None:
             out["search_policy"] = np.asarray(self.search_policy, dtype=np.float16).reshape(-1, ACTION_SPACE_SIZE)
         sparse = bool(self.num_idx)
@@ -469,6 +492,10 @@ class GameResult:
     # Each player's turns (`PlayOptions.turn_stats`; empty without it): one entry per turn in which
     # the player's unit was alive when the shopping ended.
     turn_stats: list[list[TurnStat]] = field(default_factory=list)
+    # A board school game (`GameSpec.final_turn`) that reached its last turn: each player's board
+    # stats when that turn's shopping ended (None for a player knocked out before it). Empty
+    # otherwise.
+    final_stats: list[int | None] = field(default_factory=list)
 
     def save_replay(self, path: str | os.PathLike[str]) -> None:
         if self.replay is None:
@@ -531,19 +558,36 @@ def play_games(
     record: tuple[str, ...] = (LEARNER,),
     *,
     on_turn_end: Callable[[int, int, seaglass.LobbyGame, Any], None] | None = None,
+    on_decision: Callable[[int, int, seaglass.LobbyGame, np.ndarray], None] | None = None,
 ) -> list[GameResult]:
     """Play `specs` to the end, in lockstep. `models` maps every model controller's name to its
     model. The seats of the `record` controllers are returned as trajectories.
 
     `on_turn_end(g, p, game, obs)` is called for every living player of game `g` when a turn's
     shopping ends, before the combats. It is for in-process use (the probe library builder).
+    `on_decision(g, p, game, mask)` is called before each shopping decision of a model seat in a turn
+    (not in the end-of-turn step), with its action mask. Also in-process only: it must change nothing
+    (the judge's line data copies the seat's Tavern there, `judge.generate_lines`).
     """
     opts = options or PlayOptions()
     if opts.school_buys is not None and opts.school_buys not in SCHOOL_BUYS:
         raise ValueError(f"school_buys is one of {SCHOOL_BUYS}, got {opts.school_buys!r}")
-    if (opts.turn_stats or opts.probe is not None or opts.aux_probe is not None) and config.duos:
-        raise ValueError("turn stats, the probe and the auxiliary probe targets are Solo-only")
+    aux_on = opts.aux_probe is not None or opts.aux_strength
+    if opts.aux_probe is not None and opts.aux_strength:
+        raise ValueError("the auxiliary targets are the probe's or the measured strength, not both")
+    if (opts.turn_stats or opts.probe is not None or aux_on) and config.duos:
+        raise ValueError("turn stats, the probe and the auxiliary targets are Solo-only")
+    board_school = any(spec.final_turn is not None for spec in specs)
+    if board_school and config.duos:
+        raise ValueError("board school (GameSpec.final_turn) is Solo-only")
+    if opts.aux_strength or board_school:
+        from . import strength
+    # Board school: game -> player -> (the Tavern, its board, its Tier) as the last turn's shopping ended.
+    finals: dict[int, dict[int, tuple[Any, list, int]]] = {}
+    # Board school: game -> each unit's place by its board, where it is not the lobby's own.
+    board_places: dict[int, dict[int, int]] = {}
     searching = opts.search is not None and bool(opts.search_controllers)
+    search_by = dict(opts.search_by)
     if searching and config.duos:
         raise ValueError("search is Solo-only")
     if searching:
@@ -586,7 +630,7 @@ def play_games(
             if ctrl not in BOTS and ctrl not in models:
                 raise ValueError(f"no model for controller {ctrl!r}")
             traj = Trajectory(game=g, player=p) if ctrl in record else None
-            if traj is not None and opts.aux_probe is not None:
+            if traj is not None and aux_on:
                 traj.decision_turn = []
                 traj.aux_horizons = tuple(opts.aux_horizons)
             if traj is not None and searching and ctrl in opts.search_controllers:
@@ -650,6 +694,8 @@ def play_games(
         pos = opts.auto_position
         game, st = games[g], seats[g][p]
         if pos is None or st.bot is not None or game.is_done(p):
+            return
+        if opts.auto_position_controllers is not None and st.controller not in opts.auto_position_controllers:
             return
         obs = views[g][p].observe()
         board = list(obs.board)
@@ -799,6 +845,8 @@ def play_games(
                     force_end(g, p)
                     continue
                 phi = potential(obs, opts.shaping, opts.health_shaping)
+                if on_decision is not None and st.bot is None and game.phase == "turn" and not st.arranging:
+                    on_decision(g, p, game, mask)
                 if st.bot is not None:
                     # A recorded bot (for behavior cloning): its action, with no log-prob or value.
                     idx = st.bot.act(seat)
@@ -836,14 +884,15 @@ def play_games(
                 ):
                     dseed = search.decision_seed(specs[g].seed, p, game.turn, st.steps)
                     searches.append((g, p, enc, mask, phi, nboard))
+                    spec = search_by.get(st.controller, opts.search)
                     coros.append(
                         search.search_coroutine(
                             st.controller,
                             game,
                             p,
                             opts,
-                            opts.search,
-                            np.random.default_rng(search.decision_seed(opts.search.seed, dseed, 1)),
+                            spec,
+                            np.random.default_rng(search.decision_seed(spec.seed, dseed, 1)),
                             dseed,
                             root=(enc, mask),
                             curve=curve if st.forced else None,
@@ -866,7 +915,8 @@ def play_games(
                 ci = np.stack([r[2][1] for r in rows])
                 nf = np.stack([r[2][2] for r in rows])
                 mk = np.stack([r[3] for r in rows])
-                acts, lps, vals = model.act_batch(pv, ci, nf, mk, deterministic=opts.deterministic)
+                greedy = opts.deterministic or ctrl in opts.greedy_controllers
+                acts, lps, vals = model.act_batch(pv, ci, nf, mk, deterministic=greedy)
                 for i, (g, p, enc, mask, phi, board) in enumerate(rows):
                     st = seats[g][p]
                     if st.traj is not None:
@@ -875,14 +925,14 @@ def play_games(
                     model_step(g, p, int(acts[i]), note, board)
         for g in live:
             game = games[g]
-            if opts.aux_probe is not None:
+            if aux_on:
                 # Stamp this phase's decisions with their turn (0 in the hero phase).
                 for st in seats[g]:
                     if st.traj is not None:
                         st.traj.decision_turn.extend(
                             [game.turn if game.phase == "turn" else 0] * (len(st.traj.actions) - len(st.traj.decision_turn))
                         )
-            if (opts.turn_stats or opts.aux_probe is not None or on_turn_end is not None) and game.phase == "turn":
+            if (opts.turn_stats or aux_on or on_turn_end is not None) and game.phase == "turn":
                 alive = game.alive
                 for p in range(config.players):
                     unit = game.unit_of(p)
@@ -935,8 +985,37 @@ def play_games(
                         score = probe_of(opts.aux_probe, aux_library)
                         if score is not None:
                             traj.probe_by_turn[game.turn] = score
-            for unit in game.end_phase():
-                place = game.placements[unit]
+                    if opts.aux_strength and traj is not None:
+                        # The seat has ended its turn: the board that fights.
+                        x = strength.strength(
+                            game.belief_tavern(p, 0),
+                            obs.tavern_tier,
+                            specs[g].seed * 1_000_003 + p * 1_009 + game.turn,
+                        )
+                        traj.probe_by_turn[game.turn] = math.log2(max(1.0, 14.0 * x))
+            if specs[g].final_turn is not None and game.phase == "turn" and game.turn == specs[g].final_turn:
+                # The boards that fight the last combats are the ones the game is placed by.
+                finals[g] = {}
+                for p in range(config.players):
+                    if game.alive[game.unit_of(p)]:
+                        t = game.belief_tavern(p, specs[g].seed * 1_000_003 + p * 1_009 + game.turn)
+                        seen = t.observe()
+                        finals[g][p] = (t, list(seen.board), seen.tavern_tier)
+            placed = game.end_phase()
+            if g in finals and game.done:
+                # Solo: a unit is its player. The places these units hold, handed out by board.
+                units = sorted(finals[g])
+                scores = strength.round_robin(
+                    [finals[g][u][0] for u in units],
+                    [finals[g][u][1] for u in units],
+                    [finals[g][u][2] for u in units],
+                    specs[g].seed * 1_000_033 + 7,
+                )
+                order = sorted(range(len(units)), key=lambda i: (-scores[i], game.placements[units[i]]))
+                held = sorted(game.placements[u] for u in units)
+                board_places[g] = {units[i]: held[rank] for rank, i in enumerate(order)}
+            for unit in placed:
+                place = board_places.get(g, {}).get(unit, game.placements[unit])
                 assert place is not None
                 for p in game.unit_players(unit):
                     traj = seats[g][p].traj
@@ -950,11 +1029,16 @@ def play_games(
             GameResult(
                 seed=spec.seed,
                 controllers=list(spec.controllers),
-                placements=[int(p) for p in game.placements],
+                placements=[int(board_places.get(g, {}).get(u, p)) for u, p in enumerate(game.placements)],
                 turns=game.turn,
                 trajectories=trajs,
                 replay=bytes(game.replay_bytes()) if opts.keep_replays else None,
                 turn_stats=stats[g] if opts.turn_stats else [],
+                final_stats=(
+                    [strength.stats(finals[g][p][1]) if p in finals[g] else None for p in range(config.players)]
+                    if g in board_places
+                    else []
+                ),
             )
         )
     return results
@@ -1124,6 +1208,10 @@ class Player:
         if self.pool is None:
             return _play_chunk((config, specs, used_by(specs), options, record, seed))
         n = max(1, min(self.workers, len(specs)))
+        cap = max_lobbies()
+        if cap is not None:
+            # More jobs than workers: the pool hands out the next one as a worker frees up.
+            n = max(n, math.ceil(len(specs) / cap))
         chunks = [specs[i::n] for i in range(n)]
         jobs = []
         for i, c in enumerate(chunks):

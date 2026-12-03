@@ -1,0 +1,21 @@
+Copies test of whole-turn plans (rl/scripts/review/solver.py --arms seen32,plan32,plan8; run F's last network, iteration 2400, with the judge trained on the Mac's 2,752,084 lines).
+200 boards from the start of turn 10 (seeds 9980000, 9981000, 9982000, 9983000; 25 lobbies each, 2 boards a lobby), two copies of each, turns 10 to 13, the standard curve.
+planN: each turn is played N times over on copies with another luck (the first by the policy's top choice, the rest sampled at temperature 1), the judge scores each plan's last board, and the best plan's actions are made until the seat sees something the plan did not, where it plans again.
+seenN: the same with the turn's own luck, so the plan is made in full (foresight, an upper bound).
+judge: the one-turn search by the judge at each decision (8 candidates, 32 lines, weight 8).
+
+Strength over the plain network's own play, board by board (geometric mean; two standard errors; the boards ahead; boards):
+plan8 over net: turn +0: 1.051x ±2.2% (54% ahead, 200) | turn +1: 1.079x ±3.3% (59% ahead, 199) | turn +2: 1.109x ±4.0% (65% ahead, 198) | turn +3: 1.142x ±4.6% (70% ahead, 198)
+plan32 over net: turn +0: 1.085x ±2.9% (60% ahead, 200) | turn +1: 1.121x ±3.4% (73% ahead, 200) | turn +2: 1.143x ±4.1% (70% ahead, 199) | turn +3: 1.199x ±4.6% (75% ahead, 199)
+seen32 over net: turn +0: 1.152x ±2.9% (74% ahead, 200) | turn +1: 1.218x ±3.4% (82% ahead, 200) | turn +2: 1.323x ±4.3% (86% ahead, 199) | turn +3: 1.397x ±5.0% (86% ahead, 198)
+the judge's search (weight 8) over net: turn +0: 1.141x ±3.3% (72% ahead, 200) | turn +1: 1.214x ±4.0% (77% ahead, 199) | turn +2: 1.309x ±4.7% (82% ahead, 198) | turn +3: 1.389x ±5.5% (86% ahead, 196)
+
+Over the judge's search at each decision:
+plan32 over judge: turn +0: 0.951x ±3.1% (36% ahead, 200) | turn +1: 0.924x ±3.6% (35% ahead, 199) | turn +2: 0.871x ±4.0% (30% ahead, 197) | turn +3: 0.862x ±4.9% (32% ahead, 195)
+seen32 over judge: turn +0: 1.009x ±2.9% (47% ahead, 200) | turn +1: 1.005x ±3.5% (47% ahead, 199) | turn +2: 1.010x ±4.2% (50% ahead, 197) | turn +3: 1.003x ±5.1% (50% ahead, 195)
+
+Over plan8:
+plan32 over plan8: turn +0: 1.033x ±2.3% (48% ahead, 200) | turn +1: 1.040x ±2.8% (54% ahead, 199) | turn +2: 1.028x ±3.6% (52% ahead, 197) | turn +3: 1.045x ±4.4% (58% ahead, 197)
+seen32 over plan8: turn +0: 1.096x ±2.6% (62% ahead, 200) | turn +1: 1.130x ±3.2% (68% ahead, 199) | turn +2: 1.193x ±4.2% (72% ahead, 197) | turn +3: 1.226x ±4.9% (72% ahead, 196)
+
+Time for one turn on a turn-10 board (one core, mean of six boards): the plain network 0.029 s; plan8 0.46 s (0.089 s with foresight); plan32 1.31 s (0.27 s with foresight); the judge's search at each decision 3.86 s; one measurement of a board's strength 0.003 s.

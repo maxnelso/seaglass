@@ -1,0 +1,12 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7930000 | runs/school/h/latest.pt
+four seats with a bonus of 25 on buying and playing Drakkari Enchanter and against selling, four seats without
+bonus: place 4.54 ± 0.08 (2σ over lobbies) | board stats median 5,578 mean 7,479 | 601 of 1600 boards hold a named card (median 5,263)
+  actions on the named cards: Buy 949, ChooseDiscover 16, Play 780, Sell 28
+  boards with: Drakkari Enchanter 37.6% | Utility Drone 26.4% | Resourceful Robot 25.8%
+  boards with Utility Drone: 423, median 8,670 | with a named card 138, median 9,367 | without, median 8,387
+  boards with Resourceful Robot: 412, median 8,274 | with a named card 119, median 10,481 | without, median 7,761
+plain: place 4.46 ± 0.08 (2σ over lobbies) | board stats median 5,631 mean 7,324 | 1 of 1600 boards hold a named card (median 2,728)
+  actions on the named cards: ChooseDiscover 11, Play 15, Sell 14
+  boards with: Drakkari Enchanter 0.1% | Utility Drone 27.6% | Resourceful Robot 27.1%
+  boards with Utility Drone: 442, median 8,112 | with a named card 0, median none | without, median 8,112
+  boards with Resourceful Robot: 433, median 8,535 | with a named card 0, median none | without, median 8,535

@@ -1,0 +1,16 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7900000 | runs/school/h/latest.pt
+four seats with a bonus of 25 on buying and playing Brann Bronzebeard and against selling, four seats without
+bonus: place 4.59 ± 0.08 (2σ over lobbies) | board stats median 5,356 mean 7,082 | 609 of 1600 boards hold a named card (median 4,654)
+  actions on the named cards: Buy 1070, ChooseDiscover 13, Play 880, Sell 128
+  boards with: Brann Bronzebeard 38.1% | Utility Drone 26.5% | Hopebringer 20.6% | Crimson Vindicator 23.2% | Felboar 11.5%
+  boards with Utility Drone: 424, median 7,636 | with a named card 126, median 6,566 | without, median 7,992
+  boards with Hopebringer: 330, median 3,668 | with a named card 127, median 3,281 | without, median 3,989
+  boards with Crimson Vindicator: 371, median 3,898 | with a named card 144, median 3,402 | without, median 4,317
+  boards with Felboar: 184, median 7,142 | with a named card 70, median 7,358 | without, median 6,995
+plain: place 4.41 ± 0.08 (2σ over lobbies) | board stats median 5,514 mean 7,352 | 1 of 1600 boards hold a named card (median 2,046)
+  actions on the named cards: ChooseDiscover 19, Play 36, Sell 38
+  boards with: Brann Bronzebeard 0.1% | Utility Drone 23.9% | Hopebringer 22.9% | Crimson Vindicator 25.8% | Felboar 13.5%
+  boards with Utility Drone: 382, median 8,124 | with a named card 0, median none | without, median 8,124
+  boards with Hopebringer: 366, median 4,209 | with a named card 0, median none | without, median 4,209
+  boards with Crimson Vindicator: 412, median 4,398 | with a named card 0, median none | without, median 4,398
+  boards with Felboar: 216, median 6,750 | with a named card 0, median none | without, median 6,750

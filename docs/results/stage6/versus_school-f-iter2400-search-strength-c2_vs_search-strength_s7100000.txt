@@ -1,0 +1,6 @@
+versus | 400 lobbies, 4 seats each | seed 7100000 | commit 385a3cd9 | engine 4309cc24d2eb | 5689s
+  a: avg place 4.60 ± 0.09 (2σ) | top 4 49% | 1st 11% | 1600 seat-games  <- runs/judge/f_judge_h2.pt [search m=8 sims=32 T=0.0 scored by strength at end c_scale=2] [forced curve: standard]
+  b: avg place 4.40 ± 0.09 (2σ) | top 4 51% | 1st 14% | 1600 seat-games  <- runs/judge/f_judge_h2.pt [search m=8 sims=32 T=0.0 scored by strength at end] [forced curve: standard]
+a - 4.5: +0.10 ± 0.09 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 154, t5+ 0.1 | T10 tier 5.0, stats 591, t5+ 1.5, human 0.1% h@10% 9.1% | T13 tier 6.0, stats 1,584, t5+ 2.3, human 2.8% h@10% 29.4% | last boards: none 34%, dragon 33%, mech 15%, pirate 7%
+  b: T7 tier 4.0, stats 152, t5+ 0.1 | T10 tier 5.0, stats 628, t5+ 1.5, human 0.1% h@10% 9.1% | T13 tier 6.0, stats 1,646, t5+ 2.4, human 3.1% h@10% 29.9% | last boards: dragon 34%, none 31%, mech 17%, pirate 7%

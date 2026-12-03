@@ -1,0 +1,65 @@
+400 board school lobbies | last turn 7 | flat damage cap 1 | seed 7500000
+a: runs/school/i/latest.pt | place 5.29 | 1600 boards | stats median 111 mean 117 top tenth from 171 | 6.6 minions, 0.2 of Tier 5+, 0.5 golden | the largest minion holds 31% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Cord Puller (1) | 23% | 17% | 1.19 | 3% | 116
+  Aureate Laureate (1) | 22% | 22% | 1.23 | 100% | 109
+  Bronze Warden (2) | 19% | 23% | 1.21 | 6% | 96
+  Green Volumizer (2) | 19% | 13% | 1.13 | 7% | 123
+  Mechagnome Interpreter (2) | 16% | 15% | 1.18 | 4% | 123
+  Scarlet Survivor (1) | 16% | 13% | 1.15 | 2% | 102
+  Red Volumizer (2) | 15% | 9% | 1.09 | 6% | 122
+  Blue Volumizer (2) | 15% | 9% | 1.11 | 7% | 126
+  Intrepid Botanist (2) | 15% | 13% | 1.08 | 3% | 117
+  Electric Synthesizer (2) | 14% | 14% | 1.16 | 5% | 102
+  Suspicious Prisonguard (1) | 14% | 11% | 1.03 | 1% | 117
+  Timecap'n Hooktail (3) | 13% | 20% | 1.08 | 5% | 114
+  Tarecgosa (2) | 13% | 11% | 1.13 | 1% | 99
+  Conveyor Construct (4) | 12% | 10% | 1.19 | 5% | 122
+  Laboratory Assistant (2) | 11% | 9% | 1.08 | 3% | 112
+  Runic Arcanist (4) | 10% | 16% | 1.15 | 7% | 100
+  Blue Whelp (3) | 10% | 14% | 1.08 | 3% | 96
+  Fruit Vendor (3) | 10% | 10% | 1.04 | 1% | 120
+  Persistent Poet (4) | 10% | 8% | 1.14 | 6% | 89
+  Auto Accelerator (3) | 9% | 8% | 1.10 | 14% | 131
+  Amber Guardian (3) | 9% | 13% | 1.14 | 2% | 96
+  Bronze Timewalker (4) | 9% | 10% | 1.11 | 6% | 99
+  Lullabot (1) | 9% | 4% | 1.04 | 2% | 118
+  Eternal Knight (2) | 8% | 17% | 1.14 | 5% | 118
+  Rescue Bot (3) | 8% | 10% | 1.05 | 3% | 120
+  Gem Rat (3) | 8% | 7% | 1.10 | 2% | 104
+  Relentless Deflector (3) | 7% | 9% | 1.10 | 4% | 112
+  Fearless Foodie (3) | 7% | 4% | 1.07 | 9% | 103
+  Drone Duplicator (4) | 6% | 4% | 1.08 | 1% | 119
+  Razorfen Flapper (4) | 6% | 5% | 1.32 | 18% | 106
+b: runs/school/f/latest.pt | place 3.71 | 1600 boards | stats median 134 mean 144 top tenth from 213 | 6.6 minions, 0.1 of Tier 5+, 0.6 golden | the largest minion holds 31% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Bronze Warden (2) | 23% | 19% | 1.20 | 8% | 113
+  Aureate Laureate (1) | 22% | 22% | 1.22 | 100% | 141
+  Timecap'n Hooktail (3) | 20% | 13% | 1.14 | 8% | 147
+  Cord Puller (1) | 17% | 23% | 1.12 | 1% | 132
+  Eternal Knight (2) | 17% | 8% | 1.23 | 8% | 139
+  Runic Arcanist (4) | 16% | 10% | 1.16 | 9% | 106
+  Mechagnome Interpreter (2) | 15% | 16% | 1.17 | 6% | 141
+  Electric Synthesizer (2) | 14% | 14% | 1.10 | 3% | 118
+  Blue Whelp (3) | 14% | 10% | 1.15 | 6% | 118
+  Amber Guardian (3) | 13% | 9% | 1.20 | 8% | 116
+  Scarlet Survivor (1) | 13% | 16% | 1.04 | 1% | 113
+  Intrepid Botanist (2) | 13% | 15% | 1.10 | 4% | 137
+  Green Volumizer (2) | 13% | 19% | 1.10 | 9% | 145
+  Tarecgosa (2) | 11% | 13% | 1.13 | 5% | 115
+  Suspicious Prisonguard (1) | 11% | 14% | 1.01 | 2% | 142
+  Conveyor Construct (4) | 10% | 12% | 1.14 | 9% | 147
+  Bronze Timewalker (4) | 10% | 9% | 1.12 | 7% | 119
+  Fruit Vendor (3) | 10% | 10% | 1.05 | 2% | 153
+  Rescue Bot (3) | 10% | 8% | 1.13 | 10% | 154
+  Blue Volumizer (2) | 9% | 15% | 1.07 | 5% | 142
+  Red Volumizer (2) | 9% | 15% | 1.08 | 3% | 140
+  Laboratory Assistant (2) | 9% | 11% | 1.06 | 3% | 136
+  Relentless Deflector (3) | 9% | 7% | 1.12 | 6% | 137
+  Persistent Poet (4) | 8% | 10% | 1.12 | 3% | 107
+  Auto Accelerator (3) | 8% | 9% | 1.23 | 18% | 146
+  Locked-up Mutineer (3) | 8% | 3% | 1.10 | 10% | 150
+  Trapped Clapper (3) | 7% | 6% | 1.16 | 8% | 148
+  Gem Rat (3) | 7% | 8% | 1.08 | 4% | 133
+  Lurking Lionfish (2) | 7% | 5% | 1.09 | 3% | 146
+  Wolf Pup (3) | 7% | 1% | 1.09 | 10% | 133

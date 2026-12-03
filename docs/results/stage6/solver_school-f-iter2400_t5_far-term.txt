@@ -1,0 +1,16 @@
+Copies test from turn 5 of the judge with the four-turn term (rl/scripts/review/solver.py --turn 5 --ahead 4; run F's last network, iteration 2400).
+200 boards from the start of turn 5 (seeds 9930000, 9931000, 9932000, 9933000; 25 lobbies each, 2 boards a lobby), two copies of each, turns 5 to 9, the standard curve; searches of 8 candidates and 32 lines at weight 1.
+judge: the two-turn judge with its share by turn and Health (judge place). far: the same with the four-turn judge as a third term (judge place --far). now: the search by strength as the turn ends.
+
+Strength over the plain network's own play, board by board (geometric mean; two standard errors; the boards ahead; boards):
+now over net: turn +0: 1.228x ±3.9% (50% ahead, 200) | turn +1: 1.330x ±5.0% (72% ahead, 200) | turn +2: 1.285x ±5.5% (72% ahead, 200) | turn +3: 1.214x ±5.9% (68% ahead, 200) | turn +4: 1.215x ±6.6% (68% ahead, 200)
+judge over net: turn +0: 1.073x ±3.4% (19% ahead, 200) | turn +1: 1.168x ±4.7% (54% ahead, 200) | turn +2: 1.167x ±5.5% (60% ahead, 200) | turn +3: 1.163x ±5.7% (64% ahead, 200) | turn +4: 1.215x ±6.7% (64% ahead, 200)
+far over net: turn +0: 1.022x ±2.5% (12% ahead, 200) | turn +1: 1.114x ±4.5% (49% ahead, 200) | turn +2: 1.118x ±5.2% (54% ahead, 200) | turn +3: 1.184x ±5.7% (62% ahead, 200) | turn +4: 1.244x ±6.7% (62% ahead, 200)
+
+Over the judge without the four-turn term:
+far over judge: turn +0: 0.952x ±2.6% (2% ahead, 200) | turn +1: 0.954x ±3.0% (14% ahead, 200) | turn +2: 0.958x ±3.4% (21% ahead, 200) | turn +3: 1.018x ±4.1% (32% ahead, 200) | turn +4: 1.023x ±5.5% (37% ahead, 200)
+now over judge: turn +0: 1.145x ±3.5% (39% ahead, 200) | turn +1: 1.140x ±4.6% (53% ahead, 200) | turn +2: 1.101x ±5.3% (58% ahead, 200) | turn +3: 1.042x ±5.6% (50% ahead, 200) | turn +4: 0.999x ±6.7% (51% ahead, 200)
+
+Over the search by strength as the turn ends:
+judge over now: turn +0: 0.873x ±3.5% (4% ahead, 200) | turn +1: 0.877x ±4.6% (20% ahead, 200) | turn +2: 0.908x ±5.3% (34% ahead, 200) | turn +3: 0.960x ±5.6% (43% ahead, 200) | turn +4: 1.001x ±6.7% (47% ahead, 200)
+far over now: turn +0: 0.832x ±3.8% (4% ahead, 200) | turn +1: 0.837x ±4.8% (18% ahead, 200) | turn +2: 0.869x ±5.4% (28% ahead, 200) | turn +3: 0.977x ±5.6% (46% ahead, 200) | turn +4: 1.025x ±6.9% (52% ahead, 200)

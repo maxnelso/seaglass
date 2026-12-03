@@ -1,0 +1,41 @@
+A four-turn judge by bootstrapping (judge train --bootstrap): the two-turn judge (trained on the Mac's 2,752,084 lines) scores the state each line reached two turns on, and those scores are the targets.
+Trained on 279,204 lines of 60 lobbies traced with their last states (judge lines, seeds 9600000 and 9601000, 30 lobbies each):
+
+279204 rows, 60 games | horizon 4 turns
+263332 lines of 9964 decisions to train on, 14778 lines held out
+epoch 0/4 | held-out rmse 0.836 | 1s | inside a decision: the strength ahead follows the strength now 0.094, the judge 0.342, their best mix 0.353 (-0.07 now, +0.99 judge) | spread: now 0.372, judge 0.108, ahead 0.271
+epoch 1/4 | held-out rmse 0.311 | 60s | inside a decision: the strength ahead follows the strength now 0.094, the judge 0.367, their best mix 0.367 (-0.01 now, +0.88 judge) | spread: now 0.372, judge 0.114, ahead 0.271
+epoch 2/4 | held-out rmse 0.299 | 120s | inside a decision: the strength ahead follows the strength now 0.094, the judge 0.372, their best mix 0.373 (-0.01 now, +0.91 judge) | spread: now 0.372, judge 0.113, ahead 0.271
+epoch 3/4 | held-out rmse 0.299 | 180s | inside a decision: the strength ahead follows the strength now 0.094, the judge 0.373, their best mix 0.373 (-0.01 now, +0.92 judge) | spread: now 0.372, judge 0.111, ahead 0.271
+epoch 4/4 | held-out rmse 0.296 | 240s | inside a decision: the strength ahead follows the strength now 0.094, the judge 0.373, their best mix 0.373 (-0.01 now, +0.91 judge) | spread: now 0.372, judge 0.113, ahead 0.271
+  turns 3-4: now 0.087, the judge 0.278, best mix 0.280 | 1501 lines
+  turns 5-6: now 0.048, the judge 0.408, best mix 0.408 | 1772 lines
+  turns 7-8: now 0.073, the judge 0.224, best mix 0.224 | 3167 lines
+  turns 9-10: now 0.214, the judge 0.529, best mix 0.530 | 3439 lines
+  turns 11-12: now 0.426, the judge 0.598, best mix 0.601 | 2650 lines
+  turns 13-on: now 0.370, the judge 0.582, best mix 0.583 | 2249 lines
+
+Checked against the strength measured four turns on (judge check --horizon 4), on 138,270 lines of 30 lobbies played four turns on (judge lines --ahead 4, seeds 9610000 and 9611000), which no judge here was trained on.
+
+The two-turn judge:
+a judge of 2 turns on 137668 lines of 5205 decisions, strength 4 turns on | inside a decision: the strength ahead follows the strength now 0.051, the judge 0.202, their best mix 0.212 (-0.09 now, +0.89 judge) | spread: now 0.343, judge 0.113, ahead 0.417
+  turns 3-4: now 0.033, the judge 0.110, best mix 0.118 | 13228 lines
+  turns 5-6: now 0.020, the judge 0.149, best mix 0.164 | 18645 lines
+  turns 7-8: now 0.051, the judge 0.166, best mix 0.176 | 31638 lines
+  turns 9-10: now 0.123, the judge 0.282, best mix 0.307 | 32700 lines
+  turns 11-12: now 0.178, the judge 0.269, best mix 0.278 | 19509 lines
+  turns 13-on: now 0.218, the judge 0.337, best mix 0.353 | 21948 lines
+
+The four-turn judge bootstrapped from it:
+a judge of 4 turns on 137668 lines of 5205 decisions, strength 4 turns on | inside a decision: the strength ahead follows the strength now 0.051, the judge 0.227, their best mix 0.227 (-0.01 now, +0.85 judge) | spread: now 0.343, judge 0.112, ahead 0.417
+  turns 3-4: now 0.033, the judge 0.140, best mix 0.142 | 13228 lines
+  turns 5-6: now 0.020, the judge 0.175, best mix 0.176 | 18645 lines
+  turns 7-8: now 0.051, the judge 0.180, best mix 0.180 | 31638 lines
+  turns 9-10: now 0.123, the judge 0.311, best mix 0.312 | 32700 lines
+  turns 11-12: now 0.178, the judge 0.284, best mix 0.285 | 19509 lines
+  turns 13-on: now 0.218, the judge 0.356, best mix 0.356 | 21948 lines
+
+On the second half of those lines alone (seed 9611000), with a four-turn judge trained directly on the first half (70,132 lines, four passes, from the two-turn judge):
+f_judge_h2: a judge of 2 turns on 67903 lines of 2563 decisions, strength 4 turns on | inside a decision: the strength ahead follows the strength now 0.050, the judge 0.204, their best mix 0.214 (-0.09 now, +0.88 judge) | spread: now 0.358, judge 0.115, ahead 0.416
+f_judge_h4b: a judge of 4 turns on 67903 lines of 2563 decisions, strength 4 turns on | inside a decision: the strength ahead follows the strength now 0.050, the judge 0.230, their best mix 0.230 (-0.01 now, +0.85 judge) | spread: now 0.358, judge 0.113, ahead 0.416
+f_judge_h4d: a judge of 4 turns on 67903 lines of 2563 decisions, strength 4 turns on | inside a decision: the strength ahead follows the strength now 0.050, the judge 0.215, their best mix 0.217 (-0.03 now, +0.86 judge) | spread: now 0.358, judge 0.108, ahead 0.416

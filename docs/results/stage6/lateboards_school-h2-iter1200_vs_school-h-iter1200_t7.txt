@@ -1,0 +1,45 @@
+400 board school lobbies | last turn 7 | flat damage cap 1 | seed 7800000
+a: runs/school/h2/latest.pt | place 5.69 | 1600 boards | stats median 53 mean 62 top tenth from 105 | 4.7 minions, 0.2 of Tier 5+, 0.2 golden | the largest minion holds 37% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Green Volumizer (2) | 18% | 19% | 1.17 | 5% | 61
+  Cord Puller (1) | 15% | 22% | 1.07 | 2% | 46
+  Intrepid Botanist (2) | 15% | 28% | 1.08 | 1% | 58
+  Dark Paradox (4) | 15% | 4% | 1.09 | 1% | 64
+  Suspicious Prisonguard (1) | 14% | 5% | 1.06 | 2% | 50
+  Patient Scout (2) | 13% | 25% | 1.11 | 2% | 39
+  Red Volumizer (2) | 12% | 16% | 1.12 | 5% | 65
+  Scarlet Survivor (1) | 11% | 15% | 1.03 | 2% | 48
+  Blue Volumizer (2) | 11% | 16% | 1.12 | 2% | 60
+  Razorfen Flapper (4) | 10% | 7% | 1.28 | 13% | 67
+  Lullabot (1) | 9% | 16% | 1.05 | 0% | 58
+  Mechagnome Interpreter (2) | 9% | 16% | 1.09 | 2% | 59
+  Bronze Warden (2) | 9% | 13% | 1.03 | 2% | 36
+  Bronze Timewalker (4) | 9% | 6% | 1.15 | 4% | 61
+  Blue Whelp (3) | 9% | 10% | 1.13 | 4% | 53
+  Conveyor Construct (4) | 9% | 11% | 1.24 | 6% | 66
+  Persistent Poet (4) | 8% | 8% | 1.13 | 3% | 48
+  Gem Rat (3) | 8% | 8% | 1.14 | 1% | 63
+  Tusked Camper (1) | 8% | 7% | 1.04 | 2% | 54
+  Razorfen Geomancer (1) | 7% | 8% | 1.06 | 2% | 59
+b: runs/school/h/latest.pt | place 3.31 | 1600 boards | stats median 87 mean 94 top tenth from 142 | 6.7 minions, 0.1 of Tier 5+, 0.5 golden | the largest minion holds 30% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Intrepid Botanist (2) | 28% | 15% | 1.16 | 4% | 81
+  Patient Scout (2) | 25% | 13% | 1.13 | 4% | 74
+  Cord Puller (1) | 22% | 15% | 1.18 | 4% | 90
+  Green Volumizer (2) | 19% | 18% | 1.17 | 5% | 103
+  Aureate Laureate (1) | 18% | 6% | 1.19 | 100% | 88
+  Red Volumizer (2) | 16% | 12% | 1.11 | 5% | 104
+  Blue Volumizer (2) | 16% | 11% | 1.11 | 6% | 96
+  Lullabot (1) | 16% | 9% | 1.14 | 3% | 94
+  Mechagnome Interpreter (2) | 16% | 9% | 1.12 | 3% | 104
+  Electric Synthesizer (2) | 15% | 6% | 1.14 | 3% | 76
+  Scarlet Survivor (1) | 15% | 11% | 1.11 | 0% | 80
+  Bronze Warden (2) | 13% | 9% | 1.16 | 4% | 70
+  Crackling Cyclone (1) | 12% | 6% | 1.10 | 2% | 76
+  Tarecgosa (2) | 12% | 4% | 1.12 | 3% | 80
+  Crater Miner (2) | 11% | 6% | 1.09 | 6% | 72
+  Conveyor Construct (4) | 11% | 9% | 1.11 | 9% | 105
+  Timecap'n Hooktail (3) | 11% | 3% | 1.07 | 4% | 88
+  Glim Guardian (1) | 11% | 6% | 1.08 | 4% | 78
+  Laboratory Assistant (2) | 10% | 1% | 1.09 | 2% | 89
+  Blue Whelp (3) | 10% | 9% | 1.13 | 3% | 80

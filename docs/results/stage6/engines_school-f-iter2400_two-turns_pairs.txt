@@ -1,0 +1,58 @@
+Pairs of cards on the board together as the turn ends: what the two add beyond what each adds alone
+(rl/scripts/review/engines.py --pairs 800 --top 30, the same 3,575,289 lines as engines_school-f-iter2400_two-turns.txt).
+A pair is read when it is on the board in some lines and not in others of 800 decisions or more.
+"Each alone" is what one copy of each card adds two turns on in this same fit.
+
+3575289 lines of 135122 decisions in 780 lobbies, turns 3 to 26, strength 2 turns on
+236 cards differ between the lines of 150 decisions or more
+between the lines of a decision, a lead in strength now carries over 0.16 of itself
+887 pairs are together in some lines and not in others of 800 decisions or more
+
+Pairs worth most together 2 turns on, beyond what each adds alone
+pair                                                       decisions       each alone   together, beyond the two             now       
+Amber Guardian + Hopebringer                                    6507    +3.6%, +14.2%                     +12.6%   ±1.1    +2.4%   ±0.6
+Persistent Poet + Hopebringer                                   6990    +5.0%, +14.2%                     +12.5%   ±1.1    +4.0%   ±0.6
+Hopebringer + Heroic Broodmother                                2819    +14.2%, +7.1%                     +11.6%   ±1.5    +7.7%   ±1.0
+Fearless Foodie + Razorfen Flapper                               928     +0.3%, +5.9%                     +11.3%   ±2.1    +0.3%   ±1.4
+Persistent Poet + Crimson Vindicator                            5382    +5.0%, +13.3%                     +11.2%   ±1.1    +6.1%   ±1.0
+Gem Rat + Razorfen Flapper                                      2388     +1.2%, +5.9%                     +11.1%   ±1.6    -0.7%   ±0.8
+Lurking Lionfish + Wolf Pup                                      813     +4.3%, +9.0%                     +10.1%   ±2.4    -3.2%   ±2.6
+Razorfen Flapper + Felboar                                       911     +5.9%, +4.8%                      +9.4%   ±2.2    +2.0%   ±1.6
+Felfire Conjurer + Crimson Vindicator                           3012    +4.6%, +13.3%                      +9.2%   ±1.3    +8.2%   ±1.3
+Runic Arcanist + Felfire Conjurer                               5551     +6.9%, +4.6%                      +8.9%   ±0.9    +6.5%   ±0.8
+Trapped Clapper + Sacrificial Wrathguard                        1698     +6.0%, -1.0%                      +8.6%   ±1.6    +2.0%   ±1.1
+Trapped Clapper + Razorfen Flapper                              1298     +6.0%, +5.9%                      +8.2%   ±2.0    +1.9%   ±1.1
+Tarecgosa + Crimson Vindicator                                  1325    +4.1%, +13.3%                      +7.5%   ±1.9    +4.7%   ±1.8
+Blue Whelp + Crimson Vindicator                                 2006    +2.1%, +13.3%                      +7.5%   ±1.6   +10.3%   ±1.9
+Bronze Warden + Hopebringer                                     5494    +6.4%, +14.2%                      +7.3%   ±1.1    -0.5%   ±0.8
+Eternal Knight + Eternal Summoner                               3282     +8.2%, +7.2%                      +7.0%   ±1.1    +8.2%   ±1.1
+Tarecgosa + Hopebringer                                         2091    +4.1%, +14.2%                      +7.0%   ±1.9    +1.7%   ±1.1
+Conveyor Construct + Spark Snapper                              2612     +5.4%, +4.5%                      +6.6%   ±1.3    +0.2%   ±0.8
+Spark Snapper + Utility Drone                                   1579     +4.5%, +9.9%                      +6.3%   ±1.7    +3.2%   ±1.1
+Conveyor Construct + Utility Drone                              2544     +5.4%, +9.9%                      +6.1%   ±1.2    +4.0%   ±0.9
+Aureate Laureate + Gunpowder Courier                            4215     +4.8%, +8.5%                      +5.7%   ±1.0    +1.2%   ±1.0
+Blue Whelp + Runic Arcanist                                     6517     +2.1%, +6.9%                      +5.5%   ±0.8    +8.8%   ±0.9
+Holy Vanguard + Hopebringer                                     3993    +4.9%, +14.2%                      +5.5%   ±1.1    +1.4%   ±0.7
+Thorned Trailblazer + Humon'gozz                                 877     +1.0%, +8.4%                      +5.4%   ±2.0    +1.4%   ±1.5
+Scarlet Survivor + Hopebringer                                  1875    +2.8%, +14.2%                      +5.2%   ±1.7    +0.7%   ±1.1
+Gearfin + Charging Czarina                                      1700    +3.9%, +15.3%                      +5.1%   ±1.3    +0.1%   ±1.1
+Blue Whelp + Gormling Gourmet                                   1384     +2.1%, +6.8%                      +5.0%   ±1.5    +2.7%   ±1.1
+Mummifier + Eternal Summoner                                    1305     +0.9%, +7.2%                      +4.9%   ±1.6    +4.7%   ±1.5
+Relentless Deflector + Utility Drone                            1145     +5.4%, +9.9%                      +4.8%   ±1.5    +2.1%   ±1.4
+Waveling + Flaming Enforcer                                     1114     +0.6%, +7.2%                      +4.7%   ±1.4    +5.3%   ±1.2
+
+Pairs worth least together 2 turns on
+pair                                                       decisions       each alone   together, beyond the two             now       
+Felfire Conjurer + Hopebringer                                  3698    +4.6%, +14.2%                      -7.1%   ±1.1    -1.3%   ±0.7
+Charging Czarina + Hopebringer                                  1967   +15.3%, +14.2%                      -5.1%   ±1.7    -0.8%   ±1.2
+Charging Czarina + Resourceful Robot                            3202    +15.3%, +9.9%                      -5.0%   ±0.9    -1.8%   ±0.7
+Charging Czarina + Eternal Summoner                             1215    +15.3%, +7.2%                      -4.8%   ±1.4    -3.3%   ±1.2
+Hopebringer + Crimson Vindicator                                5692   +14.2%, +13.3%                      -4.6%   ±1.1    -3.8%   ±0.9
+Timecap'n Hooktail + Hopebringer                                3509   +10.0%, +14.2%                      -4.4%   ±1.0    +0.6%   ±0.7
+Persistent Poet + Ravaging Scorpid                               853     +5.0%, +8.6%                      -4.0%   ±2.0    -1.9%   ±1.2
+Nightmare Corroder + Razorfen Flapper                            877     +5.9%, +5.9%                      -4.0%   ±1.6    +0.6%   ±1.1
+Gunpowder Courier + Runic Arcanist                              1251     +8.5%, +6.9%                      -3.9%   ±1.4    -1.4%   ±1.5
+Cord Puller + Persistent Poet                                   1295     +2.6%, +5.0%                      -3.8%   ±1.6    -3.8%   ±1.2
+
+Tavern Tier as the turn ends   now -19.9% ±0.7 | 2 turns on +3.1% ±0.5 | on less now +28.7% ±0.9
+Gold left as the turn ends     now -2.2% ±0.1 | 2 turns on -0.9% ±0.0 | on less now +1.4% ±0.1

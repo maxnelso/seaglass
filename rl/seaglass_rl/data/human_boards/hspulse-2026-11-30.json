@@ -1,0 +1,1585 @@
+{
+ "name": "hspulse-2026-11-30",
+ "patch": "37.0.2",
+ "source": "https://hspulse.net/bg/comps",
+ "retrieved": "2026-11-30",
+ "notes": [
+  "The first winner board of each of the 27 comps the page lists for the patch, read from each comp's own page on the evening before Patch 37.2 (Season 15), with the comp's place on the page's tier list, its average place, first places and top fours in percent, games counted, and core cards.",
+  "Stats are as the pages print them: abbreviated values such as 1K are taken as 1000, a lower bound.",
+  "The pages list no keywords beyond each card's own, and no trinkets or Hero Powers, which understates the boards.",
+  "They are showcase winners, which overstates a typical top-four board.",
+  "A null card is a minion the engine's catalog does not have (its name is kept): it is built as a plain minion of the given type and Tavern Tier.",
+  "The pages were read by an automated reader and not checked by hand against the site.",
+  "The 13 boards of hspulse-2026-11 are other boards of 13 of these comps, read three days earlier; that set stays the yardstick's default so that earlier results compare."
+ ],
+ "boards": [
+  {
+   "comp": "Mech APM",
+   "turn": 16,
+   "slug": "mech_apm",
+   "tier_list": "S",
+   "avg_place": 3.24,
+   "first": 25.5,
+   "top4": 69.3,
+   "games": "21K",
+   "core": [
+    "Spark Snapper",
+    "Auto Reveille"
+   ],
+   "hero": "Sire Denathrius",
+   "score": 12238,
+   "minions": [
+    {
+     "card": "Auto Reveille",
+     "attack": 2000,
+     "health": 3000
+    },
+    {
+     "card": "Auto Reveille",
+     "attack": 4000,
+     "health": 4000
+    },
+    {
+     "card": "Polarizing Beatboxer",
+     "attack": 19000,
+     "health": 21000
+    },
+    {
+     "card": "Polarizing Beatboxer",
+     "attack": 19000,
+     "health": 22000
+    },
+    {
+     "card": "Spark Snapper",
+     "attack": 2000,
+     "health": 3000,
+     "golden": true
+    },
+    {
+     "card": "Drone Duplicator",
+     "attack": 2000,
+     "health": 3000,
+     "golden": true
+    },
+    {
+     "card": "Blue Volumizer",
+     "attack": 1000,
+     "health": 928
+    }
+   ]
+  },
+  {
+   "comp": "Elemental Azerite",
+   "turn": 13,
+   "slug": "elemental_azerite",
+   "tier_list": "S",
+   "avg_place": 3.44,
+   "first": 20.4,
+   "top4": 67.6,
+   "games": "19.5K",
+   "core": [
+    "Leyline Surfacer",
+    "Living Azerite",
+    "Brann Bronzebeard",
+    "Balinda Stonehearth"
+   ],
+   "hero": "Vanndar Stormpike",
+   "score": 15635,
+   "minions": [
+    {
+     "card": "Wildfire Elemental",
+     "attack": 6000,
+     "health": 6000,
+     "golden": true
+    },
+    {
+     "card": "Unbound Tempest",
+     "attack": 17000,
+     "health": 17000,
+     "golden": true
+    },
+    {
+     "card": "Living Azerite",
+     "attack": 395,
+     "health": 334,
+     "golden": true
+    },
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 76,
+     "health": 74
+    },
+    {
+     "card": "Balinda Stonehearth",
+     "attack": 56,
+     "health": 30
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 214,
+     "health": 209,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Undead APM",
+   "turn": 13,
+   "slug": "undead_apm",
+   "tier_list": "S",
+   "avg_place": 3.51,
+   "first": 18.2,
+   "top4": 67.1,
+   "games": "6K",
+   "core": [
+    "Proud Privateer",
+    "Sky Admiral Rogers",
+    "Forsaken Weaver",
+    "Snazzy Phantom"
+   ],
+   "hero": "Trade Prince Gallywix",
+   "score": 11356,
+   "minions": [
+    {
+     "card": "Forsaken Weaver",
+     "attack": 1000,
+     "health": 335,
+     "golden": true
+    },
+    {
+     "card": "Proud Privateer",
+     "attack": 231,
+     "health": 181,
+     "golden": true
+    },
+    {
+     "card": "Sky Admiral Rogers",
+     "attack": 297,
+     "health": 557,
+     "golden": true
+    },
+    {
+     "card": "Handless Forsaken",
+     "attack": 2000,
+     "health": 13
+    },
+    {
+     "card": "Handless Forsaken",
+     "attack": 2000,
+     "health": 70,
+     "golden": true
+    },
+    {
+     "card": "Handless Forsaken",
+     "attack": 2000,
+     "health": 115,
+     "golden": true
+    },
+    {
+     "card": "Balinda Stonehearth",
+     "attack": 1000,
+     "health": 239
+    }
+   ]
+  },
+  {
+   "comp": "Beast Lobster",
+   "turn": 14,
+   "slug": "beast_lobster",
+   "tier_list": "S",
+   "avg_place": 3.79,
+   "first": 22.4,
+   "top4": 59.0,
+   "games": "65.2K",
+   "core": [
+    "Tasty Lobster",
+    "Headhunter Gryphon",
+    "Titus Rivendare",
+    "Deathstrider"
+   ],
+   "hero": "Trade Prince Gallywix",
+   "score": 13944,
+   "minions": [
+    {
+     "card": "Headhunter Gryphon",
+     "attack": 57000,
+     "health": 28000,
+     "golden": true
+    },
+    {
+     "card": "Tasty Lobster",
+     "attack": 82000,
+     "health": 41000,
+     "golden": true
+    },
+    {
+     "card": "Deathstrider",
+     "attack": 82000,
+     "health": 41000,
+     "golden": true
+    },
+    {
+     "card": "Lurking Lionfish",
+     "attack": 7000,
+     "health": 3000
+    },
+    {
+     "card": "Deathstrider",
+     "attack": 70000,
+     "health": 35000,
+     "golden": true
+    },
+    {
+     "card": "Deathstrider",
+     "attack": 55000,
+     "health": 27000,
+     "golden": true
+    },
+    {
+     "card": "Titus Rivendare",
+     "attack": 2,
+     "health": 14,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Quilboar Felboar Spam",
+   "turn": 15,
+   "slug": "quilboar_felboar_spam",
+   "tier_list": "S",
+   "avg_place": 3.82,
+   "first": 13.0,
+   "top4": 58.6,
+   "games": "6.6K",
+   "core": [
+    "Felboar",
+    "Brann Bronzebeard",
+    "Balinda Stonehearth"
+   ],
+   "hero": "Sire Denathrius",
+   "score": 7948,
+   "minions": [
+    {
+     "card": "Obsidian Ravager",
+     "attack": 585,
+     "health": 433
+    },
+    {
+     "card": "Felboar",
+     "attack": 21000,
+     "health": 13000,
+     "golden": true
+    },
+    {
+     "card": "Felboar",
+     "attack": 7000,
+     "health": 5000
+    },
+    {
+     "card": "Enterprising Escapee",
+     "attack": 2000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Proud Privateer",
+     "attack": 1000,
+     "health": 1000
+    },
+    {
+     "card": "Highkeeper Ra",
+     "attack": 13,
+     "health": 7
+    },
+    {
+     "card": "Sky Admiral Rogers",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Dragon Shield",
+   "turn": 14,
+   "slug": "dragon_shield",
+   "tier_list": "A",
+   "avg_place": 2.83,
+   "first": 24.5,
+   "top4": 80.4,
+   "games": "24.2K",
+   "core": [
+    "Persistent Poet",
+    "Hopebringer",
+    "Heroic Broodmother",
+    "Nadina the Red"
+   ],
+   "hero": "Nightmare Lord Xavius",
+   "score": 10223,
+   "minions": [
+    {
+     "card": "Crimson Vindicator",
+     "attack": 1000,
+     "health": 959,
+     "golden": true
+    },
+    {
+     "card": "Kalecgos, Arcane Aspect",
+     "attack": 1000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Heroic Broodmother",
+     "attack": 712,
+     "health": 677
+    },
+    {
+     "card": "Heroic Broodmother",
+     "attack": 49,
+     "health": 61
+    },
+    {
+     "card": "Nadina the Red",
+     "attack": 20,
+     "health": 16
+    },
+    {
+     "card": "Deathstrider",
+     "attack": 107,
+     "health": 120
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 846,
+     "health": 850,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Murloc Scam",
+   "turn": 14,
+   "slug": "murloc_scam",
+   "tier_list": "A",
+   "avg_place": 2.94,
+   "first": 28.1,
+   "top4": 79.4,
+   "games": "7.9K",
+   "core": [
+    "Sewer Escapee",
+    "Bile Spitter"
+   ],
+   "hero": "Forest Lord Cenarius",
+   "score": 13581,
+   "minions": [
+    {
+     "card": "Bile Spitter",
+     "attack": 1000,
+     "health": 1000
+    },
+    {
+     "card": "Bile Spitter",
+     "attack": 391,
+     "health": 352
+    },
+    {
+     "card": "Diremuck Forager",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Diremuck Forager",
+     "attack": 386,
+     "health": 382,
+     "golden": true
+    },
+    {
+     "card": "Sewer Escapee",
+     "attack": 169,
+     "health": 208
+    },
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 119,
+     "health": 133
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 770,
+     "health": 646,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Murloc End Of Turn",
+   "turn": 13,
+   "slug": "murloc_end_of_turn",
+   "tier_list": "A",
+   "avg_place": 3.3,
+   "first": 21.5,
+   "top4": 68.5,
+   "games": "3K",
+   "core": [
+    "Brann Bronzebeard",
+    "Drakkari Enchanter",
+    "Young Murk-Eye",
+    "Magicfin Mycologist"
+   ],
+   "hero": "Cap'n Hoggarr",
+   "score": 9203,
+   "minions": [
+    {
+     "card": "Obsidian Ravager",
+     "attack": 4000,
+     "health": 3000,
+     "golden": true
+    },
+    {
+     "card": "Felfire Conjurer",
+     "attack": 4000,
+     "health": 3000,
+     "golden": true
+    },
+    {
+     "card": null,
+     "name": "Magicfin Apprentice",
+     "tribe": "murloc",
+     "tier": 1,
+     "attack": 1000,
+     "health": 1000
+    },
+    {
+     "card": "Young Murk-Eye",
+     "attack": 2000,
+     "health": 1000
+    },
+    {
+     "card": null,
+     "name": "Magicfin Apprentice",
+     "tribe": "murloc",
+     "tier": 1,
+     "attack": 991,
+     "health": 781
+    },
+    {
+     "card": "Drakkari Enchanter",
+     "attack": 2000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 6000,
+     "health": 4000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Neutral Tea Set",
+   "turn": 15,
+   "slug": "neutral_tea_set",
+   "tier_list": "A",
+   "avg_place": 3.29,
+   "first": 17.1,
+   "top4": 71.0,
+   "games": "15.8K",
+   "core": [
+    "Brann Bronzebeard",
+    "Gatekeeper Amalgam",
+    "Balinda Stonehearth"
+   ],
+   "hero": "Genn, Worgen King",
+   "score": 8038,
+   "minions": [
+    {
+     "card": "Gatekeeper Amalgam",
+     "attack": 2000,
+     "health": 25000,
+     "golden": true
+    },
+    {
+     "card": "Gatekeeper Amalgam",
+     "attack": 3000,
+     "health": 26000,
+     "golden": true
+    },
+    {
+     "card": "Balinda Stonehearth",
+     "attack": 1000,
+     "health": 337,
+     "golden": true
+    },
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 40,
+     "health": 227
+    },
+    {
+     "card": "Dead Bellringer",
+     "attack": 2000,
+     "health": 25000,
+     "golden": true
+    },
+    {
+     "card": "Hot-Air Surveyor",
+     "attack": 2000,
+     "health": 25000,
+     "golden": true
+    },
+    {
+     "card": "Deathstrider",
+     "attack": 2000,
+     "health": 25000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Pirate Discover",
+   "turn": 14,
+   "slug": "pirate_discover",
+   "tier_list": "A",
+   "avg_place": 3.39,
+   "first": 24.3,
+   "top4": 68.1,
+   "games": "30.2K",
+   "core": [
+    "Enterprising Escapee",
+    "Hooktusk, Master Marauder"
+   ],
+   "hero": "Shudderwock",
+   "score": 15961,
+   "minions": [
+    {
+     "card": "Enterprising Escapee",
+     "attack": 12000,
+     "health": 12000,
+     "golden": true
+    },
+    {
+     "card": "Enterprising Escapee",
+     "attack": 13000,
+     "health": 13000,
+     "golden": true
+    },
+    {
+     "card": "Hooktusk, Master Marauder",
+     "attack": 13000,
+     "health": 13000,
+     "golden": true
+    },
+    {
+     "card": "Hooktusk, Master Marauder",
+     "attack": 13000,
+     "health": 13000,
+     "golden": true
+    },
+    {
+     "card": "Hooktusk, Master Marauder",
+     "attack": 13000,
+     "health": 13000,
+     "golden": true
+    },
+    {
+     "card": "Enterprising Escapee",
+     "attack": 13000,
+     "health": 13000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Demon Boost Shop",
+   "turn": 13,
+   "slug": "demon_boost_shop",
+   "tier_list": "A",
+   "avg_place": 3.54,
+   "first": 19.0,
+   "top4": 66.5,
+   "games": "22.5K",
+   "core": [
+    "Imp-lusionist",
+    "Devilish Distractor",
+    "Felboar",
+    "Balinda Stonehearth"
+   ],
+   "hero": "Buttons",
+   "score": 8601,
+   "minions": [
+    {
+     "card": "Crater Miner",
+     "attack": 164,
+     "health": 189
+    },
+    {
+     "card": "Bramble Tunneler",
+     "attack": 3000,
+     "health": 3000
+    },
+    {
+     "card": "Felboar",
+     "attack": 3000,
+     "health": 4000
+    },
+    {
+     "card": "Felboar",
+     "attack": 3000,
+     "health": 4000
+    },
+    {
+     "card": "Gatekeeper Amalgam",
+     "attack": 1000,
+     "health": 1000
+    },
+    {
+     "card": "Hot-Air Surveyor",
+     "attack": 372,
+     "health": 431
+    },
+    {
+     "card": "Balinda Stonehearth",
+     "attack": 157,
+     "health": 173,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Elemental Tempest",
+   "turn": 14,
+   "slug": "elemental_tempest",
+   "tier_list": "A",
+   "avg_place": 3.6,
+   "first": 17.9,
+   "top4": 63.1,
+   "games": "6.1K",
+   "core": [
+    "Brann Bronzebeard",
+    "Air Revenant",
+    "Unbound Tempest"
+   ],
+   "hero": "Morchie",
+   "score": 12125,
+   "minions": [
+    {
+     "card": "Bile Spitter",
+     "attack": 1,
+     "health": 10
+    },
+    {
+     "card": "Wildfire Elemental",
+     "attack": 6000,
+     "health": 6000,
+     "golden": true
+    },
+    {
+     "card": "Living Azerite",
+     "attack": 9000,
+     "health": 10000,
+     "golden": true
+    },
+    {
+     "card": "Unbound Tempest",
+     "attack": 20000,
+     "health": 21000,
+     "golden": true
+    },
+    {
+     "card": "Unbound Tempest",
+     "attack": 4000,
+     "health": 4000,
+     "golden": true
+    },
+    {
+     "card": "Diremuck Forager",
+     "attack": 231,
+     "health": 251,
+     "golden": true
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 12000,
+     "health": 12000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Undead Butcher",
+   "turn": 15,
+   "slug": "undead_butcher",
+   "tier_list": "A",
+   "avg_place": 3.62,
+   "first": 17.9,
+   "top4": 65.1,
+   "games": "18.5K",
+   "core": [
+    "Drustfallen Butcher",
+    "Snazzy Phantom"
+   ],
+   "hero": "Nightmare Lord Xavius",
+   "score": 13460,
+   "minions": [
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 6,
+     "health": 2
+    },
+    {
+     "card": "Mummifier",
+     "attack": 512,
+     "health": 372,
+     "golden": true
+    },
+    {
+     "card": "Eternal Summoner",
+     "attack": 510,
+     "health": 369
+    },
+    {
+     "card": "Dead Bellringer",
+     "attack": 516,
+     "health": 388,
+     "golden": true
+    },
+    {
+     "card": "Snazzy Phantom",
+     "attack": 15000,
+     "health": 15000,
+     "golden": true
+    },
+    {
+     "card": "Drustfallen Butcher",
+     "attack": 16000,
+     "health": 16000,
+     "golden": true
+    },
+    {
+     "card": "Deathly Striker",
+     "attack": 9000,
+     "health": 8000
+    }
+   ]
+  },
+  {
+   "comp": "Mech Glambot",
+   "turn": 14,
+   "slug": "mech_glambot",
+   "tier_list": "A",
+   "avg_place": 3.8,
+   "first": 14.1,
+   "top4": 62.3,
+   "games": "4.6K",
+   "core": [
+    "Glambot",
+    "Drakkari Enchanter",
+    "Balinda Stonehearth",
+    "Utility Drone"
+   ],
+   "hero": "Thorim, Stormlord",
+   "score": 6956,
+   "minions": [
+    {
+     "card": "Rescue Bot",
+     "attack": 48,
+     "health": 55
+    },
+    {
+     "card": "Drakkari Enchanter",
+     "attack": 29,
+     "health": 41
+    },
+    {
+     "card": "Glambot",
+     "attack": 4000,
+     "health": 6000,
+     "golden": true
+    },
+    {
+     "card": "Rescue Bot",
+     "attack": 402,
+     "health": 491,
+     "golden": true
+    },
+    {
+     "card": "Resourceful Robot",
+     "attack": 637,
+     "health": 739,
+     "golden": true
+    },
+    {
+     "card": "Utility Drone",
+     "attack": 244,
+     "health": 300,
+     "golden": true
+    },
+    {
+     "card": "Polarizing Beatboxer",
+     "attack": 5000,
+     "health": 7000
+    }
+   ]
+  },
+  {
+   "comp": "Demon Self Damage",
+   "turn": 14,
+   "slug": "demon_self_damage",
+   "tier_list": "A",
+   "avg_place": 3.89,
+   "first": 12.1,
+   "top4": 60.5,
+   "games": "33.4K",
+   "core": [
+    "Wrath Weaver",
+    "Soul Rewinder",
+    "Ashen Corruptor",
+    "Devilish Distractor",
+    "Brann Bronzebeard",
+    "Eredar Escapist"
+   ],
+   "hero": "Cariel Roame",
+   "score": 11255,
+   "minions": [
+    {
+     "card": "Imposing Percussionist",
+     "attack": 129,
+     "health": 254
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 15,
+     "health": 18
+    },
+    {
+     "card": "Wrath Weaver",
+     "attack": 1000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Devilish Distractor",
+     "attack": 19000,
+     "health": 37000,
+     "golden": true
+    },
+    {
+     "card": "Eredar Escapist",
+     "attack": 3000,
+     "health": 7000,
+     "golden": true
+    },
+    {
+     "card": "Ashen Corruptor",
+     "attack": 3000,
+     "health": 7000
+    },
+    {
+     "card": "Balinda Stonehearth",
+     "attack": 46,
+     "health": 67
+    }
+   ]
+  },
+  {
+   "comp": "Beast Leviathan",
+   "turn": 14,
+   "slug": "beast_leviathan",
+   "tier_list": "A",
+   "avg_place": 3.96,
+   "first": 8.2,
+   "top4": 58.0,
+   "games": "4.7K",
+   "core": [
+    "Banana Slamma",
+    "Headhunter Gryphon",
+    "Lurking Leviathan",
+    "Sewer Lord"
+   ],
+   "hero": "Shudderwock",
+   "score": 7410,
+   "minions": [
+    {
+     "card": "Turquoise Skitterer",
+     "attack": 361,
+     "health": 10
+    },
+    {
+     "card": "Sewer Lord",
+     "attack": 7,
+     "health": 8
+    },
+    {
+     "card": "Turquoise Skitterer",
+     "attack": 751,
+     "health": 22,
+     "golden": true
+    },
+    {
+     "card": "Forest Rover",
+     "attack": 6,
+     "health": 5,
+     "golden": true
+    },
+    {
+     "card": "Ravaging Scorpid",
+     "attack": 206,
+     "health": 11
+    },
+    {
+     "card": "Banana Slamma",
+     "attack": 491,
+     "health": 16,
+     "golden": true
+    },
+    {
+     "card": "Lurking Leviathan",
+     "attack": 107,
+     "health": 103,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Beast Beetle",
+   "turn": 15,
+   "slug": "beast_beetle",
+   "tier_list": "A",
+   "avg_place": 3.97,
+   "first": 9.5,
+   "top4": 59.3,
+   "games": "9.2K",
+   "core": [
+    "Headhunter Gryphon",
+    "Banana Slamma",
+    "Turquoise Skitterer",
+    "Ravaging Scorpid"
+   ],
+   "hero": "Teron Gorefiend",
+   "score": 7693,
+   "minions": [
+    {
+     "card": "Headhunter Gryphon",
+     "attack": 80,
+     "health": 85,
+     "golden": true
+    },
+    {
+     "card": "Turquoise Skitterer",
+     "attack": 50,
+     "health": 54
+    },
+    {
+     "card": "Ravaging Scorpid",
+     "attack": 12,
+     "health": 18,
+     "golden": true
+    },
+    {
+     "card": "Ravaging Scorpid",
+     "attack": 13,
+     "health": 15,
+     "golden": true
+    },
+    {
+     "card": "Ravaging Scorpid",
+     "attack": 14,
+     "health": 15,
+     "golden": true
+    },
+    {
+     "card": "Banana Slamma",
+     "attack": 7,
+     "health": 13,
+     "golden": true
+    },
+    {
+     "card": "Banana Slamma",
+     "attack": 7,
+     "health": 13,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Quilboar Choose One",
+   "turn": 15,
+   "slug": "quilboar_choose_one",
+   "tier_list": "B",
+   "avg_place": 3.35,
+   "first": 29.5,
+   "top4": 67.1,
+   "games": "4.3K",
+   "core": [
+    "Bramble Tunneler",
+    "Turbo Hogrider"
+   ],
+   "hero": "Inge, the Iron Hymn",
+   "score": 9334,
+   "minions": [
+    {
+     "card": "Bramble Tunneler",
+     "attack": 4000,
+     "health": 4000,
+     "golden": true
+    },
+    {
+     "card": "Bramble Tunneler",
+     "attack": 4000,
+     "health": 4000,
+     "golden": true
+    },
+    {
+     "card": "Bramble Tunneler",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Thorned Trailblazer",
+     "attack": 1000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Turbo Hogrider",
+     "attack": 1000,
+     "health": 1000
+    },
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 33,
+     "health": 30
+    },
+    {
+     "card": "Turbo Hogrider",
+     "attack": 11000,
+     "health": 11000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Aberration Deathrattle",
+   "turn": 12,
+   "slug": "aberration_deathrattle",
+   "tier_list": "B",
+   "avg_place": 3.54,
+   "first": 9.3,
+   "top4": 69.7,
+   "games": "5.4K",
+   "core": [
+    "Faceless Converter",
+    "Titus Rivendare"
+   ],
+   "hero": "Nightmare Lord Xavius",
+   "score": 7367,
+   "minions": [
+    {
+     "card": "Heroic Broodmother",
+     "attack": 11,
+     "health": 11
+    },
+    {
+     "card": "Faceless Converter",
+     "attack": 29,
+     "health": 29,
+     "golden": true
+    },
+    {
+     "card": "Deathstrider",
+     "attack": 19,
+     "health": 20
+    },
+    {
+     "card": "N'raqi Sapper",
+     "attack": 6,
+     "health": 3
+    },
+    {
+     "card": "Mysterious K'Thir",
+     "attack": 28,
+     "health": 28
+    },
+    {
+     "card": "Deathstrider",
+     "attack": 10,
+     "health": 11
+    },
+    {
+     "card": "Titus Rivendare",
+     "attack": 54,
+     "health": 54
+    }
+   ]
+  },
+  {
+   "comp": "Murloc Handbuff",
+   "turn": 15,
+   "slug": "murloc_handbuff",
+   "tier_list": "B",
+   "avg_place": 3.59,
+   "first": 13.4,
+   "top4": 66.2,
+   "games": "7.9K",
+   "core": [
+    "Flighty Scout",
+    "Diremuck Forager",
+    "Twilight Tidehunter",
+    "Brann Bronzebeard",
+    "Choral Mrrrglr"
+   ],
+   "hero": "King Mukla",
+   "score": 8038,
+   "minions": [
+    {
+     "card": "Bile Spitter",
+     "attack": 288,
+     "health": 388,
+     "golden": true
+    },
+    {
+     "card": "Bile Spitter",
+     "attack": 13,
+     "health": 25
+    },
+    {
+     "card": "Shamanic Tidecaller",
+     "attack": 511,
+     "health": 649,
+     "golden": true
+    },
+    {
+     "card": "Choral Mrrrglr",
+     "attack": 374,
+     "health": 487,
+     "golden": true
+    },
+    {
+     "card": "Shamanic Tidecaller",
+     "attack": 288,
+     "health": 382
+    },
+    {
+     "card": "Diremuck Forager",
+     "attack": 394,
+     "health": 522,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Dragon Spell Power",
+   "turn": 13,
+   "slug": "dragon_spell_power",
+   "tier_list": "B",
+   "avg_place": 3.74,
+   "first": 12.2,
+   "top4": 62.1,
+   "games": "13.9K",
+   "core": [
+    "Persistent Poet",
+    "Runic Arcanist",
+    "Brann Bronzebeard",
+    "Crimson Vindicator"
+   ],
+   "hero": "Mister Clocksworth",
+   "score": 8561,
+   "minions": [
+    {
+     "card": "Crimson Vindicator",
+     "attack": 614,
+     "health": 790,
+     "golden": true
+    },
+    {
+     "card": "Bronze Timewalker",
+     "attack": 1000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Persistent Poet",
+     "attack": 889,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Felfire Conjurer",
+     "attack": 1000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Runic Arcanist",
+     "attack": 1000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Sky-hatch Runaway",
+     "attack": 903,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Drakkari Enchanter",
+     "attack": 617,
+     "health": 739
+    }
+   ]
+  },
+  {
+   "comp": "Pirate Bounty",
+   "turn": 15,
+   "slug": "pirate_bounty",
+   "tier_list": "B",
+   "avg_place": 3.98,
+   "first": 10.5,
+   "top4": 55.0,
+   "games": "4.4K",
+   "core": [
+    "Proud Privateer",
+    "Sky Admiral Rogers"
+   ],
+   "hero": "Reno Jackson",
+   "score": 8995,
+   "minions": [
+    {
+     "card": "Boom-in-a-Box",
+     "attack": 65,
+     "health": 103
+    },
+    {
+     "card": "Sky Admiral Rogers",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Sky Admiral Rogers",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Blade Collector",
+     "attack": 7000,
+     "health": 8000,
+     "golden": true
+    },
+    {
+     "card": "Proud Privateer",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 17,
+     "health": 18
+    },
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 143,
+     "health": 124
+    }
+   ]
+  },
+  {
+   "comp": "Aberration Discard",
+   "turn": 13,
+   "slug": "aberration_discard",
+   "tier_list": "C",
+   "avg_place": 3.14,
+   "first": 16.4,
+   "top4": 76.2,
+   "games": "14.5K",
+   "core": [
+    "Harbinger Aph'lass",
+    "Mysterious K'Thir"
+   ],
+   "hero": "Forest Warden Omu",
+   "score": 7392,
+   "minions": [
+    {
+     "card": "De-volition-ist",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "De-volition-ist",
+     "attack": 192,
+     "health": 358,
+     "golden": true
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 404,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Mysterious K'Thir",
+     "attack": 897,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Parasitic Fleshling",
+     "attack": 452,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Drakkari Enchanter",
+     "attack": 576,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Elite Navigator",
+     "attack": 185,
+     "health": 329
+    }
+   ]
+  },
+  {
+   "comp": "Mech Volumizer",
+   "turn": 13,
+   "slug": "mech_volumizer",
+   "tier_list": "C",
+   "avg_place": 3.24,
+   "first": 24.7,
+   "top4": 68.1,
+   "games": "27.7K",
+   "core": [
+    "Resourceful Robot",
+    "Drakkari Enchanter",
+    "Utility Drone"
+   ],
+   "hero": "Sire Denathrius",
+   "score": 7882,
+   "minions": [
+    {
+     "card": "Drone Duplicator",
+     "attack": 3000,
+     "health": 3000,
+     "golden": true
+    },
+    {
+     "card": "Resourceful Robot",
+     "attack": 3000,
+     "health": 3000,
+     "golden": true
+    },
+    {
+     "card": "Spark Snapper",
+     "attack": 701,
+     "health": 746,
+     "golden": true
+    },
+    {
+     "card": "Utility Drone",
+     "attack": 530,
+     "health": 618,
+     "golden": true
+    },
+    {
+     "card": "Falling Sky Golem",
+     "attack": 180,
+     "health": 146
+    },
+    {
+     "card": "Gatekeeper Amalgam",
+     "attack": 119,
+     "health": 120
+    },
+    {
+     "card": "Drakkari Enchanter",
+     "attack": 227,
+     "health": 272,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Undead Eternal Knight",
+   "turn": 14,
+   "slug": "undead_eternal_knight",
+   "tier_list": "C",
+   "avg_place": 3.65,
+   "first": 12.4,
+   "top4": 64.4,
+   "games": "8.9K",
+   "core": [
+    "Eternal Knight",
+    "Eternal Summoner"
+   ],
+   "hero": "Skycap'n Kragg",
+   "score": 9822,
+   "minions": [
+    {
+     "card": "Barrier Banshee",
+     "attack": 16000,
+     "health": 15000
+    },
+    {
+     "card": "Mummifier",
+     "attack": 1000,
+     "health": 6,
+     "golden": true
+    },
+    {
+     "card": "Sky Admiral Rogers",
+     "attack": 194,
+     "health": 182,
+     "golden": true
+    },
+    {
+     "card": "Snazzy Phantom",
+     "attack": 1000,
+     "health": 12
+    },
+    {
+     "card": "Dead Bellringer",
+     "attack": 1000,
+     "health": 13
+    },
+    {
+     "card": "Snazzy Phantom",
+     "attack": 1000,
+     "health": 28
+    },
+    {
+     "card": "Snazzy Phantom",
+     "attack": 29000,
+     "health": 28000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Dragon Kalecgos",
+   "turn": 14,
+   "slug": "dragon_kalecgos",
+   "tier_list": "C",
+   "avg_place": 4.01,
+   "first": 9.4,
+   "top4": 56.7,
+   "games": "4.9K",
+   "core": [
+    "Kalecgos, Arcane Aspect",
+    "Brann Bronzebeard"
+   ],
+   "hero": "Marin the Manager",
+   "score": 7690,
+   "minions": [
+    {
+     "card": "Crimson Vindicator",
+     "attack": 1000,
+     "health": 1000
+    },
+    {
+     "card": "Heroic Broodmother",
+     "attack": 3000,
+     "health": 3000,
+     "golden": true
+    },
+    {
+     "card": "Bronze Timewalker",
+     "attack": 2000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Kalecgos, Arcane Aspect",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    },
+    {
+     "card": "Sky-hatch Runaway",
+     "attack": 1000,
+     "health": 1000,
+     "golden": true
+    },
+    {
+     "card": "Leeroy the Reckless",
+     "attack": 122,
+     "health": 118
+    },
+    {
+     "card": "Brann Bronzebeard",
+     "attack": 2000,
+     "health": 2000,
+     "golden": true
+    }
+   ]
+  },
+  {
+   "comp": "Quilboar Gem Spam",
+   "turn": 14,
+   "slug": "quilboar_gem_spam",
+   "tier_list": "C",
+   "avg_place": 4.02,
+   "first": 12.0,
+   "top4": 54.5,
+   "games": "19.1K",
+   "core": [
+    "Geomagus Roogug",
+    "Bramble Tunneler",
+    "Hot-Air Surveyor",
+    "Balinda Stonehearth"
+   ],
+   "hero": "Mister Clocksworth",
+   "score": 7398,
+   "minions": [
+    {
+     "card": "Sanguine Refiner",
+     "attack": 795,
+     "health": 804,
+     "golden": true
+    },
+    {
+     "card": "Felboar",
+     "attack": 18000,
+     "health": 18000,
+     "golden": true
+    },
+    {
+     "card": "Razorfen Vineweaver",
+     "attack": 297,
+     "health": 297
+    },
+    {
+     "card": "Blade Collector",
+     "attack": 815,
+     "health": 811
+    },
+    {
+     "card": "Victorious Geomant",
+     "attack": 10,
+     "health": 10
+    },
+    {
+     "card": "Hot-Air Surveyor",
+     "attack": 10,
+     "health": 18,
+     "golden": true
+    },
+    {
+     "card": "Trench Fighter",
+     "attack": 18,
+     "health": 19,
+     "golden": true
+    }
+   ]
+  }
+ ]
+}

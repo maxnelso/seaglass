@@ -1,0 +1,1777 @@
+{
+ "a": "runs/school/h2/snapshots/iter_00300.pt",
+ "b": "runs/school/h/latest.pt",
+ "lobbies": 400,
+ "seed": 7800000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place": {
+  "a": 4.68125,
+  "b": 4.31875
+ },
+ "sides": {
+  "a": {
+   "boards": 1600,
+   "median_stats": 5178.0,
+   "mean_stats": 6842.48,
+   "p90_stats": 13040,
+   "minions": 6.94125,
+   "high": 4.0475,
+   "golden": 1.343125,
+   "largest_share": 0.33526696522175564,
+   "cards": [
+    {
+     "card": "Resourceful Robot",
+     "tier": 5,
+     "boards": 0.254375,
+     "copies": 1.2457002457002457,
+     "golden": 0.14792899408284024,
+     "median_stats": 7746
+    },
+    {
+     "card": "Utility Drone",
+     "tier": 6,
+     "boards": 0.244375,
+     "copies": 1.2531969309462916,
+     "golden": 0.17346938775510204,
+     "median_stats": 8052
+    },
+    {
+     "card": "Spark Snapper",
+     "tier": 5,
+     "boards": 0.243125,
+     "copies": 1.2699228791773778,
+     "golden": 0.1396761133603239,
+     "median_stats": 8034
+    },
+    {
+     "card": "Crimson Vindicator",
+     "tier": 6,
+     "boards": 0.23875,
+     "copies": 1.2984293193717278,
+     "golden": 0.20967741935483872,
+     "median_stats": 4048.5
+    },
+    {
+     "card": "Conveyor Construct",
+     "tier": 4,
+     "boards": 0.2325,
+     "copies": 1.25,
+     "golden": 0.3096774193548387,
+     "median_stats": 7548.5
+    },
+    {
+     "card": "Nightmare Par-tea Guest",
+     "tier": 5,
+     "boards": 0.21875,
+     "copies": 1.1457142857142857,
+     "golden": 0.29177057356608477,
+     "median_stats": 4600.5
+    },
+    {
+     "card": "Auto Reveille",
+     "tier": 6,
+     "boards": 0.214375,
+     "copies": 1.3032069970845481,
+     "golden": 0.19463087248322147,
+     "median_stats": 8276
+    },
+    {
+     "card": "Persistent Poet",
+     "tier": 4,
+     "boards": 0.208125,
+     "copies": 1.2882882882882882,
+     "golden": 0.1864801864801865,
+     "median_stats": 3821
+    },
+    {
+     "card": "Charging Czarina",
+     "tier": 5,
+     "boards": 0.191875,
+     "copies": 1.1986970684039089,
+     "golden": 0.11956521739130435,
+     "median_stats": 5559
+    },
+    {
+     "card": "Hopebringer",
+     "tier": 5,
+     "boards": 0.1875,
+     "copies": 1.2633333333333334,
+     "golden": 0.18469656992084432,
+     "median_stats": 3620.0
+    },
+    {
+     "card": "Falling Sky Golem",
+     "tier": 6,
+     "boards": 0.170625,
+     "copies": 1.205128205128205,
+     "golden": 0.18541033434650456,
+     "median_stats": 5799
+    },
+    {
+     "card": "Felfire Conjurer",
+     "tier": 5,
+     "boards": 0.166875,
+     "copies": 1.205992509363296,
+     "golden": 0.14285714285714285,
+     "median_stats": 4362
+    },
+    {
+     "card": "Heroic Broodmother",
+     "tier": 6,
+     "boards": 0.15375,
+     "copies": 1.2113821138211383,
+     "golden": 0.1610738255033557,
+     "median_stats": 3141.0
+    },
+    {
+     "card": "Flaming Enforcer",
+     "tier": 4,
+     "boards": 0.1525,
+     "copies": 1.180327868852459,
+     "golden": 0.23958333333333334,
+     "median_stats": 4942.0
+    },
+    {
+     "card": "Felboar",
+     "tier": 5,
+     "boards": 0.119375,
+     "copies": 1.1832460732984293,
+     "golden": 0.1592920353982301,
+     "median_stats": 7342
+    },
+    {
+     "card": "Cord Puller",
+     "tier": 1,
+     "boards": 0.1175,
+     "copies": 1.0638297872340425,
+     "golden": 0.12,
+     "median_stats": 5447.0
+    },
+    {
+     "card": "Runic Arcanist",
+     "tier": 4,
+     "boards": 0.108125,
+     "copies": 1.1849710982658959,
+     "golden": 0.23414634146341465,
+     "median_stats": 3297
+    },
+    {
+     "card": "Dark Paradox",
+     "tier": 4,
+     "boards": 0.08875,
+     "copies": 1.0985915492957747,
+     "golden": 0.27564102564102566,
+     "median_stats": 5519.5
+    },
+    {
+     "card": "Bronze Timewalker",
+     "tier": 4,
+     "boards": 0.079375,
+     "copies": 1.125984251968504,
+     "golden": 0.2097902097902098,
+     "median_stats": 3539
+    },
+    {
+     "card": "Humon'gozz",
+     "tier": 4,
+     "boards": 0.075,
+     "copies": 1.1,
+     "golden": 0.18181818181818182,
+     "median_stats": 3907.0
+    },
+    {
+     "card": "Drone Duplicator",
+     "tier": 4,
+     "boards": 0.07375,
+     "copies": 1.0847457627118644,
+     "golden": 0.078125,
+     "median_stats": 6514.5
+    },
+    {
+     "card": "Amber Guardian",
+     "tier": 3,
+     "boards": 0.0725,
+     "copies": 1.1206896551724137,
+     "golden": 0.1076923076923077,
+     "median_stats": 3729.5
+    },
+    {
+     "card": "Sanguine Champion",
+     "tier": 6,
+     "boards": 0.07125,
+     "copies": 1.131578947368421,
+     "golden": 0.16279069767441862,
+     "median_stats": 7224.0
+    },
+    {
+     "card": "Razorfen Flapper",
+     "tier": 4,
+     "boards": 0.065625,
+     "copies": 1.0952380952380953,
+     "golden": 0.41739130434782606,
+     "median_stats": 8293
+    },
+    {
+     "card": "Bronze Warden",
+     "tier": 2,
+     "boards": 0.065,
+     "copies": 1.0384615384615385,
+     "golden": 0.12962962962962962,
+     "median_stats": 3672.5
+    },
+    {
+     "card": "Living Azerite",
+     "tier": 5,
+     "boards": 0.063125,
+     "copies": 1.108910891089109,
+     "golden": 0.23214285714285715,
+     "median_stats": 4271
+    },
+    {
+     "card": "The Last One Standing",
+     "tier": 7,
+     "boards": 0.063125,
+     "copies": 1.0792079207920793,
+     "golden": 0.11009174311926606,
+     "median_stats": 6583
+    },
+    {
+     "card": "Aureate Laureate",
+     "tier": 1,
+     "boards": 0.056875,
+     "copies": 1.0879120879120878,
+     "golden": 1.0,
+     "median_stats": 3879
+    },
+    {
+     "card": "Glambot",
+     "tier": 4,
+     "boards": 0.055625,
+     "copies": 1.0674157303370786,
+     "golden": 0.12631578947368421,
+     "median_stats": 6098
+    },
+    {
+     "card": "Gatekeeper Amalgam",
+     "tier": 6,
+     "boards": 0.055625,
+     "copies": 1.0337078651685394,
+     "golden": 0.08695652173913043,
+     "median_stats": 4894
+    }
+   ],
+   "held": {
+    "Persistent Poet": 0.208125,
+    "Heroic Broodmother": 0.15375,
+    "Runic Arcanist": 0.108125,
+    "Kalecgos, Arcane Aspect": 0.01625,
+    "Air Revenant": 0.036875,
+    "Living Azerite": 0.063125,
+    "Flaming Enforcer": 0.1525,
+    "Nightmare Par-tea Guest": 0.21875,
+    "Elemental of Surprise": 0.05,
+    "Leyline Surfacer": 0.045,
+    "Bronze Timewalker": 0.079375,
+    "Humon'gozz": 0.075,
+    "Ultraviolet Ascendant": 0.05125,
+    "Bronze Warden": 0.065,
+    "Blue Whelp": 0.051875,
+    "Felboar": 0.119375,
+    "Polarizing Beatboxer": 0.03375,
+    "Amber Guardian": 0.0725,
+    "Cage Gnawer": 0.0025,
+    "Cord Puller": 0.1175,
+    "Auto Accelerator": 0.03125,
+    "Conveyor Construct": 0.2325,
+    "Charging Czarina": 0.191875,
+    "Red Volumizer": 0.026875,
+    "Auto Reveille": 0.214375,
+    "Green Volumizer": 0.04875,
+    "Glambot": 0.055625,
+    "Mechagnome Interpreter": 0.025,
+    "Spark Snapper": 0.243125,
+    "Blue Volumizer": 0.03375,
+    "Utility Drone": 0.244375,
+    "Sha of Fear": 0.02875,
+    "Relentless Deflector": 0.039375,
+    "Falling Sky Golem": 0.170625,
+    "Drone Duplicator": 0.07375,
+    "Crimson Vindicator": 0.23875,
+    "Resourceful Robot": 0.254375,
+    "Gearfin": 0.03125,
+    "Dark Puppeteer": 0.0275,
+    "Hopebringer": 0.1875,
+    "Trapped Clapper": 0.03125,
+    "Felfire Conjurer": 0.166875,
+    "The Last One Standing": 0.063125,
+    "Tarecgosa": 0.01125,
+    "Firescale Hoarder": 0.049375,
+    "Stone Age Slab": 0.00625,
+    "Champion of Sargeras": 0.01125,
+    "Ship Master Eudora": 0.01625,
+    "Blade Collector": 0.03,
+    "Aureate Laureate": 0.056875,
+    "Timecap'n Hooktail": 0.05375,
+    "Nadina the Red": 0.035,
+    "Vicious Mindslasher": 0.00375,
+    "Annoy-o-Module": 0.033125,
+    "Rescue Bot": 0.03125,
+    "Dark Paradox": 0.08875,
+    "Prosthetic Hand": 0.035625,
+    "Draconic Warden": 0.003125,
+    "Gunpowder Courier": 0.046875,
+    "Enterprising Escapee": 0.013125,
+    "Shipwrecked Rascal": 0.01125,
+    "Sacrificial Wrathguard": 0.05125,
+    "Thorned Trailblazer": 0.0075,
+    "Razorfen Flapper": 0.065625,
+    "Geomagus Roogug": 0.03875,
+    "Sky Admiral Rogers": 0.029375,
+    "Sanguine Refiner": 0.034375,
+    "Holy Vanguard": 0.043125,
+    "Malchezaar, Prince of Dance": 0.00125,
+    "Veteran Brigand": 0.025625,
+    "Bramble Tunneler": 0.05,
+    "Sanguine Champion": 0.07125,
+    "Scarlet Survivor": 0.054375,
+    "Red Chromadrake": 0.001875,
+    "Sin'dorei Straight Shot": 0.003125,
+    "Eternal Summoner": 0.02,
+    "Gem Rat": 0.031875,
+    "Deserted Golem": 0.000625,
+    "Turbo Hogrider": 0.031875,
+    "Shamanic Tidecaller": 0.009375,
+    "Jailbird Juggernaut": 0.00375,
+    "Obsidian Ravager": 0.015,
+    "Razorfen Vineweaver": 0.024375,
+    "Gatekeeper Amalgam": 0.055625,
+    "Ichoron the Protector": 0.031875,
+    "Sellemental": 0.015,
+    "Ravaging Scorpid": 0.020625,
+    "Nightmare Corroder": 0.00875,
+    "Forsaken Weaver": 0.01375,
+    "Insatiable Ur'zul": 0.009375,
+    "Deft Deserter": 0.0025,
+    "Magicfin Mycologist": 0.010625,
+    "Soulkeeping Jailer": 0.0125,
+    "Bigwig Bandit": 0.028125,
+    "Maritime Extortionist": 0.0025,
+    "Waveling": 0.005,
+    "Amalgam": 0.003125,
+    "Imp-lusionist": 0.0225,
+    "Tavern Tempest": 0.00125,
+    "Balinda Stonehearth": 0.005625,
+    "Lullabot": 0.00875,
+    "Shield of the Legion": 0.00125,
+    "Silent Deliverer": 0.000625,
+    "Gormling Gourmet": 0.008125,
+    "Turquoise Skitterer": 0.01125,
+    "Trench Fighter": 0.00125,
+    "Proud Privateer": 0.0125,
+    "Heroic Underdog": 0.005625,
+    "Crackling Cyclone": 0.015,
+    "Wildfire Elemental": 0.000625,
+    "Refreshing Anomaly": 0.00125,
+    "Snare Trapper": 0.001875,
+    "Sewer Escapee": 0.005,
+    "Electric Synthesizer": 0.003125,
+    "Victorious Geomant": 0.015,
+    "Hooktusk, Master Marauder": 0.0025,
+    "Water Droplet": 0.000625,
+    "Hot-Air Surveyor": 0.0075,
+    "Fearless Foodie": 0.005625,
+    "Firelands Fugitive": 0.001875,
+    "Bile Spitter": 0.00625,
+    "Rodeo Performer": 0.00125,
+    "Unbound Tempest": 0.01,
+    "Stalwart Kodo": 0.003125,
+    "Buzzing Vermin": 0.00125,
+    "Wolf Pup": 0.001875,
+    "Sky-hatch Runaway": 0.00125,
+    "Eredar Escapist": 0.003125,
+    "Twisted Wrathguard": 0.00875,
+    "Lovesick Balladist": 0.001875,
+    "Bonker": 0.005625,
+    "Rusted Reggie": 0.0025,
+    "Glim Guardian": 0.001875,
+    "Air Baller": 0.001875,
+    "Boom-in-a-Box": 0.000625,
+    "Plaguerunner": 0.00125,
+    "Ashen Corruptor": 0.001875,
+    "Headhunter Gryphon": 0.00125,
+    "Mummifier": 0.000625,
+    "Faceless Converter": 0.00125,
+    "Blue Chromadrake": 0.001875,
+    "Laboratory Assistant": 0.001875,
+    "Magtheridon Prime": 0.000625,
+    "Roadboar": 0.00125,
+    "Hackerfin": 0.0025,
+    "Baltharak": 0.00125,
+    "Costume Enthusiast": 0.00375,
+    "Sewer Lord": 0.00125,
+    "Fire Baller": 0.0025,
+    "Soul Rewinder": 0.001875,
+    "Harbinger Aph'lass": 0.000625,
+    "Choral Mrrrglr": 0.000625,
+    "Eternal Knight": 0.000625,
+    "Cataclysmic Harbinger": 0.00125,
+    "Brain Rotter": 0.00125,
+    "Parasitic Fleshling": 0.000625,
+    "Accord-o-Tron": 0.008125,
+    "Hired Mount": 0.00375,
+    "Lurking Lionfish": 0.00375,
+    "Tichondrius": 0.00125,
+    "Satellite": 0.00125,
+    "Deathly Striker": 0.000625,
+    "Tyrael": 0.00125,
+    "Decoy Conjurer": 0.000625,
+    "Iron Groundskeeper": 0.000625,
+    "Snow Baller": 0.000625,
+    "Enchanted Sentinel": 0.001875,
+    "Titus Rivendare": 0.000625,
+    "Drakkari Enchanter": 0.00125,
+    "Treasure Parrot": 0.000625,
+    "Devilish Distractor": 0.00125,
+    "Abyssal Envoy": 0.000625,
+    "Snarky Shark": 0.000625,
+    "Harmless Bonehead": 0.000625,
+    "En-Djinn Blazer": 0.000625,
+    "Elite Navigator": 0.000625,
+    "Fish of N'Zoth": 0.000625,
+    "Murcules": 0.000625,
+    "The Shadow of Doubt": 0.00125,
+    "Tusked Camper": 0.000625,
+    "Kelp Keeper": 0.00125,
+    "Young Murk-Eye": 0.000625,
+    "Prodigious Tusker": 0.000625,
+    "Clever Castaway": 0.000625,
+    "Locked-up Mutineer": 0.00125,
+    "Primalfin Lookout": 0.000625,
+    "Bream Counter": 0.000625,
+    "Black Chromadrake": 0.00125,
+    "Magicfin Apprentice": 0.000625,
+    "Fruit Vendor": 0.000625,
+    "N'raqi Sapper": 0.000625,
+    "Sprightly Scarab": 0.000625,
+    "Banana Slamma": 0.000625
+   }
+  },
+  "b": {
+   "boards": 1600,
+   "median_stats": 5323.5,
+   "mean_stats": 7272.545625,
+   "p90_stats": 14188,
+   "minions": 6.945,
+   "high": 4.416875,
+   "golden": 1.28375,
+   "largest_share": 0.32634277907906273,
+   "cards": [
+    {
+     "card": "Crimson Vindicator",
+     "tier": 6,
+     "boards": 0.275625,
+     "copies": 1.4058956916099774,
+     "golden": 0.18870967741935485,
+     "median_stats": 4180
+    },
+    {
+     "card": "Hopebringer",
+     "tier": 5,
+     "boards": 0.26625,
+     "copies": 1.335680751173709,
+     "golden": 0.1757469244288225,
+     "median_stats": 4026.0
+    },
+    {
+     "card": "Resourceful Robot",
+     "tier": 5,
+     "boards": 0.25875,
+     "copies": 1.2922705314009661,
+     "golden": 0.14953271028037382,
+     "median_stats": 8223.5
+    },
+    {
+     "card": "Utility Drone",
+     "tier": 6,
+     "boards": 0.250625,
+     "copies": 1.344139650872818,
+     "golden": 0.18738404452690166,
+     "median_stats": 8315
+    },
+    {
+     "card": "Spark Snapper",
+     "tier": 5,
+     "boards": 0.250625,
+     "copies": 1.2693266832917707,
+     "golden": 0.137524557956778,
+     "median_stats": 8738
+    },
+    {
+     "card": "Charging Czarina",
+     "tier": 5,
+     "boards": 0.246875,
+     "copies": 1.2379746835443037,
+     "golden": 0.12269938650306748,
+     "median_stats": 6138
+    },
+    {
+     "card": "Auto Reveille",
+     "tier": 6,
+     "boards": 0.2425,
+     "copies": 1.2474226804123711,
+     "golden": 0.1652892561983471,
+     "median_stats": 8489.0
+    },
+    {
+     "card": "Persistent Poet",
+     "tier": 4,
+     "boards": 0.234375,
+     "copies": 1.2826666666666666,
+     "golden": 0.2577962577962578,
+     "median_stats": 4255
+    },
+    {
+     "card": "Felfire Conjurer",
+     "tier": 5,
+     "boards": 0.206875,
+     "copies": 1.13595166163142,
+     "golden": 0.09840425531914894,
+     "median_stats": 4377
+    },
+    {
+     "card": "Conveyor Construct",
+     "tier": 4,
+     "boards": 0.204375,
+     "copies": 1.2232415902140672,
+     "golden": 0.2425,
+     "median_stats": 7949
+    },
+    {
+     "card": "Falling Sky Golem",
+     "tier": 6,
+     "boards": 0.189375,
+     "copies": 1.1815181518151816,
+     "golden": 0.12011173184357542,
+     "median_stats": 6516
+    },
+    {
+     "card": "Nightmare Par-tea Guest",
+     "tier": 5,
+     "boards": 0.176875,
+     "copies": 1.0918727915194346,
+     "golden": 0.2783171521035599,
+     "median_stats": 4677
+    },
+    {
+     "card": "Heroic Broodmother",
+     "tier": 6,
+     "boards": 0.175,
+     "copies": 1.2678571428571428,
+     "golden": 0.2084507042253521,
+     "median_stats": 3584.0
+    },
+    {
+     "card": "Flaming Enforcer",
+     "tier": 4,
+     "boards": 0.16125,
+     "copies": 1.2286821705426356,
+     "golden": 0.24290220820189273,
+     "median_stats": 5446.5
+    },
+    {
+     "card": "Cord Puller",
+     "tier": 1,
+     "boards": 0.126875,
+     "copies": 1.0788177339901477,
+     "golden": 0.1415525114155251,
+     "median_stats": 5947
+    },
+    {
+     "card": "Runic Arcanist",
+     "tier": 4,
+     "boards": 0.121875,
+     "copies": 1.2,
+     "golden": 0.18376068376068377,
+     "median_stats": 3208
+    },
+    {
+     "card": "Felboar",
+     "tier": 5,
+     "boards": 0.121875,
+     "copies": 1.1538461538461537,
+     "golden": 0.10222222222222223,
+     "median_stats": 6220
+    },
+    {
+     "card": "Dark Paradox",
+     "tier": 4,
+     "boards": 0.10125,
+     "copies": 1.0555555555555556,
+     "golden": 0.27485380116959063,
+     "median_stats": 5856.5
+    },
+    {
+     "card": "Bronze Timewalker",
+     "tier": 4,
+     "boards": 0.09125,
+     "copies": 1.0410958904109588,
+     "golden": 0.21710526315789475,
+     "median_stats": 3798.0
+    },
+    {
+     "card": "Amber Guardian",
+     "tier": 3,
+     "boards": 0.09,
+     "copies": 1.0833333333333333,
+     "golden": 0.15384615384615385,
+     "median_stats": 3803.5
+    },
+    {
+     "card": "Drone Duplicator",
+     "tier": 4,
+     "boards": 0.088125,
+     "copies": 1.1063829787234043,
+     "golden": 0.14743589743589744,
+     "median_stats": 6228
+    },
+    {
+     "card": "Ultraviolet Ascendant",
+     "tier": 6,
+     "boards": 0.086875,
+     "copies": 1.1942446043165467,
+     "golden": 0.2710843373493976,
+     "median_stats": 4603
+    },
+    {
+     "card": "Living Azerite",
+     "tier": 5,
+     "boards": 0.07875,
+     "copies": 1.1746031746031746,
+     "golden": 0.20270270270270271,
+     "median_stats": 5490.5
+    },
+    {
+     "card": "The Last One Standing",
+     "tier": 7,
+     "boards": 0.059375,
+     "copies": 1.0736842105263158,
+     "golden": 0.0392156862745098,
+     "median_stats": 5903
+    },
+    {
+     "card": "Sanguine Champion",
+     "tier": 6,
+     "boards": 0.058125,
+     "copies": 1.096774193548387,
+     "golden": 0.19607843137254902,
+     "median_stats": 5824
+    },
+    {
+     "card": "Gatekeeper Amalgam",
+     "tier": 6,
+     "boards": 0.0575,
+     "copies": 1.065217391304348,
+     "golden": 0.16326530612244897,
+     "median_stats": 5488.0
+    },
+    {
+     "card": "Bronze Warden",
+     "tier": 2,
+     "boards": 0.04875,
+     "copies": 1.0256410256410255,
+     "golden": 0.1125,
+     "median_stats": 3290.0
+    },
+    {
+     "card": "Timecap'n Hooktail",
+     "tier": 3,
+     "boards": 0.0475,
+     "copies": 1.105263157894737,
+     "golden": 0.27380952380952384,
+     "median_stats": 4012.5
+    },
+    {
+     "card": "Aureate Laureate",
+     "tier": 1,
+     "boards": 0.045625,
+     "copies": 1.2465753424657535,
+     "golden": 1.0,
+     "median_stats": 3828
+    },
+    {
+     "card": "Gunpowder Courier",
+     "tier": 4,
+     "boards": 0.045,
+     "copies": 1.2222222222222223,
+     "golden": 0.5227272727272727,
+     "median_stats": 4133.5
+    }
+   ],
+   "held": {
+    "Persistent Poet": 0.234375,
+    "Bronze Timewalker": 0.09125,
+    "Timecap'n Hooktail": 0.0475,
+    "Nightmare Par-tea Guest": 0.176875,
+    "Hopebringer": 0.26625,
+    "Ultraviolet Ascendant": 0.086875,
+    "Crimson Vindicator": 0.275625,
+    "Felfire Conjurer": 0.206875,
+    "Runic Arcanist": 0.121875,
+    "Sha of Fear": 0.033125,
+    "Heroic Broodmother": 0.175,
+    "Flaming Enforcer": 0.16125,
+    "Amber Guardian": 0.09,
+    "Conveyor Construct": 0.204375,
+    "Charging Czarina": 0.246875,
+    "Resourceful Robot": 0.25875,
+    "Gearfin": 0.03125,
+    "Nadina the Red": 0.01625,
+    "Gatekeeper Amalgam": 0.0575,
+    "Auto Reveille": 0.2425,
+    "Elemental of Surprise": 0.039375,
+    "Rescue Bot": 0.0425,
+    "Utility Drone": 0.250625,
+    "Falling Sky Golem": 0.189375,
+    "Spark Snapper": 0.250625,
+    "Enchanted Sentinel": 0.00375,
+    "Felboar": 0.121875,
+    "Tarecgosa": 0.015625,
+    "Scarlet Survivor": 0.030625,
+    "Mechagnome Interpreter": 0.03125,
+    "Geomagus Roogug": 0.028125,
+    "Electric Synthesizer": 0.0025,
+    "Bronze Warden": 0.04875,
+    "Turbo Hogrider": 0.021875,
+    "Glambot": 0.033125,
+    "Auto Accelerator": 0.03125,
+    "Imp-lusionist": 0.021875,
+    "Kalecgos, Arcane Aspect": 0.01,
+    "Twisted Wrathguard": 0.020625,
+    "Hired Mount": 0.001875,
+    "Magtheridon Prime": 0.003125,
+    "Red Volumizer": 0.020625,
+    "Drone Duplicator": 0.088125,
+    "Cord Puller": 0.126875,
+    "Leyline Surfacer": 0.03375,
+    "Proud Privateer": 0.006875,
+    "Sacrificial Wrathguard": 0.031875,
+    "Insatiable Ur'zul": 0.01,
+    "Ship Master Eudora": 0.019375,
+    "The Last One Standing": 0.059375,
+    "Dark Puppeteer": 0.035625,
+    "Dark Paradox": 0.10125,
+    "Soulkeeping Jailer": 0.013125,
+    "Bile Spitter": 0.0025,
+    "Trapped Clapper": 0.023125,
+    "Bramble Tunneler": 0.0225,
+    "Razorfen Flapper": 0.04125,
+    "Victorious Geomant": 0.011875,
+    "Veteran Brigand": 0.026875,
+    "Gunpowder Courier": 0.045,
+    "Razorfen Vineweaver": 0.0275,
+    "Bonker": 0.006875,
+    "Shipwrecked Rascal": 0.008125,
+    "Ravaging Scorpid": 0.028125,
+    "Jailbird Juggernaut": 0.00625,
+    "Firescale Hoarder": 0.035,
+    "Ichoron the Protector": 0.030625,
+    "Sanguine Champion": 0.058125,
+    "Humon'gozz": 0.04125,
+    "Forsaken Weaver": 0.008125,
+    "Sky Admiral Rogers": 0.02625,
+    "Bigwig Bandit": 0.025625,
+    "Holy Vanguard": 0.03,
+    "Blade Collector": 0.0325,
+    "Aureate Laureate": 0.045625,
+    "Annoy-o-Module": 0.011875,
+    "Polarizing Beatboxer": 0.026875,
+    "Parasitic Fleshling": 0.000625,
+    "Blue Whelp": 0.020625,
+    "Living Azerite": 0.07875,
+    "Green Volumizer": 0.02125,
+    "Air Revenant": 0.045,
+    "Blue Volumizer": 0.011875,
+    "Prosthetic Hand": 0.00875,
+    "Nightmare Corroder": 0.015,
+    "Relentless Deflector": 0.02375,
+    "Rusted Reggie": 0.003125,
+    "Drakkari Enchanter": 0.000625,
+    "Air Baller": 0.003125,
+    "Heroic Underdog": 0.0025,
+    "Fearless Foodie": 0.00125,
+    "Baltharak": 0.00125,
+    "Unbound Tempest": 0.013125,
+    "Firelands Fugitive": 0.00625,
+    "Sellemental": 0.005625,
+    "Champion of Sargeras": 0.01125,
+    "Silent Deliverer": 0.00125,
+    "Obsidian Ravager": 0.01125,
+    "Eternal Summoner": 0.030625,
+    "Gem Rat": 0.016875,
+    "Buzzing Vermin": 0.00125,
+    "Cataclysmic Harbinger": 0.001875,
+    "Enterprising Escapee": 0.01,
+    "Gormling Gourmet": 0.009375,
+    "Titus Rivendare": 0.000625,
+    "Sanguine Refiner": 0.025625,
+    "Futurefin": 0.000625,
+    "Ghastcoiler": 0.000625,
+    "Crackling Cyclone": 0.003125,
+    "Stone Age Slab": 0.005,
+    "Shamanic Tidecaller": 0.0075,
+    "Vicious Mindslasher": 0.003125,
+    "Lullabot": 0.003125,
+    "Waveling": 0.00375,
+    "Deadly Spore": 0.00375,
+    "Balinda Stonehearth": 0.00375,
+    "Sneed's New Shredder": 0.001875,
+    "Fire Baller": 0.00125,
+    "Flighty Scout": 0.000625,
+    "Wildfire Elemental": 0.00125,
+    "Joyous": 0.000625,
+    "Magicfin Mycologist": 0.0025,
+    "Fruit Vendor": 0.00125,
+    "Amalgam": 0.00125,
+    "Laboratory Assistant": 0.00125,
+    "Azsharan Cutlassier": 0.00125,
+    "Drifting Sacrifice": 0.000625,
+    "Sky-hatch Runaway": 0.00375,
+    "Deft Deserter": 0.005,
+    "Trench Fighter": 0.005625,
+    "Satellite": 0.00125,
+    "Hot-Air Surveyor": 0.005,
+    "Barrier Banshee": 0.000625,
+    "Turquoise Skitterer": 0.003125,
+    "Choral Mrrrglr": 0.00125,
+    "Eternal Knight": 0.003125,
+    "Refreshing Anomaly": 0.000625,
+    "Dr. Boom's Monster": 0.001875,
+    "En-Djinn Blazer": 0.00125,
+    "Draconic Warden": 0.0025,
+    "The Shadow of Doubt": 0.00125,
+    "Hackerfin": 0.0025,
+    "Costume Enthusiast": 0.00375,
+    "Mysterious K'Thir": 0.00125,
+    "Snare Trapper": 0.001875,
+    "Mindbender Ghur'sha": 0.00125,
+    "Snazzy Phantom": 0.00125,
+    "Sewer Escapee": 0.000625,
+    "Faceless Converter": 0.000625,
+    "Ashen Corruptor": 0.000625,
+    "Thorned Trailblazer": 0.000625,
+    "Devilish Distractor": 0.000625,
+    "Drustfallen Butcher": 0.000625,
+    "Eredar Escapist": 0.000625,
+    "Bream Counter": 0.000625,
+    "Wolf Pup": 0.000625,
+    "Accord-o-Tron": 0.00125,
+    "Intrepid Botanist": 0.000625,
+    "Malchezaar, Prince of Dance": 0.000625,
+    "Hooktusk, Master Marauder": 0.00125,
+    "Tad": 0.000625,
+    "Shield of the Legion": 0.000625,
+    "Tyrael": 0.00125,
+    "Tavern Tempest": 0.000625,
+    "Highkeeper Ra": 0.000625,
+    "Mummifier": 0.000625,
+    "Maritime Extortionist": 0.000625
+   }
+  }
+ },
+ "comps_set": "hspulse-2026-11-30",
+ "comps": {
+  "a": [
+   {
+    "comp": "Mech APM",
+    "core": [
+     "Spark Snapper",
+     "Auto Reveille"
+    ],
+    "avg_place": 3.24,
+    "all": 0.115625,
+    "held": 0.4575,
+    "cards": {
+     "Spark Snapper": 0.243125,
+     "Auto Reveille": 0.214375
+    }
+   },
+   {
+    "comp": "Elemental Azerite",
+    "core": [
+     "Leyline Surfacer",
+     "Living Azerite",
+     "Brann Bronzebeard",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.44,
+    "all": 0,
+    "held": 0.11375,
+    "cards": {
+     "Leyline Surfacer": 0.045,
+     "Living Azerite": 0.063125,
+     "Brann Bronzebeard": 0,
+     "Balinda Stonehearth": 0.005625
+    }
+   },
+   {
+    "comp": "Undead APM",
+    "core": [
+     "Proud Privateer",
+     "Sky Admiral Rogers",
+     "Forsaken Weaver",
+     "Snazzy Phantom"
+    ],
+    "avg_place": 3.51,
+    "all": 0,
+    "held": 0.055625,
+    "cards": {
+     "Proud Privateer": 0.0125,
+     "Sky Admiral Rogers": 0.029375,
+     "Forsaken Weaver": 0.01375,
+     "Snazzy Phantom": 0
+    }
+   },
+   {
+    "comp": "Beast Lobster",
+    "core": [
+     "Tasty Lobster",
+     "Headhunter Gryphon",
+     "Titus Rivendare",
+     "Deathstrider"
+    ],
+    "avg_place": 3.79,
+    "all": 0,
+    "held": 0.001875,
+    "cards": {
+     "Tasty Lobster": 0,
+     "Headhunter Gryphon": 0.00125,
+     "Titus Rivendare": 0.000625,
+     "Deathstrider": 0
+    }
+   },
+   {
+    "comp": "Quilboar Felboar Spam",
+    "core": [
+     "Felboar",
+     "Brann Bronzebeard",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.82,
+    "all": 0,
+    "held": 0.125,
+    "cards": {
+     "Felboar": 0.119375,
+     "Brann Bronzebeard": 0,
+     "Balinda Stonehearth": 0.005625
+    }
+   },
+   {
+    "comp": "Dragon Shield",
+    "core": [
+     "Persistent Poet",
+     "Hopebringer",
+     "Heroic Broodmother",
+     "Nadina the Red"
+    ],
+    "avg_place": 2.83,
+    "all": 0.001875,
+    "held": 0.584375,
+    "cards": {
+     "Persistent Poet": 0.208125,
+     "Hopebringer": 0.1875,
+     "Heroic Broodmother": 0.15375,
+     "Nadina the Red": 0.035
+    }
+   },
+   {
+    "comp": "Murloc Scam",
+    "core": [
+     "Sewer Escapee",
+     "Bile Spitter"
+    ],
+    "avg_place": 2.94,
+    "all": 0,
+    "held": 0.01125,
+    "cards": {
+     "Sewer Escapee": 0.005,
+     "Bile Spitter": 0.00625
+    }
+   },
+   {
+    "comp": "Murloc End Of Turn",
+    "core": [
+     "Brann Bronzebeard",
+     "Drakkari Enchanter",
+     "Young Murk-Eye",
+     "Magicfin Mycologist"
+    ],
+    "avg_place": 3.3,
+    "all": 0,
+    "held": 0.0125,
+    "cards": {
+     "Brann Bronzebeard": 0,
+     "Drakkari Enchanter": 0.00125,
+     "Young Murk-Eye": 0.000625,
+     "Magicfin Mycologist": 0.010625
+    }
+   },
+   {
+    "comp": "Neutral Tea Set",
+    "core": [
+     "Brann Bronzebeard",
+     "Gatekeeper Amalgam",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.29,
+    "all": 0,
+    "held": 0.06125,
+    "cards": {
+     "Brann Bronzebeard": 0,
+     "Gatekeeper Amalgam": 0.055625,
+     "Balinda Stonehearth": 0.005625
+    }
+   },
+   {
+    "comp": "Pirate Discover",
+    "core": [
+     "Enterprising Escapee",
+     "Hooktusk, Master Marauder"
+    ],
+    "avg_place": 3.39,
+    "all": 0,
+    "held": 0.015625,
+    "cards": {
+     "Enterprising Escapee": 0.013125,
+     "Hooktusk, Master Marauder": 0.0025
+    }
+   },
+   {
+    "comp": "Demon Boost Shop",
+    "core": [
+     "Imp-lusionist",
+     "Devilish Distractor",
+     "Felboar",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.54,
+    "all": 0,
+    "held": 0.14875,
+    "cards": {
+     "Imp-lusionist": 0.0225,
+     "Devilish Distractor": 0.00125,
+     "Felboar": 0.119375,
+     "Balinda Stonehearth": 0.005625
+    }
+   },
+   {
+    "comp": "Elemental Tempest",
+    "core": [
+     "Brann Bronzebeard",
+     "Air Revenant",
+     "Unbound Tempest"
+    ],
+    "avg_place": 3.6,
+    "all": 0,
+    "held": 0.046875,
+    "cards": {
+     "Brann Bronzebeard": 0,
+     "Air Revenant": 0.036875,
+     "Unbound Tempest": 0.01
+    }
+   },
+   {
+    "comp": "Undead Butcher",
+    "core": [
+     "Drustfallen Butcher",
+     "Snazzy Phantom"
+    ],
+    "avg_place": 3.62,
+    "all": 0,
+    "held": 0,
+    "cards": {
+     "Drustfallen Butcher": 0,
+     "Snazzy Phantom": 0
+    }
+   },
+   {
+    "comp": "Mech Glambot",
+    "core": [
+     "Glambot",
+     "Drakkari Enchanter",
+     "Balinda Stonehearth",
+     "Utility Drone"
+    ],
+    "avg_place": 3.8,
+    "all": 0,
+    "held": 0.306875,
+    "cards": {
+     "Glambot": 0.055625,
+     "Drakkari Enchanter": 0.00125,
+     "Balinda Stonehearth": 0.005625,
+     "Utility Drone": 0.244375
+    }
+   },
+   {
+    "comp": "Demon Self Damage",
+    "core": [
+     "Wrath Weaver",
+     "Soul Rewinder",
+     "Ashen Corruptor",
+     "Devilish Distractor",
+     "Brann Bronzebeard",
+     "Eredar Escapist"
+    ],
+    "avg_place": 3.89,
+    "all": 0,
+    "held": 0.008125,
+    "cards": {
+     "Wrath Weaver": 0,
+     "Soul Rewinder": 0.001875,
+     "Ashen Corruptor": 0.001875,
+     "Devilish Distractor": 0.00125,
+     "Brann Bronzebeard": 0,
+     "Eredar Escapist": 0.003125
+    }
+   },
+   {
+    "comp": "Beast Leviathan",
+    "core": [
+     "Banana Slamma",
+     "Headhunter Gryphon",
+     "Lurking Leviathan",
+     "Sewer Lord"
+    ],
+    "avg_place": 3.96,
+    "all": 0,
+    "held": 0.003125,
+    "cards": {
+     "Banana Slamma": 0.000625,
+     "Headhunter Gryphon": 0.00125,
+     "Lurking Leviathan": 0,
+     "Sewer Lord": 0.00125
+    }
+   },
+   {
+    "comp": "Beast Beetle",
+    "core": [
+     "Headhunter Gryphon",
+     "Banana Slamma",
+     "Turquoise Skitterer",
+     "Ravaging Scorpid"
+    ],
+    "avg_place": 3.97,
+    "all": 0,
+    "held": 0.03375,
+    "cards": {
+     "Headhunter Gryphon": 0.00125,
+     "Banana Slamma": 0.000625,
+     "Turquoise Skitterer": 0.01125,
+     "Ravaging Scorpid": 0.020625
+    }
+   },
+   {
+    "comp": "Quilboar Choose One",
+    "core": [
+     "Bramble Tunneler",
+     "Turbo Hogrider"
+    ],
+    "avg_place": 3.35,
+    "all": 0.00875,
+    "held": 0.081875,
+    "cards": {
+     "Bramble Tunneler": 0.05,
+     "Turbo Hogrider": 0.031875
+    }
+   },
+   {
+    "comp": "Aberration Deathrattle",
+    "core": [
+     "Faceless Converter",
+     "Titus Rivendare"
+    ],
+    "avg_place": 3.54,
+    "all": 0,
+    "held": 0.001875,
+    "cards": {
+     "Faceless Converter": 0.00125,
+     "Titus Rivendare": 0.000625
+    }
+   },
+   {
+    "comp": "Murloc Handbuff",
+    "core": [
+     "Flighty Scout",
+     "Diremuck Forager",
+     "Twilight Tidehunter",
+     "Brann Bronzebeard",
+     "Choral Mrrrglr"
+    ],
+    "avg_place": 3.59,
+    "all": 0,
+    "held": 0.000625,
+    "cards": {
+     "Flighty Scout": 0,
+     "Diremuck Forager": 0,
+     "Twilight Tidehunter": 0,
+     "Brann Bronzebeard": 0,
+     "Choral Mrrrglr": 0.000625
+    }
+   },
+   {
+    "comp": "Dragon Spell Power",
+    "core": [
+     "Persistent Poet",
+     "Runic Arcanist",
+     "Brann Bronzebeard",
+     "Crimson Vindicator"
+    ],
+    "avg_place": 3.74,
+    "all": 0,
+    "held": 0.555,
+    "cards": {
+     "Persistent Poet": 0.208125,
+     "Runic Arcanist": 0.108125,
+     "Brann Bronzebeard": 0,
+     "Crimson Vindicator": 0.23875
+    }
+   },
+   {
+    "comp": "Pirate Bounty",
+    "core": [
+     "Proud Privateer",
+     "Sky Admiral Rogers"
+    ],
+    "avg_place": 3.98,
+    "all": 0.0025,
+    "held": 0.041875,
+    "cards": {
+     "Proud Privateer": 0.0125,
+     "Sky Admiral Rogers": 0.029375
+    }
+   },
+   {
+    "comp": "Aberration Discard",
+    "core": [
+     "Harbinger Aph'lass",
+     "Mysterious K'Thir"
+    ],
+    "avg_place": 3.14,
+    "all": 0,
+    "held": 0.000625,
+    "cards": {
+     "Harbinger Aph'lass": 0.000625,
+     "Mysterious K'Thir": 0
+    }
+   },
+   {
+    "comp": "Mech Volumizer",
+    "core": [
+     "Resourceful Robot",
+     "Drakkari Enchanter",
+     "Utility Drone"
+    ],
+    "avg_place": 3.24,
+    "all": 0,
+    "held": 0.5,
+    "cards": {
+     "Resourceful Robot": 0.254375,
+     "Drakkari Enchanter": 0.00125,
+     "Utility Drone": 0.244375
+    }
+   },
+   {
+    "comp": "Undead Eternal Knight",
+    "core": [
+     "Eternal Knight",
+     "Eternal Summoner"
+    ],
+    "avg_place": 3.65,
+    "all": 0,
+    "held": 0.020625,
+    "cards": {
+     "Eternal Knight": 0.000625,
+     "Eternal Summoner": 0.02
+    }
+   },
+   {
+    "comp": "Dragon Kalecgos",
+    "core": [
+     "Kalecgos, Arcane Aspect",
+     "Brann Bronzebeard"
+    ],
+    "avg_place": 4.01,
+    "all": 0,
+    "held": 0.01625,
+    "cards": {
+     "Kalecgos, Arcane Aspect": 0.01625,
+     "Brann Bronzebeard": 0
+    }
+   },
+   {
+    "comp": "Quilboar Gem Spam",
+    "core": [
+     "Geomagus Roogug",
+     "Bramble Tunneler",
+     "Hot-Air Surveyor",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 4.02,
+    "all": 0,
+    "held": 0.101875,
+    "cards": {
+     "Geomagus Roogug": 0.03875,
+     "Bramble Tunneler": 0.05,
+     "Hot-Air Surveyor": 0.0075,
+     "Balinda Stonehearth": 0.005625
+    }
+   }
+  ],
+  "b": [
+   {
+    "comp": "Mech APM",
+    "core": [
+     "Spark Snapper",
+     "Auto Reveille"
+    ],
+    "avg_place": 3.24,
+    "all": 0.135,
+    "held": 0.493125,
+    "cards": {
+     "Spark Snapper": 0.250625,
+     "Auto Reveille": 0.2425
+    }
+   },
+   {
+    "comp": "Elemental Azerite",
+    "core": [
+     "Leyline Surfacer",
+     "Living Azerite",
+     "Brann Bronzebeard",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.44,
+    "all": 0,
+    "held": 0.11625,
+    "cards": {
+     "Leyline Surfacer": 0.03375,
+     "Living Azerite": 0.07875,
+     "Brann Bronzebeard": 0,
+     "Balinda Stonehearth": 0.00375
+    }
+   },
+   {
+    "comp": "Undead APM",
+    "core": [
+     "Proud Privateer",
+     "Sky Admiral Rogers",
+     "Forsaken Weaver",
+     "Snazzy Phantom"
+    ],
+    "avg_place": 3.51,
+    "all": 0,
+    "held": 0.0425,
+    "cards": {
+     "Proud Privateer": 0.006875,
+     "Sky Admiral Rogers": 0.02625,
+     "Forsaken Weaver": 0.008125,
+     "Snazzy Phantom": 0.00125
+    }
+   },
+   {
+    "comp": "Beast Lobster",
+    "core": [
+     "Tasty Lobster",
+     "Headhunter Gryphon",
+     "Titus Rivendare",
+     "Deathstrider"
+    ],
+    "avg_place": 3.79,
+    "all": 0,
+    "held": 0.000625,
+    "cards": {
+     "Tasty Lobster": 0,
+     "Headhunter Gryphon": 0,
+     "Titus Rivendare": 0.000625,
+     "Deathstrider": 0
+    }
+   },
+   {
+    "comp": "Quilboar Felboar Spam",
+    "core": [
+     "Felboar",
+     "Brann Bronzebeard",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.82,
+    "all": 0,
+    "held": 0.125625,
+    "cards": {
+     "Felboar": 0.121875,
+     "Brann Bronzebeard": 0,
+     "Balinda Stonehearth": 0.00375
+    }
+   },
+   {
+    "comp": "Dragon Shield",
+    "core": [
+     "Persistent Poet",
+     "Hopebringer",
+     "Heroic Broodmother",
+     "Nadina the Red"
+    ],
+    "avg_place": 2.83,
+    "all": 0,
+    "held": 0.691875,
+    "cards": {
+     "Persistent Poet": 0.234375,
+     "Hopebringer": 0.26625,
+     "Heroic Broodmother": 0.175,
+     "Nadina the Red": 0.01625
+    }
+   },
+   {
+    "comp": "Murloc Scam",
+    "core": [
+     "Sewer Escapee",
+     "Bile Spitter"
+    ],
+    "avg_place": 2.94,
+    "all": 0,
+    "held": 0.003125,
+    "cards": {
+     "Sewer Escapee": 0.000625,
+     "Bile Spitter": 0.0025
+    }
+   },
+   {
+    "comp": "Murloc End Of Turn",
+    "core": [
+     "Brann Bronzebeard",
+     "Drakkari Enchanter",
+     "Young Murk-Eye",
+     "Magicfin Mycologist"
+    ],
+    "avg_place": 3.3,
+    "all": 0,
+    "held": 0.003125,
+    "cards": {
+     "Brann Bronzebeard": 0,
+     "Drakkari Enchanter": 0.000625,
+     "Young Murk-Eye": 0,
+     "Magicfin Mycologist": 0.0025
+    }
+   },
+   {
+    "comp": "Neutral Tea Set",
+    "core": [
+     "Brann Bronzebeard",
+     "Gatekeeper Amalgam",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.29,
+    "all": 0,
+    "held": 0.06125,
+    "cards": {
+     "Brann Bronzebeard": 0,
+     "Gatekeeper Amalgam": 0.0575,
+     "Balinda Stonehearth": 0.00375
+    }
+   },
+   {
+    "comp": "Pirate Discover",
+    "core": [
+     "Enterprising Escapee",
+     "Hooktusk, Master Marauder"
+    ],
+    "avg_place": 3.39,
+    "all": 0,
+    "held": 0.01125,
+    "cards": {
+     "Enterprising Escapee": 0.01,
+     "Hooktusk, Master Marauder": 0.00125
+    }
+   },
+   {
+    "comp": "Demon Boost Shop",
+    "core": [
+     "Imp-lusionist",
+     "Devilish Distractor",
+     "Felboar",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 3.54,
+    "all": 0,
+    "held": 0.148125,
+    "cards": {
+     "Imp-lusionist": 0.021875,
+     "Devilish Distractor": 0.000625,
+     "Felboar": 0.121875,
+     "Balinda Stonehearth": 0.00375
+    }
+   },
+   {
+    "comp": "Elemental Tempest",
+    "core": [
+     "Brann Bronzebeard",
+     "Air Revenant",
+     "Unbound Tempest"
+    ],
+    "avg_place": 3.6,
+    "all": 0,
+    "held": 0.058125,
+    "cards": {
+     "Brann Bronzebeard": 0,
+     "Air Revenant": 0.045,
+     "Unbound Tempest": 0.013125
+    }
+   },
+   {
+    "comp": "Undead Butcher",
+    "core": [
+     "Drustfallen Butcher",
+     "Snazzy Phantom"
+    ],
+    "avg_place": 3.62,
+    "all": 0,
+    "held": 0.001875,
+    "cards": {
+     "Drustfallen Butcher": 0.000625,
+     "Snazzy Phantom": 0.00125
+    }
+   },
+   {
+    "comp": "Mech Glambot",
+    "core": [
+     "Glambot",
+     "Drakkari Enchanter",
+     "Balinda Stonehearth",
+     "Utility Drone"
+    ],
+    "avg_place": 3.8,
+    "all": 0,
+    "held": 0.288125,
+    "cards": {
+     "Glambot": 0.033125,
+     "Drakkari Enchanter": 0.000625,
+     "Balinda Stonehearth": 0.00375,
+     "Utility Drone": 0.250625
+    }
+   },
+   {
+    "comp": "Demon Self Damage",
+    "core": [
+     "Wrath Weaver",
+     "Soul Rewinder",
+     "Ashen Corruptor",
+     "Devilish Distractor",
+     "Brann Bronzebeard",
+     "Eredar Escapist"
+    ],
+    "avg_place": 3.89,
+    "all": 0,
+    "held": 0.001875,
+    "cards": {
+     "Wrath Weaver": 0,
+     "Soul Rewinder": 0,
+     "Ashen Corruptor": 0.000625,
+     "Devilish Distractor": 0.000625,
+     "Brann Bronzebeard": 0,
+     "Eredar Escapist": 0.000625
+    }
+   },
+   {
+    "comp": "Beast Leviathan",
+    "core": [
+     "Banana Slamma",
+     "Headhunter Gryphon",
+     "Lurking Leviathan",
+     "Sewer Lord"
+    ],
+    "avg_place": 3.96,
+    "all": 0,
+    "held": 0,
+    "cards": {
+     "Banana Slamma": 0,
+     "Headhunter Gryphon": 0,
+     "Lurking Leviathan": 0,
+     "Sewer Lord": 0
+    }
+   },
+   {
+    "comp": "Beast Beetle",
+    "core": [
+     "Headhunter Gryphon",
+     "Banana Slamma",
+     "Turquoise Skitterer",
+     "Ravaging Scorpid"
+    ],
+    "avg_place": 3.97,
+    "all": 0,
+    "held": 0.03125,
+    "cards": {
+     "Headhunter Gryphon": 0,
+     "Banana Slamma": 0,
+     "Turquoise Skitterer": 0.003125,
+     "Ravaging Scorpid": 0.028125
+    }
+   },
+   {
+    "comp": "Quilboar Choose One",
+    "core": [
+     "Bramble Tunneler",
+     "Turbo Hogrider"
+    ],
+    "avg_place": 3.35,
+    "all": 0.001875,
+    "held": 0.044375,
+    "cards": {
+     "Bramble Tunneler": 0.0225,
+     "Turbo Hogrider": 0.021875
+    }
+   },
+   {
+    "comp": "Aberration Deathrattle",
+    "core": [
+     "Faceless Converter",
+     "Titus Rivendare"
+    ],
+    "avg_place": 3.54,
+    "all": 0,
+    "held": 0.00125,
+    "cards": {
+     "Faceless Converter": 0.000625,
+     "Titus Rivendare": 0.000625
+    }
+   },
+   {
+    "comp": "Murloc Handbuff",
+    "core": [
+     "Flighty Scout",
+     "Diremuck Forager",
+     "Twilight Tidehunter",
+     "Brann Bronzebeard",
+     "Choral Mrrrglr"
+    ],
+    "avg_place": 3.59,
+    "all": 0,
+    "held": 0.001875,
+    "cards": {
+     "Flighty Scout": 0.000625,
+     "Diremuck Forager": 0,
+     "Twilight Tidehunter": 0,
+     "Brann Bronzebeard": 0,
+     "Choral Mrrrglr": 0.00125
+    }
+   },
+   {
+    "comp": "Dragon Spell Power",
+    "core": [
+     "Persistent Poet",
+     "Runic Arcanist",
+     "Brann Bronzebeard",
+     "Crimson Vindicator"
+    ],
+    "avg_place": 3.74,
+    "all": 0,
+    "held": 0.631875,
+    "cards": {
+     "Persistent Poet": 0.234375,
+     "Runic Arcanist": 0.121875,
+     "Brann Bronzebeard": 0,
+     "Crimson Vindicator": 0.275625
+    }
+   },
+   {
+    "comp": "Pirate Bounty",
+    "core": [
+     "Proud Privateer",
+     "Sky Admiral Rogers"
+    ],
+    "avg_place": 3.98,
+    "all": 0.000625,
+    "held": 0.033125,
+    "cards": {
+     "Proud Privateer": 0.006875,
+     "Sky Admiral Rogers": 0.02625
+    }
+   },
+   {
+    "comp": "Aberration Discard",
+    "core": [
+     "Harbinger Aph'lass",
+     "Mysterious K'Thir"
+    ],
+    "avg_place": 3.14,
+    "all": 0,
+    "held": 0.00125,
+    "cards": {
+     "Harbinger Aph'lass": 0,
+     "Mysterious K'Thir": 0.00125
+    }
+   },
+   {
+    "comp": "Mech Volumizer",
+    "core": [
+     "Resourceful Robot",
+     "Drakkari Enchanter",
+     "Utility Drone"
+    ],
+    "avg_place": 3.24,
+    "all": 0,
+    "held": 0.51,
+    "cards": {
+     "Resourceful Robot": 0.25875,
+     "Drakkari Enchanter": 0.000625,
+     "Utility Drone": 0.250625
+    }
+   },
+   {
+    "comp": "Undead Eternal Knight",
+    "core": [
+     "Eternal Knight",
+     "Eternal Summoner"
+    ],
+    "avg_place": 3.65,
+    "all": 0,
+    "held": 0.03375,
+    "cards": {
+     "Eternal Knight": 0.003125,
+     "Eternal Summoner": 0.030625
+    }
+   },
+   {
+    "comp": "Dragon Kalecgos",
+    "core": [
+     "Kalecgos, Arcane Aspect",
+     "Brann Bronzebeard"
+    ],
+    "avg_place": 4.01,
+    "all": 0,
+    "held": 0.01,
+    "cards": {
+     "Kalecgos, Arcane Aspect": 0.01,
+     "Brann Bronzebeard": 0
+    }
+   },
+   {
+    "comp": "Quilboar Gem Spam",
+    "core": [
+     "Geomagus Roogug",
+     "Bramble Tunneler",
+     "Hot-Air Surveyor",
+     "Balinda Stonehearth"
+    ],
+    "avg_place": 4.02,
+    "all": 0,
+    "held": 0.059375,
+    "cards": {
+     "Geomagus Roogug": 0.028125,
+     "Bramble Tunneler": 0.0225,
+     "Hot-Air Surveyor": 0.005,
+     "Balinda Stonehearth": 0.00375
+    }
+   }
+  ]
+ }
+}

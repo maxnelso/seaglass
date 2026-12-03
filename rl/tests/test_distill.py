@@ -86,6 +86,27 @@ def test_places_match_the_games_placements(tmp_path) -> None:
     assert sorted(set(data["places"].tolist())) == sorted(set(expected))
 
 
+def test_generate_takes_the_strength_judge_and_its_flags(tmp_path, monkeypatch) -> None:
+    """The searchers' targets can come from the search judged by measured strength a turn on, and the
+    command line's search flags reach the spec."""
+    ckpt = tmp_path / "init.pt"
+    checkpoint.save(ckpt, _model(seed=4), args={"max_steps_per_turn": 30})
+    spec = SearchSpec(top_m=2, sims=2, temperature=0.0, horizon="next_end", ahead=2, value="strength")
+    meta = distill.generate(str(ckpt), tmp_path / "d", lobbies=1, search_seats=1, seed=77, chunk=1, spec=spec)
+    assert (meta["search"]["value"], meta["search"]["ahead"], meta["search"]["gumbel_noise"]) == ("strength", 2, True)
+    data = distill.load_data(tmp_path / "d")
+    rows = data["search_policy"][data["searched"]].astype(np.float32)
+    assert len(rows) > 0 and np.allclose(rows.sum(axis=1), 1.0, atol=2e-2)
+
+    seen = {}
+    monkeypatch.setattr(distill, "generate", lambda *a, **k: seen.update(spec=a[7]))
+    argv = ["generate", "--model", "m.pt", "--lobbies", "1", "--out", "o", "--search-temperature", "0"]
+    distill.main(argv + ["--search-value", "strength", "--search-ahead", "2", "--search-sims", "32"])
+    assert seen["spec"] == SearchSpec(sims=32, temperature=0.0, horizon="next_end", ahead=2, value="strength")
+    distill.main(["generate", "--model", "m.pt", "--lobbies", "1", "--out", "o"])
+    assert seen["spec"] == SearchSpec()
+
+
 def test_train_saves_a_loadable_checkpoint(generated, tmp_path) -> None:
     ckpt, data_dir, _ = generated
     out = tmp_path / "student.pt"
@@ -148,6 +169,34 @@ def test_policy_loss_raises_the_target_action() -> None:
     with torch.no_grad():
         after = torch.softmax(distill._forward(model, b)[0], -1)[torch.arange(16), chosen].mean()
     assert after > before + 0.2
+
+
+def test_a_partial_step_keeps_the_networks_own_preferences_among_the_rest() -> None:
+    """`step_target`: step 1 is the search's policy, step 0 the starting network's, and in between the
+    chosen action gains while the others keep their ratios to each other."""
+    model = _model()
+    b, chosen = _batch(model)
+    rows = torch.arange(16)
+    with torch.no_grad():
+        il, _ = distill._forward(model, b)
+        p_init = torch.softmax(il.masked_fill(~b["mask"], float("-inf")), -1)
+        full = distill.step_target(b["target"], il, b["mask"], 1.0)
+        none = distill.step_target(b["target"], il, b["mask"], 0.0)
+        half = distill.step_target(b["target"], il, b["mask"], 0.5)
+        assert torch.allclose(none, p_init, atol=1e-6)
+        assert (full[rows, chosen] > 0.99).all() and (half[~b["mask"]] == 0).all()
+        assert torch.allclose(half.sum(-1), torch.ones(16), atol=1e-5)
+        assert (half[rows, chosen] > p_init[rows, chosen]).all() and (half[rows, chosen] < full[rows, chosen]).all()
+        others = b["mask"].clone()
+        others[rows, chosen] = False
+        ratio = (half / p_init.clamp_min(1e-30))[others].view(16, -1)  # 4 other legal actions a row
+        assert torch.allclose(ratio, ratio[:, :1].expand_as(ratio), rtol=1e-4)
+        # the loss: step 1 is the plain cross-entropy, and a partial step asks for less
+        plain = distill.loss_terms(model, il, b)["policy"]
+        assert torch.allclose(distill.loss_terms(model, il, b, target_step=1.0)["policy"], plain)
+        assert distill.loss_terms(model, il, b, target_step=0.5)["policy"] < plain
+    with pytest.raises(ValueError, match="target_step"):
+        distill.train(model, {"game": np.zeros(1)}, target_step=0.0)
 
 
 def test_anchor_alone_keeps_the_kl_near_zero() -> None:

@@ -1,0 +1,91 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Leeroy the Reckless"
+ ],
+ "partners": [
+  "Utility Drone",
+  "Hopebringer"
+ ],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7900000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.09148597484724093,
+ "sides": {
+  "bonus": {
+   "place": 4.519375,
+   "boards": 1600,
+   "median_stats": 5263.5,
+   "mean_stats": 6904.293125,
+   "actions": {
+    "Buy": 902,
+    "Play": 779,
+    "Sell": 10,
+    "ChooseDiscover": 13
+   },
+   "held": {
+    "Leeroy the Reckless": 0.376875,
+    "Utility Drone": 0.259375,
+    "Hopebringer": 0.21125
+   },
+   "with_card": {
+    "boards": 603,
+    "median": 4514
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 415,
+     "median": 7390,
+     "with_card": 111,
+     "median_with_card": 6737,
+     "median_without_card": 7496.0
+    },
+    "Hopebringer": {
+     "boards": 338,
+     "median": 3985.5,
+     "with_card": 135,
+     "median_with_card": 3573,
+     "median_without_card": 4311
+    }
+   }
+  },
+  "plain": {
+   "place": 4.480625,
+   "boards": 1600,
+   "median_stats": 5646.0,
+   "mean_stats": 7320.955625,
+   "actions": {
+    "Play": 9,
+    "Sell": 9,
+    "ChooseDiscover": 7
+   },
+   "held": {
+    "Leeroy the Reckless": 0,
+    "Utility Drone": 0.25625,
+    "Hopebringer": 0.23875
+   },
+   "with_card": {
+    "boards": 0,
+    "median": null
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 410,
+     "median": 8009.0,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 8009.0
+    },
+    "Hopebringer": {
+     "boards": 382,
+     "median": 3937.5,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 3937.5
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7900000 | runs/school/h/latest.pt
+four seats with a bonus of 25 on buying and playing Nadina the Red and against selling, four seats without
+bonus: place 4.50 ± 0.09 (2σ over lobbies) | board stats median 5,393 mean 7,094 | 571 of 1600 boards hold a named card (median 4,780)
+  actions on the named cards: Buy 644, ChooseDiscover 192, Play 702
+  boards with: Nadina the Red 35.7% | Persistent Poet 20.5% | Hopebringer 21.8% | Heroic Broodmother 13.4%
+  boards with Persistent Poet: 328, median 4,248 | with a named card 137, median 3,955 | without, median 4,730
+  boards with Hopebringer: 348, median 3,944 | with a named card 149, median 3,488 | without, median 4,630
+  boards with Heroic Broodmother: 215, median 3,436 | with a named card 80, median 2,806 | without, median 3,774
+plain: place 4.50 ± 0.09 (2σ over lobbies) | board stats median 5,438 mean 7,114 | 26 of 1600 boards hold a named card (median 2,948)
+  actions on the named cards: Buy 1, ChooseDiscover 197, Play 158, Sell 134
+  boards with: Nadina the Red 1.6% | Persistent Poet 21.3% | Hopebringer 23.6% | Heroic Broodmother 15.4%
+  boards with Persistent Poet: 341, median 4,288 | with a named card 6, median 2,466 | without, median 4,293
+  boards with Hopebringer: 377, median 4,038 | with a named card 11, median 2,704 | without, median 4,089
+  boards with Heroic Broodmother: 247, median 3,282 | with a named card 6, median 2,696 | without, median 3,297

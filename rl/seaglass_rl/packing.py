@@ -63,6 +63,17 @@ def unpack_rows(ptr: np.ndarray, idx: np.ndarray, val: np.ndarray, rows: np.ndar
     return out.reshape(len(rows), NUM_SLOTS, SLOT_NUM_DIM)
 
 
+def select_rows(ptr: np.ndarray, idx: np.ndarray, val: np.ndarray, rows: np.ndarray) -> Packed:
+    """The given rows (any order, repeats ok), still packed."""
+    rows = np.asarray(rows, dtype=np.int64)
+    starts = ptr[rows]
+    lens = ptr[rows + 1] - starts
+    out = np.zeros(len(rows) + 1, dtype=np.int64)
+    np.cumsum(lens, out=out[1:])
+    src = np.repeat(starts - out[:-1], lens) + np.arange(int(out[-1]))
+    return out, idx[src], val[src]
+
+
 def pack_mask(mask: np.ndarray) -> np.ndarray:
     return np.packbits(mask.astype(np.bool_), axis=1)
 

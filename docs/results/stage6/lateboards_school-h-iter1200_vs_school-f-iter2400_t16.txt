@@ -1,0 +1,65 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7800000
+a: runs/school/h/snapshots/iter_01200.pt | place 3.38 | 1600 boards | stats median 5,654 mean 7,453 top tenth from 14,490 | 7.0 minions, 4.4 of Tier 5+, 1.4 golden | the largest minion holds 33% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Utility Drone (6) | 28% | 13% | 1.35 | 19% | 7,947
+  Resourceful Robot (5) | 27% | 15% | 1.30 | 14% | 7,947
+  Auto Reveille (6) | 27% | 6% | 1.30 | 18% | 8,205
+  Crimson Vindicator (6) | 26% | 21% | 1.33 | 24% | 4,227
+  Hopebringer (5) | 25% | 22% | 1.29 | 20% | 4,159
+  Spark Snapper (5) | 24% | 12% | 1.32 | 17% | 9,152
+  Charging Czarina (5) | 24% | 20% | 1.24 | 12% | 6,377
+  Persistent Poet (4) | 24% | 19% | 1.31 | 28% | 4,191
+  Conveyor Construct (4) | 21% | 16% | 1.20 | 27% | 7,680
+  Felfire Conjurer (5) | 18% | 18% | 1.13 | 11% | 4,879
+  Nightmare Par-tea Guest (5) | 18% | 15% | 1.16 | 28% | 4,888
+  Falling Sky Golem (6) | 17% | 21% | 1.25 | 14% | 6,840
+  Heroic Broodmother (6) | 17% | 10% | 1.28 | 22% | 3,558
+  Flaming Enforcer (4) | 16% | 14% | 1.17 | 25% | 5,975
+  Runic Arcanist (4) | 13% | 25% | 1.20 | 24% | 3,756
+  Felboar (5) | 12% | 4% | 1.17 | 13% | 7,890
+  Cord Puller (1) | 11% | 8% | 1.08 | 13% | 5,945
+  Ultraviolet Ascendant (6) | 10% | 4% | 1.14 | 24% | 4,354
+  Amber Guardian (3) | 10% | 16% | 1.13 | 15% | 3,694
+  Dark Paradox (4) | 9% | 3% | 1.05 | 37% | 6,503
+  Bronze Timewalker (4) | 8% | 9% | 1.06 | 30% | 3,696
+  Drone Duplicator (4) | 8% | 7% | 1.06 | 8% | 6,967
+  Living Azerite (5) | 8% | 1% | 1.21 | 34% | 5,474
+  Gatekeeper Amalgam (6) | 7% | 4% | 1.06 | 25% | 5,085
+  Razorfen Flapper (4) | 6% | 2% | 1.13 | 34% | 7,442
+  Timecap'n Hooktail (3) | 6% | 16% | 1.04 | 20% | 4,204
+  Sanguine Champion (6) | 5% | 1% | 1.16 | 23% | 7,447
+  The Last One Standing (7) | 5% | 6% | 1.04 | 8% | 5,889
+  Gunpowder Courier (4) | 5% | 9% | 1.15 | 41% | 3,968
+  Elemental of Surprise (6) | 5% | 2% | 1.03 | 9% | 3,942
+b: runs/school/f/latest.pt (iteration 2400) | place 5.62 | 1600 boards | stats median 3,057 mean 3,877 top tenth from 6,842 | 6.7 minions, 3.0 of Tier 5+, 1.4 golden | the largest minion holds 30% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Runic Arcanist (4) | 25% | 13% | 1.22 | 30% | 2,519
+  Hopebringer (5) | 22% | 25% | 1.25 | 12% | 2,808
+  Crimson Vindicator (6) | 21% | 26% | 1.22 | 18% | 2,995
+  Falling Sky Golem (6) | 21% | 17% | 1.17 | 11% | 3,556
+  Charging Czarina (5) | 20% | 24% | 1.18 | 8% | 3,276
+  Persistent Poet (4) | 19% | 24% | 1.22 | 26% | 3,268
+  Felfire Conjurer (5) | 18% | 18% | 1.12 | 7% | 2,938
+  Holy Vanguard (4) | 17% | 3% | 1.06 | 15% | 2,753
+  Timecap'n Hooktail (3) | 16% | 6% | 1.11 | 34% | 2,723
+  Eternal Summoner (5) | 16% | 3% | 1.20 | 5% | 2,329
+  Amber Guardian (3) | 16% | 10% | 1.15 | 26% | 2,596
+  Conveyor Construct (4) | 16% | 21% | 1.18 | 26% | 4,393
+  Resourceful Robot (5) | 15% | 27% | 1.18 | 8% | 4,429
+  Nightmare Par-tea Guest (5) | 15% | 18% | 1.11 | 21% | 3,148
+  Flaming Enforcer (4) | 14% | 16% | 1.13 | 20% | 3,074
+  Utility Drone (6) | 13% | 28% | 1.15 | 13% | 4,689
+  Bronze Warden (2) | 13% | 4% | 1.07 | 21% | 2,516
+  Spark Snapper (5) | 12% | 24% | 1.18 | 14% | 4,888
+  Aureate Laureate (1) | 12% | 5% | 1.22 | 100% | 2,721
+  Humon'gozz (4) | 12% | 4% | 1.13 | 12% | 2,667
+  Eternal Knight (2) | 11% | 0% | 1.42 | 43% | 2,446
+  Heroic Broodmother (6) | 10% | 17% | 1.09 | 18% | 2,181
+  Rescue Bot (3) | 9% | 3% | 1.11 | 27% | 3,980
+  Gunpowder Courier (4) | 9% | 5% | 1.15 | 35% | 2,774
+  Bronze Timewalker (4) | 9% | 8% | 1.07 | 19% | 3,121
+  Cord Puller (1) | 8% | 11% | 1.03 | 9% | 3,810
+  Relentless Deflector (3) | 7% | 2% | 1.06 | 17% | 3,530
+  Blade Collector (4) | 7% | 3% | 1.08 | 39% | 2,487
+  Drone Duplicator (4) | 7% | 8% | 1.13 | 15% | 4,030
+  Ravaging Scorpid (6) | 7% | 3% | 1.11 | 13% | 2,620

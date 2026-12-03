@@ -1,0 +1,73 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7800000
+a: runs/school/h/latest.pt | place 3.38 | 1600 boards | stats median 5,654 mean 7,453 top tenth from 14,490 | 7.0 minions, 4.4 of Tier 5+, 1.4 golden | the largest minion holds 33% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Utility Drone (6) | 28% | 13% | 1.35 | 19% | 7,947
+  Resourceful Robot (5) | 27% | 15% | 1.30 | 14% | 7,947
+  Auto Reveille (6) | 27% | 6% | 1.30 | 18% | 8,205
+  Crimson Vindicator (6) | 26% | 21% | 1.33 | 24% | 4,227
+  Hopebringer (5) | 25% | 22% | 1.29 | 20% | 4,159
+  Spark Snapper (5) | 24% | 12% | 1.32 | 17% | 9,152
+  Charging Czarina (5) | 24% | 20% | 1.24 | 12% | 6,377
+  Persistent Poet (4) | 24% | 19% | 1.31 | 28% | 4,191
+  Conveyor Construct (4) | 21% | 16% | 1.20 | 27% | 7,680
+  Felfire Conjurer (5) | 18% | 18% | 1.13 | 11% | 4,879
+  Nightmare Par-tea Guest (5) | 18% | 15% | 1.16 | 28% | 4,888
+  Falling Sky Golem (6) | 17% | 21% | 1.25 | 14% | 6,840
+  Heroic Broodmother (6) | 17% | 10% | 1.28 | 22% | 3,558
+  Flaming Enforcer (4) | 16% | 14% | 1.17 | 25% | 5,975
+  Runic Arcanist (4) | 13% | 25% | 1.20 | 24% | 3,756
+  Felboar (5) | 12% | 4% | 1.17 | 13% | 7,890
+  Cord Puller (1) | 11% | 8% | 1.08 | 13% | 5,945
+  Ultraviolet Ascendant (6) | 10% | 4% | 1.14 | 24% | 4,354
+  Amber Guardian (3) | 10% | 16% | 1.13 | 15% | 3,694
+  Dark Paradox (4) | 9% | 3% | 1.05 | 37% | 6,503
+b: runs/school/f/latest.pt | place 5.62 | 1600 boards | stats median 3,057 mean 3,877 top tenth from 6,842 | 6.7 minions, 3.0 of Tier 5+, 1.4 golden | the largest minion holds 30% of the board
+  card (Tier) | boards with it | on the other side's boards | copies | golden | median stats of the boards with it
+  Runic Arcanist (4) | 25% | 13% | 1.22 | 30% | 2,519
+  Hopebringer (5) | 22% | 25% | 1.25 | 12% | 2,808
+  Crimson Vindicator (6) | 21% | 26% | 1.22 | 18% | 2,995
+  Falling Sky Golem (6) | 21% | 17% | 1.17 | 11% | 3,556
+  Charging Czarina (5) | 20% | 24% | 1.18 | 8% | 3,276
+  Persistent Poet (4) | 19% | 24% | 1.22 | 26% | 3,268
+  Felfire Conjurer (5) | 18% | 18% | 1.12 | 7% | 2,938
+  Holy Vanguard (4) | 17% | 3% | 1.06 | 15% | 2,753
+  Timecap'n Hooktail (3) | 16% | 6% | 1.11 | 34% | 2,723
+  Eternal Summoner (5) | 16% | 3% | 1.20 | 5% | 2,329
+  Amber Guardian (3) | 16% | 10% | 1.15 | 26% | 2,596
+  Conveyor Construct (4) | 16% | 21% | 1.18 | 26% | 4,393
+  Resourceful Robot (5) | 15% | 27% | 1.18 | 8% | 4,429
+  Nightmare Par-tea Guest (5) | 15% | 18% | 1.11 | 21% | 3,148
+  Flaming Enforcer (4) | 14% | 16% | 1.13 | 20% | 3,074
+  Utility Drone (6) | 13% | 28% | 1.15 | 13% | 4,689
+  Bronze Warden (2) | 13% | 4% | 1.07 | 21% | 2,516
+  Spark Snapper (5) | 12% | 24% | 1.18 | 14% | 4,888
+  Aureate Laureate (1) | 12% | 5% | 1.22 | 100% | 2,721
+  Humon'gozz (4) | 12% | 4% | 1.13 | 12% | 2,667
+the published comps of hspulse-2026-11-30, by their core cards | boards with every core card (a, b) | core cards a board holds (a, b) | each core card's boards (a, b)
+  Mech APM (2 core) | 14.7% 2.8% | 0.51 0.18 | Spark Snapper 24.2% 12.5%, Auto Reveille 27.2% 6.0%
+  Undead Eternal Knight (2 core) | 0.0% 4.8% | 0.03 0.27 | Eternal Knight 0.3% 11.2%, Eternal Summoner 2.7% 15.8%
+  Quilboar Choose One (2 core) | 0.4% 0.0% | 0.04 0.01 | Bramble Tunneler 2.6% 1.1%, Turbo Hogrider 1.8% 0.1%
+  Dragon Shield (4 core) | 0.2% 0.0% | 0.67 0.52 | Persistent Poet 23.8% 18.7%, Hopebringer 25.0% 22.1%, Heroic Broodmother 16.6% 10.1%, Nadina the Red 1.8% 1.0%
+  Murloc Scam (2 core) | 0.0% 0.1% | 0.01 0.00 | Sewer Escapee 0.1% 0.1%, Bile Spitter 0.6% 0.2%
+  Pirate Bounty (2 core) | 0.1% 0.0% | 0.03 0.01 | Proud Privateer 0.8% 0.4%, Sky Admiral Rogers 2.4% 0.9%
+  Elemental Azerite (4 core) | 0.0% 0.0% | 0.12 0.03 | Leyline Surfacer 4.2% 1.6%, Living Azerite 7.6% 0.9%, Brann Bronzebeard 0.0% 0.1%, Balinda Stonehearth 0.6% 0.2%
+  Undead APM (4 core) | 0.0% 0.0% | 0.05 0.03 | Proud Privateer 0.8% 0.4%, Sky Admiral Rogers 2.4% 0.9%, Forsaken Weaver 1.6% 1.4%, Snazzy Phantom 0.0% 0.6%
+  Beast Lobster (4 core) | 0.0% 0.0% | 0.00 0.01 | Tasty Lobster 0.0% 0.1%, Headhunter Gryphon 0.1% 0.7%, Titus Rivendare 0.1% 0.1%, Deathstrider 0.0% 0.0%
+  Quilboar Felboar Spam (3 core) | 0.0% 0.0% | 0.13 0.04 | Felboar 12.2% 4.1%, Brann Bronzebeard 0.0% 0.1%, Balinda Stonehearth 0.6% 0.2%
+  Murloc End Of Turn (4 core) | 0.0% 0.0% | 0.00 0.00 | Brann Bronzebeard 0.0% 0.1%, Drakkari Enchanter 0.1% 0.1%, Young Murk-Eye 0.1% 0.2%, Magicfin Mycologist 0.2% 0.1%
+  Neutral Tea Set (3 core) | 0.0% 0.0% | 0.07 0.04 | Brann Bronzebeard 0.0% 0.1%, Gatekeeper Amalgam 6.9% 3.8%, Balinda Stonehearth 0.6% 0.2%
+  Pirate Discover (2 core) | 0.0% 0.0% | 0.01 0.01 | Enterprising Escapee 0.7% 0.6%, Hooktusk, Master Marauder 0.1% 0.1%
+  Demon Boost Shop (4 core) | 0.0% 0.0% | 0.16 0.06 | Imp-lusionist 2.6% 1.6%, Devilish Distractor 0.2% 0.1%, Felboar 12.2% 4.1%, Balinda Stonehearth 0.6% 0.2%
+  Elemental Tempest (3 core) | 0.0% 0.0% | 0.05 0.02 | Brann Bronzebeard 0.0% 0.1%, Air Revenant 4.2% 1.7%, Unbound Tempest 0.8% 0.3%
+  Undead Butcher (2 core) | 0.0% 0.0% | 0.00 0.01 | Drustfallen Butcher 0.0% 0.0%, Snazzy Phantom 0.0% 0.6%
+  Mech Glambot (4 core) | 0.0% 0.0% | 0.32 0.17 | Glambot 3.0% 3.5%, Drakkari Enchanter 0.1% 0.1%, Balinda Stonehearth 0.6% 0.2%, Utility Drone 28.4% 13.2%
+  Demon Self Damage (6 core) | 0.0% 0.0% | 0.01 0.01 | Wrath Weaver 0.1% 0.1%, Soul Rewinder 0.0% 0.3%, Ashen Corruptor 0.1% 0.3%, Devilish Distractor 0.2% 0.1%, Brann Bronzebeard 0.0% 0.1%, Eredar Escapist 0.2% 0.2%
+  Beast Leviathan (4 core) | 0.0% 0.0% | 0.00 0.01 | Banana Slamma 0.0% 0.0%, Headhunter Gryphon 0.1% 0.7%, Lurking Leviathan 0.1% 0.1%, Sewer Lord 0.0% 0.6%
+  Beast Beetle (4 core) | 0.0% 0.0% | 0.04 0.09 | Headhunter Gryphon 0.1% 0.7%, Banana Slamma 0.0% 0.0%, Turquoise Skitterer 0.3% 1.4%, Ravaging Scorpid 3.3% 6.6%
+  Aberration Deathrattle (2 core) | 0.0% 0.0% | 0.00 0.00 | Faceless Converter 0.0% 0.0%, Titus Rivendare 0.1% 0.1%
+  Murloc Handbuff (5 core) | 0.0% 0.0% | 0.00 0.01 | Flighty Scout 0.0% 0.3%, Diremuck Forager 0.0% 0.2%, Twilight Tidehunter 0.0% 0.1%, Brann Bronzebeard 0.0% 0.1%, Choral Mrrrglr 0.1% 0.0%
+  Dragon Spell Power (4 core) | 0.0% 0.0% | 0.62 0.65 | Persistent Poet 23.8% 18.7%, Runic Arcanist 13.0% 25.1%, Brann Bronzebeard 0.0% 0.1%, Crimson Vindicator 25.8% 21.4%
+  Aberration Discard (2 core) | 0.0% 0.0% | 0.00 0.00 | Harbinger Aph'lass 0.1% 0.1%, Mysterious K'Thir 0.1% 0.1%
+  Mech Volumizer (3 core) | 0.0% 0.0% | 0.56 0.29 | Resourceful Robot 27.2% 15.4%, Drakkari Enchanter 0.1% 0.1%, Utility Drone 28.4% 13.2%
+  Dragon Kalecgos (2 core) | 0.0% 0.0% | 0.01 0.00 | Kalecgos, Arcane Aspect 1.2% 0.2%, Brann Bronzebeard 0.0% 0.1%
+  Quilboar Gem Spam (4 core) | 0.0% 0.0% | 0.06 0.03 | Geomagus Roogug 2.1% 1.8%, Bramble Tunneler 2.6% 1.1%, Hot-Air Surveyor 0.2% 0.1%, Balinda Stonehearth 0.6% 0.2%

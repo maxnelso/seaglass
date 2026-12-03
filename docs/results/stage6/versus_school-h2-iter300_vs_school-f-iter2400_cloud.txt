@@ -1,0 +1,4 @@
+versus | 1000 lobbies, 4 seats each | seed 7700000 | commit faa8886b | engine 380c2c517c8a | 164s
+  a: avg place 5.31 ± 0.05 (2σ) | top 4 34% | 1st 11% | 4000 seat-games  <- runs/school/h2/snapshots/iter_00300.pt [forced curve: standard]
+  b: avg place 3.69 ± 0.05 (2σ) | top 4 66% | 1st 14% | 4000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.81 ± 0.05 (2σ); negative: a is better

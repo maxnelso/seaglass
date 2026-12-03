@@ -32,7 +32,9 @@ flowchart LR
 | `positioning.py` | Board order by search: the environment orders a model's board at the end of each turn (`--auto-position`). |
 | `probe.py` | The per-turn board probe: the win rate of an end-of-turn board against a frozen library of reference boards from the same turn. |
 | `yardstick.py` | The human yardstick: the win rate of an agent's late boards against a fixed set of human winner boards (`data/human_boards/`). |
-| `curriculum.py` | Training scaffolds: the forced leveling curve of "endgame school" (`train_lobby --force-curve`) and the lobbies of fewer minion types of "type school" (`--school-tribes`). |
+| `curriculum.py` | Training scaffolds: the forced leveling curve of "endgame school" (`train_lobby --force-curve`), the lobbies of fewer minion types of "type school" (`--school-tribes`) and the lobbies placed by their late boards of "board school" (`--school-boards`). |
+| `phases.py` | Two networks as one player: one plays the turns before a given turn, the other the turns from it (`python -m seaglass_rl.phases EARLY.pt LATE.pt --turn 10 --out PHASES.pt`). The result is a checkpoint that `ladder versus` and the ladders play as any other. It measures which turns a school's network wins or loses its places on, and it is the network of a late school run (`train_lobby --late-from`), where the late half alone is trained. |
+| `explore.py` | An exploration bonus for the minions a run has stopped buying (`train_lobby --explore-cards`): a bonus on each such card's Buy and Play logits that the trainer sets from how often the learner buys it, and one learned weight a card that keeps what the purchases were worth. `python -m seaglass_rl.explore show CKPT` lists a checkpoint's cards. |
 | `checkpoint.py` | `save` / `load`. A checkpoint stores the model's config and weights, the optimizer state, and the feature spec it was trained on; loading one with another feature spec fails. |
 | `features.py`, `actions.py`, `model.py` | The observation encoding, the 330 flat actions with their legality mask, and the network. |
 | `seaglass.Encoder` (`engine/src/python/encode.rs`) | The observation encoding and the legality mask, ported to Rust bit for bit (about 10x faster per call; a self-play core plays about 1.8x (transformer) to 2x (MLP) as many games per second). `features.py` and `actions.py` stay the reference and own the layout: `features.encoder_spec()` hands Rust the vocabularies, the action table and every offset, and the Rust code holds only the formulas (`tests/test_rust_encoder.py` checks every decision of whole lobbies for exact equality). `play_games` uses it by default for model and recorded-bot seats when the extension has it; `PlayOptions(rust_encoder=False)` switches back to the Python path. Rebuild the extension after changing the layout in `features.py`: a layout whose blocks do not add up is rejected at construction. |
@@ -90,6 +92,7 @@ Self-play alone settled on Tavern Tiers 2 and 3 ([`docs/review-2026-11-27.md`](.
 
 - **It is an environment event.** The forced upgrade is not one of the policy's decisions: it is counted as `forced_upgrade`, is not recorded in the trajectory, and does not count against the step cap or the turn timer. PPO never trains on it. In a replay it carries the engine's `forced` note, which the viewer shows as "auto". The policy may still level faster than the curve by itself.
 - **It is scaffolding,** a hand-written play rule like the rule-bot warm start: `--pure` refuses it. `--force-share 0.5` forces each model seat of a training game with that chance, to take the scaffold away in steps. An unforced seat below the curve can tell it is on its own. With a share below 1 the evaluation plays with no curve, since only that says whether the network levels by itself.
+- **Taking it away took two runs of 1,200 iterations:** `--force-share 0.5` from the school's network, then `--force-share 0` from that run's. The last network (`runs/school/l2/latest.pt`) is rated with no curve, is 0.22 places ahead of the school's network on its curve, and levels about a tier and a half below the curve on turn 10 (sprint doc, *Runs L1 and L2 take the curve away*).
 - **Search** (`search.py`) does not apply the curve inside its lines.
 
 ```bash
@@ -123,6 +126,63 @@ PYTHONPATH=. NET=runs/types/latest.pt python scripts/review/bytype.py 9800000 40
 
 `versus` forces each side as its own checkpoint was trained (`--force-a`, `--force-b` override), and reports both sides' Tier, board stats and human win rate by turn.
 
+### Board school (`--school-boards`, `curriculum.py`)
+
+Both schools above left the reward where it was, and in these lobbies it goes to the board of turns 8 to 11: a lobby ends about five turns after Tier 6, so a board that would be twice the size on turn 14 never pays. A board school lobby pays for the late board and nothing else.
+
+`--school-boards 16` ends a training lobby with turn 16's combats and places its seats by their boards as that turn's shopping ended: a round robin of fights between the boards in the combat simulator (`strength.round_robin`). The lobby has a flat damage cap of 1 (`--school-boards-cap`), so nobody is knocked out on the way. `--school-boards 12-16` draws each school lobby's last turn from that range, so no seat knows which turn its board is judged on.
+
+- **The reward is still the place.** The critic and the trainer are unchanged, no stats are counted and no card is named. The seat whose board beats the other seats' boards wins.
+- **The network can tell a school lobby from the game:** the lobby's damage cap is one of its features.
+- **`--school-boards-share 0.75`** plays a quarter of the training lobbies as the game is.
+- **`--school-boards-cap` takes the scaffold away.** Raised, it brings the game's knockouts back while the late board still decides the places of the seats that are left: a seat knocked out before the last turn keeps the place the game gave it, behind every seat still in. With several caps, for example `--school-boards-cap 1,5,8,game`, each school lobby draws its own, and `game` is the game's own damage. The network sees the cap of its lobby. The log's `board_alive` is the share of the learner's seats still in on the last turn.
+- **The evaluation is the game as it is,** and `--pure` refuses the school. The log has the school's own reading for each iteration: `board_stats`, the learner's median board in the school lobbies' last turn, and `real_place`, its place in the other lobbies.
+- **`ladder versus A B --final-turn 16 --damage-cap 1`** plays two networks head to head in school lobbies: which one builds the stronger board by that turn.
+- **`python -m seaglass_rl.phases F.pt SCHOOL.pt --turn 10 --out JOINED.pt`** joins two networks by turn (`phases.py`): the first plays turns 1 to 9, the school's network plays on from turn 10. Against the first network alone, it shows what the school's late turns are worth with the early game kept, and the other way round what its early turns cost.
+
+```bash
+python -m seaglass_rl.train_lobby --run-dir runs/boards --init runs/school/f/latest.pt \
+    --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
+    --school-boards 16 --school-boards-share 0.75
+python -m seaglass_rl.ladder versus runs/boards/latest.pt runs/school/f/latest.pt --final-turn 16 --damage-cap 1
+```
+
+### Trying the cards a run has stopped buying (`--explore-cards`, `explore.py`)
+
+A board school network buys five to eight of the 87 minions of Tavern Tier 5 and higher often and gives four in ten a chance under one in 10,000 when they are on offer and affordable (`scripts/review/buyprobs.py`). Self-play samples from the policy, so those cards are never bought again, and the entropy bonus does not reach them: the gradient on an action's logit scales with its chance. Forced to buy one of them, the same network places no better (`scripts/review/forcebuy.py`, on four seeds for Drakkari Enchanter), though its boards that hold the card next to its partner are larger. Whether trying them in training finds what the forced tests do not is what this option is for.
+
+`--explore-cards 0.02` gives every minion of Tier 5 or higher (`--explore-tier`) two numbers, added to the logits of buying it and of playing it and taken from the logit of selling it (`EntityTransformer(card_bonus=True)`):
+
+- **The bonus** is set by the trainer after each iteration, by one rule for every card: it rises while the learner buys the card at fewer than 2% of the decisions at which it is on offer and affordable, and falls to zero once the network buys it that often by itself. The target holds for the first 0.6 of the run and is zero from 0.9 on.
+- **The learned bias** is a weight, trained by the update at `--explore-lr` (default 0.005, 100 times the rate of the school runs; annealed with `--lr`) for the cards that have had a bonus. The network's own logit for such a card is ten to twenty nats down, further than a run's learning rate moves it. The bias moves with what the purchases led to. It is kept above -5, so no card falls out of the bonus's reach while the target is on, and a card whose bias has fallen is dropped again when the bonus goes.
+- **A card that does well is tried more:** its target is the base rate times e for each nat of bias, up to 20% of its offers. Two or three purchases an iteration say little about a card, so the evidence on a promising one comes faster, and it either falls back or carries its bias up until the bonus has given way to it.
+- **No card is named** and the update stays on-policy: both numbers are part of the policy that plays and of the policy the update differentiates.
+- **The run is rated as, and ends as, the network with no bonus** and the bias it learned (`explore.settled`). Snapshots keep the bonus they played with, so `python -m seaglass_rl.explore settle SNAPSHOT.pt OUT.pt` comes before a test of one; `strip` drops the bias as well and gives the plain network under it.
+- **`--explore-keep NATS`** (default 0, off) adds that many nats against selling a card that has been tried, on top of the bonus and for as long as the target is on. Without it a network sells again about half of what the bonus makes it buy, a third of it the same turn. With 20 nats the cards stay and their purchases earn less credit from the trainer, not more (`scripts/review/tryvalue.py`), so it is here for tests. `python -m seaglass_rl.explore keep CKPT NATS OUT` sets it on a saved checkpoint.
+- **What to read:** the log's `explore` entry (`cards` with a bonus, `buys` of them a learner seat-game, `tried`, `bias_up` / `bias_down`, the cards whose bias has moved a nat, and `favored`, those tried more than the base rate), and `explore.json` in the run folder, each card's bonus, bias and buy rate at the last check. `scripts/review/tryvalue.py` plays a snapshot with its bonus on and reads what the update's advantages say of each card's purchases, and what became of them.
+
+```bash
+python -m seaglass_rl.train_lobby --run-dir runs/explore --init runs/school/h/latest.pt \
+    --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
+    --school-boards 12-16 --school-boards-share 0.75 --explore-cards 0.02
+python -m seaglass_rl.explore show runs/explore/latest.pt
+```
+
+### Late school (`--late-from`, `--early-net`, `phases.py`)
+
+A board school network makes its late board in the first nine turns, on minions that pay later, and loses its places there (`phases.py` joins of runs F and H). The late school takes those turns out of the learner's hands: a frozen network plays every turn before `--late-from` for the learner's seats, and the learner plays, and learns, only from that turn.
+
+- **The run's network is the two as one player** (`PhaseNets`): the early network on its turns, the learner on the rest. That is what plays the training lobbies, is rated by the checks and is saved in `latest.pt` and the snapshots, so earlier snapshots are opponents with the same early game. `ladder versus` and the review scripts read it as any checkpoint.
+- **Only the learner's turns are in the update** (`ppo.build_batch(first_turn=...)`). Their advantages are worked out on the whole trajectory, and a decision's advantage depends only on what came after it. The early network's weights never move and the optimizer holds the late network alone.
+- **The learner starts as the early network** with no `--init`, so the run's network is the early network at iteration 0 and every difference from it is learned on the late turns. With `--init` it starts from that checkpoint, or from the late half of another late school's network (the same learner with an earlier turn handed over).
+- Not with `--explore-cards` or `--pure`.
+
+```bash
+python -m seaglass_rl.train_lobby --run-dir runs/late --early-net runs/school/f/latest.pt --late-from 10 \
+    --no-reposition --max-steps-per-turn 80 --lr 5e-5 --anneal-lr --p-bot 0.15 --force-curve standard \
+    --school-boards 12-16 --school-boards-share 0.75
+```
+
 ### Rating agents (`ladder.py`)
 
 One command rates any agent (a checkpoint or a bot name) and compares two ratings:
@@ -137,7 +197,7 @@ python -m seaglass_rl.ladder compare results/a.json results/b.json
 - **Ladders.** The agent takes 2 of 8 Solo seats. The **fast** ladder fills the rest with two each of `9kgamerbot`, `9kgamerbot-tempo` and `heuristic`, and plays 500 lobbies (1,000 seat-games). The **slow** ladder swaps in one `sovereign` seat and plays 100 lobbies; SovereignBot costs 30 to 50 seconds of CPU per game, so run it rarely. The seeds and the seat shuffle are fixed and do not depend on the agent, so every agent on the same ladder and seed plays the same lobbies in the same seats.
 - **Reported.** Average place (4.5 is level, lower is better) with its standard error, clustered by lobby because the agent's two seats in a lobby are not independent. Also the top-4 and first-place rates, the same for each anchor, and behavior by turn: Tavern Tier, Gold left, health, board size and actions (buys, rolls, levels), next to the anchors' Tier. The result file records the commit, whether the tree was dirty, and a fingerprint of the engine build.
 - **The probe.** Placement arrives once per game and is noisy. The probe (`probe.py`) fights the agent's end-of-turn board against a frozen library of reference boards from the same turn, made by lobbies of the rule bots on fixed seeds, and reports the win rate by turn (a draw counts half). It is a dense signal: it shows whether an agent trades early strength for late strength. Its limits: the fights are board-only, so Hero Powers, trinkets and other effects outside the board are not included, and late turns have only survivors on both sides. The library is rebuilt at each start (a few seconds), not stored.
-- **The human yardstick.** Placement and the probe are relative to the field: a lobby in which nobody builds a strong late board looks the same from inside as one in which everybody does. The yardstick (`yardstick.py`) is the absolute mark. It fights the agent's end-of-turn boards on turns 10 to 16 against a fixed set of human winner boards (`data/human_boards/`; the first set is 13 published winner boards of Patch 37.0.2) and reports the win rate by turn, at the published stats (`human`) and at a tenth of them (`h@10%`). The second number moves while the first is still near zero. Its limits are the probe's: board-only fights, so the human boards fight without their trinkets and Hero Powers. `python -m seaglass_rl.yardstick` lists the boards. `rate --no-yardstick` skips it.
+- **The human yardstick.** Placement and the probe are relative to the field: a lobby in which nobody builds a strong late board looks the same from inside as one in which everybody does. The yardstick (`yardstick.py`) is the absolute mark. It fights the agent's end-of-turn boards on turns 10 to 16 against a fixed set of human winner boards (`data/human_boards/`; the first set is 13 published winner boards of Patch 37.0.2) and reports the win rate by turn, at the published stats (`human`) and at a tenth of them (`h@10%`). The second number moves while the first is still near zero. Its limits are the probe's: board-only fights, so the human boards fight without their trinkets and Hero Powers. `python -m seaglass_rl.yardstick` lists the boards. `rate --no-yardstick` skips it. A second set, `hspulse-2026-11-30`, holds one winner board of each of the 27 comps published for Patch 37.0.2 on the evening before Season 15, with each comp's average place and core cards; `rate` and `versus` take `--yardstick hspulse-2026-11-30`. The first set stays the default so that earlier results compare. Published boards after that date are Season 15's and do not fit this engine's cards, so these two files are the human reference until the engine moves to the new season.
 - **Style.** A rating also reports, by turn, the board's total Attack plus Health (`stats`, a median) and its Tier 5 and 6 minions (`t5+`), and the minion types of the agent's last boards (a board has a type when 4 or more of its minions share it).
 - **Checkpoints** are rated under the move rules they were trained with (the step cap, if any, the end-of-turn step, `--no-reposition`, `--no-freeze`, `--prune`), read from the checkpoint's saved arguments. A checkpoint trained with every model seat on a forced leveling curve (below) is rated on that curve; `rate --force-curve off` rates it with none, and `--force-curve standard` puts any agent on one.
 - **Comparing.** `compare` reports the difference in average place with its standard error, and whether it is within 2σ. If both results used the same seed, it also reports the paired difference per lobby. Pairing narrows the interval only a little (about 5% in the Stage 1 runs), because an agent's own play soon changes how a lobby goes. A difference inside 2σ is noise. Every claim that one agent beats another should cite the ladder result files it came from.
@@ -160,7 +220,7 @@ python -m seaglass_rl.ladder rate runs/solo/latest.pt --search --search-m 8 --se
 python -m seaglass_rl.ladder versus runs/solo/latest.pt runs/solo/latest.pt --search-a --games 200 --out results/search.json
 ```
 
-`versus` is the most sensitive check: agents `a` and `b` take 4 seats each in every Solo lobby (seats shuffled by the seed alone) and it reports `a`'s average place (4.5 is level) with its standard error clustered by lobby, top-4 and first-place rates for both, and the places by lobby. The two may be the same checkpoint, with only one searching. Both must play under the same move rules, and if both search they must use the same `SearchSpec`. `rate --search` rates the agent with search on the ladder; a bot cannot search.
+`versus` is the most sensitive check: agents `a` and `b` take 4 seats each in every Solo lobby (seats shuffled by the seed alone) and it reports `a`'s average place (4.5 is level) with its standard error clustered by lobby, top-4 and first-place rates for both, and the places by lobby. The two may be the same checkpoint, with only one searching. Both must play under the same move rules, and if both search they must use the same `SearchSpec`. `rate --search` rates the agent with search on the ladder; a bot cannot search. `--seats-a N` gives `a` N of each lobby's 8 seats and `b` the rest: what a way of playing is worth as the lobby around it changes, from one seat among seven of the other to the reverse (4.5 is still level for either side's seats).
 
 ### Distilling search (`distill.py`)
 
@@ -185,6 +245,8 @@ Self-play always runs on the CPU, in `--workers` processes. Only the gradient up
 
 Three environment variables set the defaults for the whole machine; a flag wins over them:
 `SEAGLASS_DEVICE` (`auto`, `cpu`, `mps`, `cuda`), `SEAGLASS_WORKERS` (self-play processes) and `SEAGLASS_THREADS` (torch threads in the trainer). Without them, workers and threads default to half the cores (threads at most 8). While another job shares the machine, turn things down: `SEAGLASS_WORKERS=3 SEAGLASS_THREADS=2 python -m seaglass_rl.train_lobby --run-dir runs/solo`, or add `--device cpu` to leave the GPU to it.
+
+Memory grows with the lobbies in play at once, not with the workers: each worker plays its whole share of the games together. Search games are heavy (about 0.1 GB per lobby at peak), so a 400-lobby search `versus` can need 20 GB or more however many workers it has. `SEAGLASS_MAX_LOBBIES=16` caps the lobbies one worker plays at once by splitting the games into more, smaller jobs. With a cap, the policy's random draws differ from an uncapped run with the same seeds, since each job seeds its own models, so compare the results statistically, not game by game.
 
 How much the GPU helps depends on the model's size. On an M-series Mac (MPS), the update of a 224-wide, 6-layer transformer runs about 2x faster than on the CPU, but the default MLP and the default 64-wide transformer gain little. The first iterations are slower while MPS compiles each new batch shape.
 

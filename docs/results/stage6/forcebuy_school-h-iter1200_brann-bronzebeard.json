@@ -1,0 +1,125 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Brann Bronzebeard"
+ ],
+ "partners": [
+  "Utility Drone",
+  "Hopebringer",
+  "Crimson Vindicator",
+  "Felboar"
+ ],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7900000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.08445597965804434,
+ "sides": {
+  "bonus": {
+   "place": 4.5875,
+   "boards": 1600,
+   "median_stats": 5356.5,
+   "mean_stats": 7082.318125,
+   "actions": {
+    "Buy": 1070,
+    "Play": 880,
+    "Sell": 128,
+    "ChooseDiscover": 13
+   },
+   "held": {
+    "Brann Bronzebeard": 0.380625,
+    "Utility Drone": 0.265,
+    "Hopebringer": 0.20625,
+    "Crimson Vindicator": 0.231875,
+    "Felboar": 0.115
+   },
+   "with_card": {
+    "boards": 609,
+    "median": 4654
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 424,
+     "median": 7636.5,
+     "with_card": 126,
+     "median_with_card": 6566.0,
+     "median_without_card": 7992.0
+    },
+    "Hopebringer": {
+     "boards": 330,
+     "median": 3667.5,
+     "with_card": 127,
+     "median_with_card": 3281,
+     "median_without_card": 3989
+    },
+    "Crimson Vindicator": {
+     "boards": 371,
+     "median": 3898,
+     "with_card": 144,
+     "median_with_card": 3401.5,
+     "median_without_card": 4317
+    },
+    "Felboar": {
+     "boards": 184,
+     "median": 7142.5,
+     "with_card": 70,
+     "median_with_card": 7358.0,
+     "median_without_card": 6995.0
+    }
+   }
+  },
+  "plain": {
+   "place": 4.4125,
+   "boards": 1600,
+   "median_stats": 5513.5,
+   "mean_stats": 7352.193125,
+   "actions": {
+    "ChooseDiscover": 19,
+    "Play": 36,
+    "Sell": 38
+   },
+   "held": {
+    "Brann Bronzebeard": 0.000625,
+    "Utility Drone": 0.23875,
+    "Hopebringer": 0.22875,
+    "Crimson Vindicator": 0.2575,
+    "Felboar": 0.135
+   },
+   "with_card": {
+    "boards": 1,
+    "median": 2046
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 382,
+     "median": 8124.0,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 8124.0
+    },
+    "Hopebringer": {
+     "boards": 366,
+     "median": 4209.0,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 4209.0
+    },
+    "Crimson Vindicator": {
+     "boards": 412,
+     "median": 4398.5,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 4398.5
+    },
+    "Felboar": {
+     "boards": 216,
+     "median": 6750.0,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 6750.0
+    }
+   }
+  }
+ }
+}

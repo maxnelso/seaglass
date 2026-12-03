@@ -1,0 +1,23 @@
+526201 decisions, 482294 searched, 24000 held-out searched decisions read
+search's target: entropy 0.376 | probability of its first choice 0.849 | above 0.9 on 61.2% of decisions, above 0.99 on 43.1% | actions above 1%: 2.24 | the action played is its first choice 76.5%
+start: entropy 0.532 | probability of its first choice 0.790 | first choice is the search's 70.2% | probability on the search's choice 0.652 | cross-entropy to the target 1.285 | actions above 1%: 2.94
+student_3e-5.pt: entropy 0.869 | probability of its first choice 0.679 | first choice is the search's 68.5% | probability on the search's choice 0.589 | cross-entropy to the target 0.989 | actions above 1%: 4.54
+student_1e-4.pt: entropy 0.899 | probability of its first choice 0.670 | first choice is the search's 68.7% | probability on the search's choice 0.586 | cross-entropy to the target 0.971 | actions above 1%: 4.70
+student_3e-4.pt: entropy 0.906 | probability of its first choice 0.668 | first choice is the search's 68.5% | probability on the search's choice 0.584 | cross-entropy to the target 0.970 | actions above 1%: 4.72
+student_step0.1.pt: entropy 0.534 | probability of its first choice 0.789 | first choice is the search's 70.1% | probability on the search's choice 0.652 | cross-entropy to the target 1.279 | actions above 1%: 2.95
+student_step0.3.pt: entropy 0.562 | probability of its first choice 0.779 | first choice is the search's 70.0% | probability on the search's choice 0.648 | cross-entropy to the target 1.222 | actions above 1%: 3.09
+by the kind of the starting network's first choice: share of decisions, agreement with the search, and what the search prefers where they differ
+  activate         2.0% | agrees 65.5% | the search prefers: activate 36%, refresh 23%, sell 18%
+  buy              15.4% | agrees 79.5% | the search prefers: refresh 31%, buy 24%, play 15%
+  choose_discover  7.0% | agrees 74.7% | the search prefers: choose_discover 100%, hero_power_2 0%, upgrade_tavern 0%
+  choose_trinket   1.3% | agrees 76.9% | the search prefers: choose_trinket 100%, hero_power_2 0%, upgrade_tavern 0%
+  dark_discovery   2.1% | agrees 70.3% | the search prefers: buy 37%, refresh 22%, activate 17%
+  end_turn         8.1% | agrees 87.5% | the search prefers: refresh 50%, sell 48%, buy 1%
+  play             40.6% | agrees 59.2% | the search prefers: play 94%, refresh 2%, buy 2%
+  refresh          15.2% | agrees 76.5% | the search prefers: buy 38%, sell 19%, end_turn 17%
+  sell             8.3% | agrees 74.3% | the search prefers: sell 37%, refresh 19%, end_turn 14%
+student_3e-5.pt: first choice is the starting network's 89.3%
+student_1e-4.pt: first choice is the starting network's 90.2%
+student_3e-4.pt: first choice is the starting network's 89.7%
+student_step0.1.pt: first choice is the starting network's 98.5%
+student_step0.3.pt: first choice is the starting network's 97.8%

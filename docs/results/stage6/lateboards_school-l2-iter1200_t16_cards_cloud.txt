@@ -1,0 +1,55 @@
+Run L2's last network (runs/school/l2/latest.pt, no curve): its boards as turn 16's shopping ends in 1,000 board school
+lobbies (flat damage cap 1, seed 7700000, cloud), four seats against four of run F's last network with no curve.
+4000 boards | stats median 3,470 mean 4,093 | top tenth from 7,176 | top hundredth from 14,004 | largest 148,881
+6.9 minions, 2.8 of Tier 5+, 1.4 golden
+card (Tier) | boards with it
+  Cord Puller (1) | 27.3%
+  Aureate Laureate (1) | 25.5%
+  Charging Czarina (5) | 20.5%
+  Hopebringer (5) | 19.7%
+  Conveyor Construct (4) | 18.9%
+  Runic Arcanist (4) | 18.8%
+  Crimson Vindicator (6) | 18.5%
+  Humon'gozz (4) | 18.1%
+  Timecap'n Hooktail (3) | 18.0%
+  Nightmare Par-tea Guest (5) | 17.7%
+  Gunpowder Courier (4) | 17.5%
+  Spark Snapper (5) | 16.2%
+  Resourceful Robot (5) | 15.3%
+  Bronze Warden (2) | 14.2%
+  Falling Sky Golem (6) | 14.0%
+  Utility Drone (6) | 12.7%
+  Holy Vanguard (4) | 12.2%
+  Drone Duplicator (4) | 11.8%
+  Mechagnome Interpreter (2) | 11.4%
+  Felfire Conjurer (5) | 10.5%
+  Persistent Poet (4) | 9.9%
+  Blade Collector (4) | 9.5%
+  Relentless Deflector (3) | 8.5%
+  Auto Reveille (6) | 8.4%
+  Rescue Bot (3) | 8.2%
+  Eternal Knight (2) | 7.5%
+  Amber Guardian (3) | 7.5%
+  Flaming Enforcer (4) | 7.5%
+  Heroic Broodmother (6) | 7.3%
+  Bigwig Bandit (4) | 6.9%
+the six cards of the forced tests | boards with it
+  Titus Rivendare | 0.05%
+  Drakkari Enchanter | 0.12%
+  Brann Bronzebeard | 0.05%
+  Leeroy the Reckless | 0.10%
+  Balinda Stonehearth | 0.57%
+  Nadina the Red | 1.00%
+the twelve largest boards (G: golden; attack/health)
+  148,881: G The Last One Standing 14,931/14,931; Imp-lusionist 7,590/7,581; Wolf Pup 9,628/9,631; Lurking Lionfish 5,237/5,235; Laboratory Assistant 7,349/7,347; Crackling Cyclone 14,856/14,852; Shoalfin Mystic 14,858/14,855
+  71,052: Crimson Vindicator 1,012/435; Persistent Poet 90/91; Nightmare Par-tea Guest 732/348; G Crimson Vindicator 66,626/659; Runic Arcanist 92/88; G Runic Arcanist 84/85; Hopebringer 357/353
+  44,263: G The Last One Standing 5,195/5,211; Lurking Lionfish 5,180/5,199; Living Azerite 109/125; Bile Spitter 1,637/1,646; Gearfin 5,131/5,145; Ultraviolet Ascendant 3,262/2,268; Bubble Gunner 2,071/2,084
+  34,380: The Last One Standing 6,394/5,834; Red Volumizer 1,576/1,562; Falling Sky Golem 1,009/972; Charging Czarina 875/836; Resourceful Robot 386/353; Gearfin 3,836/3,806; Lurking Lionfish 3,467/3,474
+  28,318: Sin'dorei Straight Shot 190/209; Eternal Knight 212/154; Fruit Vendor 501/504; Razorfen Flapper 411/409; G Felboar 10,777/10,699; Nightmare Corroder 502/503; Flaming Enforcer 1,623/1,624
+  24,456: The Last One Standing 2,562/2,524; Prodigious Tusker 1,675/1,651; Choral Mrrrglr 818/777; Lurking Lionfish 1,879/1,862; G Gearfin 1,872/1,852; Gearfin 1,846/1,825; Electric Synthesizer 1,664/1,649
+  24,082: The Last One Standing 2,454/2,458; Ichoron the Protector 2,368/2,374; G Lurking Lionfish 944/950; G Lurking Lionfish 1,467/1,473; Eternal Knight 1,502/1,488; Eternal Knight 912/898; Flaming Enforcer 2,387/2,407
+  21,015: Conveyor Construct 26/14; Conveyor Construct 721/942; G Auto Reveille 2,094/2,535; Auto Reveille 2,453/3,204; Drone Duplicator 1,397/1,452; G Auto Reveille 2,002/2,560; G Spark Snapper 723/892
+  20,640: Felboar 6,643/5,304; Bramble Tunneler 509/425; Heroic Underdog 507/429; Flaming Enforcer 2,070/1,822; Holy Vanguard 608/562; Razorfen Flapper 559/506; Eternal Summoner 389/307
+  18,523: Crimson Vindicator 1,202/1,575; G Bronze Timewalker 896/1,169; Blue Whelp 862/1,245; Felfire Conjurer 1,136/1,490; Persistent Poet 1,203/1,572; Scarlet Survivor 1,757/2,285; Felfire Conjurer 933/1,198
+  17,919: Crimson Vindicator 432/435; The Last One Standing 1,769/1,779; Bronze Warden 569/578; Runic Arcanist 939/943; Felfire Conjurer 1,661/1,679; G Aureate Laureate 1,786/1,792; Relentless Deflector 1,775/1,782
+  17,775: The Last One Standing 1,280/1,274; Gatekeeper Amalgam 1,192/1,189; Sewer Escapee 1,244/1,231; Plaguerunner 1,237/1,225; G Hopebringer 846/840; Crimson Vindicator 259/257; Felfire Conjurer 3,017/2,684

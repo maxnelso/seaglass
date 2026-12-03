@@ -1,0 +1,45 @@
+Students of the judge's search (rl/seaglass_rl/distill.py; Mac mini, 2026-11-29, code at a56fe48).
+distill generate --model runs/judge/f_judge_h2.pt --lobbies 800 --search-seats 4 --search-value judge --search-sims 32 --search-temperature 0 --seed 9700000:
+  543769 decisions (499371 searched) from 800 lobbies in 6907s
+
+distill train --init runs/judge/f_judge_h2.pt --data runs/judge/distill --target-step 1.0 --lr 3e-5 (student a):
+  543769 decisions (499371 searched), 800 games | fine-tuning with 0.18M parameters
+  epoch 0/2 | held-out policy ce 0.618 | agree 86.3% (init 86.3%) | value ce 1.552 | kl to init 0.0000 | 0s
+  epoch 1/2 | held-out policy ce 0.604 | agree 86.2% (init 86.3%) | value ce 1.551 | kl to init 0.0099 | 49s
+  epoch 2/2 | held-out policy ce 0.602 | agree 86.3% (init 86.3%) | value ce 1.556 | kl to init 0.0118 | 49s
+  saved runs/judge/student_a.pt
+  versus | 400 lobbies, 4 seats each | seed 7000000 | commit a56fe487 | engine 4309cc24d2eb | 20s
+    a: avg place 4.46 ± 0.08 (2σ) | top 4 51% | 1st 12% | 1600 seat-games  <- runs/judge/student_a.pt [forced curve: standard]
+    b: avg place 4.54 ± 0.08 (2σ) | top 4 49% | 1st 13% | 1600 seat-games  <- runs/judge/f_judge_h2.pt [forced curve: standard]
+  a - 4.5: -0.04 ± 0.08 (2σ); negative: a is better
+    a: T7 tier 4.0, stats 151, t5+ 0.2 | T10 tier 5.0, stats 652, t5+ 1.5, human 0.0% h@10% 8.8% | T13 tier 6.0, stats 1,829, t5+ 2.4, human 2.6% h@10% 29.1% | last boards: dragon 32%, none 28%, mech 25%, pirate 7%
+    b: T7 tier 4.0, stats 144, t5+ 0.2 | T10 tier 5.0, stats 660, t5+ 1.7, human 0.0% h@10% 9.0% | T13 tier 6.0, stats 1,935, t5+ 2.7, human 2.9% h@10% 30.8% | last boards: dragon 32%, none 27%, mech 24%, pirate 8%
+  places 1 to 8, student: [197, 186, 213, 218, 210, 204, 187, 185]; start: [203, 214, 187, 182, 190, 196, 213, 215]
+
+distill train --init runs/judge/f_judge_h2.pt --data runs/judge/distill --target-step 0.3 --lr 3e-5 (student b):
+  543769 decisions (499371 searched), 800 games | fine-tuning with 0.18M parameters
+  epoch 0/2 | held-out policy ce 0.618 | agree 86.3% (init 86.3%) | value ce 1.552 | kl to init 0.0000 | 0s
+  epoch 1/2 | held-out policy ce 0.614 | agree 86.4% (init 86.3%) | value ce 1.554 | kl to init 0.0018 | 49s
+  epoch 2/2 | held-out policy ce 0.614 | agree 86.2% (init 86.3%) | value ce 1.562 | kl to init 0.0024 | 49s
+  saved runs/judge/student_b.pt
+  versus | 400 lobbies, 4 seats each | seed 7000000 | commit a56fe487 | engine 4309cc24d2eb | 20s
+    a: avg place 4.52 ± 0.08 (2σ) | top 4 50% | 1st 12% | 1600 seat-games  <- runs/judge/student_b.pt [forced curve: standard]
+    b: avg place 4.48 ± 0.08 (2σ) | top 4 50% | 1st 13% | 1600 seat-games  <- runs/judge/f_judge_h2.pt [forced curve: standard]
+  a - 4.5: +0.02 ± 0.08 (2σ); negative: a is better
+    a: T7 tier 4.0, stats 143, t5+ 0.1 | T10 tier 5.0, stats 636, t5+ 1.6, human 0.0% h@10% 8.8% | T13 tier 6.0, stats 1,866, t5+ 2.5, human 2.9% h@10% 30.5% | last boards: dragon 32%, none 27%, mech 24%, pirate 7%
+    b: T7 tier 4.0, stats 144, t5+ 0.2 | T10 tier 5.0, stats 651, t5+ 1.6, human 0.0% h@10% 8.9% | T13 tier 6.0, stats 1,876, t5+ 2.6, human 2.8% h@10% 30.4% | last boards: dragon 31%, none 28%, mech 25%, pirate 7%
+  places 1 to 8, student: [193, 199, 200, 206, 199, 200, 202, 201]; start: [207, 201, 200, 194, 201, 200, 198, 199]
+
+distill train --init runs/judge/f_judge_h2.pt --data runs/judge/distill --target-step 0.3 --lr 1e-4 (student c):
+  543769 decisions (499371 searched), 800 games | fine-tuning with 0.18M parameters
+  epoch 0/2 | held-out policy ce 0.618 | agree 86.3% (init 86.3%) | value ce 1.552 | kl to init 0.0000 | 0s
+  epoch 1/2 | held-out policy ce 0.614 | agree 86.1% (init 86.3%) | value ce 1.568 | kl to init 0.0041 | 49s
+  epoch 2/2 | held-out policy ce 0.615 | agree 86.1% (init 86.3%) | value ce 1.586 | kl to init 0.0054 | 49s
+  saved runs/judge/student_c.pt
+  versus | 400 lobbies, 4 seats each | seed 7000000 | commit a56fe487 | engine 4309cc24d2eb | 20s
+    a: avg place 4.52 ± 0.09 (2σ) | top 4 50% | 1st 12% | 1600 seat-games  <- runs/judge/student_c.pt [forced curve: standard]
+    b: avg place 4.48 ± 0.09 (2σ) | top 4 50% | 1st 13% | 1600 seat-games  <- runs/judge/f_judge_h2.pt [forced curve: standard]
+  a - 4.5: +0.02 ± 0.09 (2σ); negative: a is better
+    a: T7 tier 4.0, stats 144, t5+ 0.1 | T10 tier 5.0, stats 627, t5+ 1.6, human 0.0% h@10% 8.7% | T13 tier 6.0, stats 1,768, t5+ 2.6, human 2.6% h@10% 29.2% | last boards: dragon 33%, none 26%, mech 26%, pirate 6%
+    b: T7 tier 4.0, stats 143, t5+ 0.2 | T10 tier 5.0, stats 646, t5+ 1.7, human 0.1% h@10% 8.9% | T13 tier 6.0, stats 1,890, t5+ 2.6, human 3.1% h@10% 31.2% | last boards: dragon 31%, none 28%, mech 26%, pirate 8%
+  places 1 to 8, student: [191, 198, 208, 199, 203, 197, 205, 199]; start: [209, 202, 192, 201, 197, 203, 195, 201]

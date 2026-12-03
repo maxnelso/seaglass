@@ -48,8 +48,21 @@ def gae(
     return adv, adv + values
 
 
+# `features.encode`: the first player feature is the turn over this (as `phases.TURN_SCALE`).
+TURN_SCALE = 20.0
+
+
+def late_rows(player_vec: np.ndarray, first_turn: int) -> np.ndarray:
+    """Which decisions are on turn `first_turn` or later: the rule `phases.PhaseNets` hands rows over by."""
+    return player_vec[:, 0] * TURN_SCALE >= first_turn - 0.5
+
+
 def build_batch(
-    trajectories: list[dict[str, np.ndarray]], gamma: float, lam: float, lam_per: str = "turn"
+    trajectories: list[dict[str, np.ndarray]],
+    gamma: float,
+    lam: float,
+    lam_per: str = "turn",
+    first_turn: int | None = None,
 ) -> dict[str, Any]:
     """Concatenate trajectories (`Trajectory.arrays`) into one training batch, with advantages and
     returns. `slot_num_feats` stays float16 (`ppo_update` casts each minibatch). Packed trajectories
@@ -57,7 +70,11 @@ def build_batch(
     `ppo_update` densifies each minibatch); packed and dense ones cannot be mixed. `places` is each
     decision's trajectory's final place, 0-based (-1 if unknown): the placement critic's target.
     When every trajectory has `aux_target` and `aux_mask` (`PlayOptions.aux_probe`), they are carried
-    too (float32 `[N, H]` and bool `[N, H]`)."""
+    too (float32 `[N, H]` and bool `[N, H]`).
+
+    With `first_turn`, the batch holds only the decisions of that turn and later (`late_rows`), for a
+    learner that plays from there (`train_lobby --late-from`). Their advantages and returns are those
+    of the whole trajectory: a decision's depend only on what came after it."""
     packed = [bool(tr["packed"]) if "packed" in tr else False for tr in trajectories]
     if any(packed) and not all(packed):
         raise ValueError("cannot batch packed and dense trajectories together")
@@ -68,17 +85,28 @@ def build_batch(
     if packed:
         csr = []
     advs, rets, values, places = [], [], [], []
+    aux = bool(trajectories) and all("aux_target" in tr for tr in trajectories)
+    aux_cols: dict[str, list[np.ndarray]] = {"aux_target": [], "aux_mask": []}
     for tr in trajectories:
         a, r = gae(tr["rewards"], tr["values"], tr["turn_end"], bool(tr["done"]), gamma, lam, lam_per)
-        advs.append(a)
-        rets.append(r)
-        values.append(tr["values"])
+        # Every decision, or those of `first_turn` and later.
+        keep = slice(None) if first_turn is None else np.flatnonzero(late_rows(tr["player_vec"], first_turn))
+        advs.append(a[keep])
+        rets.append(r[keep])
+        values.append(tr["values"][keep])
         place = int(tr["place"]) - 1 if "place" in tr and int(tr["place"]) > 0 else -1
-        places.append(np.full(len(tr["actions"]), place, dtype=np.int64))
+        places.append(np.full(len(advs[-1]), place, dtype=np.int64))
         for k in cols:
-            cols[k].append(tr[k])
+            cols[k].append(tr[k][keep])
         if packed:
-            csr.append((tr["num_ptr"], tr["num_idx"], tr["num_val"]))
+            csr.append(
+                (tr["num_ptr"], tr["num_idx"], tr["num_val"])
+                if first_turn is None
+                else packing.select_rows(tr["num_ptr"], tr["num_idx"], tr["num_val"], keep)
+            )
+        if aux:
+            for k in aux_cols:
+                aux_cols[k].append(tr[k][keep])
     if packed:
         num_ptr, num_idx, num_val = packing.concat_packed(csr)
         feats: dict[str, Any] = {
@@ -93,9 +121,9 @@ def build_batch(
             "slot_num_feats": torch.from_numpy(np.concatenate(cols["slot_num_feats"])),
             "action_mask": torch.from_numpy(np.concatenate(cols["action_mask"])),
         }
-    if all("aux_target" in tr for tr in trajectories) and trajectories:
-        feats["aux_target"] = torch.from_numpy(np.concatenate([tr["aux_target"] for tr in trajectories]))
-        feats["aux_mask"] = torch.from_numpy(np.concatenate([tr["aux_mask"] for tr in trajectories]))
+    if aux:
+        feats["aux_target"] = torch.from_numpy(np.concatenate(aux_cols["aux_target"]))
+        feats["aux_mask"] = torch.from_numpy(np.concatenate(aux_cols["aux_mask"]))
     return {
         **feats,
         "player_vec": torch.from_numpy(np.concatenate(cols["player_vec"])),

@@ -1,0 +1,6 @@
+versus | 2000 lobbies, 4 seats each | seed 7700000 | commit 2f51f3da | engine 4309cc24d2eb | 94s
+  a: avg place 4.89 ± 0.04 (2σ) | top 4 42% | 1st 13% | 8000 seat-games  <- runs/school/i/latest.pt [forced curve: standard]
+  b: avg place 4.11 ± 0.04 (2σ) | top 4 58% | 1st 12% | 8000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.39 ± 0.04 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 115, t5+ 0.1 | T10 tier 5.0, stats 630, t5+ 2.0, human 0.1% h@10% 9.0% | T13 tier 6.0, stats 2,150, t5+ 3.0, human 3.8% h@10% 37.2% | last boards: mech 34%, dragon 31%, none 17%, pirate 7%
+  b: T7 tier 4.0, stats 142, t5+ 0.1 | T10 tier 5.0, stats 640, t5+ 1.7, human 0.0% h@10% 8.8% | T13 tier 6.0, stats 1,788, t5+ 2.5, human 2.8% h@10% 29.9% | last boards: dragon 34%, none 26%, mech 24%, pirate 8%

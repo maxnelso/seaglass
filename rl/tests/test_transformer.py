@@ -12,7 +12,7 @@ from seaglass_rl.actions import ACTION_KIND_IDS, ACTION_SPACE_SIZE, ACTION_TO_IN
 from seaglass_rl.features import NUM_SLOTS, PLAYER_DIM, SLOT_NUM_DIM, encode_observation
 from seaglass_rl.play import GameSpec, LobbyConfig, PlayOptions, Seat, play_games
 from seaglass_rl.ppo import build_batch, ppo_update
-from seaglass_rl.transformer import HAND_OFFSET, EntityTransformer, _action_table
+from seaglass_rl.transformer import BOARD_OFFSET, HAND_OFFSET, EntityTransformer, _action_table, with_more_layers, with_play_target
 
 SMALL = dict(d_model=32, layers=2, heads=2, ff=64, head_dim=32, card_embed_dim=8)
 
@@ -152,6 +152,65 @@ def test_swapping_two_hand_cards_swaps_their_play_and_pass_logits(observations) 
     assert torch.allclose(logits2[0, others], logits[0, others], atol=1e-5)
 
 
+def test_play_target_starts_as_the_same_network_and_reads_the_minion_at_the_place(observations, tmp_path) -> None:
+    """`with_play_target`: the same scores until it is trained; then a Play's score depends on the
+    board minion at its position directly, and the checkpoint round-trips."""
+    base = _random_model(4, kind_prior=True)
+    model = with_play_target(base).eval()
+    assert model.config["play_target"] is True and "play_target" not in base.config
+    batch = _tensors(observations, slice(0, 32))
+    for a, b in zip(base(*batch), model(*batch)):
+        assert torch.equal(a, b)
+    for a, b in zip(base(*batch[:3]), model(*batch[:3])):  # with no mask too
+        assert torch.equal(a, b)
+    table = _action_table()
+    play = ACTION_TO_INDEX[("play", 0, 2)]
+    assert table["at"][play] == BOARD_OFFSET + 2 and table["left"][play] == BOARD_OFFSET + 1
+    assert table["left"][ACTION_TO_INDEX[("play", 0, 0)]] == -1 and table["at"][ACTION_TO_INDEX[("buy", 0, None)]] == -1
+    # Train-like change: only the map of the token at the place moves.
+    with torch.no_grad():
+        model.w_at.weight.normal_(std=1.0)
+    row = next(int(r) for r in np.flatnonzero((observations["slot_card_ids"][:, BOARD_OFFSET : BOARD_OFFSET + 3] != 0).all(1)))
+    pv, ci, nf, _ = _tensors(observations, [row])
+    logits, _ = model(pv, ci, nf)
+    plain, _ = base(pv, ci, nf)
+    plays = [ACTION_TO_INDEX[("play", 0, y)] for y in range(7)]
+    others = [i for i, kind in enumerate(ACTION_KIND_IDS) if table["at"][i] < 0]
+    assert not torch.allclose(logits[0, plays[:3]], plain[0, plays[:3]], atol=1e-3)
+    assert torch.equal(logits[0, others], plain[0, others])
+    path = tmp_path / "pt.pt"
+    checkpoint.save(path, model, iteration=1)
+    loaded, _ = checkpoint.load(path)
+    assert loaded.config == model.config and loaded.play_target
+    for a, b in zip(model(*batch), loaded(*batch)):
+        assert torch.equal(a, b)
+
+
+def test_more_layers_start_as_the_same_network(observations, tmp_path) -> None:
+    """`with_more_layers`: the deeper network scores and values as the one it came from, trains, and
+    its checkpoint round-trips."""
+    base = _random_model(5, kind_prior=True, value_places=8)
+    model = with_more_layers(base, 2).eval()
+    assert model.config["layers"] == base.config["layers"] + 2 and with_more_layers(base, 0) is base
+    batch = _tensors(observations, slice(0, 32))
+    for a, b in zip(base(*batch), model(*batch)):
+        assert torch.allclose(a, b, atol=1e-5)
+    model.train()
+    for a, b in zip(base(*batch), model(*batch)):  # the training path, which skips torch's fast path
+        assert torch.allclose(a, b, atol=1e-5)
+    # The new layers get a gradient through their zeroed ends.
+    logits, value = model(*batch)
+    (torch.logsumexp(logits, -1).sum() + value.sum()).backward()
+    last = model.encoder.layers[-1]
+    assert float(last.linear2.weight.grad.abs().sum()) > 0 and float(last.self_attn.out_proj.weight.grad.abs().sum()) > 0
+    path = tmp_path / "deep.pt"
+    checkpoint.save(path, model.eval(), iteration=1)
+    loaded, _ = checkpoint.load(path)
+    assert loaded.config == model.config
+    for a, b in zip(model(*batch), loaded(*batch)):
+        assert torch.equal(a, b)
+
+
 def test_the_kind_prior_spreads_a_zeroed_actor_over_kinds() -> None:
     from seaglass_rl.actions import action_from_index
     from seaglass_rl.bots import HeuristicBot
@@ -209,3 +268,36 @@ def test_the_transformer_plays_trains_and_clones(duos: bool) -> None:
     data = collect(config, games=1, workers=0, options=PlayOptions(shaping=0.3), seed=5)
     stats = train(model, data, epochs=1, lr=3e-3, minibatch=128, holdout=0.2)
     assert 0.0 <= stats["accuracy"] <= 1.0 and np.isfinite(stats["value_mse"])
+
+
+def test_phase_nets_play_each_turn_with_its_own_network(observations, tmp_path) -> None:
+    from seaglass_rl import phases
+
+    early, late = _random_model(1), _random_model(2)
+    model = phases.join(early, late, turn=5)
+    pv, ci, nf, mk = _tensors(observations, slice(0, 64))
+    turns = torch.round(pv[:, 0] * phases.TURN_SCALE)
+    assert (turns < 5).any() and (turns >= 5).any()
+    with torch.no_grad():
+        got = model(pv, ci, nf, mk, return_value_logits=True)
+        a, b = early(pv, ci, nf, mk, return_value_logits=True), late(pv, ci, nf, mk, return_value_logits=True)
+    for k in range(3):
+        if a[k] is None:
+            assert got[k] is None
+            continue
+        # Each row is the output of the network whose turn it is, and the two do differ.
+        assert torch.allclose(got[k][turns < 5], a[k][turns < 5], atol=1e-6)
+        assert torch.allclose(got[k][turns >= 5], b[k][turns >= 5], atol=1e-6)
+    assert not torch.allclose(a[0][turns >= 5], b[0][turns >= 5])
+    # It saves and loads as any checkpoint, and plays a lobby.
+    path = tmp_path / "phases.pt"
+    checkpoint.save(path, model, args={"max_steps_per_turn": 12})
+    loaded, ckpt = checkpoint.load(path)
+    assert type(loaded).__name__ == "PhaseNets" and loaded.turn == 5 and ckpt["model_config"]["arch"] == "phases"
+    with torch.no_grad():
+        assert torch.equal(loaded(pv, ci, nf, mk)[0], got[0])
+    spec = GameSpec(seed=3, controllers=["agent"] * 4)
+    (res,) = play_games(LobbyConfig(players=4, max_turns=7), [spec], {"agent": loaded}, PlayOptions(max_steps_per_turn=12), record=())
+    assert sorted(res.placements) == [1, 2, 3, 4]
+    with pytest.raises(ValueError):
+        phases.PhaseNets(0, dict(early.config), dict(late.config))

@@ -1,0 +1,126 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Balinda Stonehearth"
+ ],
+ "partners": [
+  "Utility Drone",
+  "Hopebringer",
+  "Felboar",
+  "Living Azerite"
+ ],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7900000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.08823052192977213,
+ "sides": {
+  "bonus": {
+   "place": 4.535,
+   "boards": 1600,
+   "median_stats": 5537.5,
+   "mean_stats": 7206.30625,
+   "actions": {
+    "Buy": 654,
+    "Play": 650,
+    "ChooseDiscover": 143,
+    "Sell": 5
+   },
+   "held": {
+    "Balinda Stonehearth": 0.33625,
+    "Utility Drone": 0.263125,
+    "Hopebringer": 0.2225,
+    "Felboar": 0.135625,
+    "Living Azerite": 0.085
+   },
+   "with_card": {
+    "boards": 538,
+    "median": 4921.5
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 421,
+     "median": 7940,
+     "with_card": 116,
+     "median_with_card": 7008.5,
+     "median_without_card": 8769
+    },
+    "Hopebringer": {
+     "boards": 356,
+     "median": 4007.5,
+     "with_card": 114,
+     "median_with_card": 3421.5,
+     "median_without_card": 4430.0
+    },
+    "Felboar": {
+     "boards": 217,
+     "median": 7660,
+     "with_card": 88,
+     "median_with_card": 6913.0,
+     "median_without_card": 7672
+    },
+    "Living Azerite": {
+     "boards": 136,
+     "median": 5139.0,
+     "with_card": 39,
+     "median_with_card": 6361,
+     "median_without_card": 4900
+    }
+   }
+  },
+  "plain": {
+   "place": 4.465,
+   "boards": 1600,
+   "median_stats": 5483.5,
+   "mean_stats": 7719.8925,
+   "actions": {
+    "ChooseDiscover": 126,
+    "Play": 123,
+    "Sell": 117,
+    "Buy": 4
+   },
+   "held": {
+    "Balinda Stonehearth": 0.005,
+    "Utility Drone": 0.27,
+    "Hopebringer": 0.2225,
+    "Felboar": 0.13125,
+    "Living Azerite": 0.080625
+   },
+   "with_card": {
+    "boards": 8,
+    "median": 3372.5
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 432,
+     "median": 7932.5,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 7932.5
+    },
+    "Hopebringer": {
+     "boards": 356,
+     "median": 4168.5,
+     "with_card": 2,
+     "median_with_card": 7177.5,
+     "median_without_card": 4168.5
+    },
+    "Felboar": {
+     "boards": 210,
+     "median": 6644.5,
+     "with_card": 2,
+     "median_with_card": 2667.0,
+     "median_without_card": 6725.0
+    },
+    "Living Azerite": {
+     "boards": 129,
+     "median": 4699,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 4699
+    }
+   }
+  }
+ }
+}

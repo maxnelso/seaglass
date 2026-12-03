@@ -26,6 +26,24 @@ so the same weights score "play this card" for every hand slot, and the logits m
 (permuting the hand permutes the Play logits). Then the kind prior and the legality mask, as in
 `BattlegroundsMLP`.
 
+A Play or a Reposition names a board position, and above it knows that position only as a number
+(`pos_emb`): which minion stands there has to reach it through the source card's own token. With
+`play_target` the pre-activation also gets `W_at h[the board slot at the position]` and
+`W_left h[the slot before it]`: the minion a spell would be cast on or a Magnetic minion played
+onto, and the neighbours a minion would stand between. Both start at zero, so a network that gains
+them (`with_play_target`) scores every action as it did.
+
+With `card_bonus` the network carries two numbers for each card, added to the logits of buying that
+card and of playing it from the hand, and taken from the logit of selling it. `card_bonus` is a
+buffer the trainer sets (`explore.py`): an exploration bonus that makes the policy try a card it
+has stopped buying, and fades. `card_bias` is a weight the update trains, for the cards that have
+had a bonus (`card_tried`): what the purchases turned out to be worth, which stays when the bonus
+is gone. Both are part of the policy that plays and of the policy the update differentiates. A
+third number, `card_keep`, is a buffer the trainer sets and is taken from the Sell logit alone: a
+network sells a card it has stopped buying as surely as it leaves it in the shop, so a card bought
+on the bonus is kept on the board only if selling it is held down by more than buying it was
+pushed up. At zero the network scores every action as it did (`with_card_bonus`).
+
 Three things keep it cheap enough for CPU rollouts and updates:
 - Each row's non-empty slots are packed to the front (`_pack`), and the rows are run through the
   encoder in buckets of similar length (`_encode`), each cut to its longest row. A typical
@@ -46,6 +64,7 @@ import torch.nn as nn
 
 from .actions import (
     ACTION_KIND_IDS,
+    ACTION_KINDS,
     ACTION_SPACE_SIZE,
     ACTIONS,
     MAX_BOARD,
@@ -141,12 +160,16 @@ NUM_TARGET_INDICES: int = 2 + max(
 def _action_table() -> dict[str, np.ndarray]:
     """For each action (`actions.ACTIONS`): the slot it is about (`src`, or `PLAYER_TOKEN`), the
     slot it targets (`tgt`, -1 for none), its board position (`pos`: 0 for none, else 1 + the
-    position) and its target index (`target`: 0 for none, else 1 + the index)."""
+    position), its target index (`target`: 0 for none, else 1 + the index), and for an action with
+    a board position the board slot at that position and the one before it (`at`, `left`: -1 for
+    none)."""
     n = len(ACTIONS)
     src = np.full(n, PLAYER_TOKEN, dtype=np.int64)
     tgt = np.full(n, -1, dtype=np.int64)
     pos = np.zeros(n, dtype=np.int64)
     target = np.zeros(n, dtype=np.int64)
+    at = np.full(n, -1, dtype=np.int64)
+    left = np.full(n, -1, dtype=np.int64)
     for i, a in enumerate(ACTIONS):
         x, y = a.args
         kind = a.kind
@@ -154,12 +177,14 @@ def _action_table() -> dict[str, np.ndarray]:
             src[i] = SHOP_OFFSET + x
         elif kind == "play":
             src[i], pos[i] = HAND_OFFSET + x, 1 + y
+            at[i], left[i] = (BOARD_OFFSET + y if y < MAX_BOARD else -1), (BOARD_OFFSET + y - 1 if y >= 1 else -1)
         elif kind == "play_on_shop":
             src[i], tgt[i] = HAND_OFFSET + x, SHOP_OFFSET + y
         elif kind == "sell":
             src[i] = BOARD_OFFSET + x
         elif kind == "reposition":
             src[i], pos[i] = BOARD_OFFSET + x, 1 + y
+            at[i], left[i] = (BOARD_OFFSET + y if y < MAX_BOARD else -1), (BOARD_OFFSET + y - 1 if y >= 1 else -1)
         elif kind == "activate":
             # The target index means a board, shop or hand slot depending on the card: learned.
             src[i], target[i] = BOARD_OFFSET + x, 0 if y is None else 1 + y
@@ -175,7 +200,7 @@ def _action_table() -> dict[str, np.ndarray]:
             src[i] = TRINKET_OPTION_OFFSET + x
         # Everything else (End Turn, Refresh, Upgrade, Freeze, Dark Discovery, and any kind added
         # since) is about the player as a whole: the player token.
-    return {"src": src, "tgt": tgt, "pos": pos, "target": target}
+    return {"src": src, "tgt": tgt, "pos": pos, "target": target, "at": at, "left": left}
 
 
 class EntityTransformer(nn.Module):
@@ -198,6 +223,8 @@ class EntityTransformer(nn.Module):
         arch: str = "transformer",
         value_places: int = 0,
         aux_heads: int = 0,
+        play_target: bool = False,
+        card_bonus: bool = False,
     ) -> None:
         super().__init__()
         assert arch == "transformer", arch
@@ -219,6 +246,10 @@ class EntityTransformer(nn.Module):
             "value_places": value_places,
             "aux_heads": aux_heads,
         }
+        if play_target:  # only when on: a checkpoint without it stays readable by code that predates it
+            self.config["play_target"] = True
+        if card_bonus:
+            self.config["card_bonus"] = True
         # The kind prior, as in `BattlegroundsMLP`.
         self.kind_prior = kind_prior
         kind_onehot = np.zeros((num_actions, NUM_ACTION_KINDS), dtype=np.float32)
@@ -285,6 +316,34 @@ class EntityTransformer(nn.Module):
         self.w_tgt = nn.Linear(d_model, head_dim, bias=False)
         self.w_ctx = nn.Linear(d_model, head_dim)
         self.actor_out = nn.Linear(head_dim, 1)
+        # With `play_target`: the board tokens at a Play's or a Reposition's position (module docstring).
+        self.play_target = play_target
+        if play_target:
+            self.register_buffer("act_at", torch.from_numpy(table["at"]), persistent=False)
+            self.register_buffer("act_left", torch.from_numpy(table["left"]), persistent=False)
+            self.w_at = nn.Linear(d_model, head_dim, bias=False)
+            self.w_left = nn.Linear(d_model, head_dim, bias=False)
+            nn.init.zeros_(self.w_at.weight)
+            nn.init.zeros_(self.w_left.weight)
+        # With `card_bonus`: two numbers for each card, added to its Buy and Play logits and taken
+        # from its Sell logit (module docstring): the trainer's bonus, and a bias the update trains
+        # for the cards that have had one. A third, the trainer's `card_keep`, is taken from the
+        # Sell logit alone: a card that is being tried stays on the board. Saved with the weights,
+        # so the rollout workers play with all of them.
+        self.has_card_bonus = card_bonus
+        if card_bonus:
+            self.register_buffer("card_bonus", torch.zeros(vocab_size))
+            self.register_buffer("card_tried", torch.zeros(vocab_size))
+            self.register_buffer("card_keep", torch.zeros(vocab_size))
+            self.card_bias = nn.Parameter(torch.zeros(vocab_size))
+            sign = np.zeros(NUM_ACTION_KINDS, dtype=np.float32)
+            for kind, to in (("buy", 1.0), ("play", 1.0), ("sell", -1.0)):
+                sign[ACTION_KINDS.index(kind)] = to
+            self.register_buffer("bonus_sign", torch.from_numpy(sign), persistent=False)
+            # The slot whose card an action is about: its source slot (any slot for an action with
+            # none, whose kind has no sign).
+            slot = np.minimum(table["src"], NUM_SLOTS - 1).astype(np.int64)
+            self.register_buffer("bonus_slot", torch.from_numpy(slot), persistent=False)
         # Start near the uniform policy (over kinds, with the kind prior).
         nn.init.normal_(self.actor_out.weight, std=0.01)
         nn.init.zeros_(self.actor_out.bias)
@@ -356,6 +415,12 @@ class EntityTransformer(nn.Module):
     BUCKETS: int = 8
     MIN_BUCKET_ROWS: int = 16
 
+    def load_state_dict(self, state_dict, *args, **kwargs):  # type: ignore[override]
+        # A checkpoint saved before `card_keep`: nothing kept.
+        if self.has_card_bonus and "card_bonus" in state_dict and "card_keep" not in state_dict:
+            state_dict = {**state_dict, "card_keep": torch.zeros_like(state_dict["card_bonus"])}
+        return super().load_state_dict(state_dict, *args, **kwargs)
+
     def forward(
         self,
         player_vec: torch.Tensor,
@@ -402,7 +467,22 @@ class EntityTransformer(nn.Module):
             r = rows[with_tgt]
             tgt_tok = start[r] + token_of_slot[r, tgt[with_tgt]]
             pre = pre.index_add(0, with_tgt, self.w_tgt(h[tgt_tok]))
+        if self.play_target:
+            for table, w in ((self.act_at, self.w_at), (self.act_left, self.w_left)):
+                slot = table[acts]
+                with_slot = (slot >= 0).nonzero(as_tuple=True)[0]
+                if len(with_slot):
+                    r = rows[with_slot]
+                    pre = pre.index_add(0, with_slot, w(h[start[r] + token_of_slot[r, slot[with_slot]]]))
         scores = self.actor_out(torch.relu(pre)).squeeze(-1)
+        if self.has_card_bonus:
+            # The card in the action's own slot: the shop slot of a Buy, the hand slot of a Play,
+            # the board slot of a Sell.
+            sign = self.bonus_sign[self.act_kind[acts]]
+            card = slot_card_ids[rows, self.bonus_slot[acts]].long()
+            wanted = self.card_bonus + self.card_tried * self.card_bias
+            push = sign * wanted[card] - (sign < 0).to(sign.dtype) * self.card_keep[card]
+            scores = scores + push.to(scores.dtype)
 
         aux = self.aux(h_player) if return_aux and self.aux_heads > 0 else None
 
@@ -483,3 +563,67 @@ class EntityTransformer(nn.Module):
             deterministic=deterministic,
         )
         return int(acts[0]), float(lps[0]), float(vals[0])
+
+
+def with_play_target(model: EntityTransformer) -> EntityTransformer:
+    """`model` with `play_target` on: the same weights, and the two new maps at zero, so it scores
+    every action as `model` does until it is trained."""
+    new = EntityTransformer(**{**model.config, "play_target": True})
+    missing, unexpected = new.load_state_dict(model.state_dict(), strict=False)
+    assert set(missing) <= {"w_at.weight", "w_left.weight"} and not unexpected, (missing, unexpected)
+    return new
+
+
+CARD_BONUS_STATE = ("card_bonus", "card_tried", "card_bias", "card_keep")
+
+
+def with_card_bonus(model: EntityTransformer) -> EntityTransformer:
+    """`model` with `card_bonus` on: the same weights, and every card's bonus and bias at zero (or
+    as they were), so it scores every action as `model` does until a bonus is set."""
+    if model.has_card_bonus:
+        return model
+    new = EntityTransformer(**{**model.config, "card_bonus": True})
+    missing, unexpected = new.load_state_dict(model.state_dict(), strict=False)
+    assert set(missing) <= set(CARD_BONUS_STATE) and not unexpected, (missing, unexpected)
+    return new.to(next(model.parameters()).device).train(model.training)
+
+
+def settled(model: EntityTransformer) -> EntityTransformer:
+    """A copy of `model` with every card's bonus and `card_keep` at zero and the learned bias kept:
+    the network a run with a bonus is rated as, and ends as."""
+    if not model.has_card_bonus:
+        return model
+    new = EntityTransformer(**model.config)
+    new.load_state_dict(model.state_dict())
+    with torch.no_grad():
+        new.card_bonus.zero_()
+        new.card_keep.zero_()
+    return new.to(next(model.parameters()).device).train(model.training)
+
+
+def without_card_bonus(model: EntityTransformer) -> EntityTransformer:
+    """`model` with neither the bonus nor the learned bias: the plain network under them."""
+    if not model.has_card_bonus:
+        return model
+    config = {k: v for k, v in model.config.items() if k != "card_bonus"}
+    new = EntityTransformer(**config)
+    new.load_state_dict({k: v for k, v in model.state_dict().items() if k not in CARD_BONUS_STATE})
+    return new.to(next(model.parameters()).device).train(model.training)
+
+
+def with_more_layers(model: EntityTransformer, extra: int) -> EntityTransformer:
+    """`model` with `extra` more encoder layers after its own. The new layers' two residual branches
+    end in zeros, and a pre-norm layer adds its branches to what it is given, so the deeper network
+    computes what `model` does until it is trained."""
+    if extra < 1:
+        return model
+    old = model.config["layers"]
+    new = EntityTransformer(**{**model.config, "layers": old + extra})
+    missing, unexpected = new.load_state_dict(model.state_dict(), strict=False)
+    assert not unexpected and all(k.startswith("encoder.layers.") and int(k.split(".")[2]) >= old for k in missing), (missing, unexpected)
+    with torch.no_grad():
+        for layer in new.encoder.layers[old:]:
+            for last in (layer.self_attn.out_proj, layer.linear2):
+                last.weight.zero_()
+                last.bias.zero_()
+    return new

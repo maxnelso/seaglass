@@ -1,0 +1,141 @@
+{
+ "note": "judge lines, four processes in the cloud on 2026-11-29; the lines themselves are not kept (the same command on the same seeds writes them again)",
+ "runs": [
+  {
+   "model": "school-f-iter2400",
+   "kind": "lines",
+   "lobbies": 30,
+   "seed": 9500000,
+   "rate": 0.15,
+   "min_turn": 3,
+   "horizons": [
+    2
+   ],
+   "search": {
+    "top_m": 8,
+    "sims": 32,
+    "temperature": 0.0,
+    "gumbel_noise": true,
+    "c_visit": 50.0,
+    "c_scale": 1.0,
+    "max_line": 40,
+    "seed": 0,
+    "horizon": "next_end",
+    "opponents": null,
+    "ahead": 2,
+    "value": "strength",
+    "judge_weight": 1.0,
+    "trace": true
+   },
+   "rows": 133159,
+   "decisions": 5019,
+   "commit": "28fd3781c50352193961f5fde133d8f7595b7c89",
+   "dirty": false,
+   "engine": "380c2c517c8a",
+   "created": "2026-11-29T17:52:25+00:00",
+   "seconds": 3752.9
+  },
+  {
+   "model": "school-f-iter2400",
+   "kind": "lines",
+   "lobbies": 30,
+   "seed": 9501000,
+   "rate": 0.15,
+   "min_turn": 3,
+   "horizons": [
+    2
+   ],
+   "search": {
+    "top_m": 8,
+    "sims": 32,
+    "temperature": 0.0,
+    "gumbel_noise": true,
+    "c_visit": 50.0,
+    "c_scale": 1.0,
+    "max_line": 40,
+    "seed": 0,
+    "horizon": "next_end",
+    "opponents": null,
+    "ahead": 2,
+    "value": "strength",
+    "judge_weight": 1.0,
+    "trace": true
+   },
+   "rows": 139112,
+   "decisions": 5240,
+   "commit": "28fd3781c50352193961f5fde133d8f7595b7c89",
+   "dirty": false,
+   "engine": "380c2c517c8a",
+   "created": "2026-11-29T17:53:48+00:00",
+   "seconds": 3836.4
+  },
+  {
+   "model": "school-f-iter2400",
+   "kind": "lines",
+   "lobbies": 30,
+   "seed": 9502000,
+   "rate": 0.15,
+   "min_turn": 3,
+   "horizons": [
+    2
+   ],
+   "search": {
+    "top_m": 8,
+    "sims": 32,
+    "temperature": 0.0,
+    "gumbel_noise": true,
+    "c_visit": 50.0,
+    "c_scale": 1.0,
+    "max_line": 40,
+    "seed": 0,
+    "horizon": "next_end",
+    "opponents": null,
+    "ahead": 2,
+    "value": "strength",
+    "judge_weight": 1.0,
+    "trace": true
+   },
+   "rows": 137492,
+   "decisions": 5180,
+   "commit": "28fd3781c50352193961f5fde133d8f7595b7c89",
+   "dirty": false,
+   "engine": "380c2c517c8a",
+   "created": "2026-11-29T17:52:33+00:00",
+   "seconds": 3754.4
+  },
+  {
+   "model": "school-f-iter2400",
+   "kind": "lines",
+   "lobbies": 30,
+   "seed": 9503000,
+   "rate": 0.15,
+   "min_turn": 3,
+   "horizons": [
+    2
+   ],
+   "search": {
+    "top_m": 8,
+    "sims": 32,
+    "temperature": 0.0,
+    "gumbel_noise": true,
+    "c_visit": 50.0,
+    "c_scale": 1.0,
+    "max_line": 40,
+    "seed": 0,
+    "horizon": "next_end",
+    "opponents": null,
+    "ahead": 2,
+    "value": "strength",
+    "judge_weight": 1.0,
+    "trace": true
+   },
+   "rows": 144739,
+   "decisions": 5463,
+   "commit": "28fd3781c50352193961f5fde133d8f7595b7c89",
+   "dirty": false,
+   "engine": "380c2c517c8a",
+   "created": "2026-11-29T17:56:41+00:00",
+   "seconds": 4001.8
+  }
+ ]
+}

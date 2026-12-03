@@ -62,3 +62,34 @@ def fight_sparring(t: Any, x: int, tier: int, seed: int) -> bool:
     t.resolve_combat_against(sparring(max(1, round(SPAR * x))), tier, seed=seed)
     obs = t.observe()
     return obs.health + obs.armor > 0
+
+
+def round_robin(taverns: list, boards: list, tiers: list[int], seed: int, fights: int = 16) -> list[float]:
+    """Each board's mean result against every other board of the set, 0..1 (a draw counts as half a
+    win): the boards of one lobby, ranked by fighting each other. `taverns[i]` is the Tavern whose
+    board is `boards[i]`, on Tavern Tier `tiers[i]`. Every pair fights `fights` times from each side:
+    a Tavern fights with everything it holds, and its opponent is a bare board
+    (`TavernGame.equity_against`), so each board is the Tavern once and the bare board once. An empty
+    board loses to any other and draws with another empty one. A pair whose fights the engine
+    cannot finish (a panic) counts as drawn, so one bad fight does not lose a lobby. Nothing is
+    learned, no card is named and no stats are counted: what beats what is the combat simulator's."""
+    n = len(taverns)
+    total = [0.0] * n
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                continue
+            if not boards[i] or not boards[j]:
+                won = 0.5 if not boards[i] and not boards[j] else float(bool(boards[i]))
+            else:
+                try:
+                    d = taverns[i].equity_against(boards[j], tiers[j], n=fights, base_seed=seed + 1_009 * i + j)
+                    won = d.a_win_rate + 0.5 * d.draw_rate
+                except BaseException as e:
+                    # A Rust panic is a `pyo3_runtime.PanicException`, which is not an `Exception`.
+                    if type(e).__name__ != "PanicException":
+                        raise
+                    won = 0.5
+            total[i] += won
+            total[j] += 1.0 - won
+    return [x / (2 * (n - 1)) if n > 1 else 0.5 for x in total]

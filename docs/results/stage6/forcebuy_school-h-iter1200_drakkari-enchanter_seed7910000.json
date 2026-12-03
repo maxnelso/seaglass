@@ -1,0 +1,91 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Drakkari Enchanter"
+ ],
+ "partners": [
+  "Utility Drone",
+  "Resourceful Robot"
+ ],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7910000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.08436518461427082,
+ "sides": {
+  "bonus": {
+   "place": 4.57375,
+   "boards": 1600,
+   "median_stats": 5405.0,
+   "mean_stats": 7506.50125,
+   "actions": {
+    "Buy": 931,
+    "Play": 788,
+    "Sell": 38,
+    "ChooseDiscover": 14
+   },
+   "held": {
+    "Drakkari Enchanter": 0.38375,
+    "Utility Drone": 0.226875,
+    "Resourceful Robot": 0.23625
+   },
+   "with_card": {
+    "boards": 614,
+    "median": 5459.0
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 363,
+     "median": 8476,
+     "with_card": 110,
+     "median_with_card": 11654.0,
+     "median_without_card": 7586
+    },
+    "Resourceful Robot": {
+     "boards": 378,
+     "median": 7925.0,
+     "with_card": 128,
+     "median_with_card": 9333.5,
+     "median_without_card": 7184.5
+    }
+   }
+  },
+  "plain": {
+   "place": 4.42625,
+   "boards": 1600,
+   "median_stats": 5621.5,
+   "mean_stats": 7748.548125,
+   "actions": {
+    "ChooseDiscover": 6,
+    "Play": 9,
+    "Sell": 10
+   },
+   "held": {
+    "Drakkari Enchanter": 0,
+    "Utility Drone": 0.25125,
+    "Resourceful Robot": 0.2375
+   },
+   "with_card": {
+    "boards": 0,
+    "median": null
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 402,
+     "median": 8288.0,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 8288.0
+    },
+    "Resourceful Robot": {
+     "boards": 380,
+     "median": 8392.5,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 8392.5
+    }
+   }
+  }
+ }
+}

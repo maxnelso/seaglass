@@ -1,0 +1,43 @@
+Run H's last network (a, runs/school/h/latest.pt, iteration 1200) on 1, 2, 4, 6 and 7 of a lobby's 8 seats, run F's last network (b) on the rest,
+in the game as it is (ladder versus --seats-a N). Cloud, 4 workers, 2026-11-30.
+
+### 1 of the 8 seats are run H's
+versus | 2000 lobbies, 1 of the 8 seats are a's, 7 b's | seed 7700000 | commit 4df2872e | engine 380c2c517c8a | 229s
+  a: avg place 5.65 ± 0.12 (2σ) | top 4 31% | 1st 13% | 2000 seat-games  <- runs/school/h/latest.pt [forced curve: standard]
+  b: avg place 4.34 ± 0.02 (2σ) | top 4 53% | 1st 12% | 14000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +1.15 ± 0.12 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 106, t5+ 0.2 | T10 tier 5.0, stats 695, t5+ 2.3, human 0.1% h@10% 9.8% | T13 tier 6.0, stats 2,582, t5+ 3.2, human 4.9% h@10% 42.8% | last boards: mech 36%, dragon 27%, none 16%, quilboar 8%
+  b: T7 tier 4.0, stats 143, t5+ 0.1 | T10 tier 5.0, stats 638, t5+ 1.6, human 0.0% h@10% 8.9% | T13 tier 6.0, stats 1,816, t5+ 2.5, human 2.8% h@10% 30.4% | last boards: dragon 33%, none 27%, mech 23%, pirate 8%
+
+### 2 of the 8 seats are run H's
+versus | 1000 lobbies, 2 of the 8 seats are a's, 6 b's | seed 7700000 | commit 4df2872e | engine 380c2c517c8a | 111s
+  a: avg place 5.50 ± 0.10 (2σ) | top 4 33% | 1st 13% | 2000 seat-games  <- runs/school/h/latest.pt [forced curve: standard]
+  b: avg place 4.17 ± 0.03 (2σ) | top 4 56% | 1st 12% | 6000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +1.00 ± 0.10 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 105, t5+ 0.2 | T10 tier 5.0, stats 684, t5+ 2.4, human 0.1% h@10% 9.7% | T13 tier 6.0, stats 2,539, t5+ 3.3, human 5.0% h@10% 43.9% | last boards: mech 37%, dragon 27%, none 15%, quilboar 8%
+  b: T7 tier 4.0, stats 143, t5+ 0.1 | T10 tier 5.0, stats 634, t5+ 1.6, human 0.0% h@10% 8.7% | T13 tier 6.0, stats 1,784, t5+ 2.5, human 2.7% h@10% 29.4% | last boards: dragon 32%, none 28%, mech 23%, pirate 8%
+
+### 4 of the 8 seats are run H's
+versus | 1000 lobbies, 4 seats each | seed 7700000 | commit 4df2872e | engine 380c2c517c8a | 111s
+  a: avg place 5.05 ± 0.05 (2σ) | top 4 39% | 1st 13% | 4000 seat-games  <- runs/school/h/latest.pt [forced curve: standard]
+  b: avg place 3.95 ± 0.05 (2σ) | top 4 61% | 1st 12% | 4000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.55 ± 0.05 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 104, t5+ 0.2 | T10 tier 5.0, stats 676, t5+ 2.4, human 0.1% h@10% 9.4% | T13 tier 6.0, stats 2,468, t5+ 3.2, human 4.3% h@10% 41.2% | last boards: mech 38%, dragon 27%, none 14%, quilboar 8%
+  b: T7 tier 4.0, stats 142, t5+ 0.1 | T10 tier 5.0, stats 621, t5+ 1.7, human 0.0% h@10% 8.6% | T13 tier 6.0, stats 1,780, t5+ 2.6, human 2.5% h@10% 28.9% | last boards: dragon 33%, none 25%, mech 25%, pirate 8%
+
+### 6 of the 8 seats are run H's
+versus | 1000 lobbies, 6 of the 8 seats are a's, 2 b's | seed 7700000 | commit 4df2872e | engine 380c2c517c8a | 111s
+  a: avg place 4.73 ± 0.03 (2σ) | top 4 45% | 1st 13% | 6000 seat-games  <- runs/school/h/latest.pt [forced curve: standard]
+  b: avg place 3.80 ± 0.08 (2σ) | top 4 65% | 1st 11% | 2000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.23 ± 0.03 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 104, t5+ 0.2 | T10 tier 5.0, stats 652, t5+ 2.4, human 0.1% h@10% 9.4% | T13 tier 6.0, stats 2,353, t5+ 3.2, human 4.2% h@10% 40.4% | last boards: mech 37%, dragon 27%, none 14%, quilboar 8%
+  b: T7 tier 4.0, stats 142, t5+ 0.2 | T10 tier 5.0, stats 623, t5+ 1.6, human 0.0% h@10% 8.8% | T13 tier 6.0, stats 1,751, t5+ 2.6, human 2.7% h@10% 29.1% | last boards: dragon 33%, none 26%, mech 24%, pirate 8%
+
+### 7 of the 8 seats are run H's
+versus | 2000 lobbies, 7 of the 8 seats are a's, 1 b's | seed 7700000 | commit 4df2872e | engine 380c2c517c8a | 228s
+  a: avg place 4.61 ± 0.01 (2σ) | top 4 48% | 1st 13% | 14000 seat-games  <- runs/school/h/latest.pt [forced curve: standard]
+  b: avg place 3.74 ± 0.08 (2σ) | top 4 67% | 1st 10% | 2000 seat-games  <- runs/school/f/latest.pt [forced curve: standard]
+a - 4.5: +0.11 ± 0.01 (2σ); negative: a is better
+  a: T7 tier 4.0, stats 104, t5+ 0.2 | T10 tier 5.0, stats 646, t5+ 2.4, human 0.1% h@10% 9.2% | T13 tier 6.0, stats 2,376, t5+ 3.2, human 4.2% h@10% 40.4% | last boards: mech 38%, dragon 29%, none 13%, quilboar 8%
+  b: T7 tier 4.0, stats 141, t5+ 0.1 | T10 tier 5.0, stats 620, t5+ 1.6, human 0.0% h@10% 8.7% | T13 tier 6.0, stats 1,724, t5+ 2.5, human 2.5% h@10% 28.7% | last boards: dragon 35%, mech 25%, none 24%, pirate 8%
+

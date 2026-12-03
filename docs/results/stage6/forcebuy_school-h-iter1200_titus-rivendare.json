@@ -1,0 +1,108 @@
+{
+ "net": "runs/school/h/latest.pt",
+ "cards": [
+  "Titus Rivendare"
+ ],
+ "partners": [
+  "Utility Drone",
+  "Hopebringer",
+  "Crimson Vindicator"
+ ],
+ "bonus": 25.0,
+ "lobbies": 400,
+ "seed": 7900000,
+ "turn": 16,
+ "damage_cap": 1,
+ "place_2se": 0.08596054236537831,
+ "sides": {
+  "bonus": {
+   "place": 4.543125,
+   "boards": 1600,
+   "median_stats": 5456.0,
+   "mean_stats": 7477.3425,
+   "actions": {
+    "Buy": 900,
+    "Play": 748,
+    "Sell": 35,
+    "ChooseDiscover": 1
+   },
+   "held": {
+    "Titus Rivendare": 0.36625,
+    "Utility Drone": 0.24875,
+    "Hopebringer": 0.214375,
+    "Crimson Vindicator": 0.244375
+   },
+   "with_card": {
+    "boards": 586,
+    "median": 4884.0
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 398,
+     "median": 8119.5,
+     "with_card": 113,
+     "median_with_card": 7773,
+     "median_without_card": 8244
+    },
+    "Hopebringer": {
+     "boards": 343,
+     "median": 4107,
+     "with_card": 128,
+     "median_with_card": 3176.0,
+     "median_without_card": 4672
+    },
+    "Crimson Vindicator": {
+     "boards": 391,
+     "median": 4095,
+     "with_card": 146,
+     "median_with_card": 3355.0,
+     "median_without_card": 4653
+    }
+   }
+  },
+  "plain": {
+   "place": 4.456875,
+   "boards": 1600,
+   "median_stats": 5488.5,
+   "mean_stats": 7390.79375,
+   "actions": {
+    "Play": 6,
+    "Sell": 7,
+    "ChooseDiscover": 2
+   },
+   "held": {
+    "Titus Rivendare": 0,
+    "Utility Drone": 0.25125,
+    "Hopebringer": 0.235,
+    "Crimson Vindicator": 0.230625
+   },
+   "with_card": {
+    "boards": 0,
+    "median": null
+   },
+   "partners": {
+    "Utility Drone": {
+     "boards": 402,
+     "median": 8137.0,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 8137.0
+    },
+    "Hopebringer": {
+     "boards": 376,
+     "median": 3949.5,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 3949.5
+    },
+    "Crimson Vindicator": {
+     "boards": 369,
+     "median": 4332,
+     "with_card": 0,
+     "median_with_card": null,
+     "median_without_card": 4332
+    }
+   }
+  }
+ }
+}

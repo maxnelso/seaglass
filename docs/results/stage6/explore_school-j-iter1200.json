@@ -1,0 +1,975 @@
+{
+ "iteration": 1200,
+ "cards": [
+  {
+   "card": "Hooktusk, Master Marauder",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 1.958,
+   "tried": true,
+   "offers": 250.7,
+   "buys": 5.2,
+   "rate": 0.02082
+  },
+  {
+   "card": "Hackerfin",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 1.675,
+   "tried": true,
+   "offers": 463.2,
+   "buys": 70.8,
+   "rate": 0.15294
+  },
+  {
+   "card": "Leeroy the Reckless",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 1.472,
+   "tried": true,
+   "offers": 1917.7,
+   "buys": 2.3,
+   "rate": 0.00117
+  },
+  {
+   "card": "Sanguine Champion",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 1.188,
+   "tried": true,
+   "offers": 157.5,
+   "buys": 38.4,
+   "rate": 0.2436
+  },
+  {
+   "card": "Sanguine Refiner",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 1.155,
+   "tried": true,
+   "offers": 438.2,
+   "buys": 59.5,
+   "rate": 0.13571
+  },
+  {
+   "card": "Elemental of Surprise",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.993,
+   "tried": true,
+   "offers": 142.3,
+   "buys": 20.6,
+   "rate": 0.14449
+  },
+  {
+   "card": "Enterprising Escapee",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.973,
+   "tried": true,
+   "offers": 488.9,
+   "buys": 0.4,
+   "rate": 0.00081
+  },
+  {
+   "card": "Veteran Brigand",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.961,
+   "tried": true,
+   "offers": 215.3,
+   "buys": 31.8,
+   "rate": 0.14762
+  },
+  {
+   "card": "Magicfin Mycologist",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.874,
+   "tried": true,
+   "offers": 283.3,
+   "buys": 7.7,
+   "rate": 0.02709
+  },
+  {
+   "card": "Eternal Tycoon",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.816,
+   "tried": true,
+   "offers": 465.6,
+   "buys": 5.6,
+   "rate": 0.01199
+  },
+  {
+   "card": "Heroic Broodmother",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.673,
+   "tried": true,
+   "offers": 70.1,
+   "buys": 22.3,
+   "rate": 0.31868
+  },
+  {
+   "card": "Nightmare Par-tea Guest",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.645,
+   "tried": true,
+   "offers": 1232.0,
+   "buys": 78.1,
+   "rate": 0.06339
+  },
+  {
+   "card": "Shipwrecked Rascal",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.566,
+   "tried": true,
+   "offers": 426.0,
+   "buys": 13.3,
+   "rate": 0.03115
+  },
+  {
+   "card": "Brann Bronzebeard",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.539,
+   "tried": true,
+   "offers": 2213.7,
+   "buys": 3.0,
+   "rate": 0.00134
+  },
+  {
+   "card": "Felfire Conjurer",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.528,
+   "tried": true,
+   "offers": 413.8,
+   "buys": 53.0,
+   "rate": 0.12819
+  },
+  {
+   "card": "Bile Spitter",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.408,
+   "tried": true,
+   "offers": 556.8,
+   "buys": 43.0,
+   "rate": 0.07714
+  },
+  {
+   "card": "Victorious Geomant",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.406,
+   "tried": true,
+   "offers": 308.7,
+   "buys": 2.6,
+   "rate": 0.0084
+  },
+  {
+   "card": "Rodeo Performer",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.365,
+   "tried": true,
+   "offers": 2091.7,
+   "buys": 18.1,
+   "rate": 0.00863
+  },
+  {
+   "card": "Ravaging Scorpid",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.332,
+   "tried": true,
+   "offers": 216.7,
+   "buys": 0.0,
+   "rate": 0.0001
+  },
+  {
+   "card": "Turbo Hogrider",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.32,
+   "tried": true,
+   "offers": 276.2,
+   "buys": 2.5,
+   "rate": 0.00896
+  },
+  {
+   "card": "Twisted Wrathguard",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.282,
+   "tried": true,
+   "offers": 200.0,
+   "buys": 5.2,
+   "rate": 0.02608
+  },
+  {
+   "card": "Young Murk-Eye",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.273,
+   "tried": true,
+   "offers": 289.7,
+   "buys": 1.2,
+   "rate": 0.0041
+  },
+  {
+   "card": "Costume Enthusiast",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.271,
+   "tried": true,
+   "offers": 624.0,
+   "buys": 21.8,
+   "rate": 0.03501
+  },
+  {
+   "card": "Proud Privateer",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.261,
+   "tried": true,
+   "offers": 517.6,
+   "buys": 10.0,
+   "rate": 0.01937
+  },
+  {
+   "card": "Elite Navigator",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.251,
+   "tried": true,
+   "offers": 473.1,
+   "buys": 16.0,
+   "rate": 0.03388
+  },
+  {
+   "card": "Mindbender Ghur'sha",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.23,
+   "tried": true,
+   "offers": 596.6,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Choral Mrrrglr",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.165,
+   "tried": true,
+   "offers": 310.6,
+   "buys": 0.9,
+   "rate": 0.00287
+  },
+  {
+   "card": "Lurking Leviathan",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.153,
+   "tried": true,
+   "offers": 642.3,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Lichling Hoarder",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.093,
+   "tried": true,
+   "offers": 540.8,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Living Azerite",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.092,
+   "tried": true,
+   "offers": 382.4,
+   "buys": 21.1,
+   "rate": 0.05508
+  },
+  {
+   "card": "Air Revenant",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.037,
+   "tried": true,
+   "offers": 494.1,
+   "buys": 6.7,
+   "rate": 0.01359
+  },
+  {
+   "card": "Auto Reveille",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 83.2,
+   "buys": 16.0,
+   "rate": 0.19245
+  },
+  {
+   "card": "Captain Sanders",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Champion of Sargeras",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Charging Czarina",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 208.2,
+   "buys": 48.2,
+   "rate": 0.23125
+  },
+  {
+   "card": "Crimson Vindicator",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 27.4,
+   "buys": 21.4,
+   "rate": 0.78102
+  },
+  {
+   "card": "Falling Sky Golem",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 134.5,
+   "buys": 13.4,
+   "rate": 0.09943
+  },
+  {
+   "card": "Felboar",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 408.3,
+   "buys": 69.1,
+   "rate": 0.16935
+  },
+  {
+   "card": "Firescale Hoarder",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 233.4,
+   "buys": 57.1,
+   "rate": 0.24474
+  },
+  {
+   "card": "Futurefin",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Highkeeper Ra",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.1,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Hopebringer",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 110.9,
+   "buys": 54.5,
+   "rate": 0.49145
+  },
+  {
+   "card": "Jailbird Juggernaut",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.10465
+  },
+  {
+   "card": "Obsidian Ravager",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Polarizing Beatboxer",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.33161
+  },
+  {
+   "card": "Resourceful Robot",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 189.7,
+   "buys": 27.7,
+   "rate": 0.14576
+  },
+  {
+   "card": "Sha of Fear",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Spark Snapper",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 200.6,
+   "buys": 22.5,
+   "rate": 0.11235
+  },
+  {
+   "card": "Stalwart Kodo",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Stitched Salvager",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Stone Age Slab",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.28571
+  },
+  {
+   "card": "The Last One Standing",
+   "tier": 7,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 0.0,
+   "buys": 0.0,
+   "rate": 0.99999
+  },
+  {
+   "card": "Utility Drone",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": 0.0,
+   "tried": false,
+   "offers": 92.8,
+   "buys": 20.6,
+   "rate": 0.22186
+  },
+  {
+   "card": "Eternal Summoner",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.018,
+   "tried": true,
+   "offers": 569.3,
+   "buys": 6.2,
+   "rate": 0.01089
+  },
+  {
+   "card": "The Shadow of Doubt",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -0.046,
+   "tried": true,
+   "offers": 371.2,
+   "buys": 2.6,
+   "rate": 0.0071
+  },
+  {
+   "card": "Sky Admiral Rogers",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -0.064,
+   "tried": true,
+   "offers": 251.7,
+   "buys": 3.3,
+   "rate": 0.01292
+  },
+  {
+   "card": "Ship Master Eudora",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.1,
+   "tried": true,
+   "offers": 417.6,
+   "buys": 4.9,
+   "rate": 0.01165
+  },
+  {
+   "card": "De-volition-ist",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.106,
+   "tried": true,
+   "offers": 545.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Sewer Lord",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.15,
+   "tried": true,
+   "offers": 455.9,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Harbinger Aph'lass",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.239,
+   "tried": true,
+   "offers": 597.9,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Gatekeeper Amalgam",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -0.261,
+   "tried": true,
+   "offers": 931.8,
+   "buys": 50.2,
+   "rate": 0.05384
+  },
+  {
+   "card": "Tichondrius",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.38,
+   "tried": true,
+   "offers": 459.0,
+   "buys": 3.0,
+   "rate": 0.00646
+  },
+  {
+   "card": "Unbound Tempest",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -0.382,
+   "tried": true,
+   "offers": 217.9,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Eredar Escapist",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -0.41,
+   "tried": true,
+   "offers": 153.2,
+   "buys": 0.4,
+   "rate": 0.00271
+  },
+  {
+   "card": "Dark Puppeteer",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -0.455,
+   "tried": true,
+   "offers": 206.2,
+   "buys": 3.4,
+   "rate": 0.0166
+  },
+  {
+   "card": "Nadina the Red",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -0.618,
+   "tried": true,
+   "offers": 903.2,
+   "buys": 0.5,
+   "rate": 0.00056
+  },
+  {
+   "card": "Shamanic Tidecaller",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.651,
+   "tried": true,
+   "offers": 609.8,
+   "buys": 28.6,
+   "rate": 0.04689
+  },
+  {
+   "card": "Insatiable Ur'zul",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.652,
+   "tried": true,
+   "offers": 420.2,
+   "buys": 5.0,
+   "rate": 0.01181
+  },
+  {
+   "card": "Primalfin Lookout",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.735,
+   "tried": true,
+   "offers": 642.4,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Turquoise Skitterer",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.746,
+   "tried": true,
+   "offers": 446.3,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Ghastcoiler",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.797,
+   "tried": true,
+   "offers": 499.5,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Kalecgos, Arcane Aspect",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.847,
+   "tried": true,
+   "offers": 377.3,
+   "buys": 1.4,
+   "rate": 0.0037
+  },
+  {
+   "card": "Draconic Warden",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.96,
+   "tried": true,
+   "offers": 487.7,
+   "buys": 0.8,
+   "rate": 0.00154
+  },
+  {
+   "card": "N'raqi Sapper",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.966,
+   "tried": true,
+   "offers": 501.2,
+   "buys": 5.8,
+   "rate": 0.01164
+  },
+  {
+   "card": "Razorfen Vineweaver",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.972,
+   "tried": true,
+   "offers": 541.7,
+   "buys": 14.3,
+   "rate": 0.02644
+  },
+  {
+   "card": "Sewer Escapee",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -0.988,
+   "tried": true,
+   "offers": 617.9,
+   "buys": 2.0,
+   "rate": 0.00319
+  },
+  {
+   "card": "Goldrinn, the Great Wolf",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -1.103,
+   "tried": true,
+   "offers": 437.9,
+   "buys": 1.0,
+   "rate": 0.00228
+  },
+  {
+   "card": "Drakkari Enchanter",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -1.138,
+   "tried": true,
+   "offers": 2297.8,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Deathly Striker",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -1.189,
+   "tried": true,
+   "offers": 211.9,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Deathstrider",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -1.271,
+   "tried": true,
+   "offers": 217.0,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "N'raqi Frostcaller",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -1.332,
+   "tried": true,
+   "offers": 553.3,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Drustfallen Butcher",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -1.337,
+   "tried": true,
+   "offers": 623.9,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Devilish Distractor",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -1.497,
+   "tried": true,
+   "offers": 412.7,
+   "buys": 0.1,
+   "rate": 0.00016
+  },
+  {
+   "card": "Ultraviolet Ascendant",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -1.516,
+   "tried": true,
+   "offers": 225.6,
+   "buys": 2.2,
+   "rate": 0.00997
+  },
+  {
+   "card": "Hot-Air Surveyor",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -1.565,
+   "tried": true,
+   "offers": 581.0,
+   "buys": 0.5,
+   "rate": 0.00078
+  },
+  {
+   "card": "Forsaken Weaver",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -1.585,
+   "tried": true,
+   "offers": 172.3,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Deft Deserter",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -1.591,
+   "tried": true,
+   "offers": 489.0,
+   "buys": 0.3,
+   "rate": 0.00071
+  },
+  {
+   "card": "Snazzy Phantom",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -1.624,
+   "tried": true,
+   "offers": 306.2,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Balinda Stonehearth",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -1.935,
+   "tried": true,
+   "offers": 946.9,
+   "buys": 0.0,
+   "rate": 4e-05
+  },
+  {
+   "card": "Firelands Fugitive",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -2.012,
+   "tried": true,
+   "offers": 414.2,
+   "buys": 1.8,
+   "rate": 0.00424
+  },
+  {
+   "card": "Silent Deliverer",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -2.109,
+   "tried": true,
+   "offers": 252.4,
+   "buys": 0.3,
+   "rate": 0.00099
+  },
+  {
+   "card": "Titus Rivendare",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -2.139,
+   "tried": true,
+   "offers": 2168.1,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Mysterious K'Thir",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -2.654,
+   "tried": true,
+   "offers": 594.9,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Cataclysmic Harbinger",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -2.752,
+   "tried": true,
+   "offers": 1933.5,
+   "buys": 0.3,
+   "rate": 0.00018
+  },
+  {
+   "card": "Barrier Banshee",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -2.979,
+   "tried": true,
+   "offers": 609.6,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Faceless Converter",
+   "tier": 5,
+   "bonus": 0.0,
+   "bias": -3.257,
+   "tried": true,
+   "offers": 551.7,
+   "buys": 0.0,
+   "rate": 0.0
+  },
+  {
+   "card": "Tyrael",
+   "tier": 6,
+   "bonus": 0.0,
+   "bias": -4.99,
+   "tried": true,
+   "offers": 1053.0,
+   "buys": 0.0,
+   "rate": 0.0
+  }
+ ]
+}

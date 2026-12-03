@@ -1,0 +1,5738 @@
+{
+ "meta": {
+  "ladder": "fast",
+  "anchors": [
+   "9kgamerbot",
+   "9kgamerbot",
+   "9kgamerbot-tempo",
+   "9kgamerbot-tempo",
+   "heuristic",
+   "heuristic"
+  ],
+  "agent_seats": 2,
+  "games": 500,
+  "seed": 5000000,
+  "agent": "runs/solver-distill/student_3e-5.pt",
+  "commit": "16da55517f6fa2a2bd7ad6608d10b5fb7a3a9258",
+  "dirty": false,
+  "engine": "4309cc24d2eb",
+  "anchors_fingerprint": "f3c8f4fd0285",
+  "config": {
+   "duos": false,
+   "players": 8,
+   "max_turns": 30,
+   "heroes": true,
+   "hero_offers": 2,
+   "trinkets": true,
+   "dark_gifts": true,
+   "catalog": null,
+   "first_fighter_switch_chance": 0.75,
+   "avoid_recent": 3,
+   "damage_caps": true,
+   "flat_damage_cap": null,
+   "turn_timer": true,
+   "action_ms": 250,
+   "tribes": 5
+  },
+  "search": null,
+  "probe": {
+   "lobbies": 32,
+   "seed": 31000000,
+   "bots": [
+    "9kgamerbot",
+    "9kgamerbot-tempo",
+    "heuristic"
+   ],
+   "per_turn": 32,
+   "min_boards": 16,
+   "sims": 2,
+   "model": null
+  },
+  "probe_library": {
+   "1": 32,
+   "2": 32,
+   "3": 32,
+   "4": 32,
+   "5": 32,
+   "6": 32,
+   "7": 32,
+   "8": 32,
+   "9": 32,
+   "10": 32,
+   "11": 32,
+   "12": 32,
+   "13": 32,
+   "14": 32,
+   "15": 32,
+   "16": 28
+  },
+  "yardstick": {
+   "name": "hspulse-2026-11",
+   "scales": [
+    1.0,
+    0.1
+   ],
+   "min_turn": 10,
+   "max_turn": 16,
+   "sims": 4
+  },
+  "forced_curve": "standard",
+  "created": "2026-11-29T15:22:21+00:00",
+  "seconds": 12.7
+ },
+ "agent": {
+  "seat_games": 1000,
+  "avg_place": 1.78,
+  "stderr": 0.02624075369170286,
+  "top4": 0.971,
+  "first": 0.477,
+  "places": {
+   "1": 477,
+   "2": 381,
+   "3": 93,
+   "4": 20,
+   "5": 11,
+   "6": 5,
+   "7": 7,
+   "8": 6
+  }
+ },
+ "anchors": {
+  "9kgamerbot": {
+   "seat_games": 1000,
+   "avg_place": 5.622,
+   "stderr": 0.055825307252712175,
+   "top4": 0.33,
+   "first": 0.014,
+   "places": {
+    "1": 14,
+    "2": 51,
+    "3": 137,
+    "4": 128,
+    "5": 124,
+    "6": 128,
+    "7": 149,
+    "8": 269
+   }
+  },
+  "9kgamerbot-tempo": {
+   "seat_games": 1000,
+   "avg_place": 5.136,
+   "stderr": 0.05020008063930161,
+   "top4": 0.392,
+   "first": 0.006,
+   "places": {
+    "1": 6,
+    "2": 50,
+    "3": 165,
+    "4": 171,
+    "5": 173,
+    "6": 174,
+    "7": 146,
+    "8": 115
+   }
+  },
+  "heuristic": {
+   "seat_games": 1000,
+   "avg_place": 5.462,
+   "stderr": 0.04778785785863847,
+   "top4": 0.307,
+   "first": 0.003,
+   "places": {
+    "1": 3,
+    "2": 18,
+    "3": 105,
+    "4": 181,
+    "5": 192,
+    "6": 193,
+    "7": 198,
+    "8": 110
+   }
+  }
+ },
+ "by_turn": {
+  "agent": {
+   "1": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.0,
+    "gold_left": 0.149,
+    "health": 44.911,
+    "board": 0.992,
+    "actions": 3.364,
+    "kinds": {
+     "buy": 0.989,
+     "sell": 0.002,
+     "refresh": 0.029,
+     "upgrade_tavern": 0.0,
+     "play": 1.186,
+     "reposition": 0.0,
+     "toggle_freeze": 0.023,
+     "hero_power": 0.0,
+     "choose_discover": 0.134,
+     "forced_upgrade": 0.0
+    },
+    "stats": 5.0,
+    "high": 0.0,
+    "probe": 0.5245078125,
+    "probe_se": 0.007513311067743941
+   },
+   "2": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.97,
+    "gold_left": 0.088,
+    "health": 44.445,
+    "board": 1.033,
+    "actions": 2.274,
+    "kinds": {
+     "buy": 0.057,
+     "sell": 0.004,
+     "refresh": 0.016,
+     "upgrade_tavern": 0.0,
+     "play": 0.183,
+     "reposition": 0.0,
+     "toggle_freeze": 0.026,
+     "hero_power": 0.0,
+     "choose_discover": 0.017,
+     "forced_upgrade": 0.97
+    },
+    "stats": 6.0,
+    "high": 0.0,
+    "probe": 0.494796875,
+    "probe_se": 0.007442940680053608
+   },
+   "3": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.0,
+    "gold_left": 0.383,
+    "health": 43.732,
+    "board": 2.219,
+    "actions": 6.269,
+    "kinds": {
+     "buy": 1.541,
+     "sell": 0.037,
+     "refresh": 0.393,
+     "upgrade_tavern": 0.0,
+     "play": 2.236,
+     "reposition": 0.0,
+     "toggle_freeze": 0.059,
+     "hero_power": 0.0,
+     "choose_discover": 0.531,
+     "forced_upgrade": 0.03
+    },
+    "stats": 16.0,
+    "high": 0.0,
+    "probe": 0.4603984375,
+    "probe_se": 0.008533997665215428
+   },
+   "4": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.076,
+    "gold_left": 0.221,
+    "health": 41.688,
+    "board": 3.915,
+    "actions": 7.012,
+    "kinds": {
+     "buy": 1.302,
+     "sell": 0.068,
+     "refresh": 0.187,
+     "upgrade_tavern": 0.076,
+     "play": 2.546,
+     "reposition": 0.0,
+     "toggle_freeze": 0.042,
+     "hero_power": 0.0,
+     "choose_discover": 1.001,
+     "forced_upgrade": 0.0
+    },
+    "stats": 33.0,
+    "high": 0.002,
+    "probe": 0.5074140625,
+    "probe_se": 0.008546369382753407
+   },
+   "5": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 3.002,
+    "gold_left": 0.149,
+    "health": 39.398,
+    "board": 4.894,
+    "actions": 6.479,
+    "kinds": {
+     "buy": 0.645,
+     "sell": 0.144,
+     "refresh": 0.179,
+     "upgrade_tavern": 0.002,
+     "play": 2.047,
+     "reposition": 0.0,
+     "toggle_freeze": 0.062,
+     "hero_power": 0.0,
+     "choose_discover": 0.822,
+     "forced_upgrade": 0.924
+    },
+    "stats": 48.5,
+    "high": 0.002,
+    "probe": 0.49928125,
+    "probe_se": 0.007380838591942822
+   },
+   "6": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 3.093,
+    "gold_left": 0.551,
+    "health": 36.31,
+    "board": 6.168,
+    "actions": 13.142,
+    "kinds": {
+     "buy": 1.579,
+     "sell": 1.096,
+     "refresh": 0.678,
+     "upgrade_tavern": 0.091,
+     "play": 4.947,
+     "reposition": 0.0,
+     "toggle_freeze": 0.075,
+     "hero_power": 0.0,
+     "choose_discover": 1.464,
+     "forced_upgrade": 0.0
+    },
+    "stats": 90.0,
+    "high": 0.003,
+    "probe": 0.708578125,
+    "probe_se": 0.008273230182128647
+   },
+   "7": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 4.004,
+    "gold_left": 0.451,
+    "health": 34.312,
+    "board": 6.448,
+    "actions": 11.827,
+    "kinds": {
+     "buy": 1.348,
+     "sell": 1.302,
+     "refresh": 0.745,
+     "upgrade_tavern": 0.006,
+     "play": 4.555,
+     "reposition": 0.0,
+     "toggle_freeze": 0.102,
+     "hero_power": 0.0,
+     "choose_discover": 1.03,
+     "forced_upgrade": 0.905
+    },
+    "stats": 133.0,
+    "high": 0.151,
+    "probe": 0.7535234375,
+    "probe_se": 0.007951949197065763
+   },
+   "8": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 4.196,
+    "gold_left": 0.611,
+    "health": 32.469,
+    "board": 6.709,
+    "actions": 19.684,
+    "kinds": {
+     "buy": 3.299,
+     "sell": 2.472,
+     "refresh": 2.504,
+     "upgrade_tavern": 0.19,
+     "play": 8.003,
+     "reposition": 0.0,
+     "toggle_freeze": 0.123,
+     "hero_power": 0.0,
+     "choose_discover": 1.291,
+     "forced_upgrade": 0.002
+    },
+    "stats": 224.0,
+    "high": 0.61,
+    "probe": 0.909203125,
+    "probe_se": 0.004115498022671057
+   },
+   "9": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 4.819,
+    "gold_left": 0.428,
+    "health": 31.324,
+    "board": 6.777,
+    "actions": 16.922,
+    "kinds": {
+     "buy": 1.903,
+     "sell": 2.163,
+     "refresh": 1.737,
+     "upgrade_tavern": 0.039,
+     "play": 6.822,
+     "reposition": 0.0,
+     "toggle_freeze": 0.181,
+     "hero_power": 0.0,
+     "choose_discover": 1.178,
+     "forced_upgrade": 0.584
+    },
+    "stats": 360.5,
+    "high": 1.293,
+    "probe": 0.9459296875,
+    "probe_se": 0.0037831926101751148
+   },
+   "10": {
+    "n": 989,
+    "alive": 0.989,
+    "tier": 5.201213346814964,
+    "gold_left": 0.26188068756319516,
+    "health": 30.421638018200202,
+    "board": 6.833164812942366,
+    "actions": 18.762386248736096,
+    "kinds": {
+     "buy": 2.979777553083923,
+     "sell": 2.0141557128412537,
+     "refresh": 3.4529828109201213,
+     "upgrade_tavern": 0.1597573306370071,
+     "play": 7.488372093023256,
+     "reposition": 0.0,
+     "toggle_freeze": 0.26188068756319516,
+     "hero_power": 0.0,
+     "choose_discover": 0.8412537917087968,
+     "forced_upgrade": 0.224469160768453
+    },
+    "stats": 541.0,
+    "high": 1.7462082912032355,
+    "probe": 0.9346325202224469,
+    "probe_se": 0.0034079979154696353,
+    "human": [
+     0.0003597262191802132,
+     0.08180368670763129
+    ],
+    "human_n": 989
+   },
+   "11": {
+    "n": 984,
+    "alive": 0.984,
+    "tier": 6.0,
+    "gold_left": 0.10772357723577236,
+    "health": 29.195121951219512,
+    "board": 6.855691056910569,
+    "actions": 13.747967479674797,
+    "kinds": {
+     "buy": 1.6666666666666667,
+     "sell": 1.2357723577235773,
+     "refresh": 2.533536585365854,
+     "upgrade_tavern": 0.0,
+     "play": 5.253048780487805,
+     "reposition": 0.0,
+     "toggle_freeze": 0.3699186991869919,
+     "hero_power": 0.0,
+     "choose_discover": 0.6676829268292683,
+     "forced_upgrade": 0.801829268292683
+    },
+    "stats": 734.5,
+    "high": 1.9979674796747968,
+    "probe": 0.9077585111788617,
+    "probe_se": 0.003371986975785021,
+    "human": [
+     0.0014364446529080668,
+     0.10599398061288408
+    ],
+    "human_n": 984
+   },
+   "12": {
+    "n": 970,
+    "alive": 0.97,
+    "tier": 6.0,
+    "gold_left": 0.29690721649484536,
+    "health": 27.674226804123712,
+    "board": 6.927835051546392,
+    "actions": 19.89278350515464,
+    "kinds": {
+     "buy": 3.1752577319587627,
+     "sell": 1.8484536082474228,
+     "refresh": 5.210309278350516,
+     "upgrade_tavern": 0.0,
+     "play": 7.1206185567010305,
+     "reposition": 0.0,
+     "toggle_freeze": 0.43608247422680413,
+     "hero_power": 0.0,
+     "choose_discover": 0.8505154639175257,
+     "forced_upgrade": 0.0
+    },
+    "stats": 968.0,
+    "high": 2.422680412371134,
+    "probe": 0.9329735824742268,
+    "probe_se": 0.00380439828740809,
+    "human": [
+     0.006026962727993652,
+     0.15404440919904888
+    ],
+    "human_n": 970
+   },
+   "13": {
+    "n": 905,
+    "alive": 0.905,
+    "tier": 6.0,
+    "gold_left": 0.4718232044198895,
+    "health": 25.649723756906077,
+    "board": 6.906077348066298,
+    "actions": 19.4353591160221,
+    "kinds": {
+     "buy": 3.1535911602209943,
+     "sell": 1.9303867403314916,
+     "refresh": 5.132596685082873,
+     "upgrade_tavern": 0.0,
+     "play": 6.787845303867403,
+     "reposition": 0.0,
+     "toggle_freeze": 0.456353591160221,
+     "hero_power": 0.0,
+     "choose_discover": 0.7403314917127072,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1259.0,
+    "high": 2.7646408839779006,
+    "probe": 0.928332182320442,
+    "probe_se": 0.004394184742283218,
+    "human": [
+     0.013929026774330656,
+     0.2160858478538034
+    ],
+    "human_n": 905
+   },
+   "14": {
+    "n": 693,
+    "alive": 0.693,
+    "tier": 6.0,
+    "gold_left": 0.8816738816738817,
+    "health": 23.083694083694084,
+    "board": 6.9062049062049065,
+    "actions": 19.79076479076479,
+    "kinds": {
+     "buy": 3.3203463203463204,
+     "sell": 2.1284271284271283,
+     "refresh": 4.764790764790765,
+     "upgrade_tavern": 0.0,
+     "play": 7.106782106782107,
+     "reposition": 0.0,
+     "toggle_freeze": 0.468975468975469,
+     "hero_power": 0.0,
+     "choose_discover": 0.746031746031746,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1630.0,
+    "high": 3.067821067821068,
+    "probe": 0.9222470238095238,
+    "probe_se": 0.004267405092193362,
+    "human": [
+     0.02496114996114997,
+     0.2785686535686534
+    ],
+    "human_n": 693
+   },
+   "15": {
+    "n": 404,
+    "alive": 0.404,
+    "tier": 6.0,
+    "gold_left": 0.9108910891089109,
+    "health": 20.08910891089109,
+    "board": 6.920792079207921,
+    "actions": 18.497524752475247,
+    "kinds": {
+     "buy": 3.0742574257425743,
+     "sell": 1.6014851485148516,
+     "refresh": 4.611386138613861,
+     "upgrade_tavern": 0.0,
+     "play": 6.6361386138613865,
+     "reposition": 0.0,
+     "toggle_freeze": 0.45792079207920794,
+     "hero_power": 0.0,
+     "choose_discover": 0.844059405940594,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1986.5,
+    "high": 3.146039603960396,
+    "probe": 0.9223584467821783,
+    "probe_se": 0.005693466460712098,
+    "human": [
+     0.0347724676313785,
+     0.3381806930693067
+    ],
+    "human_n": 404
+   },
+   "16": {
+    "n": 201,
+    "alive": 0.201,
+    "tier": 6.0,
+    "gold_left": 1.0298507462686568,
+    "health": 17.46268656716418,
+    "board": 6.925373134328358,
+    "actions": 19.676616915422887,
+    "kinds": {
+     "buy": 3.1243781094527363,
+     "sell": 1.9402985074626866,
+     "refresh": 5.079601990049751,
+     "upgrade_tavern": 0.0,
+     "play": 7.114427860696518,
+     "reposition": 0.0,
+     "toggle_freeze": 0.44776119402985076,
+     "hero_power": 0.0,
+     "choose_discover": 0.7611940298507462,
+     "forced_upgrade": 0.0
+    },
+    "stats": 2325.0,
+    "high": 3.1194029850746268,
+    "probe": 0.9142235252309878,
+    "probe_se": 0.010631877906611588,
+    "human": [
+     0.043101798698813594,
+     0.3844240336777654
+    ],
+    "human_n": 201
+   },
+   "17": {
+    "n": 103,
+    "alive": 0.103,
+    "tier": 6.0,
+    "gold_left": 1.3300970873786409,
+    "health": 14.310679611650485,
+    "board": 6.970873786407767,
+    "actions": 17.737864077669904,
+    "kinds": {
+     "buy": 2.737864077669903,
+     "sell": 1.3689320388349515,
+     "refresh": 5.339805825242719,
+     "upgrade_tavern": 0.0,
+     "play": 5.980582524271845,
+     "reposition": 0.0,
+     "toggle_freeze": 0.4563106796116505,
+     "hero_power": 0.0,
+     "choose_discover": 0.6213592233009708,
+     "forced_upgrade": 0.0
+    },
+    "stats": 2726.0,
+    "high": 3.3106796116504853
+   },
+   "18": {
+    "n": 39,
+    "alive": 0.039,
+    "tier": 6.0,
+    "gold_left": 1.1538461538461537,
+    "health": 13.58974358974359,
+    "board": 7.0,
+    "actions": 15.717948717948717,
+    "kinds": {
+     "buy": 2.4615384615384617,
+     "sell": 0.7435897435897436,
+     "refresh": 5.461538461538462,
+     "upgrade_tavern": 0.0,
+     "play": 4.615384615384615,
+     "reposition": 0.0,
+     "toggle_freeze": 0.5128205128205128,
+     "hero_power": 0.0,
+     "choose_discover": 0.5641025641025641,
+     "forced_upgrade": 0.0
+    },
+    "stats": 3408.0,
+    "high": 2.948717948717949
+   },
+   "19": {
+    "n": 19,
+    "alive": 0.019,
+    "tier": 6.0,
+    "gold_left": 0.05263157894736842,
+    "health": 11.31578947368421,
+    "board": 7.0,
+    "actions": 18.210526315789473,
+    "kinds": {
+     "buy": 2.736842105263158,
+     "sell": 1.4210526315789473,
+     "refresh": 6.105263157894737,
+     "upgrade_tavern": 0.0,
+     "play": 5.7894736842105265,
+     "reposition": 0.0,
+     "toggle_freeze": 0.21052631578947367,
+     "hero_power": 0.0,
+     "choose_discover": 0.47368421052631576,
+     "forced_upgrade": 0.0
+    },
+    "stats": 4010.0,
+    "high": 3.3684210526315788
+   },
+   "20": {
+    "n": 5,
+    "alive": 0.005,
+    "tier": 6.0,
+    "gold_left": 0.0,
+    "health": 9.4,
+    "board": 7.0,
+    "actions": 14.4,
+    "kinds": {
+     "buy": 2.2,
+     "sell": 0.0,
+     "refresh": 7.2,
+     "upgrade_tavern": 0.0,
+     "play": 3.4,
+     "reposition": 0.0,
+     "toggle_freeze": 0.6,
+     "hero_power": 0.0,
+     "choose_discover": 0.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 4231.0,
+    "high": 2.2
+   },
+   "21": {
+    "n": 2,
+    "alive": 0.002,
+    "tier": 6.0,
+    "gold_left": 0.0,
+    "health": 10.5,
+    "board": 7.0,
+    "actions": 11.0,
+    "kinds": {
+     "buy": 1.0,
+     "sell": 0.0,
+     "refresh": 8.0,
+     "upgrade_tavern": 0.0,
+     "play": 1.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1234.0,
+    "high": 2.5
+   },
+   "22": {
+    "n": 2,
+    "alive": 0.002,
+    "tier": 6.0,
+    "gold_left": 0.0,
+    "health": 10.5,
+    "board": 7.0,
+    "actions": 11.0,
+    "kinds": {
+     "buy": 0.5,
+     "sell": 0.0,
+     "refresh": 9.0,
+     "upgrade_tavern": 0.0,
+     "play": 0.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.5,
+     "hero_power": 0.0,
+     "choose_discover": 0.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1246.0,
+    "high": 2.5
+   },
+   "23": {
+    "n": 2,
+    "alive": 0.002,
+    "tier": 6.0,
+    "gold_left": 0.0,
+    "health": 6.5,
+    "board": 7.0,
+    "actions": 13.0,
+    "kinds": {
+     "buy": 0.5,
+     "sell": 0.5,
+     "refresh": 9.5,
+     "upgrade_tavern": 0.0,
+     "play": 1.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.5,
+     "hero_power": 0.0,
+     "choose_discover": 0.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1208.0,
+    "high": 2.5
+   }
+  },
+  "9kgamerbot": {
+   "1": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.0,
+    "gold_left": 0.066,
+    "health": 44.38,
+    "board": 1.017,
+    "actions": 3.125,
+    "kinds": {
+     "buy": 0.982,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 1.077,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.066,
+     "forced_upgrade": 0.0
+    },
+    "stats": 6.0,
+    "high": 0.0
+   },
+   "2": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.976,
+    "gold_left": 0.094,
+    "health": 43.875,
+    "board": 1.042,
+    "actions": 2.137,
+    "kinds": {
+     "buy": 0.017,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.976,
+     "play": 0.116,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.017,
+     "forced_upgrade": 0.0
+    },
+    "stats": 6.0,
+    "high": 0.0
+   },
+   "3": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.002,
+    "gold_left": 1.787,
+    "health": 43.06,
+    "board": 2.043,
+    "actions": 4.318,
+    "kinds": {
+     "buy": 0.005,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.026,
+     "play": 1.11,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.01,
+     "forced_upgrade": 0.0
+    },
+    "stats": 20.0,
+    "high": 0.0
+   },
+   "4": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.986,
+    "gold_left": 0.814,
+    "health": 41.213,
+    "board": 2.087,
+    "actions": 2.5,
+    "kinds": {
+     "buy": 0.007,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.984,
+     "play": 0.203,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.089,
+     "forced_upgrade": 0.0
+    },
+    "stats": 22.0,
+    "high": 0.0
+   },
+   "5": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 3.804,
+    "gold_left": 0.069,
+    "health": 36.213,
+    "board": 2.548,
+    "actions": 3.41,
+    "kinds": {
+     "buy": 0.175,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.818,
+     "play": 0.715,
+     "reposition": 0.0,
+     "toggle_freeze": 0.077,
+     "hero_power": 0.0,
+     "choose_discover": 0.234,
+     "forced_upgrade": 0.0
+    },
+    "stats": 23.0,
+    "high": 0.0
+   },
+   "6": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 3.93,
+    "gold_left": 0.763,
+    "health": 29.172,
+    "board": 4.674,
+    "actions": 8.765,
+    "kinds": {
+     "buy": 1.415,
+     "sell": 0.127,
+     "refresh": 0.021,
+     "upgrade_tavern": 0.126,
+     "play": 3.298,
+     "reposition": 0.0,
+     "toggle_freeze": 0.011,
+     "hero_power": 0.0,
+     "choose_discover": 0.894,
+     "forced_upgrade": 0.0
+    },
+    "stats": 56.0,
+    "high": 0.021
+   },
+   "7": {
+    "n": 997,
+    "alive": 0.997,
+    "tier": 4.045135406218656,
+    "gold_left": 0.7562688064192578,
+    "health": 22.408224674022065,
+    "board": 6.756268806419258,
+    "actions": 10.91073219658977,
+    "kinds": {
+     "buy": 2.2286860581745236,
+     "sell": 0.7602808425275828,
+     "refresh": 0.31895687061183553,
+     "upgrade_tavern": 0.11534603811434303,
+     "play": 4.553660982948847,
+     "reposition": 0.0,
+     "toggle_freeze": 0.010030090270812437,
+     "hero_power": 0.0,
+     "choose_discover": 1.004012036108325,
+     "forced_upgrade": 0.0
+    },
+    "stats": 102.0,
+    "high": 0.1624874623871615
+   },
+   "8": {
+    "n": 955,
+    "alive": 0.955,
+    "tier": 4.322513089005236,
+    "gold_left": 1.2293193717277486,
+    "health": 18.433507853403142,
+    "board": 6.895287958115183,
+    "actions": 14.434554973821989,
+    "kinds": {
+     "buy": 2.8345549738219895,
+     "sell": 2.105759162303665,
+     "refresh": 1.9549738219895287,
+     "upgrade_tavern": 0.2753926701570681,
+     "play": 5.2481675392670155,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0356020942408377,
+     "hero_power": 0.0,
+     "choose_discover": 0.6324607329842932,
+     "forced_upgrade": 0.0
+    },
+    "stats": 149.0,
+    "high": 0.4869109947643979
+   },
+   "9": {
+    "n": 800,
+    "alive": 0.8,
+    "tier": 4.49,
+    "gold_left": 1.42875,
+    "health": 15.85625,
+    "board": 6.9225,
+    "actions": 16.6025,
+    "kinds": {
+     "buy": 2.42625,
+     "sell": 2.3575,
+     "refresh": 2.49875,
+     "upgrade_tavern": 0.1125,
+     "play": 5.88125,
+     "reposition": 0.0,
+     "toggle_freeze": 0.03625,
+     "hero_power": 0.0,
+     "choose_discover": 1.06375,
+     "forced_upgrade": 0.0
+    },
+    "stats": 222.0,
+    "high": 1.08
+   },
+   "10": {
+    "n": 635,
+    "alive": 0.635,
+    "tier": 5.240944881889764,
+    "gold_left": 1.3291338582677166,
+    "health": 14.363779527559055,
+    "board": 6.954330708661417,
+    "actions": 14.086614173228346,
+    "kinds": {
+     "buy": 2.1811023622047245,
+     "sell": 1.847244094488189,
+     "refresh": 2.292913385826772,
+     "upgrade_tavern": 0.6692913385826772,
+     "play": 5.051968503937008,
+     "reposition": 0.0,
+     "toggle_freeze": 0.05669291338582677,
+     "hero_power": 0.0,
+     "choose_discover": 0.7322834645669292,
+     "forced_upgrade": 0.0
+    },
+    "stats": 293.0,
+    "high": 1.5165354330708662
+   },
+   "11": {
+    "n": 480,
+    "alive": 0.48,
+    "tier": 5.304166666666666,
+    "gold_left": 1.3145833333333334,
+    "health": 13.075,
+    "board": 6.96875,
+    "actions": 17.5125,
+    "kinds": {
+     "buy": 2.84375,
+     "sell": 2.13125,
+     "refresh": 4.354166666666667,
+     "upgrade_tavern": 0.010416666666666666,
+     "play": 5.89375,
+     "reposition": 0.0,
+     "toggle_freeze": 0.09166666666666666,
+     "hero_power": 0.0,
+     "choose_discover": 0.8979166666666667,
+     "forced_upgrade": 0.0
+    },
+    "stats": 392.0,
+    "high": 2.0875
+   },
+   "12": {
+    "n": 315,
+    "alive": 0.315,
+    "tier": 5.3619047619047615,
+    "gold_left": 1.2920634920634921,
+    "health": 11.942857142857143,
+    "board": 6.977777777777778,
+    "actions": 17.187301587301587,
+    "kinds": {
+     "buy": 2.615873015873016,
+     "sell": 1.7301587301587302,
+     "refresh": 4.980952380952381,
+     "upgrade_tavern": 0.0031746031746031746,
+     "play": 5.568253968253968,
+     "reposition": 0.0,
+     "toggle_freeze": 0.10476190476190476,
+     "hero_power": 0.0,
+     "choose_discover": 0.873015873015873,
+     "forced_upgrade": 0.0
+    },
+    "stats": 500.0,
+    "high": 2.526984126984127
+   },
+   "13": {
+    "n": 158,
+    "alive": 0.158,
+    "tier": 5.987341772151899,
+    "gold_left": 1.4240506329113924,
+    "health": 11.481012658227849,
+    "board": 6.987341772151899,
+    "actions": 12.284810126582279,
+    "kinds": {
+     "buy": 1.6708860759493671,
+     "sell": 1.1075949367088607,
+     "refresh": 2.8417721518987342,
+     "upgrade_tavern": 0.5316455696202531,
+     "play": 4.132911392405063,
+     "reposition": 0.0,
+     "toggle_freeze": 0.10759493670886076,
+     "hero_power": 0.0,
+     "choose_discover": 0.5759493670886076,
+     "forced_upgrade": 0.0
+    },
+    "stats": 644.5,
+    "high": 2.537974683544304
+   },
+   "14": {
+    "n": 77,
+    "alive": 0.077,
+    "tier": 5.974025974025974,
+    "gold_left": 1.4675324675324675,
+    "health": 11.025974025974026,
+    "board": 6.987012987012987,
+    "actions": 15.883116883116884,
+    "kinds": {
+     "buy": 2.142857142857143,
+     "sell": 1.3376623376623376,
+     "refresh": 5.428571428571429,
+     "upgrade_tavern": 0.0,
+     "play": 4.675324675324675,
+     "reposition": 0.0,
+     "toggle_freeze": 0.16883116883116883,
+     "hero_power": 0.0,
+     "choose_discover": 0.6623376623376623,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1094.0,
+    "high": 2.6493506493506493
+   },
+   "15": {
+    "n": 30,
+    "alive": 0.03,
+    "tier": 5.966666666666667,
+    "gold_left": 1.3666666666666667,
+    "health": 11.8,
+    "board": 7.0,
+    "actions": 13.8,
+    "kinds": {
+     "buy": 2.2333333333333334,
+     "sell": 1.0333333333333334,
+     "refresh": 4.7,
+     "upgrade_tavern": 0.0,
+     "play": 3.8,
+     "reposition": 0.0,
+     "toggle_freeze": 0.1,
+     "hero_power": 0.0,
+     "choose_discover": 0.43333333333333335,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1682.5,
+    "high": 2.6666666666666665
+   },
+   "16": {
+    "n": 13,
+    "alive": 0.013,
+    "tier": 5.923076923076923,
+    "gold_left": 1.8461538461538463,
+    "health": 12.461538461538462,
+    "board": 7.0,
+    "actions": 16.23076923076923,
+    "kinds": {
+     "buy": 2.3846153846153846,
+     "sell": 1.2307692307692308,
+     "refresh": 6.3076923076923075,
+     "upgrade_tavern": 0.0,
+     "play": 4.153846153846154,
+     "reposition": 0.0,
+     "toggle_freeze": 0.15384615384615385,
+     "hero_power": 0.0,
+     "choose_discover": 0.23076923076923078,
+     "forced_upgrade": 0.0
+    },
+    "stats": 3402.0,
+    "high": 2.769230769230769
+   },
+   "17": {
+    "n": 8,
+    "alive": 0.008,
+    "tier": 5.875,
+    "gold_left": 1.625,
+    "health": 9.375,
+    "board": 7.0,
+    "actions": 13.625,
+    "kinds": {
+     "buy": 1.25,
+     "sell": 0.375,
+     "refresh": 6.875,
+     "upgrade_tavern": 0.0,
+     "play": 3.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.375,
+     "forced_upgrade": 0.0
+    },
+    "stats": 6281.0,
+    "high": 2.5
+   },
+   "18": {
+    "n": 3,
+    "alive": 0.003,
+    "tier": 6.0,
+    "gold_left": 0.6666666666666666,
+    "health": 5.666666666666667,
+    "board": 7.0,
+    "actions": 10.333333333333334,
+    "kinds": {
+     "buy": 1.6666666666666667,
+     "sell": 0.0,
+     "refresh": 3.0,
+     "upgrade_tavern": 0.3333333333333333,
+     "play": 3.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.3333333333333333,
+     "forced_upgrade": 0.0
+    },
+    "stats": 8155.0,
+    "high": 2.0
+   },
+   "19": {
+    "n": 1,
+    "alive": 0.001,
+    "tier": 6.0,
+    "gold_left": 1.0,
+    "health": 3.0,
+    "board": 7.0,
+    "actions": 17.0,
+    "kinds": {
+     "buy": 1.0,
+     "sell": 0.0,
+     "refresh": 11.0,
+     "upgrade_tavern": 0.0,
+     "play": 3.0,
+     "reposition": 0.0,
+     "toggle_freeze": 1.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 9982.0,
+    "high": 3.0
+   },
+   "20": {
+    "n": 1,
+    "alive": 0.001,
+    "tier": 6.0,
+    "gold_left": 1.0,
+    "health": 3.0,
+    "board": 7.0,
+    "actions": 15.0,
+    "kinds": {
+     "buy": 3.0,
+     "sell": 0.0,
+     "refresh": 5.0,
+     "upgrade_tavern": 0.0,
+     "play": 6.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 11863.0,
+    "high": 3.0
+   }
+  },
+  "9kgamerbot-tempo": {
+   "1": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.0,
+    "gold_left": 0.086,
+    "health": 44.367,
+    "board": 1.018,
+    "actions": 3.156,
+    "kinds": {
+     "buy": 0.979,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 1.093,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.084,
+     "forced_upgrade": 0.0
+    },
+    "stats": 6.0,
+    "high": 0.0
+   },
+   "2": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.974,
+    "gold_left": 0.074,
+    "health": 43.867,
+    "board": 1.058,
+    "actions": 2.178,
+    "kinds": {
+     "buy": 0.025,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.974,
+     "play": 0.134,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.028,
+     "forced_upgrade": 0.0
+    },
+    "stats": 6.0,
+    "high": 0.0
+   },
+   "3": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.975,
+    "gold_left": 1.755,
+    "health": 43.072,
+    "board": 2.085,
+    "actions": 4.411,
+    "kinds": {
+     "buy": 0.013,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.001,
+     "play": 1.137,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.042,
+     "forced_upgrade": 0.0
+    },
+    "stats": 20.0,
+    "high": 0.0
+   },
+   "4": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.997,
+    "gold_left": 0.511,
+    "health": 41.322,
+    "board": 3.818,
+    "actions": 6.272,
+    "kinds": {
+     "buy": 0.727,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.022,
+     "play": 2.088,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.139,
+     "forced_upgrade": 0.0
+    },
+    "stats": 39.0,
+    "high": 0.0
+   },
+   "5": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.704,
+    "gold_left": 0.145,
+    "health": 39.508,
+    "board": 5.292,
+    "actions": 6.795,
+    "kinds": {
+     "buy": 0.246,
+     "sell": 0.01,
+     "refresh": 0.004,
+     "upgrade_tavern": 0.707,
+     "play": 2.295,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.183,
+     "forced_upgrade": 0.0
+    },
+    "stats": 60.0,
+    "high": 0.0
+   },
+   "6": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.939,
+    "gold_left": 1.609,
+    "health": 37.231,
+    "board": 6.72,
+    "actions": 9.007,
+    "kinds": {
+     "buy": 1.363,
+     "sell": 0.509,
+     "refresh": 0.554,
+     "upgrade_tavern": 0.235,
+     "play": 3.442,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.423,
+     "forced_upgrade": 0.0
+    },
+    "stats": 89.0,
+    "high": 0.002
+   },
+   "7": {
+    "n": 999,
+    "alive": 0.999,
+    "tier": 3.685685685685686,
+    "gold_left": 1.6596596596596596,
+    "health": 33.729729729729726,
+    "board": 6.814814814814815,
+    "actions": 9.791791791791791,
+    "kinds": {
+     "buy": 1.3323323323323324,
+     "sell": 1.2572572572572573,
+     "refresh": 0.965965965965966,
+     "upgrade_tavern": 0.7467467467467468,
+     "play": 3.5735735735735736,
+     "reposition": 0.0,
+     "toggle_freeze": 0.005005005005005005,
+     "hero_power": 0.0,
+     "choose_discover": 0.3963963963963964,
+     "forced_upgrade": 0.0
+    },
+    "stats": 110.0,
+    "high": 0.08108108108108109
+   },
+   "8": {
+    "n": 996,
+    "alive": 0.996,
+    "tier": 4.419678714859438,
+    "gold_left": 1.2791164658634537,
+    "health": 28.766064257028113,
+    "board": 6.821285140562249,
+    "actions": 10.768072289156626,
+    "kinds": {
+     "buy": 1.4467871485943775,
+     "sell": 1.3393574297188755,
+     "refresh": 1.1335341365461848,
+     "upgrade_tavern": 0.7349397590361446,
+     "play": 4.02710843373494,
+     "reposition": 0.0,
+     "toggle_freeze": 0.10943775100401607,
+     "hero_power": 0.0,
+     "choose_discover": 0.5572289156626506,
+     "forced_upgrade": 0.0
+    },
+    "stats": 139.0,
+    "high": 0.2740963855421687
+   },
+   "9": {
+    "n": 945,
+    "alive": 0.945,
+    "tier": 4.6380952380952385,
+    "gold_left": 1.2793650793650793,
+    "health": 22.096296296296295,
+    "board": 6.9523809523809526,
+    "actions": 16.107936507936508,
+    "kinds": {
+     "buy": 2.2624338624338622,
+     "sell": 2.394708994708995,
+     "refresh": 1.8211640211640212,
+     "upgrade_tavern": 0.21481481481481482,
+     "play": 5.966137566137566,
+     "reposition": 0.0,
+     "toggle_freeze": 0.044444444444444446,
+     "hero_power": 0.0,
+     "choose_discover": 1.0582010582010581,
+     "forced_upgrade": 0.0
+    },
+    "stats": 199.0,
+    "high": 1.0222222222222221
+   },
+   "10": {
+    "n": 794,
+    "alive": 0.794,
+    "tier": 5.180100755667507,
+    "gold_left": 1.2015113350125946,
+    "health": 17.861460957178842,
+    "board": 6.974811083123425,
+    "actions": 14.691435768261965,
+    "kinds": {
+     "buy": 2.261964735516373,
+     "sell": 2.0579345088161207,
+     "refresh": 2.4231738035264483,
+     "upgrade_tavern": 0.5075566750629723,
+     "play": 5.375314861460957,
+     "reposition": 0.0,
+     "toggle_freeze": 0.05163727959697733,
+     "hero_power": 0.0,
+     "choose_discover": 0.6498740554156172,
+     "forced_upgrade": 0.0
+    },
+    "stats": 255.0,
+    "high": 1.5680100755667505
+   },
+   "11": {
+    "n": 585,
+    "alive": 0.585,
+    "tier": 5.326495726495726,
+    "gold_left": 1.2376068376068377,
+    "health": 15.042735042735043,
+    "board": 6.97948717948718,
+    "actions": 17.837606837606838,
+    "kinds": {
+     "buy": 2.8068376068376066,
+     "sell": 2.3435897435897437,
+     "refresh": 3.921367521367521,
+     "upgrade_tavern": 0.10085470085470086,
+     "play": 6.331623931623931,
+     "reposition": 0.0,
+     "toggle_freeze": 0.05299145299145299,
+     "hero_power": 0.0,
+     "choose_discover": 0.8666666666666667,
+     "forced_upgrade": 0.0
+    },
+    "stats": 347.0,
+    "high": 2.0871794871794873
+   },
+   "12": {
+    "n": 373,
+    "alive": 0.373,
+    "tier": 5.471849865951743,
+    "gold_left": 1.1394101876675604,
+    "health": 12.94638069705094,
+    "board": 6.962466487935657,
+    "actions": 17.81769436997319,
+    "kinds": {
+     "buy": 2.6863270777479893,
+     "sell": 2.058981233243968,
+     "refresh": 4.654155495978553,
+     "upgrade_tavern": 0.05361930294906166,
+     "play": 6.029490616621984,
+     "reposition": 0.0,
+     "toggle_freeze": 0.10723860589812333,
+     "hero_power": 0.0,
+     "choose_discover": 0.8471849865951743,
+     "forced_upgrade": 0.0
+    },
+    "stats": 442.0,
+    "high": 2.581769436997319
+   },
+   "13": {
+    "n": 196,
+    "alive": 0.196,
+    "tier": 5.979591836734694,
+    "gold_left": 1.1581632653061225,
+    "health": 11.571428571428571,
+    "board": 6.959183673469388,
+    "actions": 14.948979591836734,
+    "kinds": {
+     "buy": 1.913265306122449,
+     "sell": 1.5765306122448979,
+     "refresh": 3.63265306122449,
+     "upgrade_tavern": 0.42346938775510207,
+     "play": 5.11734693877551,
+     "reposition": 0.0,
+     "toggle_freeze": 0.15306122448979592,
+     "hero_power": 0.0,
+     "choose_discover": 0.6632653061224489,
+     "forced_upgrade": 0.0
+    },
+    "stats": 592.0,
+    "high": 2.872448979591837
+   },
+   "14": {
+    "n": 75,
+    "alive": 0.075,
+    "tier": 6.0,
+    "gold_left": 1.3866666666666667,
+    "health": 12.346666666666666,
+    "board": 7.0,
+    "actions": 17.266666666666666,
+    "kinds": {
+     "buy": 2.3333333333333335,
+     "sell": 1.72,
+     "refresh": 4.88,
+     "upgrade_tavern": 0.04,
+     "play": 5.773333333333333,
+     "reposition": 0.0,
+     "toggle_freeze": 0.2,
+     "hero_power": 0.0,
+     "choose_discover": 0.8,
+     "forced_upgrade": 0.0
+    },
+    "stats": 753.0,
+    "high": 2.88
+   },
+   "15": {
+    "n": 21,
+    "alive": 0.021,
+    "tier": 6.0,
+    "gold_left": 1.7142857142857142,
+    "health": 12.904761904761905,
+    "board": 6.9523809523809526,
+    "actions": 16.904761904761905,
+    "kinds": {
+     "buy": 2.0952380952380953,
+     "sell": 1.4285714285714286,
+     "refresh": 5.238095238095238,
+     "upgrade_tavern": 0.0,
+     "play": 5.619047619047619,
+     "reposition": 0.0,
+     "toggle_freeze": 0.23809523809523808,
+     "hero_power": 0.0,
+     "choose_discover": 1.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1322.0,
+    "high": 2.8095238095238093
+   },
+   "16": {
+    "n": 12,
+    "alive": 0.012,
+    "tier": 6.0,
+    "gold_left": 1.8333333333333333,
+    "health": 9.0,
+    "board": 7.0,
+    "actions": 16.166666666666668,
+    "kinds": {
+     "buy": 2.4166666666666665,
+     "sell": 1.5,
+     "refresh": 4.583333333333333,
+     "upgrade_tavern": 0.0,
+     "play": 5.416666666666667,
+     "reposition": 0.0,
+     "toggle_freeze": 0.16666666666666666,
+     "hero_power": 0.0,
+     "choose_discover": 0.6666666666666666,
+     "forced_upgrade": 0.0
+    },
+    "stats": 2441.5,
+    "high": 3.0
+   },
+   "17": {
+    "n": 3,
+    "alive": 0.003,
+    "tier": 6.0,
+    "gold_left": 2.3333333333333335,
+    "health": 10.666666666666666,
+    "board": 7.0,
+    "actions": 14.666666666666666,
+    "kinds": {
+     "buy": 1.3333333333333333,
+     "sell": 1.3333333333333333,
+     "refresh": 5.666666666666667,
+     "upgrade_tavern": 0.0,
+     "play": 3.6666666666666665,
+     "reposition": 0.0,
+     "toggle_freeze": 0.6666666666666666,
+     "hero_power": 0.0,
+     "choose_discover": 0.6666666666666666,
+     "forced_upgrade": 0.0
+    },
+    "stats": 2742.0,
+    "high": 2.6666666666666665
+   },
+   "18": {
+    "n": 2,
+    "alive": 0.002,
+    "tier": 6.0,
+    "gold_left": 1.0,
+    "health": 12.0,
+    "board": 7.0,
+    "actions": 19.5,
+    "kinds": {
+     "buy": 3.5,
+     "sell": 2.5,
+     "refresh": 4.5,
+     "upgrade_tavern": 0.0,
+     "play": 6.5,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 2505.5,
+    "high": 1.0
+   },
+   "19": {
+    "n": 2,
+    "alive": 0.002,
+    "tier": 6.0,
+    "gold_left": 1.5,
+    "health": 12.0,
+    "board": 7.0,
+    "actions": 19.5,
+    "kinds": {
+     "buy": 3.0,
+     "sell": 3.0,
+     "refresh": 5.0,
+     "upgrade_tavern": 0.0,
+     "play": 6.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 2514.5,
+    "high": 1.0
+   },
+   "20": {
+    "n": 1,
+    "alive": 0.001,
+    "tier": 6.0,
+    "gold_left": 0.0,
+    "health": 15.0,
+    "board": 7.0,
+    "actions": 15.0,
+    "kinds": {
+     "buy": 1.0,
+     "sell": 0.0,
+     "refresh": 6.0,
+     "upgrade_tavern": 0.0,
+     "play": 5.0,
+     "reposition": 0.0,
+     "toggle_freeze": 1.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1666.0,
+    "high": 1.0
+   },
+   "21": {
+    "n": 1,
+    "alive": 0.001,
+    "tier": 6.0,
+    "gold_left": 0.0,
+    "health": 1.0,
+    "board": 7.0,
+    "actions": 19.0,
+    "kinds": {
+     "buy": 1.0,
+     "sell": 0.0,
+     "refresh": 8.0,
+     "upgrade_tavern": 0.0,
+     "play": 7.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1767.0,
+    "high": 2.0
+   }
+  },
+  "heuristic": {
+   "1": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.0,
+    "gold_left": 0.067,
+    "health": 44.176,
+    "board": 1.002,
+    "actions": 3.17,
+    "kinds": {
+     "buy": 0.997,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 1.096,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.077,
+     "forced_upgrade": 0.0
+    },
+    "stats": 6.0,
+    "high": 0.0
+   },
+   "2": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.983,
+    "gold_left": 0.063,
+    "health": 43.656,
+    "board": 1.029,
+    "actions": 2.196,
+    "kinds": {
+     "buy": 0.046,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.983,
+     "play": 0.146,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.02,
+     "forced_upgrade": 0.0
+    },
+    "stats": 6.0,
+    "high": 0.0
+   },
+   "3": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 1.983,
+    "gold_left": 0.577,
+    "health": 42.745,
+    "board": 2.347,
+    "actions": 6.311,
+    "kinds": {
+     "buy": 0.63,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 2.068,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.186,
+     "forced_upgrade": 0.0
+    },
+    "stats": 23.0,
+    "high": 0.0
+   },
+   "4": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.0,
+    "gold_left": 0.34,
+    "health": 41.64,
+    "board": 4.144,
+    "actions": 7.191,
+    "kinds": {
+     "buy": 0.79,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.017,
+     "play": 2.519,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.212,
+     "forced_upgrade": 0.0
+    },
+    "stats": 45.0,
+    "high": 0.0
+   },
+   "5": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 2.982,
+    "gold_left": 0.086,
+    "health": 40.401,
+    "board": 5.311,
+    "actions": 6.133,
+    "kinds": {
+     "buy": 0.11,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.982,
+     "play": 1.84,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.14,
+     "forced_upgrade": 0.0
+    },
+    "stats": 64.0,
+    "high": 0.0
+   },
+   "6": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 3.385,
+    "gold_left": 0.78,
+    "health": 38.534,
+    "board": 6.51,
+    "actions": 7.58,
+    "kinds": {
+     "buy": 1.114,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.403,
+     "play": 2.87,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.384,
+     "forced_upgrade": 0.0
+    },
+    "stats": 90.0,
+    "high": 0.004
+   },
+   "7": {
+    "n": 1000,
+    "alive": 1.0,
+    "tier": 4.331,
+    "gold_left": 0.708,
+    "health": 35.521,
+    "board": 6.581,
+    "actions": 5.401,
+    "kinds": {
+     "buy": 0.532,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.946,
+     "play": 1.891,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.289,
+     "forced_upgrade": 0.0
+    },
+    "stats": 104.0,
+    "high": 0.029
+   },
+   "8": {
+    "n": 998,
+    "alive": 0.998,
+    "tier": 5.323647294589178,
+    "gold_left": 0.8617234468937875,
+    "health": 30.549098196392787,
+    "board": 6.750501002004008,
+    "actions": 5.343687374749499,
+    "kinds": {
+     "buy": 0.3366733466933868,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.9929859719438878,
+     "play": 1.9599198396793587,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.40480961923847697,
+     "forced_upgrade": 0.0
+    },
+    "stats": 121.0,
+    "high": 0.1432865731462926
+   },
+   "9": {
+    "n": 956,
+    "alive": 0.956,
+    "tier": 5.557531380753138,
+    "gold_left": 2.952928870292887,
+    "health": 23.307531380753137,
+    "board": 6.9822175732217575,
+    "actions": 7.684100418410042,
+    "kinds": {
+     "buy": 0.8859832635983264,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.24476987447698745,
+     "play": 2.7792887029288704,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.7583682008368201,
+     "forced_upgrade": 0.0
+    },
+    "stats": 158.0,
+    "high": 0.24686192468619247
+   },
+   "10": {
+    "n": 789,
+    "alive": 0.789,
+    "tier": 5.964512040557668,
+    "gold_left": 4.179974651457541,
+    "health": 17.69961977186312,
+    "board": 6.988593155893536,
+    "actions": 6.319391634980988,
+    "kinds": {
+     "buy": 0.7782002534854245,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.43599493029150826,
+     "play": 2.5247148288973382,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.45373891001267425,
+     "forced_upgrade": 0.0
+    },
+    "stats": 194.0,
+    "high": 0.27249683143219267
+   },
+   "11": {
+    "n": 537,
+    "alive": 0.537,
+    "tier": 6.0,
+    "gold_left": 6.4487895716946,
+    "health": 14.376163873370578,
+    "board": 6.996275605214152,
+    "actions": 6.724394785847299,
+    "kinds": {
+     "buy": 0.994413407821229,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.03910614525139665,
+     "play": 2.891992551210428,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.5083798882681564,
+     "forced_upgrade": 0.0
+    },
+    "stats": 244.0,
+    "high": 0.3128491620111732
+   },
+   "12": {
+    "n": 284,
+    "alive": 0.284,
+    "tier": 6.0,
+    "gold_left": 6.690140845070423,
+    "health": 12.404929577464788,
+    "board": 6.985915492957746,
+    "actions": 6.933098591549296,
+    "kinds": {
+     "buy": 1.0140845070422535,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 2.954225352112676,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.5774647887323944,
+     "forced_upgrade": 0.0
+    },
+    "stats": 324.5,
+    "high": 0.3204225352112676
+   },
+   "13": {
+    "n": 110,
+    "alive": 0.11,
+    "tier": 6.0,
+    "gold_left": 6.945454545454545,
+    "health": 12.218181818181819,
+    "board": 7.0,
+    "actions": 7.1,
+    "kinds": {
+     "buy": 0.9,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 3.1818181818181817,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.5272727272727272,
+     "forced_upgrade": 0.0
+    },
+    "stats": 437.0,
+    "high": 0.4
+   },
+   "14": {
+    "n": 36,
+    "alive": 0.036,
+    "tier": 6.0,
+    "gold_left": 7.166666666666667,
+    "health": 11.055555555555555,
+    "board": 7.0,
+    "actions": 6.583333333333333,
+    "kinds": {
+     "buy": 0.9444444444444444,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 2.9722222222222223,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.3611111111111111,
+     "forced_upgrade": 0.0
+    },
+    "stats": 627.0,
+    "high": 0.4166666666666667
+   },
+   "15": {
+    "n": 12,
+    "alive": 0.012,
+    "tier": 6.0,
+    "gold_left": 7.166666666666667,
+    "health": 11.75,
+    "board": 7.0,
+    "actions": 6.833333333333333,
+    "kinds": {
+     "buy": 0.75,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 3.0833333333333335,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.4166666666666667,
+     "forced_upgrade": 0.0
+    },
+    "stats": 1247.5,
+    "high": 0.6666666666666666
+   },
+   "16": {
+    "n": 5,
+    "alive": 0.005,
+    "tier": 6.0,
+    "gold_left": 8.0,
+    "health": 11.0,
+    "board": 7.0,
+    "actions": 7.0,
+    "kinds": {
+     "buy": 0.8,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 3.2,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.4,
+     "forced_upgrade": 0.0
+    },
+    "stats": 2005.0,
+    "high": 0.6
+   },
+   "17": {
+    "n": 2,
+    "alive": 0.002,
+    "tier": 6.0,
+    "gold_left": 7.5,
+    "health": 8.0,
+    "board": 7.0,
+    "actions": 9.5,
+    "kinds": {
+     "buy": 1.0,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 6.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 0.5,
+     "forced_upgrade": 0.0
+    },
+    "stats": 3989.0,
+    "high": 1.0
+   },
+   "18": {
+    "n": 1,
+    "alive": 0.001,
+    "tier": 6.0,
+    "gold_left": 5.0,
+    "health": 13.0,
+    "board": 7.0,
+    "actions": 8.0,
+    "kinds": {
+     "buy": 1.0,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 4.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 1.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 5103.0,
+    "high": 0.0
+   },
+   "19": {
+    "n": 1,
+    "alive": 0.001,
+    "tier": 6.0,
+    "gold_left": 6.0,
+    "health": 18.0,
+    "board": 7.0,
+    "actions": 11.0,
+    "kinds": {
+     "buy": 1.0,
+     "sell": 0.0,
+     "refresh": 0.0,
+     "upgrade_tavern": 0.0,
+     "play": 6.0,
+     "reposition": 0.0,
+     "toggle_freeze": 0.0,
+     "hero_power": 0.0,
+     "choose_discover": 2.0,
+     "forced_upgrade": 0.0
+    },
+    "stats": 5401.0,
+    "high": 1.0
+   }
+  }
+ },
+ "behavior": {
+  "agent": {
+   "tier_at": {
+    "3": 2.0,
+    "5": 3.002,
+    "7": 4.004,
+    "9": 4.819,
+    "11": 6.0
+   },
+   "gold_left": 0.3827350188573823,
+   "actions_per_turn": 12.85186478558458,
+   "final_types": {
+    "dragon": 0.342,
+    "mech": 0.278,
+    "none": 0.23,
+    "pirate": 0.071,
+    "demon": 0.034,
+    "undead": 0.023,
+    "elemental": 0.008,
+    "quilboar": 0.007,
+    "beast": 0.006,
+    "aberration": 0.001
+   }
+  },
+  "9kgamerbot": {
+   "tier_at": {
+    "3": 2.002,
+    "5": 3.804,
+    "7": 4.045135406218656,
+    "9": 4.49,
+    "11": 5.304166666666666
+   },
+   "gold_left": 0.8561061777905089,
+   "actions_per_turn": 8.490976797479233,
+   "final_types": {
+    "dragon": 0.159,
+    "none": 0.158,
+    "elemental": 0.11,
+    "undead": 0.097,
+    "murloc": 0.093,
+    "beast": 0.083,
+    "mech": 0.073,
+    "quilboar": 0.068,
+    "pirate": 0.061,
+    "aberration": 0.055,
+    "demon": 0.043
+   }
+  },
+  "9kgamerbot-tempo": {
+   "tier_at": {
+    "3": 1.975,
+    "5": 2.704,
+    "7": 3.685685685685686,
+    "9": 4.6380952380952385,
+    "11": 5.326495726495726
+   },
+   "gold_left": 0.983643798273512,
+   "actions_per_turn": 9.198000908677873,
+   "final_types": {
+    "none": 0.258,
+    "dragon": 0.186,
+    "undead": 0.12,
+    "elemental": 0.077,
+    "mech": 0.07,
+    "murloc": 0.065,
+    "pirate": 0.062,
+    "quilboar": 0.049,
+    "demon": 0.044,
+    "beast": 0.043,
+    "aberration": 0.026
+   }
+  },
+  "heuristic": {
+   "tier_at": {
+    "3": 1.983,
+    "5": 2.982,
+    "7": 4.331,
+    "9": 5.557531380753138,
+    "11": 6.0
+   },
+   "gold_left": 1.503960488304911,
+   "actions_per_turn": 5.814928711210512,
+   "final_types": {
+    "none": 0.798,
+    "dragon": 0.069,
+    "murloc": 0.038,
+    "quilboar": 0.035,
+    "beast": 0.019,
+    "pirate": 0.014,
+    "aberration": 0.009,
+    "demon": 0.007,
+    "elemental": 0.005,
+    "mech": 0.003,
+    "undead": 0.003
+   }
+  }
+ },
+ "lobbies": [
+  {
+   "seed": 5000000,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000001,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000002,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000003,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000004,
+   "agent_places": [
+    3,
+    2
+   ]
+  },
+  {
+   "seed": 5000005,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000006,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000007,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000008,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000009,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000010,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000011,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000012,
+   "agent_places": [
+    3,
+    2
+   ]
+  },
+  {
+   "seed": 5000013,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000014,
+   "agent_places": [
+    6,
+    1
+   ]
+  },
+  {
+   "seed": 5000015,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000016,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000017,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000018,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000019,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000020,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000021,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000022,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000023,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000024,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000025,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000026,
+   "agent_places": [
+    1,
+    8
+   ]
+  },
+  {
+   "seed": 5000027,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000028,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000029,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000030,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000031,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000032,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000033,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000034,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000035,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000036,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000037,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000038,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000039,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000040,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000041,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000042,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000043,
+   "agent_places": [
+    4,
+    1
+   ]
+  },
+  {
+   "seed": 5000044,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000045,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000046,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000047,
+   "agent_places": [
+    4,
+    2
+   ]
+  },
+  {
+   "seed": 5000048,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000049,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000050,
+   "agent_places": [
+    5,
+    1
+   ]
+  },
+  {
+   "seed": 5000051,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000052,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000053,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000054,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000055,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000056,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000057,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000058,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000059,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000060,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000061,
+   "agent_places": [
+    1,
+    7
+   ]
+  },
+  {
+   "seed": 5000062,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000063,
+   "agent_places": [
+    1,
+    5
+   ]
+  },
+  {
+   "seed": 5000064,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000065,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000066,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000067,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000068,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000069,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000070,
+   "agent_places": [
+    7,
+    1
+   ]
+  },
+  {
+   "seed": 5000071,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000072,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000073,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000074,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000075,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000076,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000077,
+   "agent_places": [
+    3,
+    2
+   ]
+  },
+  {
+   "seed": 5000078,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000079,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000080,
+   "agent_places": [
+    3,
+    2
+   ]
+  },
+  {
+   "seed": 5000081,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000082,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000083,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000084,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000085,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000086,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000087,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000088,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000089,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000090,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000091,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000092,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000093,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000094,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000095,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000096,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000097,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000098,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000099,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000100,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000101,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000102,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000103,
+   "agent_places": [
+    1,
+    5
+   ]
+  },
+  {
+   "seed": 5000104,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000105,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000106,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000107,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000108,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000109,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000110,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000111,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000112,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000113,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000114,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000115,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000116,
+   "agent_places": [
+    3,
+    6
+   ]
+  },
+  {
+   "seed": 5000117,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000118,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000119,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000120,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000121,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000122,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000123,
+   "agent_places": [
+    3,
+    2
+   ]
+  },
+  {
+   "seed": 5000124,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000125,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000126,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000127,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000128,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000129,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000130,
+   "agent_places": [
+    2,
+    4
+   ]
+  },
+  {
+   "seed": 5000131,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000132,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000133,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000134,
+   "agent_places": [
+    1,
+    8
+   ]
+  },
+  {
+   "seed": 5000135,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000136,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000137,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000138,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000139,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000140,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000141,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000142,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000143,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000144,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000145,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000146,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000147,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000148,
+   "agent_places": [
+    3,
+    2
+   ]
+  },
+  {
+   "seed": 5000149,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000150,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000151,
+   "agent_places": [
+    1,
+    8
+   ]
+  },
+  {
+   "seed": 5000152,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000153,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000154,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000155,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000156,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000157,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000158,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000159,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000160,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000161,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000162,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000163,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000164,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000165,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000166,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000167,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000168,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000169,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000170,
+   "agent_places": [
+    5,
+    1
+   ]
+  },
+  {
+   "seed": 5000171,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000172,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000173,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000174,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000175,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000176,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000177,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000178,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000179,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000180,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000181,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000182,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000183,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000184,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000185,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000186,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000187,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000188,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000189,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000190,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000191,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000192,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000193,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000194,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000195,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000196,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000197,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000198,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000199,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000200,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000201,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000202,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000203,
+   "agent_places": [
+    1,
+    8
+   ]
+  },
+  {
+   "seed": 5000204,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000205,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000206,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000207,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000208,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000209,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000210,
+   "agent_places": [
+    1,
+    6
+   ]
+  },
+  {
+   "seed": 5000211,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000212,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000213,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000214,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000215,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000216,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000217,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000218,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000219,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000220,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000221,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000222,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000223,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000224,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000225,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000226,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000227,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000228,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000229,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000230,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000231,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000232,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000233,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000234,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000235,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000236,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000237,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000238,
+   "agent_places": [
+    1,
+    7
+   ]
+  },
+  {
+   "seed": 5000239,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000240,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000241,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000242,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000243,
+   "agent_places": [
+    5,
+    1
+   ]
+  },
+  {
+   "seed": 5000244,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000245,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000246,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000247,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000248,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000249,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000250,
+   "agent_places": [
+    1,
+    5
+   ]
+  },
+  {
+   "seed": 5000251,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000252,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000253,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000254,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000255,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000256,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000257,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000258,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000259,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000260,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000261,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000262,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000263,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000264,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000265,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000266,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000267,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000268,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000269,
+   "agent_places": [
+    7,
+    1
+   ]
+  },
+  {
+   "seed": 5000270,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000271,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000272,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000273,
+   "agent_places": [
+    1,
+    7
+   ]
+  },
+  {
+   "seed": 5000274,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000275,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000276,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000277,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000278,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000279,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000280,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000281,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000282,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000283,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000284,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000285,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000286,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000287,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000288,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000289,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000290,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000291,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000292,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000293,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000294,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000295,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000296,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000297,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000298,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000299,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000300,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000301,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000302,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000303,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000304,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000305,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000306,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000307,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000308,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000309,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000310,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000311,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000312,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000313,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000314,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000315,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000316,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000317,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000318,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000319,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000320,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000321,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000322,
+   "agent_places": [
+    1,
+    5
+   ]
+  },
+  {
+   "seed": 5000323,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000324,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000325,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000326,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000327,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000328,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000329,
+   "agent_places": [
+    2,
+    4
+   ]
+  },
+  {
+   "seed": 5000330,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000331,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000332,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000333,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000334,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000335,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000336,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000337,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000338,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000339,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000340,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000341,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000342,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000343,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000344,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000345,
+   "agent_places": [
+    1,
+    6
+   ]
+  },
+  {
+   "seed": 5000346,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000347,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000348,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000349,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000350,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000351,
+   "agent_places": [
+    5,
+    1
+   ]
+  },
+  {
+   "seed": 5000352,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000353,
+   "agent_places": [
+    1,
+    4
+   ]
+  },
+  {
+   "seed": 5000354,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000355,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000356,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000357,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000358,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000359,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000360,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000361,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000362,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000363,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000364,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000365,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000366,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000367,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000368,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000369,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000370,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000371,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000372,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000373,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000374,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000375,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000376,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000377,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000378,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000379,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000380,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000381,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000382,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000383,
+   "agent_places": [
+    4,
+    1
+   ]
+  },
+  {
+   "seed": 5000384,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000385,
+   "agent_places": [
+    1,
+    8
+   ]
+  },
+  {
+   "seed": 5000386,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000387,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000388,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000389,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000390,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000391,
+   "agent_places": [
+    1,
+    6
+   ]
+  },
+  {
+   "seed": 5000392,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000393,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000394,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000395,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000396,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000397,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000398,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000399,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000400,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000401,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000402,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000403,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000404,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000405,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000406,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000407,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000408,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000409,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000410,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000411,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000412,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000413,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000414,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000415,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000416,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000417,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000418,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000419,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000420,
+   "agent_places": [
+    1,
+    5
+   ]
+  },
+  {
+   "seed": 5000421,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000422,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000423,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000424,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000425,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000426,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000427,
+   "agent_places": [
+    1,
+    5
+   ]
+  },
+  {
+   "seed": 5000428,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000429,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000430,
+   "agent_places": [
+    1,
+    8
+   ]
+  },
+  {
+   "seed": 5000431,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000432,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000433,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000434,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000435,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000436,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000437,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000438,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000439,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000440,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000441,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000442,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000443,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000444,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000445,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000446,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000447,
+   "agent_places": [
+    4,
+    1
+   ]
+  },
+  {
+   "seed": 5000448,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000449,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000450,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000451,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000452,
+   "agent_places": [
+    2,
+    7
+   ]
+  },
+  {
+   "seed": 5000453,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000454,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000455,
+   "agent_places": [
+    4,
+    1
+   ]
+  },
+  {
+   "seed": 5000456,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000457,
+   "agent_places": [
+    2,
+    3
+   ]
+  },
+  {
+   "seed": 5000458,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000459,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000460,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000461,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000462,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000463,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000464,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000465,
+   "agent_places": [
+    4,
+    1
+   ]
+  },
+  {
+   "seed": 5000466,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000467,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000468,
+   "agent_places": [
+    1,
+    5
+   ]
+  },
+  {
+   "seed": 5000469,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000470,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000471,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000472,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000473,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000474,
+   "agent_places": [
+    4,
+    2
+   ]
+  },
+  {
+   "seed": 5000475,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000476,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000477,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000478,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000479,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000480,
+   "agent_places": [
+    7,
+    1
+   ]
+  },
+  {
+   "seed": 5000481,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000482,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000483,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000484,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000485,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000486,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000487,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000488,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000489,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000490,
+   "agent_places": [
+    1,
+    3
+   ]
+  },
+  {
+   "seed": 5000491,
+   "agent_places": [
+    3,
+    1
+   ]
+  },
+  {
+   "seed": 5000492,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000493,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000494,
+   "agent_places": [
+    1,
+    2
+   ]
+  },
+  {
+   "seed": 5000495,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000496,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000497,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000498,
+   "agent_places": [
+    2,
+    1
+   ]
+  },
+  {
+   "seed": 5000499,
+   "agent_places": [
+    1,
+    2
+   ]
+  }
+ ]
+}

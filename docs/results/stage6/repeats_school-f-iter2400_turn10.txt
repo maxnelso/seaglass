@@ -1,0 +1,16 @@
+== turn 10, judged by strength as the turn ends: 382 decisions, 21.9 legal actions
+   the two searches pick the same action 84.0% | a search picks the network's first choice 85.6%
+   network's probability of its first choice in [0, 0.6): 113 decisions | same pick 63.7% | the network's first choice 63.7%
+   network's probability of its first choice in [0.6, 0.9): 71 decisions | same pick 80.3% | the network's first choice 85.9%
+   network's probability of its first choice in [0.9, 1]: 198 decisions | same pick 97.0% | the network's first choice 98.0%
+   noise in one candidate's score: 0.112 log2 (8%) | spread of the candidates' scores inside one search: sd 0.120
+   a candidate's score against its decision's mean, one search against the other: correlation 0.58 over 2932 candidates
+   one search's pick over the network's first choice, judged by the other search: +0.006 ± 0.004 log2 (+0.4%) over 764
+== turn 10, judged by strength 2 turns on: 382 decisions, 21.9 legal actions
+   the two searches pick the same action 67.0% | a search picks the network's first choice 76.2%
+   network's probability of its first choice in [0, 0.6): 113 decisions | same pick 42.5% | the network's first choice 55.8%
+   network's probability of its first choice in [0.6, 0.9): 71 decisions | same pick 69.0% | the network's first choice 73.9%
+   network's probability of its first choice in [0.9, 1]: 198 decisions | same pick 80.3% | the network's first choice 88.6%
+   noise in one candidate's score: 0.204 log2 (15%) | spread of the candidates' scores inside one search: sd 0.168
+   a candidate's score against its decision's mean, one search against the other: correlation 0.16 over 2932 candidates
+   one search's pick over the network's first choice, judged by the other search: -0.005 ± 0.010 log2 (-0.4%) over 764

@@ -1,0 +1,14 @@
+# judge train --within --epochs 4 --holdout 0.1 on the lines of 120 cloud lobbies (seeds 9500000 to 9503029), run F's last network
+554502 rows, 120 games | horizon 2 turns
+497963 lines of 18825 decisions to train on, 55157 lines held out
+epoch 0/4 | inside a decision, held-out: the strength ahead follows the strength now 0.157, the judge 0.032, their best mix 0.161 (+0.19 now, -0.20 judge) | spread: now 0.333, judge 0.076, ahead 0.359 | rmse 0.929 | 5s
+epoch 1/4 | inside a decision, held-out: the strength ahead follows the strength now 0.157, the judge 0.268, their best mix 0.268 (+0.01 now, +0.85 judge) | spread: now 0.333, judge 0.112, ahead 0.359 | rmse 0.446 | 326s
+epoch 2/4 | inside a decision, held-out: the strength ahead follows the strength now 0.157, the judge 0.277, their best mix 0.277 (-0.01 now, +0.88 judge) | spread: now 0.333, judge 0.115, ahead 0.359 | rmse 0.415 | 448s
+epoch 3/4 | inside a decision, held-out: the strength ahead follows the strength now 0.157, the judge 0.279, their best mix 0.279 (+0.00 now, +0.87 judge) | spread: now 0.333, judge 0.115, ahead 0.359 | rmse 0.417 | 593s
+epoch 4/4 | inside a decision, held-out: the strength ahead follows the strength now 0.157, the judge 0.280, their best mix 0.280 (+0.00 now, +0.83 judge) | spread: now 0.333, judge 0.120, ahead 0.359 | rmse 0.412 | 706s
+  turns 3-4: now 0.186, the judge 0.284, best mix 0.284 | 5216 lines
+  turns 5-6: now 0.133, the judge 0.240, best mix 0.240 | 8198 lines
+  turns 7-8: now 0.125, the judge 0.194, best mix 0.194 | 12419 lines
+  turns 9-10: now 0.268, the judge 0.388, best mix 0.392 | 12893 lines
+  turns 11-12: now 0.244, the judge 0.321, best mix 0.322 | 9036 lines
+  turns 13-on: now 0.295, the judge 0.375, best mix 0.380 | 7395 lines

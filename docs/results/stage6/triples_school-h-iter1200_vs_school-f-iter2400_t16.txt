@@ -1,0 +1,9 @@
+400 board school lobbies | last turn 16 | flat damage cap 1 | seed 7500000
+a: runs/school/h/latest.pt | 2.72 Triple Rewards played a seat (0.21 before turn 8) | the median one on turn 12.0
+  played at Tavern Tier (a seat; share): 2: 0.05 (2%) | 3: 0.07 (3%) | 4: 0.39 (14%) | 5: 0.51 (19%) | 6: 1.70 (62%)
+  golden minions and rewards in hand over the turn's combat, a seat alive: T3 0.00 | T4 0.00 | T5 0.00 | T6 0.01 | T7 0.02 | T8 0.03 | T9 0.06 | T10 0.06 | T11 0.06 | T12 0.05 | T13 0.06
+  seats holding at least one: T3 0% | T4 0% | T5 0% | T6 1% | T7 2% | T8 3% | T9 6% | T10 5% | T11 5% | T12 4% | T13 5%
+b: runs/school/f/latest.pt | 1.76 Triple Rewards played a seat (0.24 before turn 8) | the median one on turn 11
+  played at Tavern Tier (a seat; share): 2: 0.05 (3%) | 3: 0.09 (5%) | 4: 0.44 (25%) | 5: 0.28 (16%) | 6: 0.89 (51%)
+  golden minions and rewards in hand over the turn's combat, a seat alive: T3 0.00 | T4 0.00 | T5 0.01 | T6 0.01 | T7 0.07 | T8 0.02 | T9 0.04 | T10 0.02 | T11 0.03 | T12 0.04 | T13 0.04
+  seats holding at least one: T3 0% | T4 0% | T5 1% | T6 1% | T7 7% | T8 2% | T9 4% | T10 2% | T11 3% | T12 4% | T13 4%

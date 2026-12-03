@@ -1,0 +1,14 @@
+2742971 rows, 600 games | horizon 4 turns
+2593410 lines of 98043 decisions to train on, 141302 lines held out
+epoch 0/4 | held-out rmse 0.762 | 3s | inside a decision: the strength ahead follows the strength now 0.084, the judge 0.315, their best mix 0.326 (-0.09 now, +1.03 judge) | spread: now 0.306, judge 0.106, ahead 0.301
+epoch 1/4 | held-out rmse 0.333 | 227s | inside a decision: the strength ahead follows the strength now 0.084, the judge 0.349, their best mix 0.349 (-0.01 now, +0.99 judge) | spread: now 0.306, judge 0.106, ahead 0.301
+epoch 2/4 | held-out rmse 0.331 | 434s | inside a decision: the strength ahead follows the strength now 0.084, the judge 0.353, their best mix 0.353 (-0.02 now, +1.01 judge) | spread: now 0.306, judge 0.106, ahead 0.301
+epoch 3/4 | held-out rmse 0.321 | 641s | inside a decision: the strength ahead follows the strength now 0.084, the judge 0.356, their best mix 0.356 (-0.00 now, +0.96 judge) | spread: now 0.306, judge 0.112, ahead 0.301
+epoch 4/4 | held-out rmse 0.319 | 847s | inside a decision: the strength ahead follows the strength now 0.084, the judge 0.358, their best mix 0.358 (-0.00 now, +0.95 judge) | spread: now 0.306, judge 0.114, ahead 0.301
+  turns 3-4: now 0.113, the judge 0.307, best mix 0.307 | 12879 lines
+  turns 5-6: now 0.020, the judge 0.356, best mix 0.356 | 18884 lines
+  turns 7-8: now 0.059, the judge 0.246, best mix 0.246 | 32540 lines
+  turns 9-10: now 0.204, the judge 0.512, best mix 0.513 | 33297 lines
+  turns 11-12: now 0.191, the judge 0.427, best mix 0.431 | 20434 lines
+  turns 13-on: now 0.242, the judge 0.456, best mix 0.459 | 23268 lines
+saved runs/judge/f_judge_h4b.pt

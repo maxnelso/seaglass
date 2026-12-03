@@ -1,0 +1,39 @@
+What a solver builds when the shop holds every card, with every Tavern Tier open from turn 8 (rl/scripts/review/openshop.py; cloud, 2026-11-30, code at 38e68ae with the script uncommitted).
+Run F iteration 2400 (runs/judge/f_judge_h2.pt). The boards of openshop_school-f-iter2400_own-tier.txt (24 five-type lobbies, two seats' Taverns of each from the start of turn 8, to the end of turn 13, the standard curve). The open shop holds every minion of the lobby's types up to Tier 6 whatever the seat's own Tier, three of a card a turn; the net's arm is the one of that file (real shops):
+  NET=runs/judge/f_judge_h2.pt python scripts/review/openshop.py 99100S0 6 OUT_S.json --arms open,solver --tiers 6 --copies 3 --boards 2   (S = 0, 1, 2, 3)
+  NET=runs/judge/f_judge_h2.pt python scripts/review/openshop.py 99100S0 6 NET_S.json --arms net --boards 2
+  python scripts/review/openshop.py --summary OUT_*.json NET_*.json
+
+48 boards from the start of turn 8 (47 alive to turn 13 in every arm) | start stats: median 167 | open shop: Tiers to 6, 3 of a card a turn | pieces chosen 2 turns on, 2 seeds
+  net: knocked out by the sparring fights 0
+  open: knocked out by the sparring fights 1
+  solver: knocked out by the sparring fights 1
+turn | net: median stats, median strength (at most 2 times the stats) | open: median stats, median strength (at most 2 times the stats) | solver: median stats, median strength (at most 2 times the stats)
+  8 | 257, 308 | 392, 490 | 484, 644
+  9 | 431, 616 | 588, 756 | 853, 1,078
+  10 | 695, 994 | 731, 994 | 1,380, 1,840
+  11 | 888, 1,288 | 897, 1,218 | 1,773, 2,632
+  12 | 1,227, 1,778 | 1,104, 1,582 | 2,611, 3,332
+  13 | 1,508, 2,324 | 1,473, 1,904 | 4,319, 5,054
+open over net on turns 8, 11, 13, geometric mean (2 standard errors) | stats: 1.53 (1.41 to 1.66), 1.07 (0.89 to 1.28), 0.96 (0.77 to 1.20) | strength: 1.43 (1.30 to 1.58), 0.99 (0.81 to 1.20), 0.89 (0.72 to 1.11)
+solver over open on turns 8, 11, 13, geometric mean (2 standard errors) | stats: 1.19 (1.09 to 1.29), 1.93 (1.72 to 2.16), 2.28 (1.87 to 2.79) | strength: 1.23 (1.12 to 1.36), 2.09 (1.85 to 2.37), 2.48 (2.05 to 3.00)
+solver over net on turns 8, 11, 13, geometric mean (2 standard errors) | stats: 1.81 (1.62 to 2.03), 2.05 (1.72 to 2.46), 2.20 (1.76 to 2.75) | strength: 1.77 (1.57 to 1.99), 2.06 (1.74 to 2.44), 2.21 (1.82 to 2.69)
+  net: final stats, top five [4467, 3990, 3470, 3406, 3119] | above 5,000: 0% | above 10,000: 0%
+  open: final stats, top five [7174, 4891, 4502, 3411, 3087] | above 5,000: 2% | above 10,000: 0%
+  solver: final stats, top five [11736, 10385, 10355, 8427, 7382] | above 5,000: 28% | above 10,000: 6%
+solver's pieces: 282 choices, 106 of them no piece | most chosen: Brann Bronzebeard 15, Drakkari Enchanter 13, Annoy-o-Module 11, Young Murk-Eye 11, Spark Snapper 9, Resourceful Robot 7, Heroic Underdog 7, Bubble Gunner 7, Utility Drone 6, Tyrael 4, Mindbender Ghur'sha 4, Dark Paradox 4, Crimson Vindicator 4, Hackerfin 3, Disguised Graverobber 3, Deadly Spore 3, Mysterious K'Thir 3, Sin'dorei Straight Shot 3, Nightmare Corroder 3, Charging Czarina 2, Ship Master Eudora 2, Bile Spitter 2, Maw Caster 2, Shipwrecked Rascal 2, Leeroy the Reckless 2
+  turn 8: Brann Bronzebeard 9, Spark Snapper 8, Drakkari Enchanter 6, Mindbender Ghur'sha 3, Crimson Vindicator 3, Hackerfin 2, Dark Paradox 2, Mysterious K'Thir 2
+  turn 9: Drakkari Enchanter 5, Young Murk-Eye 4, Utility Drone 3, Annoy-o-Module 3, Resourceful Robot 3, Tyrael 2, Shipwrecked Rascal 2, Brann Bronzebeard 2
+  turn 10: Annoy-o-Module 4, Bubble Gunner 3, Resourceful Robot 2, Drakkari Enchanter 2, Deadly Spore 2, Young Murk-Eye 2, Heroic Underdog 2, Brann Bronzebeard 2
+  turn 11: Heroic Underdog 2, Annoy-o-Module 2, Resourceful Robot 1, Hackerfin 1, Disguised Graverobber 1, Dark Puppeteer 1, Nightmare Par-tea Guest 1, Gunpowder Courier 1
+  turn 12: Heroic Underdog 2, Young Murk-Eye 2, Falling Sky Golem 1, Snare Trapper 1, Dead Bellringer 1, Maw Caster 1, Balinda Stonehearth 1, Annoy-o-Module 1
+  turn 13: Bubble Gunner 2, Young Murk-Eye 2, Resourceful Robot 1, Ship Master Eudora 1, Iron Groundskeeper 1, Leeroy the Reckless 1, Brann Bronzebeard 1, Timecap'n Hooktail 1
+  net: boards of turn 13 with the card: Aureate Laureate 14, Humon'gozz 11, Holy Vanguard 11, Timecap'n Hooktail 10, Cord Puller 9, Conveyor Construct 9, Falling Sky Golem 8, Rescue Bot 8, Utility Drone 8, Drone Duplicator 7, Mechagnome Interpreter 7, Gunpowder Courier 7, Flaming Enforcer 7, Charging Czarina 7
+  open: boards of turn 13 with the card: Maritime Extortionist 14, Flaming Enforcer 14, Falling Sky Golem 13, Utility Drone 13, Drakkari Enchanter 11, Holy Vanguard 11, Aureate Laureate 10, Mechagnome Interpreter 6, Green Volumizer 6, Relentless Deflector 5, Fruit Vendor 5, Conveyor Construct 5, Timecap'n Hooktail 5, Resourceful Robot 4
+  open: bought from the open shop: Hackerfin 199, Maritime Extortionist 35, Flaming Enforcer 24, Falling Sky Golem 23, Drakkari Enchanter 22, Utility Drone 21, Elite Navigator 21, Tichondrius 20, Aureate Laureate 18, Holy Vanguard 15, Mysterious K'Thir 8, Resourceful Robot 6, Deathstrider 5, Veteran Brigand 5
+  solver: boards of turn 13 with the card: Drakkari Enchanter 22, Utility Drone 16, Brann Bronzebeard 15, Resourceful Robot 13, Young Murk-Eye 11, Spark Snapper 9, Maritime Extortionist 9, Hackerfin 8, Bubble Gunner 7, Mysterious K'Thir 7, Heroic Underdog 6, Falling Sky Golem 6, Aureate Laureate 6, Mindbender Ghur'sha 5
+  solver: bought from the open shop: Hackerfin 180, Utility Drone 32, Falling Sky Golem 18, Resourceful Robot 18, Drakkari Enchanter 18, Flaming Enforcer 18, Maritime Extortionist 15, Tichondrius 12, Elite Navigator 9, Aureate Laureate 9, Mindbender Ghur'sha 7, Mysterious K'Thir 6, Holy Vanguard 6, Lovesick Balladist 4
+solver board of 11,736 stats (strength 14,112; net 1,497, open 4,502) in aberration/demon/mech/pirate/quilboar: Utility Drone 1924/2350, Resourceful Robot 1001/1245, Resourceful Robot 910/1134, Utility Drone 406/504, Drakkari Enchanter 1/5, Relentless Deflector 976/1266, Greedy Conniver 7/7 | pieces: 8: Drakkari Enchanter, 9: Annoy-o-Module, 10: Utility Drone, 11: none, 12: Snare Trapper, 13: none
+solver board of 10,385 stats (strength 13,818; net 3,119, open 3,411) in aberration/beast/elemental/mech/undead: Spark Snapper 979/1122, Resourceful Robot 1489/1932, Resourceful Robot 1031/1287, Utility Drone 7/6, Utility Drone 327/398, Drakkari Enchanter 1/5, Glambot 804/997 | pieces: 8: Drakkari Enchanter, 9: Utility Drone, 10: Red Volumizer, 11: none, 12: Spark Snapper, 13: none
+solver board of 10,355 stats (strength 14,630; net 1,802, open 2,051) in beast/demon/mech/quilboar/undead: Drakkari Enchanter 1/5, Utility Drone 2411/2479, Imposing Percussionist 7/7, Utility Drone 911/1048, Resourceful Robot 696/671, Resourceful Robot 1050/1053, Spark Snapper 8/8 | pieces: 8: Spark Snapper, 9: Resourceful Robot, 10: Imposing Percussionist, 11: Annoy-o-Module, 12: Lullabot
+solver board of 8,427 stats (strength 15,344; net 698, open 7,174) in aberration/beast/dragon/mech/undead: Heroic Underdog 7/19, Resourceful Robot 1769/2195, Drakkari Enchanter 1/5, Utility Drone 103/145, Utility Drone 103/139, Auto Reveille 447/580, Polarizing Beatboxer 1327/1587 | pieces: 8: Auto Reveille, 9: Drakkari Enchanter, 10: Annoy-o-Module, 11: Heroic Underdog, 12: none, 13: none

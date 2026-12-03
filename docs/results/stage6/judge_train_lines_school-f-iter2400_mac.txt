@@ -1,0 +1,13 @@
+2752084 rows, 600 games | horizon 2 turns
+2610602 lines of 98664 decisions to train on, 133460 lines held out
+epoch 0/3 | inside a decision, held-out: the strength ahead follows the strength now 0.153, the judge 0.028, their best mix 0.158 (+0.18 now, -0.22 judge) | spread: now 0.342, judge 0.074, ahead 0.356 | rmse 0.946 | 3s
+epoch 1/3 | inside a decision, held-out: the strength ahead follows the strength now 0.153, the judge 0.292, their best mix 0.292 (+0.00 now, +0.90 judge) | spread: now 0.342, judge 0.115, ahead 0.356 | rmse 0.403 | 221s
+epoch 2/3 | inside a decision, held-out: the strength ahead follows the strength now 0.153, the judge 0.301, their best mix 0.301 (-0.01 now, +0.93 judge) | spread: now 0.342, judge 0.117, ahead 0.356 | rmse 0.398 | 429s
+epoch 3/3 | inside a decision, held-out: the strength ahead follows the strength now 0.153, the judge 0.303, their best mix 0.303 (+0.00 now, +0.93 judge) | spread: now 0.342, judge 0.115, ahead 0.356 | rmse 0.394 | 637s
+  turns 3-4: now 0.175, the judge 0.303, best mix 0.303 | 14653 lines
+  turns 5-6: now 0.159, the judge 0.286, best mix 0.286 | 17916 lines
+  turns 7-8: now 0.126, the judge 0.226, best mix 0.226 | 30264 lines
+  turns 9-10: now 0.255, the judge 0.381, best mix 0.382 | 30368 lines
+  turns 11-12: now 0.264, the judge 0.363, best mix 0.366 | 18309 lines
+  turns 13-on: now 0.318, the judge 0.411, best mix 0.413 | 21950 lines
+saved runs/judge/f_judge_h2.pt
