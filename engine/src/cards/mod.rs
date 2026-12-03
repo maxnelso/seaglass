@@ -618,6 +618,12 @@ impl CardTemplate {
         self
     }
 
+    /// Marks the card as reading the board's order in a shopping action (`CardHooks::reads_board_order`).
+    pub fn reads_board_order(mut self) -> Self {
+        self.hooks.reads_board_order = true;
+        self
+    }
+
     /// Board-aura bonus to Tavern spell stats while this is on board (doubled when Golden).
     pub fn with_spell_aura(mut self, atk: i32, hp: i32) -> Self {
         self.hooks.spell_aura = (atk, hp);

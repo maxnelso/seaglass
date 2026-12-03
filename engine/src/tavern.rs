@@ -681,6 +681,22 @@ impl Default for TavernState {
 }
 
 impl TavernState {
+    /// The shopping Repositions the RL move rules allow per turn while the player holds a card
+    /// that reads board order (`rl/README.md`, `--shop-reorder`): `board.len() - 1` if a spell in
+    /// `hand` or a minion on `board` has [`CardHooks::reads_board_order`], else 0 (and 0 below two
+    /// minions). A pure query; the game itself always allows Reposition.
+    pub fn order_card_moves(&self) -> usize {
+        if self.board.len() < 2 {
+            return 0;
+        }
+        let reads = |u: &Unit| cards::hooks(u.card_id).reads_board_order;
+        if self.hand.iter().any(|u| u.is_spell && reads(u)) || self.board.iter().any(reads) {
+            self.board.len() - 1
+        } else {
+            0
+        }
+    }
+
     pub fn new() -> Self {
         Self {
             turn: 0,
@@ -2949,5 +2965,69 @@ mod post_combat_triple_tests {
         state.start_turn(&mut pool, &mut rng);
         assert_eq!(state.board.len(), 0);
         assert!(state.hand.iter().any(|u| u.card_id == eternal_knight::ID && u.is_golden));
+    }
+}
+
+#[cfg(test)]
+mod order_card_moves_tests {
+    use super::*;
+    use crate::cards::minions::snarky_shark;
+    use crate::cards::spells::SPELL_SELFISH_BOUNTY;
+    use crate::cards::tokens::SPELL_GEM_CONFISCATION;
+
+    fn plain() -> Unit {
+        Unit::new("Plain".to_string(), 1, 1)
+    }
+
+    fn spell_unit(id: CardId) -> Unit {
+        let mut u = Unit::new("Spell".to_string(), 0, 0).with_card_id(id);
+        u.is_spell = true;
+        u
+    }
+
+    fn state_with_board(n: usize) -> TavernState {
+        let mut s = TavernState::new();
+        for _ in 0..n {
+            s.board.push(plain());
+        }
+        s
+    }
+
+    #[test]
+    fn empty_hand_is_zero() {
+        assert_eq!(state_with_board(3).order_card_moves(), 0);
+    }
+
+    #[test]
+    fn tagged_spell_needs_two_minions() {
+        let mut s = state_with_board(1);
+        s.hand.push(spell_unit(SPELL_SELFISH_BOUNTY));
+        assert_eq!(s.order_card_moves(), 0);
+    }
+
+    #[test]
+    fn tagged_spells_in_hand_open_board_len_minus_one() {
+        for id in [SPELL_SELFISH_BOUNTY, SPELL_GEM_CONFISCATION] {
+            let mut s = state_with_board(3);
+            s.hand.push(spell_unit(id));
+            assert_eq!(s.order_card_moves(), 2);
+        }
+    }
+
+    #[test]
+    fn tagged_minion_counts_on_board_not_in_hand() {
+        let shark = snarky_shark::template().instantiate();
+        let mut s = state_with_board(1);
+        s.board.push(shark.clone());
+        assert_eq!(s.order_card_moves(), 1);
+
+        let mut s = state_with_board(3);
+        s.hand.push(shark);
+        assert_eq!(s.order_card_moves(), 0);
+    }
+
+    #[test]
+    fn card_flag_count_unchanged() {
+        assert_eq!(CardFlags::COUNT, 26);
     }
 }
