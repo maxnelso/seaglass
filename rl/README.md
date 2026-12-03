@@ -92,6 +92,7 @@ Self-play alone settled on Tavern Tiers 2 and 3 ([`docs/review-2026-11-27.md`](.
 
 - **It is an environment event.** The forced upgrade is not one of the policy's decisions: it is counted as `forced_upgrade`, is not recorded in the trajectory, and does not count against the step cap or the turn timer. PPO never trains on it. In a replay it carries the engine's `forced` note, which the viewer shows as "auto". The policy may still level faster than the curve by itself.
 - **It is scaffolding,** a hand-written play rule like the rule-bot warm start: `--pure` refuses it. `--force-share 0.5` forces each model seat of a training game with that chance, to take the scaffold away in steps. An unforced seat below the curve can tell it is on its own. With a share below 1 the evaluation plays with no curve, since only that says whether the network levels by itself.
+- **Taking it away took two runs of 1,200 iterations:** `--force-share 0.5` from the school's network, then `--force-share 0` from that run's. The last network (`runs/school/l2/latest.pt`) is rated with no curve, is 0.22 places ahead of the school's network on its curve, and levels about a tier and a half below the curve on turn 10 (sprint doc, *Runs L1 and L2 take the curve away*).
 - **Search** (`search.py`) does not apply the curve inside its lines.
 
 ```bash
