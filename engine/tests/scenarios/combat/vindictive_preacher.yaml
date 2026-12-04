@@ -1,0 +1,17 @@
+card: Vindictive Preacher
+scenarios:
+  - name: avenge_3_buffs_deity_by_7_7
+    seed: 484
+    combat:
+      board_a: [Harmless Bonehead, Vindictive Preacher]
+      board_b: ["2/100"]
+    expect:
+      auras_a: {deity: {attack: 8, health: 8}}
+
+  - name: golden_avenge_3_buffs_deity_by_14_14
+    seed: 4841
+    combat:
+      board_a: [Harmless Bonehead, golden Vindictive Preacher]
+      board_b: ["2/100"]
+    expect:
+      auras_a: {deity: {attack: 15, health: 15}}

@@ -4,4 +4,4 @@ scenarios:
     tavern: {board: [golden Patient Scout, Surfing Sylvar, golden Patient Scout]}
     steps:
       - end_turn
-    expect: {board: ["golden Patient Scout 4/1", Surfing Sylvar, "golden Patient Scout 4/1"]}   # +1 Attack, repeated for the 2 Golden minions
+    expect: {board: ["golden Patient Scout 7/1", Surfing Sylvar, "golden Patient Scout 7/1"]}   # +2 Attack, repeated for the 2 Golden minions

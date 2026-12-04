@@ -1,0 +1,30 @@
+card: Crooked Banker
+scenarios:
+  - name: activate_discounts_all_shop_cards_by_1
+    seed: 465
+    tavern:
+      gold: 10
+      board: [Crooked Banker]
+      shop: [Patient Scout, Tavern Coin]
+    steps:
+      - activate: {pos: Crooked Banker}   # costs 1 Gold -> 9 Gold left
+      - expect:
+          gold: 9
+          shop:
+            - {card: Patient Scout, shop_cost_discount: 1}
+            - {card: Tavern Coin, shop_cost_discount: 1}
+      - buy: 0   # costs 3 - 1 = 2 Gold -> 7 Gold left
+    expect:
+      gold: 7
+
+  - name: golden_discounts_shop_cards_by_2
+    seed: 4651
+    tavern:
+      gold: 10
+      board: [golden Crooked Banker]
+      shop: [Patient Scout]
+    steps:
+      - activate: {pos: Crooked Banker}   # costs 1 Gold -> 9 Gold left
+      - buy: 0   # costs 3 - 2 = 1 Gold -> 8 Gold left
+    expect:
+      gold: 8

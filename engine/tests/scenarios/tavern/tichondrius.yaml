@@ -1,18 +1,18 @@
 card: Tichondrius
 scenarios:
-  - name: hero_damage_gives_demons_4_4
-    tavern: {board: [Tichondrius]}   # a 4/4 Demon
+  - name: hero_damage_gives_demons_2_2
+    tavern: {board: [Tichondrius]}   # a 4/8 Demon
     steps:
       - deal_hero_damage: 1
-    expect: {board: ["Tichondrius 8/8"]}
+    expect: {board: ["Tichondrius 6/10"]}
 
   - name: triggers_on_damage_that_soul_rewinder_rewinds
     description: >-
       Both trigger after the hero takes damage: Soul Rewinder rewinds it and gains +2 Health, and
-      Tichondrius gives the Demons +4/+4.
-    tavern: {board: [Tichondrius, Soul Rewinder]}   # 4/4 and 4/2 Demons
+      Tichondrius gives the Demons +2/+2.
+    tavern: {board: [Tichondrius, Soul Rewinder]}   # 4/8 and 4/2 Demons
     steps:
       - deal_hero_damage: 1
     expect:
       health: 30
-      board: ["Tichondrius 8/8", "Soul Rewinder 8/8"]   # Rewinder: 4/2 +4/+4 +0/+2
+      board: ["Tichondrius 6/10", "Soul Rewinder 6/6"]   # Rewinder: 4/2 +2/+2 +0/+2

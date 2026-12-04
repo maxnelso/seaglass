@@ -1,0 +1,25 @@
+card: Ambitious Recruit
+scenarios:
+  - name: battlecry_buffs_minion_in_hand_scaled_by_tavern_spells_this_turn
+    seed: 459
+    tavern:
+      gold: 10
+      hand: [Ambitious Recruit, Tavern Coin, Zoatroid]   # Zoatroid: 3/2
+    steps:
+      - play: Tavern Coin
+      - play: Ambitious Recruit
+    expect:
+      hand:
+        - "Zoatroid 10/9"   # +7/+7 (6 + 1 Tavern spell this turn)
+
+  - name: golden_doubles_the_hand_buff
+    seed: 4591
+    tavern:
+      gold: 10
+      hand: [golden Ambitious Recruit, Tavern Coin, Zoatroid]
+    steps:
+      - play: Tavern Coin
+      - play: golden Ambitious Recruit
+    expect:
+      hand:
+        any: "Zoatroid 17/16"   # +14/+14 = 2 * (6 + 1)

@@ -1,0 +1,23 @@
+card: Effusive Dancer
+scenarios:
+  - name: battlecry_and_deathrattle_give_elemental_invocations
+    seed: 469
+    tavern:
+      hand: [Effusive Dancer]
+    steps:
+      - play: Effusive Dancer
+      - expect:
+          hand: {count: 1}
+      - fight:
+          board: ["10/10"]
+    expect:
+      hand: {count: 2}
+
+  - name: golden_battlecry_gives_two_invocations
+    seed: 4691
+    tavern:
+      hand: [golden Effusive Dancer]
+    steps:
+      - play: golden Effusive Dancer
+    expect:
+      hand: {count: 3}   # 2 Elemental Invocations + 1 Triple Reward

@@ -1,0 +1,11 @@
+card: Young Mukla
+scenarios:
+  - name: battlecry_gets_two_tavern_dish_bananas_golden_gets_four
+    tavern: {hand: [Young Mukla]}
+    steps:
+      - play: Young Mukla
+      - expect: {hand: ["Tavern Dish Banana", "Tavern Dish Banana"]}
+      - add_to_hand: golden Young Mukla
+      - play: golden Young Mukla
+    expect:
+      hand: {where: {card: Tavern Dish Banana}, count: 6}

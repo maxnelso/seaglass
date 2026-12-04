@@ -1,0 +1,21 @@
+card: Tenacious Thorn-witch
+scenarios:
+  - name: casting_8_spells_on_this_buffs_blood_gems_by_2_3
+    tavern:
+      board: [{card: Tenacious Thorn-witch, counter: 7}]
+      hand: [Blood Gem, Blood Gem]
+    steps:
+      - play: {hand: Blood Gem, pos: 0}
+      - play: {hand: Blood Gem, pos: 0}
+    expect:
+      auras: {blood_gem_bonus_atk: 2, blood_gem_bonus_hp: 3}
+      board: [{card: Tenacious Thorn-witch, stats: 7/8, counter: 9}]
+
+  - name: golden_buffs_blood_gems_by_4_6
+    tavern:
+      board: [{card: golden Tenacious Thorn-witch, counter: 7}]
+      hand: [Blood Gem]
+    steps:
+      - play: {hand: Blood Gem, pos: 0}
+    expect:
+      auras: {blood_gem_bonus_atk: 4, blood_gem_bonus_hp: 6}

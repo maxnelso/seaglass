@@ -1,4 +1,4 @@
-//! `Bubble Gunner` (`BG31_149`) — Tier 1 Murloc (`2/3`).
+//! `Bubble Gunner` (`BG31_149`) — Tier 1 Murloc (`2/2`).
 //! **Battlecry:** Gain a random **Bonus Keyword** (`2` if Golden).
 
 use crate::cards::CardTemplate;
@@ -9,7 +9,7 @@ pub const ID: CardId = 112;
 pub const NAME: &str = "Bubble Gunner";
 
 pub fn template() -> CardTemplate {
-    CardTemplate::new(ID, NAME, 2, 3, 1)
+    CardTemplate::new(ID, NAME, 2, 2, 1)
         .with_tribe(Tribe::Murloc)
         .on_battlecry(|_, unit, _, _, rng| on_battlecry(unit, rng))
 }

@@ -1,0 +1,12 @@
+card: Deepwater Clan
+scenarios:
+  - name: buffs_target_and_all_friendly_murlocs
+    tavern:
+      board: [Tad, Zoatroid]
+      hand: [Deepwater Clan]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          board:
+            - {card: Tad, attack: 6, health: 6}
+            - {card: Zoatroid, attack: 3, health: 2}

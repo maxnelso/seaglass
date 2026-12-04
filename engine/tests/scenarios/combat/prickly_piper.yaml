@@ -1,0 +1,19 @@
+card: Prickly Piper
+scenarios:
+  - name: deathrattle_gives_blood_gems_1_attack
+    seed: 357
+    combat:
+      board_a: [Prickly Piper]
+      board_b: ["5/6"]
+    expect:
+      outcome: b_win
+      auras_a: {blood_gem_bonus_atk: 1}
+
+  - name: golden_gives_blood_gems_2_attack
+    seed: 357
+    combat:
+      board_a: [golden Prickly Piper]
+      board_b: ["5/12"]
+    expect:
+      outcome: b_win
+      auras_a: {blood_gem_bonus_atk: 2}

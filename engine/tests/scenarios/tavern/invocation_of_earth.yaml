@@ -1,0 +1,18 @@
+card: Invocation of Earth
+scenarios:
+  - name: buffs_any_minion_and_gives_elemental_temp_taunt
+    tavern:
+      board: [Crackling Cyclone, Zoatroid]
+      hand: [Invocation of Earth, Invocation of Earth]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 1}
+      - expect:
+          board:
+            - {card: Crackling Cyclone, attack: 5, health: 4, taunt: true, temp_taunt: true}
+            - {card: Zoatroid, attack: 6, health: 5, taunt: false}
+      - start_turn
+      - expect:
+          board:
+            - {card: Crackling Cyclone, taunt: false, temp_taunt: false}
+            - {card: Zoatroid, taunt: false}

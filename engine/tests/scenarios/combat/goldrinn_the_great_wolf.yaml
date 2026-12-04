@@ -1,22 +1,22 @@
 card: Goldrinn, the Great Wolf
 scenarios:
-  - name: deathrattle_gives_beasts_7_7_until_next_turn
+  - name: deathrattle_gives_beasts_5_5_this_game
     seed: 524
     combat:
       board_a: ["Goldrinn, the Great Wolf", Buzzing Vermin]   # Buzzing Vermin: a 1/1 Beast
-      board_b: [Greedy Conniver]
+      board_b: ["5/5"]
     expect:
-      auras_a: {effect_stacks: {"Goldrinn, the Great Wolf": 7}}
-      survivors_a: {any: "Buzzing Vermin 8/8"}
+      auras_a: {beast_bonus_atk: 5, beast_bonus_hp: 5}
+      survivors_a: {any: "Buzzing Vermin 6/6"}
 
-  - name: beasts_summoned_after_the_deathrattle_also_have_7_7
+  - name: beasts_summoned_after_the_deathrattle_also_have_5_5
     description: >-
-      Goldrinn dies first (Buzzing Vermin: 1/1 -> 8/8); the Vermin then trades with Tyrael, and
-      the Beetle its Deathrattle summons has the +7/+7 too: 2/2 + 7/7 = 9/9.
+      Goldrinn dies first (Buzzing Vermin: 1/1 -> 6/6); the Vermin then trades with Tyrael, and
+      the Beetle its Deathrattle summons has the +5/+5 too: 2/2 + 5/5 = 7/7.
     seed: 524
     combat:
       board_a: ["Goldrinn, the Great Wolf", Buzzing Vermin]
       board_b: [Tyrael]
     expect:
       outcome: a_win
-      survivors_a: ["Beetle 9/9"]
+      survivors_a: ["Beetle 7/7"]

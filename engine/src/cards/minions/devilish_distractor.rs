@@ -1,6 +1,6 @@
-//! `Devilish Distractor` (`BG36_762`) — Tier 5 Demon (`4/7`).
+//! `Devilish Distractor` (`BG36_762`) — Tier 5 Demon (`5/8`).
 //!
-//! Whenever you cast a spell on this, give minions in the Tavern `+1/+2` (`+2/+4` if Golden) this game.
+//! Whenever you cast a spell on this, give minions in the Tavern `+1/+1` (`+2/+2` if Golden) this game.
 //!
 //! A Blood Gem that a card plays on it (`Geomagus Roogug`, `Bonker`, ...) isn't a spell you cast on
 //! it (`docs/tavern.md` §7.4).
@@ -13,7 +13,7 @@ use crate::tavern::{CardPool, MinionSlot, TavernState};
 pub const ID: CardId = 510;
 
 pub fn template() -> CardTemplate {
-    CardTemplate::new(ID, "Devilish Distractor", 4, 7, 5)
+    CardTemplate::new(ID, "Devilish Distractor", 5, 8, 5)
         .with_tribe(Tribe::Demon)
         .on_after_targeted_spell(after_targeted_spell)
 }
@@ -29,7 +29,7 @@ pub fn after_targeted_spell(
         return;
     }
     let mult = state.board[self_idx].golden_mult();
-    let (d_atk, d_hp) = (mult, 2 * mult);
+    let (d_atk, d_hp) = (mult, mult);
     state.auras.tavern_all_atk += d_atk;
     state.auras.tavern_all_hp += d_hp;
     for s in &mut state.shop {

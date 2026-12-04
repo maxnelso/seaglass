@@ -1,0 +1,31 @@
+card: Desert Duelist
+scenarios:
+  - name: gaining_a_bonus_keyword_gives_minions_6_6
+    seed: 636
+    tavern:
+      board: [Desert Duelist, Patient Scout]   # 6/6 Elemental; 1/1
+      hand: [Invocation of Earth]              # +3/+3, Taunt until next turn on Elemental
+    steps:
+      - play: {hand: Invocation of Earth, pos: 0}
+    expect:
+      board: ["Desert Duelist 15/15 taunt", "Patient Scout 7/7"]
+
+  - name: golden_triggers_twice
+    seed: 636
+    tavern:
+      board: [Golden Desert Duelist, Patient Scout]
+      hand: [Invocation of Earth]
+    steps:
+      - play: {hand: Invocation of Earth, pos: 0}
+    expect:
+      board: ["Golden Desert Duelist 21/21 taunt", "Patient Scout 13/13"]
+
+  - name: already_owned_keyword_does_not_trigger
+    seed: 636
+    tavern:
+      board: ["Desert Duelist taunt", Patient Scout]
+      hand: [Invocation of Earth]
+    steps:
+      - play: {hand: Invocation of Earth, pos: 0}
+    expect:
+      board: ["Desert Duelist 9/9 taunt", "Patient Scout 1/1"]

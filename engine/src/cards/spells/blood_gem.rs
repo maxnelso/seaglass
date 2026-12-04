@@ -22,19 +22,29 @@ pub fn cast(
     state: &mut TavernState,
     card: &Unit,
     target: MinionSlot,
-    _: &mut CardPool,
+    pool: &mut CardPool,
     rng: &mut Rng,
 ) {
-    let target = match target {
-        MinionSlot::Board(pos) => state.board.get_mut(pos),
-        MinionSlot::Shop(idx) => state.shop.get_mut(idx),
-    };
-    if let Some(target) = target {
-        target.play_blood_gems(1, &state.auras);
-        if let Some(keyword) = gem_keyword(card).filter(|_| target.tribe.matches(Tribe::Quilboar)) {
-            target.apply_keyword(keyword, false);
+    let kw = gem_keyword(card);
+    match target {
+        MinionSlot::Board(pos) => {
+            if let Some(u) = state.board.get_mut(pos) {
+                let is_qb = u.tribe.matches(Tribe::Quilboar);
+                u.play_blood_gems(1, &state.auras);
+                if let Some(keyword) = kw.filter(|_| is_qb) {
+                    crate::cards::grant_board_keyword(state, pos, keyword, false, pool, rng);
+                }
+                crate::cards::resolve_pending_effects(&mut state.board, &state.auras, rng);
+            }
         }
-        crate::cards::resolve_pending_effects(&mut state.board, &state.auras, rng);
+        MinionSlot::Shop(idx) => {
+            if let Some(u) = state.shop.get_mut(idx) {
+                u.play_blood_gems(1, &state.auras);
+                if let Some(keyword) = kw.filter(|_| u.tribe.matches(Tribe::Quilboar)) {
+                    u.apply_keyword(keyword, false);
+                }
+            }
+        }
     }
 }
 

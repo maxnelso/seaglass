@@ -48,7 +48,7 @@ pub struct CardObservation {
     pub quest_totals: BTreeMap<i32, u32>,
 }
 
-const KEYWORD_TAGS: [(&str, &str); 9] = [
+const KEYWORD_TAGS: [(&str, &str); 10] = [
     ("TAUNT", "taunt"),
     ("DIVINE_SHIELD", "divine_shield"),
     ("WINDFURY", "windfury"),
@@ -58,6 +58,7 @@ const KEYWORD_TAGS: [(&str, &str); 9] = [
     ("STEALTH", "stealth"),
     ("MODULAR", "magnetic"),
     ("MAGNETIC", "magnetic"),
+    ("KEYWORD_RESILIENT", "resilient"),
 ];
 
 /// `CARDRACE` values and `BACON_SUBSET_*` tags, as engine type names.
@@ -242,6 +243,8 @@ fn engine_unit(card_id: CardId, kind: CardKind) -> Option<Unit> {
         CardKind::Deity => {
             let kind = if card_id == cards::deities::CARD_YSHAARJ {
                 DeityKind::YShaarj
+            } else if card_id == cards::deities::CARD_NZOTH {
+                DeityKind::NZoth
             } else {
                 DeityKind::CThun
             };
@@ -324,6 +327,7 @@ pub fn card_drift(obs: &BTreeMap<String, CardObservation>) -> Vec<CardDrift> {
                 (u.venomous, "venomous"),
                 (u.stealth, "stealth"),
                 (u.magnetic, "magnetic"),
+                (u.resilient, "resilient"),
             ]
             .iter()
             .filter(|(on, _)| *on)

@@ -1,6 +1,6 @@
 //! `Ozumat` (`BG23_HERO_201`) — Armor 15 (Duos 13).
 //!
-//! Hero Power: `Tentacular` (`BG23_HERO_201p`), 0 Gold: When you have space in combat, summon a 2/2 Tentacle with Taunt. (Gains +1/+1 after you sell a minion!)
+//! Hero Power: `Tentacular` (`BG23_HERO_201p`), 0 Gold: Once you have space each combat, summon a 2/2 Tentacle with Taunt. (Gains +1/+1 after you sell a minion!)
 //!
 //! Passive. Once per combat (engine decision), as soon as there is room on the board
 //! (`hero_combat_space`: at Start of Combat or after a round of deaths), an `Ozumat's Tentacle`

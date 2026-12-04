@@ -1,0 +1,13 @@
+card: Shambling Shadowfiend
+scenarios:
+  - name: activate_discards_target_and_neighbors_for_gold
+    tavern:
+      gold: 5
+      board: [Shambling Shadowfiend]   # 4/8 Aberration
+      hand: [Blood Gem, Tavern Coin, Blood Gem, Tavern Coin]
+    steps:
+      - activate: {pos: Shambling Shadowfiend, target: 1}
+    expect:
+      gold: 8
+      hand: [Tavern Coin]
+      auras: {cards_discarded: 3}

@@ -1,0 +1,17 @@
+card: Great Direwolf
+scenarios:
+  - name: rally_gives_goldrinns_blessing
+    seed: 470
+    combat:
+      board_a: [Great Direwolf, "1/1"]
+      board_b: ["10/10"]
+    expect:
+      hand_a: [Goldrinn's Blessing]
+
+  - name: golden_rally_gives_two_goldrinns_blessings
+    seed: 4701
+    combat:
+      board_a: [golden Great Direwolf, "1/1"]
+      board_b: ["20/20"]
+    expect:
+      hand_a: [Goldrinn's Blessing, Goldrinn's Blessing]

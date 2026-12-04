@@ -1,7 +1,7 @@
 card: Fandral's Fortune
 scenarios:
   - name: discovers_a_choose_one_card_with_both_effects_combined
-    seed: 861
+    seed: 1
     tavern: {tavern_tier: 6, hand: ["Fandral's Fortune"]}
     steps:
       - play: {hand: "Fandral's Fortune", pos: 0}

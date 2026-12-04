@@ -23,7 +23,7 @@ scenarios:
     description: >-
       In a Duos game the random minion comes from the Duos catalog: here the Tier 2 Duos
       Deathrattle minion, Generous Geomancer.
-    seed: 8
+    seed: 1
     duos_tavern:
       players: [{tavern_tier: 2, board: [Shifty Snake]}, {}]
     steps:

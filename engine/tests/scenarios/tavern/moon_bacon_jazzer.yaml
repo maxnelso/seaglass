@@ -1,0 +1,11 @@
+card: Moon-Bacon Jazzer
+scenarios:
+  - name: battlecry_gives_blood_gems_extra_health_golden_doubles
+    tavern: {hand: [Moon-Bacon Jazzer]}
+    steps:
+      - play: Moon-Bacon Jazzer
+      - expect: {auras: {blood_gem_bonus_hp: 1}}
+      - add_to_hand: golden Moon-Bacon Jazzer
+      - play: golden Moon-Bacon Jazzer
+    expect:
+      auras: {blood_gem_bonus_hp: 3}

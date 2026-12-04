@@ -14,8 +14,30 @@ pub fn hooks() -> CardHooks {
 }
 
 /// `Sacred Gift`: give a minion Divine Shield.
-pub fn cast(state: &mut TavernState, _: &Unit, target: MinionSlot, _: &mut CardPool, _: &mut Rng) {
-    if let Some(target) = state.minion_mut(target) {
-        target.apply_keyword(Keyword::DivineShield, false);
+pub fn cast(
+    state: &mut TavernState,
+    _: &Unit,
+    target: MinionSlot,
+    pool: &mut CardPool,
+    rng: &mut Rng,
+) {
+    match target {
+        MinionSlot::Board(pos) => {
+            if pos < state.board.len() {
+                crate::cards::grant_board_keyword(
+                    state,
+                    pos,
+                    Keyword::DivineShield,
+                    false,
+                    pool,
+                    rng,
+                );
+            }
+        }
+        MinionSlot::Shop(idx) => {
+            if let Some(unit) = state.shop.get_mut(idx) {
+                unit.apply_keyword(Keyword::DivineShield, false);
+            }
+        }
     }
 }

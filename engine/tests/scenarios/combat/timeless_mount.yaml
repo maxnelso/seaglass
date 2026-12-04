@@ -1,0 +1,17 @@
+card: Timeless Mount
+scenarios:
+  - name: rally_and_deathrattle_each_give_echoing_roar
+    seed: 480
+    combat:
+      board_a: [Timeless Mount, "1/1"]
+      board_b: ["10/10"]
+    expect:
+      hand_a: [Echoing Roar, Echoing Roar]
+
+  - name: golden_gives_four_echoing_roars_on_attack_and_death
+    seed: 4801
+    combat:
+      board_a: [golden Timeless Mount, "1/1"]
+      board_b: ["20/20"]
+    expect:
+      hand_a: [Echoing Roar, Echoing Roar, Echoing Roar, Echoing Roar]

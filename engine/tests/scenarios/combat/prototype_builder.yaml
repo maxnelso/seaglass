@@ -1,0 +1,21 @@
+card: Prototype Builder
+scenarios:
+  - name: summons_ancestral_automaton_with_bonus_keywords
+    seed: 358
+    combat:
+      board_a: ["Prototype Builder divine_shield taunt"]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a:
+        1: {name: Ancestral Automaton, divine_shield: true, taunt: true}
+
+  - name: golden_summons_golden_ancestral_automaton
+    seed: 358
+    combat:
+      board_a: ["golden Prototype Builder divine_shield"]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a:
+        1: {is_golden: true, divine_shield: true}

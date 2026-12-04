@@ -1,0 +1,23 @@
+card: Future Fighter
+scenarios:
+  - name: end_of_turn_discounts_next_battlecry_minion_buy
+    tavern:
+      gold: 10
+      board: [Future Fighter]
+      shop: [Joyous, Cord Puller]
+    steps:
+      - end_turn
+      - expect: {auras: {next_battlecry_discounts: 1}}
+      - buy: Joyous
+      - expect: {gold: 8}
+      - buy: Cord Puller
+    expect:
+      gold: 5
+
+  - name: golden_end_of_turn_discounts_next_two_battlecry_buys
+    tavern:
+      board: [golden Future Fighter]
+    steps:
+      - end_turn
+    expect:
+      auras: {next_battlecry_discounts: 2}

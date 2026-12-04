@@ -1,6 +1,6 @@
 //! `King Mukla` (`TB_BaconShop_HERO_38`) — Armor 16 (Duos 14).
 //!
-//! Hero Power: `Bananarama` (`TB_BaconShop_HP_038`), 0 Gold: At the start of your turn, get 2 Bananas and give everyone else one.
+//! Hero Power: `Bananarama` (`TB_BaconShop_HP_038`), 0 Gold: At the start of each turn, get 2 Tavern Dish Bananas and give everyone else one.
 //!
 //! Passive (`hero_turn_start`): at the start of each turn, rolls 2 Bananas for Mukla's hand (each
 //! independently `Big Banana` (`BG_TB_006`) `+2/+2` when `rng.below(2) == 0`, else `Bananas`

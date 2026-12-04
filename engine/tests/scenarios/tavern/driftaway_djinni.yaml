@@ -1,0 +1,15 @@
+card: Driftaway Djinni
+scenarios:
+  - name: gaining_a_bonus_keyword_gives_3_4
+    tavern: {board: [Driftaway Djinni, Dune Dweller], hand: [Invocation of Earth]}
+    steps:
+      - play: {hand: Invocation of Earth, pos: 1}
+    expect:
+      board: ["Driftaway Djinni 9/9", "Dune Dweller 6/6 taunt"]
+
+  - name: golden_gains_3_4_twice
+    tavern: {board: ["golden Driftaway Djinni 12/10", Dune Dweller], hand: [Invocation of Earth]}
+    steps:
+      - play: {hand: Invocation of Earth, pos: 1}
+    expect:
+      board: ["golden Driftaway Djinni 18/18", "Dune Dweller 6/6 taunt"]

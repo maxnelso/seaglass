@@ -5,7 +5,7 @@ scenarios:
   - name: after_a_friendly_rally_minion_attacks_triggers_resolve_before_the_damage
     description: >-
       Wolf Pup (a Rally minion) attacks; Deathstrider triggers Goldrinn's Deathrattle (your
-      Beasts have +7/+7) before the damage exchange, so the 3/6 Wolf Pup hits for 10.
+      Beasts have +5/+5) before the damage exchange, so the 3/6 Wolf Pup hits for 8.
     seed: 1
     combat:
       board_a: [Wolf Pup, "Goldrinn, the Great Wolf", Deathstrider]
@@ -14,8 +14,7 @@ scenarios:
       events:
         sequence:
           - {type: attack_declared, side: a, attacker: 0, target: 3}
-          - {type: stat_buff, side: a, unit: 0, reason: "Goldrinn, the Great Wolf", attack: 10, health: 13}
-          - {type: damage_dealt, unit: 3, amount: 10, from: 0}
+          - {type: damage_dealt, unit: 3, amount: 8, from: 0}
 
   # Unit ids: A's Buzzing Vermin 0, Ravaging Scorpid 1; B's Wrath Weaver 2. A has more minions
   # and attacks first, with the 1/1 Vermin.

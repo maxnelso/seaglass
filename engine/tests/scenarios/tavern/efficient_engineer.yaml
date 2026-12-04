@@ -1,0 +1,13 @@
+card: Efficient Engineer
+scenarios:
+  - name: activate_triggers_another_minions_end_of_turn_effects
+    tavern:
+      gold: 10
+      board: [Efficient Engineer, Flaming Enforcer]   # 5/6 Dragon, 4/5 Elemental/Demon
+      shop: [Iron Groundskeeper]   # 2/2
+    steps:
+      - activate: {pos: Efficient Engineer, target: 1}
+    expect:
+      gold: 9
+      shop: []
+      board: ["Efficient Engineer 5/6", "Flaming Enforcer 6/7"]

@@ -1,0 +1,15 @@
+card: Kangor's Apprentice
+scenarios:
+  - name: deathrattle_summons_plain_copies_of_first_2_dead_mechs
+    description: >-
+      Two buffed Taunt Lullabots (5/1) die before Kangor's Apprentice (5/1), whose Deathrattle
+      summons two plain 2/2 Lullabots without the buff or Taunt.
+    seed: 565
+    combat:
+      board_a: ["Lullabot 5/1 taunt", "Lullabot 5/1 taunt", "Kangor's Apprentice 5/1"]
+      board_b: ["1/5", "1/5", "1/5"]
+    expect:
+      outcome: a_win
+      survivors_a:
+        - "Lullabot 2/2 -taunt"
+        - "Lullabot 2/2 -taunt"

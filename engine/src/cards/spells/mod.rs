@@ -1,4 +1,4 @@
-//! Tier 1 through Tier 7 Tavern Spells (`Patch 37.0.2`), and the Duos spells.
+//! Tier 1 through Tier 7 Tavern Spells (`Patch 37.2`), and the Duos spells.
 //!
 //! Each spell (Tavern spells and token spells) lives in its own submodule with its `cast` hook
 //! and other card text; this module holds the spell ids and tables, lookups and random draws,
@@ -22,12 +22,16 @@ pub mod careful_investment;
 pub mod channel_the_devourer;
 pub mod chefs_choice;
 pub mod cloning_conch;
+pub mod command_the_elements;
 pub mod conflagration;
 pub mod contracted_corpse;
 pub mod corrupted_coin;
 pub mod corrupted_cupcakes;
+pub mod deepwater_clan;
 pub mod defenders_rites;
+pub mod dragonstorm;
 pub mod easterly_winds;
+pub mod echoing_roar;
 pub mod enchanted_lasso;
 pub mod energizing_chamber;
 pub mod eonars_favor;
@@ -39,11 +43,16 @@ pub mod friendly_bounty;
 pub mod gem_confiscation;
 pub mod gem_day;
 pub mod golden_touch;
+pub mod goldrinns_blessing;
 pub mod hallowed_ritual;
 pub mod hasty_excavation;
 pub mod healthy_bounty;
 pub mod hired_headhunter;
 pub mod hostile_bounty;
+pub mod invocation_of_air;
+pub mod invocation_of_earth;
+pub mod invocation_of_fire;
+pub mod invocation_of_water;
 pub mod leaf_through_the_pages;
 pub mod lockbox;
 pub mod lost_staff_of_hamuul;
@@ -65,6 +74,7 @@ pub mod repair_job;
 pub mod robust_evolution;
 pub mod sacred_gift;
 pub mod saloons_finest;
+pub mod sanctify;
 pub mod seafood_stew;
 pub mod search_through_time;
 pub mod selfish_bounty;
@@ -81,6 +91,8 @@ pub mod time_management;
 pub mod tomb_turning;
 pub mod tricky_trousers;
 pub mod triple_reward;
+pub mod tumultuous_growth;
+pub mod unholy_ritual;
 pub mod unmasked_identity;
 pub mod upper_hand;
 pub mod wave_of_gold;
@@ -179,6 +191,28 @@ pub const SPELL_MENAGERIE_TABLEWARE: CardId = 865;
 pub const SPELL_SACRED_GIFT: CardId = 866;
 pub const SPELL_SHARING_IS_CARING: CardId = 867;
 
+// Patch 37.2 Tavern Spells (12 new + Pointy Arrow moved into Tier 1 pool)
+pub const SPELL_INVOCATION_OF_EARTH: CardId = 868;
+pub const SPELL_ECHOING_ROAR: CardId = 869;
+pub const SPELL_INVOCATION_OF_FIRE: CardId = 870;
+pub const SPELL_UNHOLY_RITUAL: CardId = 871;
+pub const SPELL_DEEPWATER_CLAN: CardId = 872;
+pub const SPELL_GOLDRINNS_BLESSING: CardId = 873;
+pub const SPELL_INVOCATION_OF_AIR: CardId = 874;
+pub const SPELL_SANCTIFY: CardId = 875;
+pub const SPELL_TUMULTUOUS_GROWTH: CardId = 876;
+pub const SPELL_COMMAND_THE_ELEMENTS: CardId = 877;
+pub const SPELL_INVOCATION_OF_WATER: CardId = 878;
+pub const SPELL_DRAGONSTORM: CardId = 879;
+
+/// All 4 Elemental Invocation Tavern Spells (Patch 37.2).
+pub const ELEMENTAL_INVOCATION_IDS: [CardId; 4] = [
+    SPELL_INVOCATION_OF_EARTH,
+    SPELL_INVOCATION_OF_FIRE,
+    SPELL_INVOCATION_OF_AIR,
+    SPELL_INVOCATION_OF_WATER,
+];
+
 // The Duos shop's Tavern spells (`docs/duos_tavern.md` §8.3): `10_000 + 100 × tier + 50 + n`.
 pub const SPELL_PORTAL_IN_A_FOUNTAIN: CardId = 10351;
 pub const SPELL_BARGAIN_BUNDLE: CardId = 10551;
@@ -224,6 +258,60 @@ pub fn make_tavern_dish_banana() -> Unit {
     make_tavern_spell(SPELL_TAVERN_DISH_BANANA, "Tavern Dish Banana", 1, 1, false)
 }
 
+pub fn make_invocation_of_earth() -> Unit {
+    make_tavern_spell(SPELL_INVOCATION_OF_EARTH, "Invocation of Earth", 2, 1, false)
+}
+
+pub fn make_echoing_roar() -> Unit {
+    make_tavern_spell(SPELL_ECHOING_ROAR, "Echoing Roar", 3, 2, false)
+}
+
+pub fn make_invocation_of_fire() -> Unit {
+    make_tavern_spell(SPELL_INVOCATION_OF_FIRE, "Invocation of Fire", 3, 1, false)
+}
+
+pub fn make_unholy_ritual() -> Unit {
+    make_tavern_spell(SPELL_UNHOLY_RITUAL, "Unholy Ritual", 3, 1, false)
+}
+
+pub fn make_deepwater_clan() -> Unit {
+    make_tavern_spell(SPELL_DEEPWATER_CLAN, "Deepwater Clan", 4, 2, false)
+}
+
+pub fn make_goldrinns_blessing() -> Unit {
+    make_tavern_spell(SPELL_GOLDRINNS_BLESSING, "Goldrinn's Blessing", 4, 1, false)
+}
+
+pub fn make_invocation_of_air() -> Unit {
+    make_tavern_spell(SPELL_INVOCATION_OF_AIR, "Invocation of Air", 4, 1, false)
+}
+
+pub fn make_sanctify() -> Unit {
+    make_tavern_spell(SPELL_SANCTIFY, "Sanctify", 4, 1, false)
+}
+
+pub fn make_command_the_elements() -> Unit {
+    make_tavern_spell(SPELL_COMMAND_THE_ELEMENTS, "Command the Elements", 5, 3, false)
+}
+
+pub fn make_invocation_of_water() -> Unit {
+    make_tavern_spell(SPELL_INVOCATION_OF_WATER, "Invocation of Water", 5, 1, false)
+}
+
+pub fn make_dragonstorm() -> Unit {
+    make_tavern_spell(SPELL_DRAGONSTORM, "Dragonstorm", 6, 3, false)
+}
+
+/// Draw a uniformly random Elemental Invocation spell (Patch 37.2).
+pub fn draw_random_elemental_invocation(rng: &mut Rng) -> Unit {
+    match ELEMENTAL_INVOCATION_IDS[rng.below(ELEMENTAL_INVOCATION_IDS.len())] {
+        SPELL_INVOCATION_OF_EARTH => make_invocation_of_earth(),
+        SPELL_INVOCATION_OF_FIRE => make_invocation_of_fire(),
+        SPELL_INVOCATION_OF_AIR => make_invocation_of_air(),
+        _ => make_invocation_of_water(),
+    }
+}
+
 /// Construct a `Repair Job` spell card (`+4/+8`).
 pub fn make_repair_job() -> Unit {
     make_tavern_spell(SPELL_REPAIR_JOB, "Repair Job", 3, 2, false)
@@ -249,13 +337,14 @@ pub fn is_tavern_spell(card_id: CardId) -> bool {
     !hooks(card_id).has(CardFlags::NOT_TAVERN_SPELL) && !is_choice_option(card_id)
 }
 
-/// All 8 active Tier 1 Tavern Spells (Patch 36.6.3).
+/// Tier 1 Tavern Spells (Patch 37.2; `Alliance Flag` rotated out, `Pointy Arrow` added to pool).
 pub fn tier1_spells() -> Vec<Unit> {
     vec![
         make_tavern_spell(SPELL_A_NEW_SPROUT, "A New Sprout", 1, 3, false),
         make_tavern_spell(SPELL_ALLIANCE_FLAG, "Alliance Flag", 1, 1, false),
         make_tavern_spell(SPELL_ENCHANTED_LASSO, "Enchanted Lasso", 1, 2, false),
         make_fortify(),
+        tokens::make_pointy_arrow(),
         make_tavern_spell(SPELL_RECRUIT_A_TRAINEE, "Recruit a Trainee", 1, 2, false),
         tokens::make_tavern_coin(),
         make_tavern_dish_banana(),
@@ -285,10 +374,11 @@ pub fn tier2_spells() -> Vec<Unit> {
         ),
         make_tavern_spell(SPELL_STRIKE_OIL, "Strike Oil", 2, 3, false),
         make_tavern_spell(SPELL_WINNERS_BREAD, "Winner's Bread", 2, 2, false),
+        make_invocation_of_earth(),
     ]
 }
 
-/// All 15 active Tier 3 Tavern Spells (Patch 36.6.3).
+/// Tier 3 Tavern Spells.
 pub fn tier3_spells() -> Vec<Unit> {
     vec![
         make_tavern_spell(SPELL_CAREFUL_INVESTMENT, "Careful Investment", 3, 1, false),
@@ -312,10 +402,13 @@ pub fn tier3_spells() -> Vec<Unit> {
         make_tavern_spell(SPELL_TIME_MANAGEMENT, "Time Management", 3, 4, false),
         make_tavern_spell(SPELL_TRICKY_TROUSERS, "Tricky Trousers", 3, 1, false),
         make_tavern_spell(SPELL_WEALTHY_BOUNTY, "Wealthy Bounty", 3, 2, false),
+        make_echoing_roar(),
+        make_invocation_of_fire(),
+        make_unholy_ritual(),
     ]
 }
 
-/// All 16 active Tier 4 Tavern Spells (Patch 36.6.3).
+/// Tier 4 Tavern Spells.
 pub fn tier4_spells() -> Vec<Unit> {
     vec![
         make_blood_gem_barrage(),
@@ -346,10 +439,15 @@ pub fn tier4_spells() -> Vec<Unit> {
         make_tavern_spell(SPELL_TEMPERATURE_SHIFT, "Temperature Shift", 4, 4, false),
         make_tavern_spell(SPELL_TOMB_TURNING, "Tomb Turning", 4, 2, false),
         make_tavern_spell(SPELL_WEAPONS_FORGE, "Weapons Forge", 4, 2, false),
+        make_deepwater_clan(),
+        make_goldrinns_blessing(),
+        make_invocation_of_air(),
+        make_sanctify(),
+        make_tavern_spell(SPELL_TUMULTUOUS_GROWTH, "Tumultuous Growth", 4, 2, false),
     ]
 }
 
-/// All 15 active Tier 5 Tavern Spells (Patch 36.6.3).
+/// Tier 5 Tavern Spells.
 pub fn tier5_spells() -> Vec<Unit> {
     vec![
         make_tavern_spell(SPELL_ARMOR_STASH, "Armor Stash", 5, 3, false),
@@ -373,10 +471,12 @@ pub fn tier5_spells() -> Vec<Unit> {
         make_tavern_spell(SPELL_UNMASKED_IDENTITY, "Unmasked Identity", 5, 3, false),
         make_tavern_spell(SPELL_UPPER_HAND, "Upper Hand", 5, 3, false),
         make_tavern_spell(SPELL_WAVE_OF_GOLD, "Wave of Gold", 5, 2, false),
+        make_command_the_elements(),
+        make_invocation_of_water(),
     ]
 }
 
-/// All 5 active Tier 6 Tavern Spells (Patch 36.6.3).
+/// Tier 6 Tavern Spells.
 pub fn tier6_spells() -> Vec<Unit> {
     vec![
         make_tavern_spell(
@@ -402,6 +502,7 @@ pub fn tier6_spells() -> Vec<Unit> {
             false,
         ),
         make_tavern_spell(SPELL_PERFECT_VISION, "Perfect Vision", 6, 1, false),
+        make_dragonstorm(),
     ]
 }
 
@@ -452,7 +553,6 @@ pub fn all_spells() -> Vec<Unit> {
         tokens::make_blood_gem(),
         tokens::make_lockbox(),
         tokens::make_gem_day(),
-        tokens::make_pointy_arrow(),
         tokens::make_arcane_absorption(),
         tokens::make_conflagration(),
         tokens::make_triple_reward(0),
@@ -897,14 +997,10 @@ pub fn cast_spell_from(
 ) {
     let card_hooks = hooks(card.card_id);
     let targeted = card_hooks.spell_target != SpellTarget::None;
-    let nested = targeted && state.board.iter().chain(&state.shop).any(is_cast_target);
-    debug_assert!(
-        !nested,
-        "a targeted spell is cast while another one's casts resolve"
-    );
+    let marker = next_cast_target_marker(state);
     let target_id = if targeted {
         match state.minion_mut(target) {
-            Some(unit) => Some(std::mem::replace(&mut unit.id, CAST_TARGET_ID)),
+            Some(unit) => Some(std::mem::replace(&mut unit.id, marker)),
             None => return, // nothing to cast it on
         }
     } else {
@@ -934,22 +1030,27 @@ pub fn cast_spell_from(
 
     let mut resolved = 0;
     for cast in 0..casts {
-        if targeted && find_cast_target(state, target).is_none() {
+        if targeted && find_cast_target(state, target, marker).is_none() {
             break; // the target is gone: this cast and the rest fizzle
         }
         resolved += 1;
         if tavern_spell {
             state.auras.tavern_spells_cast += 1;
+            state.auras.tavern_spells_cast_this_turn += 1;
             crate::cards::on_cast_tavern_spell(state, pool, rng);
         }
         let slot = if targeted {
-            find_cast_target(state, target)
+            find_cast_target(state, target, marker)
         } else {
             Some(target)
         };
         state.combine_choose_one = card.combine_choose_one;
         let outer_repeating = std::mem::replace(&mut state.repeating_cast, cast > 0);
         if let Some(slot) = slot {
+            // `Squirky`: this specific spell gives an extra `+spell_extra_atk/+spell_extra_hp`.
+            let (extra_atk, extra_hp) = (card.spell_extra_atk, card.spell_extra_hp);
+            state.auras.spell_bonus_atk += extra_atk;
+            state.auras.spell_bonus_hp += extra_hp;
             if let Some(cast_at) = card_hooks.cast_at {
                 cast_at(state, &card, slot, pool, rng);
             } else if let Some(cast) = card_hooks.cast {
@@ -958,11 +1059,13 @@ pub fn cast_spell_from(
             } else if let Some(unit) = state.minion_mut(slot) {
                 unit.add_stats(card.attack, card.health);
             }
+            state.auras.spell_bonus_atk -= extra_atk;
+            state.auras.spell_bonus_hp -= extra_hp;
         }
         state.repeating_cast = outer_repeating;
         state.combine_choose_one = false;
         if targeted {
-            if let Some(slot) = find_cast_target(state, target) {
+            if let Some(slot) = find_cast_target(state, target, marker) {
                 crate::cards::after_cast_targeted_spell(state, slot, pool, rng);
             }
         }
@@ -970,12 +1073,12 @@ pub fn cast_spell_from(
     }
 
     let final_target = if targeted {
-        find_cast_target(state, target)
+        find_cast_target(state, target, marker)
     } else {
         None
     };
     if let Some(id) = target_id {
-        unmark_cast_target(state, id);
+        unmark_cast_target(state, marker, id);
     }
     // The trinkets see the whole spell once its casts are done (`docs/trinkets.md` §6).
     let spell = crate::trinkets::SpellCast {
@@ -988,25 +1091,35 @@ pub fn cast_spell_from(
     crate::trinkets::after_spell(state, &spell, pool, rng);
 }
 
-/// `true` if `unit` is marked as the target of the spell being cast (see [`CAST_TARGET_ID`]).
-fn is_cast_target(unit: &Unit) -> bool {
-    unit.id == CAST_TARGET_ID
+/// Pick the highest unused cast-target sentinel id (`CAST_TARGET_ID`, `CAST_TARGET_ID - 1`, ...)
+/// so nested targeted spells (e.g. `Tumultuous Growth`) can each track their own target.
+fn next_cast_target_marker(state: &TavernState) -> UnitId {
+    let mut marker = CAST_TARGET_ID;
+    while state
+        .board
+        .iter()
+        .chain(&state.shop)
+        .any(|u| u.id == marker)
+    {
+        marker -= 1;
+    }
+    marker
 }
 
-/// Where the target of the spell being cast (marked with [`CAST_TARGET_ID`]) now is, in the zone
+/// Where the target of the spell being cast (marked with `marker`) now is, in the zone
 /// of `target` (`None` once it is gone).
-fn find_cast_target(state: &TavernState, target: MinionSlot) -> Option<MinionSlot> {
+fn find_cast_target(state: &TavernState, target: MinionSlot, marker: UnitId) -> Option<MinionSlot> {
     let (zone, slot): (&[Unit], fn(usize) -> MinionSlot) = match target {
         MinionSlot::Board(_) => (&state.board, MinionSlot::Board),
         MinionSlot::Shop(_) => (&state.shop, MinionSlot::Shop),
     };
-    zone.iter().position(is_cast_target).map(slot)
+    zone.iter().position(|u| u.id == marker).map(slot)
 }
 
 /// Give the target of the spell cast (and any copy of it made meanwhile) its own id back,
 /// wherever it is: on the board, in the hand or the Tavern, in a prompt, or given to the teammate
 /// (a Passed target: `Well Wishes`).
-fn unmark_cast_target(state: &mut TavernState, id: UnitId) {
+fn unmark_cast_target(state: &mut TavernState, marker: UnitId, id: UnitId) {
     let prompts = state
         .discover_pending
         .iter_mut()
@@ -1027,7 +1140,7 @@ fn unmark_cast_target(state: &mut TavernState, id: UnitId) {
         .chain(&mut state.shop)
         .chain(prompts)
         .chain(gifts);
-    for unit in units.filter(|u| is_cast_target(u)) {
+    for unit in units.filter(|u| u.id == marker) {
         unit.id = id;
     }
 }
@@ -1163,6 +1276,19 @@ pub fn behaviors() -> Vec<(CardId, CardHooks)> {
         (SPELL_MENAGERIE_TABLEWARE, menagerie_tableware::hooks()),
         (SPELL_SACRED_GIFT, sacred_gift::hooks()),
         (SPELL_SHARING_IS_CARING, sharing_is_caring::hooks()),
+        // Patch 37.2 Tavern spells
+        (SPELL_INVOCATION_OF_EARTH, invocation_of_earth::hooks()),
+        (SPELL_ECHOING_ROAR, echoing_roar::hooks()),
+        (SPELL_INVOCATION_OF_FIRE, invocation_of_fire::hooks()),
+        (SPELL_UNHOLY_RITUAL, unholy_ritual::hooks()),
+        (SPELL_DEEPWATER_CLAN, deepwater_clan::hooks()),
+        (SPELL_GOLDRINNS_BLESSING, goldrinns_blessing::hooks()),
+        (SPELL_INVOCATION_OF_AIR, invocation_of_air::hooks()),
+        (SPELL_SANCTIFY, sanctify::hooks()),
+        (SPELL_TUMULTUOUS_GROWTH, tumultuous_growth::hooks()),
+        (SPELL_COMMAND_THE_ELEMENTS, command_the_elements::hooks()),
+        (SPELL_INVOCATION_OF_WATER, invocation_of_water::hooks()),
+        (SPELL_DRAGONSTORM, dragonstorm::hooks()),
         // Token spells
         (tokens::SPELL_ARCANE_ABSORPTION, arcane_absorption::hooks()),
         (tokens::SPELL_BLOOD_GEM, blood_gem::hooks()),
@@ -1182,9 +1308,25 @@ pub fn behaviors() -> Vec<(CardId, CardHooks)> {
         (SPELL_PRIVATE_SELECTION, private_selection::hooks()),
         (SPELL_WELL_WISHES, well_wishes::hooks()),
     ];
+    /// Tavern spells rotated out of the active pool in Patch 37.2 (still registered for
+    /// scenarios, replays, and legacy generators).
+    const ROTATED_SPELL_IDS: &[CardId] = &[
+        SPELL_ALLIANCE_FLAG,
+        SPELL_BLOOD_GEM_BARRAGE,
+        SPELL_BOON_OF_BEETLES,
+        SPELL_BOUNDLESS_POTENTIAL,
+        SPELL_BUTCHERING,
+        SPELL_ENERGIZING_CHAMBER,
+        SPELL_FANDRALS_FORTUNE,
+        SPELL_MIGHTY_DRAGONBREATH,
+        tokens::SPELL_SLUDGE_CORROSION,
+    ];
     for (card_id, card_hooks) in &mut out {
         if BOUNTY_SPELL_IDS.contains(card_id) {
             *card_hooks = card_hooks.with_flags(CardFlags::BOUNTY);
+        }
+        if ROTATED_SPELL_IDS.contains(card_id) {
+            *card_hooks = card_hooks.with_flags(CardFlags::NOT_IN_POOL);
         }
     }
     out

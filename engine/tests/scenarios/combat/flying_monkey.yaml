@@ -1,0 +1,19 @@
+card: Flying Monkey
+scenarios:
+  - name: deathrattle_gives_two_tavern_dish_bananas
+    seed: 350
+    combat:
+      board_a: [Flying Monkey]
+      board_b: ["10/10"]
+    expect:
+      outcome: b_win
+      hand_a: [Tavern Dish Banana, Tavern Dish Banana]
+
+  - name: golden_gives_four_tavern_dish_bananas
+    seed: 350
+    combat:
+      board_a: [golden Flying Monkey]
+      board_b: ["10/10"]
+    expect:
+      outcome: b_win
+      hand_a: [Tavern Dish Banana, Tavern Dish Banana, Tavern Dish Banana, Tavern Dish Banana]

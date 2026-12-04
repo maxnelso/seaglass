@@ -1,0 +1,35 @@
+card: Ambitious Cannoneer
+scenarios:
+  - name: mission_triggers_once_when_ending_turn_with_7_attack
+    tavern:
+      turn: 9
+      max_gold: 10
+      board: [Ambitious Cannoneer]
+      hand: [Tavern Dish Banana, Tavern Dish Banana, Tavern Dish Banana]
+    steps:
+      - end_turn
+      - expect: {max_gold: 10}
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 0}
+      - expect: {board: ["Ambitious Cannoneer 7/13"]}
+      - end_turn
+      - expect:
+          max_gold: 11
+          auras: {base_max_gold_bonus: 1}
+          board: [{card: Ambitious Cannoneer, threshold_triggered: true}]
+      - end_turn
+    expect:
+      max_gold: 11
+      auras: {base_max_gold_bonus: 1}
+
+  - name: golden_mission_increases_max_gold_by_2
+    tavern:
+      turn: 9
+      max_gold: 10
+      board: ["golden Ambitious Cannoneer 7/14"]
+    steps:
+      - end_turn
+    expect:
+      max_gold: 12
+      auras: {base_max_gold_bonus: 2}

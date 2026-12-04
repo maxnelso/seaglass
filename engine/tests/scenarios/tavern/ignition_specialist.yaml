@@ -1,0 +1,11 @@
+card: Ignition Specialist
+scenarios:
+  - name: end_of_turn_gives_2_random_tavern_spells
+    seed: 563
+    tavern:
+      tavern_tier: 5
+      board: [Ignition Specialist]   # 8/8 Dragon
+    steps:
+      - end_turn
+    expect:
+      hand: {count: 2, all: {is_spell: true}}

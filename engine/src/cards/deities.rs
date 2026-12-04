@@ -1,36 +1,52 @@
-//! Old God Deities: `C'Thun` and `Y'Shaarj` (Patch 36.6.1 / 36.6.3).
+//! Old God Deities: `C'Thun`, `Y'Shaarj`, and `N'Zoth` (Patch 37.2).
 //!
-//! How summoning a Deity works (`docs/combat.md`, Patch 36.6.3):
-//! - Each time a friendly Aberration dies in combat, it advances your Deity's progress by 1.
-//! - There are two Deities (`C'Thun` and `Y'Shaarj`), both Tier 1 (`techLevel = 1` in 36.6.3).
-//! - Once 4 friendly Aberrations have died in that combat (`DEITY_SACRIFICE_REQUIREMENT = 4`),
-//!   your Deity awakens and joins the fight on your board.
-//! - `C'Thun`: "Deity. After this awakens, give this minion's stats split amongst your other minions."
+//! How summoning a Deity works (`docs/combat.md`, Patch 37.2):
+//! - Each time a friendly non-Deity Aberration dies in combat, it advances your Deity's progress by 1.
+//! - There are three Deities (`C'Thun`, `Y'Shaarj`, `N'Zoth`), all Tier 1 (`techLevel = 1`).
+//! - `C'Thun` and `Y'Shaarj` require 4 friendly Aberration deaths; `N'Zoth` requires 3.
+//!   Deities spawn in the position of the last dead Aberration (Patch 37.2).
+//! - `C'Thun`: "Deity (4). After this awakens, give this minion's stats split amongst your other minions."
 //!   (Golden: double this minion's stats split amongst your other minions.)
-//! - `Y'Shaarj`: "Deity. Deathrattle: Summon your first 2 Aberrations that died this combat with
+//! - `Y'Shaarj`: "Deity (4). Deathrattle: Summon your first 2 Aberrations that died this combat with
 //!   their maximum stats (except Deities)." (Golden: first 4 Aberrations.)
+//! - `N'Zoth`: "Deity (3), Taunt. Deathrattle: Return to sleep. Reawakens after 3 friendly
+//!   Aberrations die (except Deities)."
 
 use crate::cards::{push_stat_changes, stat_snapshot, BoardCtx, CardHooks};
-use crate::model::{CardId, DeityKind, DeityState, Tribe, Unit};
+use crate::model::{CardId, DeityKind, DeityState, Keyword, Tribe, Unit};
 use crate::rng::Rng;
 
 pub const CARD_CTHUN: CardId = 9901;
 pub const CARD_YSHAARJ: CardId = 9902;
+pub const CARD_NZOTH: CardId = 9903;
 
-/// Number of friendly Aberration deaths required in a single combat to awaken a Deity (Patch 36.6.3).
+/// Number of friendly Aberration deaths required in a single combat to awaken `C'Thun` or `Y'Shaarj`.
 pub const DEITY_SACRIFICE_REQUIREMENT: u32 = 4;
+
+/// Number of friendly non-Deity Aberration deaths required to awaken `kind` (Patch 37.2: 3 for
+/// `N'Zoth`, 4 for `C'Thun` and `Y'Shaarj`).
+pub const fn deity_sacrifice_requirement(kind: DeityKind) -> u32 {
+    match kind {
+        DeityKind::NZoth => 3,
+        DeityKind::None | DeityKind::CThun | DeityKind::YShaarj => DEITY_SACRIFICE_REQUIREMENT,
+    }
+}
 
 /// Instantiate the player's Deity unit when it awakens in combat.
 pub fn instantiate_deity(deity: &DeityState) -> Unit {
     let (card_id, name) = match deity.kind {
         DeityKind::None | DeityKind::CThun => (CARD_CTHUN, "C'Thun"),
         DeityKind::YShaarj => (CARD_YSHAARJ, "Y'Shaarj"),
+        DeityKind::NZoth => (CARD_NZOTH, "N'Zoth"),
     };
     let mut u = Unit::new(name, deity.attack, deity.health)
         .with_card_id(card_id)
         .with_tavern_tier(1)
         .with_tribe(Tribe::Aberration)
         .with_golden(deity.is_golden);
+    if deity.kind == DeityKind::NZoth {
+        u = u.with_keyword(Keyword::Taunt);
+    }
     u.base_attack = if deity.is_golden { 2 } else { 1 };
     u.base_health = if deity.is_golden { 2 } else { 1 };
     u.is_deity = true;
@@ -112,6 +128,10 @@ pub fn behaviors() -> Vec<(CardId, CardHooks)> {
             CARD_YSHAARJ,
             CardHooks::EMPTY.on_deathrattle(yshaarj_on_deathrattle),
         ),
+        (
+            CARD_NZOTH,
+            CardHooks::EMPTY.on_deathrattle(nzoth_on_deathrattle),
+        ),
     ]
 }
 
@@ -125,4 +145,8 @@ fn yshaarj_on_deathrattle(dying: &Unit, ctx: &mut BoardCtx<'_>) {
     for token in yshaarj_deathrattle_summons(dying.is_golden, ctx.dead_aberrations) {
         ctx.summon(dying.id, token);
     }
+}
+
+fn nzoth_on_deathrattle(_dying: &Unit, ctx: &mut BoardCtx<'_>) {
+    ctx.deity_return_to_sleep = true;
 }

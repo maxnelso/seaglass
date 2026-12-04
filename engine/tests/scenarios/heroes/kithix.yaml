@@ -13,7 +13,7 @@ scenarios:
     steps:
       - hero_power
       - play: 0
-    expect: {hand: [], board: {count: 1}}
+    expect: {hand: {all: {is_spell: true}, none: {willbreaker_remaining: 1}}, board: {count: 1}}
 
   - name: it_needs_room_in_the_hand
     tavern: {hand: ["1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1", "1/1"]}

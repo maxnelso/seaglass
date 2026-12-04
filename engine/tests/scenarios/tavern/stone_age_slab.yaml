@@ -6,6 +6,7 @@ scenarios:
       board: [Stone Age Slab]
       shop: [Cord Puller, Lullabot]
     steps:
+      - activate: Stone Age Slab
       - buy: Cord Puller
       - buy: Lullabot
     expect:

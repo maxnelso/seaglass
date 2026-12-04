@@ -1,0 +1,34 @@
+card: Clunker Junker
+scenarios:
+  - name: battlecry_discovers_magnetic_mech_and_magnetizes_to_target
+    seed: 463
+    tavern:
+      tavern_tier: 4
+      board: [Lullabot]   # 2/2 Mech
+      hand: [Clunker Junker]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          discover_pending: {count: 3}
+      - choose_discover: 0
+    expect:
+      board:
+        - {card: Clunker Junker}
+        - {card: Lullabot, magnetizations_count: 1}
+
+  - name: golden_discovers_two_mechs_to_magnetize
+    seed: 4631
+    tavern:
+      tavern_tier: 4
+      board: [Lullabot]
+      hand: [golden Clunker Junker]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - choose_discover: 0
+      - expect:
+          discover_pending: {not: null}
+      - choose_discover: 0
+    expect:
+      board:
+        - {card: Clunker Junker, is_golden: true}
+        - {card: Lullabot, magnetizations_count: 2}

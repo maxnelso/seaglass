@@ -1,0 +1,10 @@
+card: Hardy Felhound
+scenarios:
+  - name: resilient_halves_incoming_attack_damage_rounded_up
+    seed: 241
+    combat:
+      board_a: ["3/1", "0/1"]
+      board_b: [Hardy Felhound]
+    expect:
+      outcome: b_win
+      survivors_b: ["Hardy Felhound 1/2 resilient"]

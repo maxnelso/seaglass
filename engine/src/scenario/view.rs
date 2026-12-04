@@ -258,6 +258,16 @@ fn unit_view(value: &Value, m: &Mapping) -> View {
     with_default(&mut view, "dark_gifts", View::List(Vec::new()));
     with_default(&mut view, "end_of_turn_stats", View::Int(0));
     with_default(&mut view, "not_from_pool", View::Bool(false));
+    with_default(&mut view, "resilient", View::Bool(false));
+    with_default(&mut view, "temp_taunt", View::Bool(false));
+    with_default(&mut view, "temp_windfury", View::Bool(false));
+    with_default(&mut view, "temp_venomous", View::Bool(false));
+    with_default(&mut view, "temp_resilient", View::Bool(false));
+    with_default(&mut view, "temp_reborn", View::Bool(false));
+    with_default(&mut view, "shop_cost_discount", View::Int(0));
+    with_default(&mut view, "spell_extra_atk", View::Int(0));
+    with_default(&mut view, "spell_extra_hp", View::Int(0));
+    with_default(&mut view, "temp_extra_deathrattles", View::List(Vec::new()));
     let id = unit.card_id;
     let keywords = KEYWORDS
         .iter()
@@ -300,6 +310,14 @@ fn auras_view(value: &Value, m: &Mapping) -> View {
     with_default(&mut view, "hero", View::Null);
     with_default(&mut view, "next_minion_discount", View::Int(0));
     with_default(&mut view, "battlecries_triggered", View::Int(0));
+    with_default(&mut view, "beast_bonus_atk", View::Int(0));
+    with_default(&mut view, "beast_bonus_hp", View::Int(0));
+    with_default(&mut view, "hero_damage_taken", View::Int(0));
+    with_default(&mut view, "tavern_spells_cast_this_turn", View::Int(0));
+    with_default(&mut view, "minions_bought_this_turn", View::Int(0));
+    with_default(&mut view, "tavern_t3_below_atk", View::Int(0));
+    with_default(&mut view, "tavern_t3_below_hp", View::Int(0));
+    with_default(&mut view, "next_battlecry_discounts", View::Int(0));
     with_default(&mut view, "trinkets", View::List(Vec::new()));
     if let Some((_, View::List(trinkets))) = view.iter_mut().find(|(k, _)| k == "trinkets") {
         for trinket in trinkets {

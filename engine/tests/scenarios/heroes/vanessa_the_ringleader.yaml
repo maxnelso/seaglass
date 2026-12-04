@@ -1,0 +1,31 @@
+hero: Vanessa the Ringleader
+scenarios:
+  - name: strategic_edge_discovers_tier_1_with_no_buys
+    seed: 1
+    tavern:
+      turn: 1
+      gold: 5
+      auras: {hero: Vanessa the Ringleader}
+    steps:
+      - hero_power
+      - expect:
+          gold: 3
+          discover_pending:
+            count: 3
+            all: {tavern_tier: 1}
+
+  - name: strategic_edge_improves_tier_per_minion_bought_this_turn
+    seed: 2
+    tavern:
+      turn: 3
+      gold: 10
+      shop: [Zoatroid, Joyous]
+      auras: {hero: Vanessa the Ringleader}
+    steps:
+      - buy: 0
+      - buy: 0
+      - hero_power
+      - expect:
+          discover_pending:
+            count: 3
+            all: {tavern_tier: 3}

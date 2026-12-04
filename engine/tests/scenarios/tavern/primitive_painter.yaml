@@ -1,0 +1,31 @@
+card: Primitive Painter
+scenarios:
+  - name: playing_a_tier_3_or_below_minion_buffs_murlocs_4_4
+    seed: 644
+    tavern:
+      board: [Primitive Painter, Flighty Scout]   # 3/7 Murloc; 3/3 Murloc
+      hand: [Patient Scout]                       # Tier 2 Neutral
+    steps:
+      - play: {hand: Patient Scout, pos: 2}
+    expect:
+      board: ["Primitive Painter 7/11", "Flighty Scout 7/7", "Patient Scout 1/1"]
+
+  - name: golden_gives_8_8
+    seed: 644
+    tavern:
+      board: [Golden Primitive Painter, Flighty Scout]
+      hand: [Patient Scout]
+    steps:
+      - play: {hand: Patient Scout, pos: 2}
+    expect:
+      board: ["Golden Primitive Painter 11/15", "Flighty Scout 11/11", "Patient Scout 1/1"]
+
+  - name: playing_a_tier_4_minion_does_not_trigger
+    seed: 644
+    tavern:
+      board: [Primitive Painter, Flighty Scout]
+      hand: [Flaming Enforcer]                    # Tier 4
+    steps:
+      - play: {hand: Flaming Enforcer, pos: 2}
+    expect:
+      board: ["Primitive Painter 3/7", "Flighty Scout 3/3", "Flaming Enforcer 4/5"]

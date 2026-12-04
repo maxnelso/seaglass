@@ -1,0 +1,19 @@
+card: Deflect-o-Bot
+scenarios:
+  - name: summoning_a_mech_in_combat_gives_2_attack_and_divine_shield
+    seed: 346
+    combat:
+      board_a: ["Cord Puller -divine_shield", "Deflect-o-Bot -divine_shield"]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Microbot 1/1", "Deflect-o-Bot 5/2 divine_shield"]
+
+  - name: golden_gains_4_attack_and_divine_shield
+    seed: 346
+    combat:
+      board_a: ["Cord Puller -divine_shield", "golden Deflect-o-Bot 6/4 -divine_shield"]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Microbot 1/1", "golden Deflect-o-Bot 10/4 divine_shield"]

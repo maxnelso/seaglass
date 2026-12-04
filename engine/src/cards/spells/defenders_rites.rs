@@ -14,10 +14,28 @@ pub fn hooks() -> CardHooks {
 }
 
 /// `Defender's Rites`: give a minion +7/+7 and Taunt.
-pub fn cast(state: &mut TavernState, _: &Unit, target: MinionSlot, _: &mut CardPool, _: &mut Rng) {
+pub fn cast(
+    state: &mut TavernState,
+    _: &Unit,
+    target: MinionSlot,
+    pool: &mut CardPool,
+    rng: &mut Rng,
+) {
     let (atk, hp) = state.auras.spell_stat_buff(7, 7);
-    if let Some(target) = state.minion_mut(target) {
-        target.add_stats(atk, hp);
-        target.apply_keyword(Keyword::Taunt, false);
+    match target {
+        MinionSlot::Board(pos) => {
+            if let Some(unit) = state.board.get_mut(pos) {
+                unit.add_stats(atk, hp);
+            }
+            if pos < state.board.len() {
+                crate::cards::grant_board_keyword(state, pos, Keyword::Taunt, false, pool, rng);
+            }
+        }
+        MinionSlot::Shop(idx) => {
+            if let Some(unit) = state.shop.get_mut(idx) {
+                unit.add_stats(atk, hp);
+                unit.apply_keyword(Keyword::Taunt, false);
+            }
+        }
     }
 }

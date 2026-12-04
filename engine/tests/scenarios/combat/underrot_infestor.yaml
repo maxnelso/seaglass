@@ -1,0 +1,21 @@
+card: Underrot Infestor
+scenarios:
+  - name: deathrattle_summons_two_tentacles_with_infestors_attack
+    seed: 483
+    combat:
+      board_a: [Underrot Infestor]   # 6/4 -> two 7/1 Aberrant Tentacles
+      board_b: ["10/20"]
+    expect:
+      events:
+        where: {type: unit_summoned, side: a, name: Aberrant Tentacle, attack: 7, health: 1}
+        count: 2
+
+  - name: golden_summons_four_tentacles_with_infestors_attack
+    seed: 4831
+    combat:
+      board_a: ["golden Underrot Infestor 12/8"]   # 12/8 -> four 13/1 Aberrant Tentacles
+      board_b: ["20/100"]
+    expect:
+      events:
+        where: {type: unit_summoned, side: a, name: Aberrant Tentacle, attack: 13, health: 1}
+        count: 4

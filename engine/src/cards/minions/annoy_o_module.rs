@@ -1,4 +1,4 @@
-//! `Annoy-o-Module` (`BG_BOT_911`) — Tier 3 Mech (`2/4`).
+//! `Annoy-o-Module` (`BG_BOT_911`) — Tier 2 Mech (`2/4`).
 //! **Magnetic**, **Divine Shield**, **Taunt**.
 
 use crate::cards::CardTemplate;
@@ -8,7 +8,7 @@ pub const ID: CardId = 304;
 pub const NAME: &str = "Annoy-o-Module";
 
 pub fn template() -> CardTemplate {
-    CardTemplate::new(ID, NAME, 2, 4, 3)
+    CardTemplate::new(ID, NAME, 2, 4, 2)
         .with_tribe(Tribe::Mech)
         .with_keyword(Keyword::Magnetic)
         .with_keyword(Keyword::DivineShield)

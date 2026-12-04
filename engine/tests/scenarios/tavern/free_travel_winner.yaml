@@ -1,0 +1,35 @@
+card: Free Travel Winner
+scenarios:
+  - name: surviving_combat_grants_triple_reward_once
+    seed: 239
+    tavern:
+      tavern_tier: 3
+      board: [Free Travel Winner]
+    steps:
+      - fight: {board: ["1/1"]}
+      - expect:
+          board: [{card: Free Travel Winner, threshold_triggered: true}]
+          hand: ["Triple Reward"]
+      - fight: {board: ["1/1"]}
+    expect:
+      hand: ["Triple Reward"]
+
+  - name: dying_in_combat_does_not_trigger_mission
+    seed: 239
+    tavern:
+      tavern_tier: 3
+      board: [Free Travel Winner]
+    steps:
+      - fight: {board: ["5/5"]}
+    expect:
+      hand: []
+
+  - name: golden_surviving_combat_grants_two_triple_rewards
+    seed: 239
+    tavern:
+      tavern_tier: 3
+      board: [golden Free Travel Winner]
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      hand: ["Triple Reward", "Triple Reward"]

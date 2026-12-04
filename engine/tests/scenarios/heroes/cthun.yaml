@@ -6,7 +6,7 @@ scenarios:
     tavern: {turn: 1, board: ["1/1"]}
     steps:
       - hero_power
-      - expect: {gold: 9, board: ["1/1"]}
+      - expect: {gold: 10, board: ["1/1"]}
       - end_turn
     expect: {board: ["2/2"]}
 

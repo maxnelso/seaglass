@@ -1,0 +1,10 @@
+card: Three Lil' Quilboar
+scenarios:
+  - name: deathrattle_plays_3_blood_gems_on_all_friendly_quilboar
+    seed: 575
+    combat:
+      board_a: ["Three Lil' Quilboar 3/3 taunt", Razorfen Geomancer]   # 3/3 Taunt QB, 2/1 QB
+      board_b: ["3/3", "1/1", "1/1"]   # B has more minions and kills Three Lil' Quilboar first
+    expect:
+      outcome: a_win
+      survivors_a: ["Razorfen Geomancer 5/2"]   # 2/1 + 3/3 = 5/4, takes 2x 1 damage = 5/2

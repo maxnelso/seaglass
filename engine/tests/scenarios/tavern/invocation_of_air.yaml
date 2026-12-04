@@ -1,0 +1,15 @@
+card: Invocation of Air
+scenarios:
+  - name: buffs_elemental_with_temp_windfury
+    tavern:
+      board: [Dune Dweller]
+      hand: [Invocation of Air]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          board:
+            - {card: Dune Dweller, attack: 8, health: 8, windfury: true, temp_windfury: true}
+      - start_turn
+      - expect:
+          board:
+            - {card: Dune Dweller, windfury: false, temp_windfury: false}

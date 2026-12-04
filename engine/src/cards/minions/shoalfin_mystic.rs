@@ -1,4 +1,4 @@
-//! `Shoalfin Mystic` (`BG32_860`) — Tier 3 Murloc (`4/4`).
+//! `Shoalfin Mystic` (`BG32_860`) — Tier 2 Murloc (`3/3`).
 //! When you sell this, your Tavern spells give an extra `+1/+1` (`+2/+2` if Golden) this game.
 
 use crate::cards::CardTemplate;
@@ -9,7 +9,7 @@ pub const ID: CardId = 330;
 pub const NAME: &str = "Shoalfin Mystic";
 
 pub fn template() -> CardTemplate {
-    CardTemplate::new(ID, NAME, 4, 4, 3)
+    CardTemplate::new(ID, NAME, 3, 3, 2)
         .with_tribe(Tribe::Murloc)
         .on_sell(|state, sold, _, _| on_sell(state, sold))
 }

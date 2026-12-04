@@ -1,7 +1,7 @@
 //! `Scarlet Survivor` (`BG35_814`) — Tier 1 Dragon (`3/3`).
-//! Once this reaches `6` Attack, gain **Divine Shield**.
+//! **Mission:** Once this reaches `6` Attack, gain **Divine Shield** permanently.
 
-use crate::cards::CardTemplate;
+use crate::cards::{CardFlags, CardTemplate};
 use crate::model::{CardId, Tribe, Unit};
 
 pub const ID: CardId = 107;
@@ -10,6 +10,7 @@ pub const NAME: &str = "Scarlet Survivor";
 pub fn template() -> CardTemplate {
     CardTemplate::new(ID, NAME, 3, 3, 1)
         .with_tribe(Tribe::Dragon)
+        .with_flags(CardFlags::MISSION)
         .on_stat_threshold(check_threshold)
 }
 

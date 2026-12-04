@@ -1,0 +1,12 @@
+card: Echoing Roar
+scenarios:
+  - name: gives_minion_end_of_turn_plus_3_3
+    tavern:
+      board: [Zoatroid]
+      hand: [Echoing Roar]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - end_turn
+      - expect:
+          board:
+            - {card: Zoatroid, attack: 6, health: 5, end_of_turn_stats: 3}

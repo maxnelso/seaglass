@@ -1,0 +1,19 @@
+card: Sewer Rat
+scenarios:
+  - name: deathrattle_summons_2_3_taunt_half_shell
+    seed: 246
+    combat:
+      board_a: [Sewer Rat]
+      board_b: ["2/3"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Half-Shell 2/3 taunt"]
+
+  - name: golden_deathrattle_summons_4_6_taunt_half_shell
+    seed: 246
+    combat:
+      board_a: ["golden Sewer Rat 6/4"]
+      board_b: ["4/6"]
+    expect:
+      outcome: a_win
+      survivors_a: ["golden Half-Shell 4/6 taunt"]

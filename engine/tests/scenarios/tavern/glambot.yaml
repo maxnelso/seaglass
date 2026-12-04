@@ -7,11 +7,11 @@ scenarios:
     expect: {board: ["Glambot 12/12"]}   # +2/+2 and the 5/5 Satellite
 
   - name: a_spell_on_a_mech_in_the_tavern_magnetizes_a_satellite_to_it
-    tavern: {board: [Glambot], shop: [Lullabot, Bubble Gunner], hand: [Tavern Dish Banana, Tavern Dish Banana]}   # Lullabot: a 2/2 Mech; Bubble Gunner: a 2/3 Murloc
+    tavern: {board: [Glambot], shop: [Lullabot, Bubble Gunner], hand: [Tavern Dish Banana, Tavern Dish Banana]}   # Lullabot: a 2/2 Mech; Bubble Gunner: a 2/2 Murloc
     steps:
       - play: {hand: Tavern Dish Banana, shop: 0}   # +2/+2 and the 5/5 Satellite
       - play: {hand: Tavern Dish Banana, shop: 1}   # not a Mech: only the +2/+2
-    expect: {board: ["Glambot 5/5"], shop: ["Lullabot 9/9", "Bubble Gunner 4/5"]}
+    expect: {board: ["Glambot 5/5"], shop: ["Lullabot 9/9", "Bubble Gunner 4/4"]}
 
   # A Blood Gem that a card plays on a Mech isn't a spell you cast on it (docs/tavern.md §7.4): no
   # Satellite.

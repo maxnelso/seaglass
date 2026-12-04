@@ -1,0 +1,35 @@
+card: Elder Moonbeast
+scenarios:
+  - name: casting_a_spell_on_it_buffs_beasts_wherever_they_are
+    seed: 638
+    tavern:
+      board: [Elder Moonbeast, Humming Bird, Patient Scout]   # 9/9 Beast; 1/4 Beast; 1/1
+      hand: [Tavern Dish Banana, Humming Bird]                # +2/+2; 1/4 Beast in hand
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      auras: {beast_bonus_atk: 2, beast_bonus_hp: 2}
+      board: ["Elder Moonbeast 13/13", "Humming Bird 3/6", "Patient Scout 1/1"]
+      hand: ["Humming Bird 3/6"]
+
+  - name: golden_gives_4_4_to_beasts
+    seed: 638
+    tavern:
+      board: [Golden Elder Moonbeast, Humming Bird]
+      hand: [Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      auras: {beast_bonus_atk: 4, beast_bonus_hp: 4}
+      board: ["Golden Elder Moonbeast 15/15", "Humming Bird 5/8"]
+
+  - name: casting_a_spell_on_another_minion_does_not_trigger
+    seed: 638
+    tavern:
+      board: [Elder Moonbeast, Humming Bird]
+      hand: [Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 1}
+    expect:
+      auras: {beast_bonus_atk: 0, beast_bonus_hp: 0}
+      board: ["Elder Moonbeast 9/9", "Humming Bird 3/6"]

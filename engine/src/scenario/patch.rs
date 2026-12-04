@@ -45,7 +45,7 @@ const UNIT_LIST_LISTS: [&str; 2] = ["discover_queue", "incoming"];
 
 /// Unit fields serde leaves out while they have their default (`skip_serializing_if`): a patch
 /// can still set them.
-const SKIPPED_UNIT_FIELDS: [&str; 17] = [
+const SKIPPED_UNIT_FIELDS: [&str; 26] = [
     "granted_taunt",
     "pass_aura",
     "unchosen_to_teammate",
@@ -63,10 +63,30 @@ const SKIPPED_UNIT_FIELDS: [&str; 17] = [
     "frozen",
     "to_hero_power",
     "locked",
+    "resilient",
+    "temp_taunt",
+    "temp_windfury",
+    "temp_venomous",
+    "temp_resilient",
+    "shop_cost_discount",
+    "spell_extra_atk",
+    "spell_extra_hp",
+    "temp_extra_deathrattles",
 ];
 
 /// `PlayerAuras` fields serde leaves out while they are 0: a patch can still set them.
-const SKIPPED_AURAS_FIELDS: [&str; 2] = ["next_minion_discount", "battlecries_triggered"];
+const SKIPPED_AURAS_FIELDS: [&str; 10] = [
+    "next_minion_discount",
+    "battlecries_triggered",
+    "beast_bonus_atk",
+    "beast_bonus_hp",
+    "hero_damage_taken",
+    "tavern_spells_cast_this_turn",
+    "minions_bought_this_turn",
+    "tavern_t3_below_atk",
+    "tavern_t3_below_hp",
+    "next_battlecry_discounts",
+];
 
 /// `TavernState` unit lists serde leaves out while they are empty: a patch can still set them.
 const SKIPPED_TAVERN_UNIT_LISTS: [&str; 2] = ["waiting_for_hand", "lobby_gifts"];

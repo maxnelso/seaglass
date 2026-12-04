@@ -1,0 +1,20 @@
+card: Greymist Infiltrator
+scenarios:
+  - name: taking_20_damage_gets_a_big_brann_play
+    seed: 353
+    combat:
+      board_a: [Greymist Infiltrator]
+      board_b: ["20/20"]
+    expect:
+      outcome: b_win
+      hand_a: [Big Brann Play]
+
+  - name: taking_less_than_20_damage_tracks_counter_without_triggering
+    seed: 353
+    combat:
+      board_a: ["Greymist Infiltrator 4/10"]
+      board_b: ["5/4"]
+    expect:
+      outcome: a_win
+      hand_a: []
+      survivors_a: {0: {card: Greymist Infiltrator, stats: 4/5, counter: 5}}

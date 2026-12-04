@@ -2,18 +2,17 @@ card: Disguised Graverobber
 scenarios:
   - name: battlecry_destroys_a_buffed_undead_for_a_plain_copy
     tavern:
-      board: [Eternal Knight]
+      board: [Rot Hide Gnoll]
       hand: [Fortify, Disguised Graverobber]
     steps:
-      - take_from_pool: Eternal Knight   # the copy on the board
-      - expect: {pool: {Eternal Knight: 14}}
+      - take_from_pool: Rot Hide Gnoll   # the copy on the board
+      - expect: {pool: {Rot Hide Gnoll: 14}}
       - play: {hand: Fortify, pos: 0}
-      - expect: {board: ["Eternal Knight 4/5 taunt"]}
-      - play: {hand: Disguised Graverobber, pos: 0}   # destroys the Knight
+      - expect: {board: ["Rot Hide Gnoll 1/7 taunt"]}
+      - play: {hand: Disguised Graverobber, pos: 0}   # destroys the Gnoll
     expect:
-      auras: {counters: {Eternal Knight: {0: 1}}}   # Eternal Knights that died
-      pool: {Eternal Knight: 14}   # 1 returned when destroyed, 1 taken for the copy
-      hand: ["Eternal Knight 8/4 -taunt"]   # a plain 4/2, +4/+2 for the dead Knight
+      pool: {Rot Hide Gnoll: 14}   # 1 returned when destroyed, 1 taken for the copy
+      hand: ["Rot Hide Gnoll 1/4 -taunt"]   # a plain 1/4 without Fortify's buff or Taunt
 
   - name: battlecry_triggers_target_deathrattle_and_reborn
     tavern:

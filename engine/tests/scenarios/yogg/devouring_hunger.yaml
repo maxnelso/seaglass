@@ -4,7 +4,7 @@ scenarios:
     tavern: {board: ["1/1"], shop: ["2/3", "4/5", Tavern Dish Banana]}
     steps:
       - spin_wheel: Devouring Hunger
-    expect: {board: ["7/9"], shop: {count: "> 0", none: {any_of: ["2/3", "4/5"]}}}
+    expect: {board: ["7/9"], shop: {count: "> 0", none: {name: {any_of: ["2/3", "4/5"]}}}}
 
   - name: one_random_minion_gets_all_the_stats
     seeds: "1..20"

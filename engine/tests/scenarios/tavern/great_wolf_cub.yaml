@@ -1,0 +1,16 @@
+card: Great Wolf Cub
+scenarios:
+  - name: battlecry_gives_a_goldrinns_blessing
+    tavern: {hand: [Great Wolf Cub]}
+    steps:
+      - play: Great Wolf Cub
+    expect:
+      board: [Great Wolf Cub]
+      hand: ["Goldrinn's Blessing"]
+
+  - name: golden_gives_two_goldrinns_blessings
+    tavern: {hand: [{card: Great Wolf Cub, is_golden: true, intrinsic_golden: true, attack: 8, health: 10}]}
+    steps:
+      - play: 0
+    expect:
+      hand: ["Goldrinn's Blessing", "Goldrinn's Blessing"]

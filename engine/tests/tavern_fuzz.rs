@@ -2146,13 +2146,14 @@ impl Expect {
                     .map(|u| u.card_id);
             }
             TavernAction::ChooseDiscover { option_index } => {
-                // (An option the Hero Power keeps goes to its `stored` cards: Thorim's champion.)
+                // (An option the Hero Power keeps goes to its `stored` cards: Thorim's champion;
+                // an option with a `discover_callback` resolves via the callback instead of hand.)
                 expect.to_hand = s
                     .discover_pending
                     .as_ref()
                     .and_then(|o| o.get(option_index))
                     .filter(|u| !u.is_spell && !is_wildcard(u) && !cards::is_option_card(u.card_id))
-                    .filter(|u| !u.to_hero_power)
+                    .filter(|u| !u.to_hero_power && u.discover_callback.is_none())
                     .map(|u| u.card_id)
                     .filter(|_| room)
                     // (`Token of the Old Gods`' Discover transforms a minion into the card.)

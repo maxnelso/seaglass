@@ -1,0 +1,11 @@
+card: Dauntless Adventurer
+scenarios:
+  - name: battlecry_plays_blood_gems_improved_by_bonus_keywords
+    description: Base 2 + 2 Bonus Keywords (Taunt, Divine Shield) = 4 Blood Gems on Razorfen Geomancer.
+    tavern:
+      board: [Razorfen Geomancer, Annoy-o-Module]   # 2/1 Quilboar, 2/4 Taunt Divine Shield
+      hand: [Dauntless Adventurer]
+    steps:
+      - play: Dauntless Adventurer
+    expect:
+      board: ["Razorfen Geomancer 6/5", Annoy-o-Module, "Dauntless Adventurer 4/4"]

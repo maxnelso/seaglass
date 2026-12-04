@@ -1,10 +1,10 @@
 //! `Treasure Parrot` (`BG36_763`) — Tier 3 Beast/Pirate (`5/5`).
-//! Once this deals 35 damage, get a (`two` if Golden) `Golden Touch`(es).
+//! **Mission:** Once this deals 35 damage, get a (`two` if Golden) `Golden Touch`(es).
 //!
 //! A hit that a Divine Shield absorbs deals no damage; one that kills counts its whole Attack,
 //! overkill included. Its attacks on a `Fishbait` in the Tavern count too (`docs/tavern.md` §7.7).
 
-use crate::cards::{tokens, BoardCtx, CardTemplate};
+use crate::cards::{tokens, BoardCtx, CardFlags, CardTemplate};
 use crate::model::{CardId, Tribe, Unit};
 
 pub const ID: CardId = 337;
@@ -14,6 +14,7 @@ pub const DAMAGE_THRESHOLD: i32 = 35;
 pub fn template() -> CardTemplate {
     CardTemplate::new(ID, NAME, 5, 5, 3)
         .with_tribe(Tribe::BeastPirate)
+        .with_flags(CardFlags::MISSION)
         .on_damage_dealt(on_damage_dealt)
         .on_post_combat(on_post_combat)
 }

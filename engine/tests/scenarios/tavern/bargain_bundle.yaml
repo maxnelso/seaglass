@@ -60,7 +60,7 @@ scenarios:
 
   - name: a_duos_shop_can_offer_it
     description: In a Duos game the shop's spell can be a Duos spell of its Tier or lower.
-    seed: 79
+    seed: 132
     duos_tavern:
       players: [{tavern_tier: 5, include_shop_spells: true}, {tavern_tier: 5}]
     steps: [start_turn]

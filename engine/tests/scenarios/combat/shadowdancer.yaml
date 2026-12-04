@@ -1,0 +1,19 @@
+card: Shadowdancer
+scenarios:
+  - name: deathrattle_gives_staff_of_enrichment
+    seed: 478
+    combat:
+      board_a: [Shadowdancer]
+      board_b: ["10/10"]
+    expect:
+      outcome: b_win
+      hand_a: [Staff of Enrichment]
+
+  - name: golden_deathrattle_gives_two_staffs_of_enrichment
+    seed: 4781
+    combat:
+      board_a: [golden Shadowdancer]
+      board_b: ["20/20"]
+    expect:
+      outcome: b_win
+      hand_a: [Staff of Enrichment, Staff of Enrichment]

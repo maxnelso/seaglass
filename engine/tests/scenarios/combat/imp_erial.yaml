@@ -1,0 +1,19 @@
+card: Imp-erial
+scenarios:
+  - name: attacked_5_times_gets_a_random_golden_demon
+    seed: 354
+    combat:
+      board_a: [{card: Imp-erial, attack: 4, health: 20, counter: 4}]
+      board_b: ["1/1", "1/1"]
+    expect:
+      outcome: a_win
+      hand_a: {count: 1, all: {is_golden: true}}
+
+  - name: golden_gets_two_random_golden_demons
+    seed: 354
+    combat:
+      board_a: [{card: Imp-erial, is_golden: true, attack: 8, health: 20, counter: 4}]
+      board_b: ["1/1", "1/1"]
+    expect:
+      outcome: a_win
+      hand_a: {count: 2, all: {is_golden: true}}

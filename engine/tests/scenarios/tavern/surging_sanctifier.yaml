@@ -1,0 +1,34 @@
+card: Surging Sanctifier
+scenarios:
+  - name: casting_a_spell_on_it_casts_sanctify
+    seed: 646
+    tavern:
+      board: [Surging Sanctifier, Cord Puller, Patient Scout]   # 4/8 Mech; 1/1 DS; 1/1
+      hand: [Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      auras: {tavern_spells_cast: 2}
+      board: ["Surging Sanctifier 6/10", "Cord Puller 5/1", "Patient Scout 1/1"]
+
+  - name: golden_casts_sanctify_twice
+    seed: 646
+    tavern:
+      board: [Golden Surging Sanctifier, Cord Puller]
+      hand: [Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      auras: {tavern_spells_cast: 3}
+      board: ["Golden Surging Sanctifier 6/10", "Cord Puller 9/1"]
+
+  - name: casting_a_spell_on_another_minion_does_not_trigger
+    seed: 646
+    tavern:
+      board: [Surging Sanctifier, Cord Puller]
+      hand: [Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 1}
+    expect:
+      auras: {tavern_spells_cast: 1}
+      board: ["Surging Sanctifier 4/8", "Cord Puller 3/3"]

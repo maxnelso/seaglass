@@ -1,0 +1,13 @@
+card: Eclectic Musician
+scenarios:
+  - name: end_of_turn_buffs_each_tribe_and_improves
+    seed: 557
+    tavern:
+      board: [Eclectic Musician, Cord Puller, Sellemental]   # 6/6 Neutral, 1/1 Mech, 3/3 Elemental
+    steps:
+      - end_turn
+      - expect:
+          board: ["Eclectic Musician 6/6", "Cord Puller 4/4", "Sellemental 6/6"]
+      - end_turn
+    expect:
+      board: ["Eclectic Musician 6/6", "Cord Puller 8/8", "Sellemental 10/10"]

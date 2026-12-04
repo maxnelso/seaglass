@@ -1,0 +1,45 @@
+card: Cunning Chameleon
+scenarios:
+  - name: activate_discovers_deathrattle_and_triggers_in_combat_then_expires
+    seed: 466
+    tavern:
+      tavern_tier: 4
+      gold: 10
+      board: [Cunning Chameleon]
+    steps:
+      - activate: {pos: Cunning Chameleon}   # costs 2 Gold
+      - expect:
+          gold: 8
+          discover_pending: {count: 3}
+      - choose_discover: 0
+      - expect:
+          board:
+            - {card: Cunning Chameleon, temp_extra_deathrattles: {count: 1}}
+      - fight:
+          board: ["20/20"]
+      - expect:
+          auras:
+            deathrattles_triggered:
+              all_of: [">= 1", {capture: dr_after_1}]
+      - start_turn
+      - fight:
+          board: ["20/20"]
+    expect:
+      auras:
+        deathrattles_triggered: {same_as: dr_after_1}   # copied Deathrattle expired at start_turn
+
+  - name: golden_copies_two_deathrattles
+    seed: 4661
+    tavern:
+      tavern_tier: 4
+      gold: 10
+      board: [golden Cunning Chameleon]
+    steps:
+      - activate: {pos: Cunning Chameleon}
+      - choose_discover: 0
+      - expect:
+          discover_pending: {not: null}
+      - choose_discover: 0
+    expect:
+      board:
+        - {card: Cunning Chameleon, is_golden: true, temp_extra_deathrattles: {count: 2}}

@@ -17,7 +17,10 @@ pub mod spells;
 pub mod tokens;
 pub mod volumizers;
 
-pub use deities::{instantiate_deity, DEITY_SACRIFICE_REQUIREMENT};
+pub use deities::{
+    deity_sacrifice_requirement, instantiate_deity, CARD_CTHUN, CARD_NZOTH, CARD_YSHAARJ,
+    DEITY_SACRIFICE_REQUIREMENT,
+};
 pub use hooks::{CardFlags, CardHooks, Passive, Played, SocAction};
 pub use registry::{
     all_templates, duos_exclusive_templates, duos_out_of_pool_templates, hooks, plain_instance,
@@ -103,6 +106,11 @@ pub struct BoardCtx<'a> {
     /// ([`add_to_hand_or_wait`](Self::add_to_hand_or_wait)), queued by the Tavern once the effect
     /// resolves (`TavernState::add_to_hand_or_wait`).
     pub waiting: Vec<Unit>,
+    /// Set by `N'Zoth`'s Deathrattle to return the side's Deity to sleep in combat (Patch 37.2).
+    pub deity_return_to_sleep: bool,
+    /// Damage `(source_unit_id, amount)` to deal to the highest-Health enemy minion once this hook
+    /// returns (`Merciless Warden`; Patch 37.2).
+    pub highest_hp_enemy_damage: Vec<(UnitId, i32)>,
     pub next_id: &'a mut UnitId,
     pub rng: &'a mut Rng,
     pub events: &'a mut Vec<Event>,
@@ -127,6 +135,7 @@ impl<'a> BoardCtx<'a> {
         reason: &'static str,
     ) -> Option<usize> {
         if self.board.len() + self.reserved_slots >= MAX_BOARD_SIZE {
+            on_excess_summon(self, &token);
             return None;
         }
         token.id = *self.next_id;
@@ -221,6 +230,9 @@ impl<'a> BoardCtx<'a> {
             self.hand_summoned.push(false);
             self.hand_given_by.push(giver);
             on_card_added_to_hand(self.board, self.auras);
+            if self.in_combat {
+                on_combat_card_added_to_hand(self);
+            }
         }
     }
 
@@ -548,6 +560,7 @@ pub struct CardTemplate {
     pub venomous: bool,
     pub stealth: bool,
     pub magnetic: bool,
+    pub resilient: bool,
     pub intrinsic_golden: bool,
     /// The card's behaviour (see [`CardHooks`]).
     pub hooks: CardHooks,
@@ -575,6 +588,7 @@ impl CardTemplate {
             venomous: false,
             stealth: false,
             magnetic: false,
+            resilient: false,
             intrinsic_golden: false,
             hooks: CardHooks::EMPTY,
         }
@@ -594,6 +608,7 @@ impl CardTemplate {
             Keyword::Venomous => self.venomous = true,
             Keyword::Stealth => self.stealth = true,
             Keyword::Magnetic => self.magnetic = true,
+            Keyword::Resilient => self.resilient = true,
         }
         self
     }
@@ -653,6 +668,9 @@ impl CardTemplate {
         if self.magnetic {
             kws.push(Keyword::Magnetic);
         }
+        if self.resilient {
+            kws.push(Keyword::Resilient);
+        }
         kws
     }
 
@@ -670,6 +688,7 @@ impl CardTemplate {
         u.venomous = self.venomous;
         u.stealth = self.stealth;
         u.magnetic = self.magnetic;
+        u.resilient = self.resilient;
         if self.intrinsic_golden {
             u.is_golden = true;
             u.intrinsic_golden = true;
@@ -1250,6 +1269,7 @@ pub fn make_reborn_copy(dying: &Unit, auras: &PlayerAuras) -> Unit {
         u.venomous = dying.venomous;
         u.stealth = dying.stealth;
         u.magnetic = dying.magnetic;
+        u.resilient = dying.resilient;
         u
     };
     copy.health = 1;
@@ -1267,9 +1287,15 @@ pub fn make_reborn_copy(dying: &Unit, auras: &PlayerAuras) -> Unit {
 /// summoned at `board[pos]` in the Tavern.
 pub fn on_tavern_summon(board: &mut [Unit], auras: &mut PlayerAuras, pos: usize) {
     let mut summoned = board[pos].clone();
-    notify_friendly_summon(board, Some(pos), &mut summoned, false);
+    if let Some(f) = hooks(summoned.card_id).summoned_self {
+        f(&mut summoned, auras, false);
+    }
+    notify_friendly_summon(board, Some(pos), &mut summoned, auras, false);
     crate::trinkets::tavern_summon(auras, &mut summoned);
     board[pos] = summoned;
+    for u in board.iter_mut() {
+        sync_board_unit_auras(u, auras);
+    }
 }
 
 /// Apply all combat summon modifiers (persistent auras, the player effects'
@@ -1281,13 +1307,16 @@ pub fn apply_combat_summon_modifiers(
     combat_beast_bonus_atk: i32,
     token: &mut Unit,
 ) {
+    if let Some(f) = hooks(token.card_id).summoned_self {
+        f(token, auras, true);
+    }
     sync_board_unit_auras(token, auras);
     effects::combat_summon(auras, token);
     crate::heroes::combat_summon(auras, token);
     if token.tribe.matches(Tribe::Beast) && combat_beast_bonus_atk != 0 {
         token.add_stats(combat_beast_bonus_atk, 0);
     }
-    notify_friendly_summon(board, None, token, true);
+    notify_friendly_summon(board, None, token, auras, true);
     crate::trinkets::combat_summon(auras, token);
     token.sync_max_stats();
     check_stat_thresholds(token);
@@ -1300,14 +1329,19 @@ fn notify_friendly_summon(
     board: &mut [Unit],
     skip: Option<usize>,
     summoned: &mut Unit,
+    auras: &mut PlayerAuras,
     in_combat: bool,
 ) {
     for (idx, unit) in board.iter_mut().enumerate() {
         if Some(idx) == skip || (in_combat && (unit.health <= 0 || unit.id == summoned.id)) {
             continue;
         }
-        if let Some(friendly_summon) = hooks(unit.card_id).friendly_summon {
+        let h = hooks(unit.card_id);
+        if let Some(friendly_summon) = h.friendly_summon {
             friendly_summon(unit, summoned, in_combat);
+        }
+        if let Some(friendly_summon_auras) = h.friendly_summon_auras {
+            friendly_summon_auras(unit, summoned, auras, in_combat);
         }
     }
 }
@@ -1380,6 +1414,7 @@ pub fn trigger_board_battlecry(
         state.board[board_pos].reborn |= unit.reborn;
         state.board[board_pos].venomous |= unit.venomous;
         state.board[board_pos].stealth |= unit.stealth;
+        state.board[board_pos].resilient |= unit.resilient;
     }
 }
 
@@ -1534,6 +1569,7 @@ pub fn merge_magnetization(target: &mut Unit, card: &Unit) {
     target.reborn |= card.reborn;
     target.venomous |= card.venomous;
     target.stealth |= card.stealth;
+    target.resilient |= card.resilient;
     on_magnetize_transfer(card, target);
 }
 
@@ -1641,8 +1677,8 @@ pub fn on_start_turn(unit: &mut Unit) {
     init_unit_turn_charges(unit);
 }
 
-/// End `unit`'s Divine Shield, Reborn, and Attack if it only had them until this turn
-/// (`temp_divine_shield`, `temp_reborn`, `until_next_turn_atk`).
+/// End `unit`'s temporary keywords, Attack, and copied Deathrattles if it only had them until
+/// this turn.
 pub(crate) fn expire_temp_divine_shield(unit: &mut Unit) {
     if unit.temp_divine_shield {
         unit.divine_shield = false;
@@ -1651,6 +1687,25 @@ pub(crate) fn expire_temp_divine_shield(unit: &mut Unit) {
     if unit.temp_reborn {
         unit.reborn = false;
         unit.temp_reborn = false;
+    }
+    if unit.temp_taunt {
+        unit.taunt = false;
+        unit.temp_taunt = false;
+    }
+    if unit.temp_windfury {
+        unit.windfury = false;
+        unit.temp_windfury = false;
+    }
+    if unit.temp_venomous {
+        unit.venomous = false;
+        unit.temp_venomous = false;
+    }
+    if unit.temp_resilient {
+        unit.resilient = false;
+        unit.temp_resilient = false;
+    }
+    if !unit.temp_extra_deathrattles.is_empty() {
+        unit.temp_extra_deathrattles.clear();
     }
     if unit.until_next_turn_atk != 0 {
         unit.attack = (unit.attack - unit.until_next_turn_atk).max(0);
@@ -1842,7 +1897,7 @@ pub fn resolve_ready_hand_cards(state: &mut TavernState, rng: &mut Rng) {
 /// Returns `true` if `card_id` is an option card of a Choose-One / Discover-style prompt that
 /// takes effect when chosen (it has a `choose` hook) instead of going to the hand.
 pub fn is_option_card(card_id: CardId) -> bool {
-    hooks(card_id).choose.is_some()
+    hooks(card_id).choose.is_some() && template(card_id).is_none()
 }
 
 /// Apply the option card `chosen`, picked from a Choose-One / Discover-style prompt (its
@@ -2273,6 +2328,8 @@ fn with_tavern_ctx<R>(
         pending_attacks: &mut pending_attacks,
         destroys: Vec::new(),
         waiting: Vec::new(),
+        deity_return_to_sleep: false,
+        highest_hp_enemy_damage: Vec::new(),
         next_id,
         rng: &mut *rng,
         events: &mut events,
@@ -2446,8 +2503,13 @@ pub fn tavern_attack(
             .iter()
             .position(|u| u.id == TAVERN_ATTACK_TARGET_ID);
         if let (Some(a), Some(t)) = (attacker, target) {
-            let damage = state.board[a].attack;
+            let raw_damage = state.board[a].attack;
             let target = &mut state.shop[t];
+            let damage = if target.resilient && raw_damage > 0 {
+                (raw_damage + 1) / 2
+            } else {
+                raw_damage
+            };
             if damage > 0 && target.divine_shield {
                 target.divine_shield = false;
             } else if damage > 0 {
@@ -2523,6 +2585,138 @@ pub fn on_damage_taken(unit: &Unit, hand: &mut [Unit], rng: &mut Rng) {
     }
 }
 
+/// Notify `ctx.board[pos]` that it took `amount` damage in combat (`damage_taken_ctx` hook).
+pub fn on_damage_taken_ctx(ctx: &mut BoardCtx<'_>, unit_id: UnitId, amount: i32) {
+    if amount <= 0 {
+        return;
+    }
+    if let Some(pos) = ctx.board.iter().position(|u| u.id == unit_id) {
+        if let Some(f) = hooks(ctx.board[pos].card_id).damage_taken_ctx {
+            f(ctx, pos, amount);
+        }
+    }
+}
+
+/// Notify the defender `target_id` that it is being attacked, before damage (`attacked` hook).
+pub fn on_attacked(ctx: &mut BoardCtx<'_>, target_id: UnitId) {
+    if let Some(pos) = ctx
+        .board
+        .iter()
+        .position(|u| u.id == target_id && u.health > 0)
+    {
+        if let Some(f) = hooks(ctx.board[pos].card_id).attacked {
+            f(ctx, pos);
+        }
+    }
+}
+
+/// Notify living friendly minions that a friendly minion lost Divine Shield (with full combat
+/// context: `after_friendly_divine_shield_lost` hook).
+pub fn on_after_friendly_divine_shield_lost(ctx: &mut BoardCtx<'_>) {
+    notify_board(
+        ctx,
+        |h| h.after_friendly_divine_shield_lost,
+        |c, idx, f| f(c, idx),
+    );
+}
+
+/// Notify living friendly minions that `excess` could not be summoned because the board was full.
+pub fn on_excess_summon(ctx: &mut BoardCtx<'_>, excess: &Unit) {
+    notify_board(ctx, |h| h.excess_summon, |c, idx, f| f(c, idx, excess));
+}
+
+/// Notify living friendly minions that a card was added to hand during combat.
+pub fn on_combat_card_added_to_hand(ctx: &mut BoardCtx<'_>) {
+    notify_board(
+        ctx,
+        |h| h.combat_card_added_to_hand,
+        |c, idx, f| f(c, idx),
+    );
+}
+
+/// Notify friendly minions in the Tavern that `state.board[target_idx]` gained a Bonus Keyword.
+pub fn on_bonus_keyword_gained(
+    state: &mut TavernState,
+    target_idx: usize,
+    kw: Keyword,
+    pool: &mut CardPool,
+    rng: &mut Rng,
+) {
+    if !BONUS_KEYWORDS.contains(&kw) {
+        return;
+    }
+    notify_tavern(
+        state,
+        |h| h.bonus_keyword_gained,
+        |s, idx, f| f(s, idx, target_idx, kw, pool, rng),
+    );
+}
+
+/// Notify living friendly minions in combat that `ctx.board[target_idx]` gained a Bonus Keyword.
+pub fn on_combat_bonus_keyword_gained(ctx: &mut BoardCtx<'_>, target_idx: usize, kw: Keyword) {
+    if !BONUS_KEYWORDS.contains(&kw) {
+        return;
+    }
+    notify_board(
+        ctx,
+        |h| h.combat_bonus_keyword_gained,
+        |c, idx, f| f(c, idx, target_idx, kw),
+    );
+}
+
+/// Grant `kw` (permanent or until next turn) to `state.board[target_idx]` and notify
+/// `bonus_keyword_gained` observers if the unit did not already have it (and `kw` is a Bonus
+/// Keyword). Returns `true` if the unit gained the keyword.
+pub fn grant_board_keyword(
+    state: &mut TavernState,
+    target_idx: usize,
+    kw: Keyword,
+    temp: bool,
+    pool: &mut CardPool,
+    rng: &mut Rng,
+) -> bool {
+    if target_idx >= state.board.len() {
+        return false;
+    }
+    let already = state.board[target_idx].has_keyword(kw);
+    if temp {
+        state.board[target_idx].apply_temp_keyword(kw);
+    } else {
+        state.board[target_idx].apply_keyword(kw, false);
+    }
+    if !already {
+        on_bonus_keyword_gained(state, target_idx, kw, pool, rng);
+        true
+    } else {
+        false
+    }
+}
+
+/// Grant `kw` to `ctx.board[target_idx]` in combat and notify `combat_bonus_keyword_gained`
+/// observers if the unit did not already have it. Returns `true` if the unit gained the keyword.
+pub fn grant_combat_keyword(ctx: &mut BoardCtx<'_>, target_idx: usize, kw: Keyword) -> bool {
+    if target_idx >= ctx.board.len() {
+        return false;
+    }
+    let already = ctx.board[target_idx].has_keyword(kw);
+    ctx.board[target_idx].apply_keyword(kw, false);
+    if !already {
+        on_combat_bonus_keyword_gained(ctx, target_idx, kw);
+        true
+    } else {
+        false
+    }
+}
+
+/// Notify a Tavern minion that survived combat (`after_combat_survived` hook).
+pub fn on_after_combat_survived(state: &mut TavernState, board_idx: usize) {
+    if board_idx < state.board.len() {
+        if let Some(f) = hooks(state.board[board_idx].card_id).after_combat_survived {
+            f(state, board_idx);
+        }
+    }
+}
+
 /// Returns `true` if `card_id`'s attacks also damage the enemies adjacent to the target
 /// ([`CardFlags::CLEAVE`]).
 pub fn cleaves_adjacent_enemies(card_id: CardId) -> bool {
@@ -2577,6 +2771,7 @@ pub fn cast_tavern_spell_in_combat(
     effect: impl FnOnce(&mut CombatCastCtx<'_>),
 ) {
     ctx.auras.tavern_spells_cast += 1;
+    ctx.auras.tavern_spells_cast_this_turn += 1;
     let observers: Vec<_> = ctx
         .board
         .iter()
@@ -2602,6 +2797,7 @@ pub fn on_deathrattle(dying: &Unit, ctx: &mut BoardCtx<'_>) {
     let extra = dying
         .extra_deathrattles
         .iter()
+        .chain(dying.temp_extra_deathrattles.iter())
         .filter_map(|&card_id| hooks(card_id).deathrattle);
     let after_resolving = |ctx: &mut BoardCtx<'_>| {
         let before = stat_snapshot(ctx.board);

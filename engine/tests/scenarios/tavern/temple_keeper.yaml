@@ -1,0 +1,39 @@
+card: Temple Keeper
+scenarios:
+  - name: activate_grants_two_temp_bonus_keywords_that_expire_next_turn
+    seed: 479
+    tavern:
+      board: [Temple Keeper, Zoatroid]
+    steps:
+      - activate: {pos: Temple Keeper, target: 1}   # costs 0 Gold
+      - expect:
+          board:
+            - {card: Temple Keeper}
+            - {card: Zoatroid, keywords: {count: 2}}
+      - start_turn
+    expect:
+      board:
+        - {card: Temple Keeper}
+        - {card: Zoatroid, keywords: {count: 0}}
+
+  - name: activate_triggers_bonus_keyword_observers_twice
+    seed: 4791
+    tavern:
+      board: [Temple Keeper, Crafty Cookfire]
+    steps:
+      - activate: {pos: Temple Keeper, target: 1}
+    expect:
+      board:
+        - {card: Temple Keeper}
+        - {card: Crafty Cookfire, counter: 2}
+
+  - name: golden_grants_four_temp_bonus_keywords
+    seed: 4792
+    tavern:
+      board: [golden Temple Keeper, Crafty Cookfire]
+    steps:
+      - activate: {pos: Temple Keeper, target: 1}
+    expect:
+      board:
+        - {card: Temple Keeper, is_golden: true}
+        - {card: Crafty Cookfire, counter: 4}

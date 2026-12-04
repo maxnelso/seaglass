@@ -172,6 +172,7 @@ pub fn deity_to_pb(kind: DeityKind) -> pb::Deity {
         DeityKind::None => pb::Deity::None,
         DeityKind::CThun => pb::Deity::Cthun,
         DeityKind::YShaarj => pb::Deity::Yshaarj,
+        DeityKind::NZoth => pb::Deity::Nzoth,
     }
 }
 
@@ -181,6 +182,7 @@ pub fn deity_from_pb(deity: pb::Deity) -> DeityKind {
         pb::Deity::None => DeityKind::None,
         pb::Deity::Cthun => DeityKind::CThun,
         pb::Deity::Yshaarj => DeityKind::YShaarj,
+        pb::Deity::Nzoth => DeityKind::NZoth,
     }
 }
 
@@ -233,7 +235,7 @@ pub fn checkpoint(state: &TavernState) -> pb::Checkpoint {
     }
 }
 
-const KEYWORDS: [Keyword; 7] = [
+const KEYWORDS: [Keyword; 8] = [
     Keyword::Taunt,
     Keyword::DivineShield,
     Keyword::Windfury,
@@ -241,6 +243,7 @@ const KEYWORDS: [Keyword; 7] = [
     Keyword::Venomous,
     Keyword::Stealth,
     Keyword::Magnetic,
+    Keyword::Resilient,
 ];
 
 /// A 64-bit FNV-1a hash of a player's board and hand: each unit's card, Attack, Health, keywords

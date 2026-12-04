@@ -1,0 +1,15 @@
+card: Nonchalant Napper
+scenarios:
+  - name: resilient_and_gives_tavern_spell_when_attacked
+    description: >-
+      B has more minions so B's 4/1 attacks Nonchalant Napper (6/5 Resilient): Resilient halves
+      4 damage to 2 (6/3 left), and Napper gets a random Tavern spell.
+    seed: 568
+    combat:
+      hero_tier_a: 5
+      board_a: [Nonchalant Napper]   # 6/5 Resilient Demon
+      board_b: ["4/1", "1/1"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Nonchalant Napper 6/2"]
+      hand_a: [{is_spell: true}]

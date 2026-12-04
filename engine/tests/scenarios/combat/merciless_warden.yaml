@@ -1,0 +1,27 @@
+card: Merciless Warden
+scenarios:
+  # Unit ids: A's four 1/1 taunts (0..3), Merciless Warden (4); B's 1/8 taunt (5), 0/5 (6).
+  # After all four 1/1 taunts die against B's 1/8 taunt (now 1/4), Avenge (4) deals Warden's
+  # 5 Attack to the highest-Health enemy (unit 6, 0/5), killing it immediately.
+  - name: avenge_4_deals_attack_to_highest_health_enemy
+    seed: 643
+    combat:
+      board_a: ["1/1 taunt", "1/1 taunt", "1/1 taunt", "1/1 taunt", Merciless Warden]
+      board_b: ["1/8 taunt", "0/5"]
+    expect:
+      outcome: a_win
+      events:
+        where: {type: damage_dealt, from: 4, unit: 6, amount: 5}
+        count: 1
+
+  # With Golden Merciless Warden, Avenge (4) hits unit 6 (0/10 -> 0/5 -> 0/0) twice.
+  - name: golden_deals_damage_twice
+    seed: 643
+    combat:
+      board_a: ["1/1 taunt", "1/1 taunt", "1/1 taunt", "1/1 taunt", Golden Merciless Warden]
+      board_b: ["1/8 taunt", "0/10"]
+    expect:
+      outcome: a_win
+      events:
+        where: {type: damage_dealt, from: 4, unit: 6, amount: 5}
+        count: 2

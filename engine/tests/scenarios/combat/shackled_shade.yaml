@@ -1,0 +1,10 @@
+card: Shackled Shade
+scenarios:
+  - name: friendly_deathrattle_minion_dying_gives_undead_2_attack_this_game
+    seed: 572
+    combat:
+      board_a: ["Harmless Bonehead 1/1 taunt", Shackled Shade]   # Deathrattle minion + 4/8 Undead
+      board_b: ["1/1", "1/1", "1/1"]   # B has more minions so B attacks Harmless Bonehead first
+    expect:
+      outcome: a_win
+      auras_a: {undead_bonus_attack: 2}

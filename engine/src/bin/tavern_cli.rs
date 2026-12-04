@@ -1488,6 +1488,7 @@ fn print_tavern(state: &TavernState, pool: &CardPool) {
     let deity_name = match state.auras.deity.kind {
         DeityKind::CThun => "C'Thun",
         DeityKind::YShaarj => "Y'Shaarj",
+        DeityKind::NZoth => "N'Zoth",
         DeityKind::None => "None",
     };
 

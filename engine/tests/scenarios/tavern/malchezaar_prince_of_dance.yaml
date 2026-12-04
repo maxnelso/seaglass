@@ -67,7 +67,7 @@ scenarios:
 
   - name: health_refreshes_trigger_tichondrius_and_count_for_eredar_escapist
     description: >-
-      Each Health Refresh is 1 hero damage: Tichondrius gives the Demons +4/+4 each time, and the
+      Each Health Refresh is 1 hero damage: Tichondrius gives the Demons +2/+2 each time, and the
       5th completes Eredar Escapist's 5 damage.
     seed: 323
     tavern:
@@ -84,8 +84,8 @@ scenarios:
     expect:
       health: 25
       hand: [Corrupted Cupcakes]
-      board:   # all Demons: +4/+4 x 5
-        - "Tichondrius 24/24"
-        - "Eredar Escapist 25/30"
-        - "golden Malchezaar, Prince of Dance 28/26"
-        - "Malchezaar, Prince of Dance 24/23"
+      board:   # all Demons: +2/+2 x 5
+        - "Tichondrius 14/18"
+        - "Eredar Escapist 15/20"
+        - "golden Malchezaar, Prince of Dance 18/16"
+        - "Malchezaar, Prince of Dance 14/13"

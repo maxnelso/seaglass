@@ -1,0 +1,19 @@
+card: Bloodsnout Warlord
+scenarios:
+  - name: friendly_rally_attack_plays_3_blood_gems_on_all_minions
+    seed: 634
+    combat:
+      board_a: [Roadboar, Bloodsnout Warlord]   # Roadboar: 2/4 Rally; Warlord: 5/5
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Roadboar 5/6", "Bloodsnout Warlord 8/8"]
+
+  - name: golden_plays_6_blood_gems_on_all_minions
+    seed: 634
+    combat:
+      board_a: [Roadboar, Golden Bloodsnout Warlord]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Roadboar 8/9", "Golden Bloodsnout Warlord 11/11"]

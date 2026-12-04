@@ -1,6 +1,6 @@
-//! `Lurking Leviathan` (`BG35_602`) — Tier 5 Beast (`3/9`).
+//! `Lurking Leviathan` (`BG35_602`) — Tier 5 Beast (`3/8`).
 //!
-//! Whenever you summon a Beast, give it `+3` (`+6` if Golden) Attack and improve this permanently.
+//! Whenever you summon a Beast, give it `+2` (`+4` if Golden) Attack and improve this permanently.
 
 use crate::cards::CardTemplate;
 use crate::model::{CardId, Tribe, Unit};
@@ -8,7 +8,7 @@ use crate::model::{CardId, Tribe, Unit};
 pub const ID: CardId = 532;
 
 pub fn template() -> CardTemplate {
-    CardTemplate::new(ID, "Lurking Leviathan", 3, 9, 5)
+    CardTemplate::new(ID, "Lurking Leviathan", 3, 8, 5)
         .with_tribe(Tribe::Beast)
         .on_friendly_summon(on_friendly_summon)
 }
@@ -17,7 +17,7 @@ pub fn on_friendly_summon(unit: &mut Unit, summoned: &mut Unit, _in_combat: bool
     if !summoned.tribe.matches(Tribe::Beast) {
         return;
     }
-    let base = if unit.is_golden { 6 } else { 3 };
+    let base = if unit.is_golden { 4 } else { 2 };
     summoned.add_stats(base * (1 + unit.stacks), 0);
     unit.stacks += 1;
 }

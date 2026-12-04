@@ -1,0 +1,16 @@
+card: Graveyard Skulker
+scenarios:
+  - name: activate_destroys_another_undead_to_gain_2_gold
+    tavern: {gold: 0, board: [Graveyard Skulker, Harmless Bonehead]}
+    steps:
+      - activate: {pos: Graveyard Skulker, target: 1}
+    expect:
+      gold: 2
+      board: {count: 3, 0: Graveyard Skulker, any: Skeleton}
+
+  - name: golden_gains_4_gold
+    tavern: {gold: 0, board: [golden Graveyard Skulker, Risen Rider]}
+    steps:
+      - activate: {pos: 0, target: 1}
+    expect:
+      gold: 4

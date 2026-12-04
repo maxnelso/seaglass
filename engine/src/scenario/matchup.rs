@@ -93,6 +93,7 @@ pub(crate) fn apply_unit_token(unit: &mut Unit, tok: &str, spec: &str) -> Result
         "venomous" => unit.apply_keyword(Keyword::Venomous, true),
         "stealth" => unit.apply_keyword(Keyword::Stealth, true),
         "magnetic" => unit.apply_keyword(Keyword::Magnetic, true),
+        "resilient" => unit.apply_keyword(Keyword::Resilient, true),
         "golden" => unit.is_golden = true,
         // Tribes
         "aberration" => unit.tribe = Tribe::Aberration,
@@ -129,6 +130,7 @@ pub(crate) fn apply_unit_token(unit: &mut Unit, tok: &str, spec: &str) -> Result
             unit.venomous |= tpl.venomous;
             unit.stealth |= tpl.stealth;
             unit.magnetic |= tpl.magnetic;
+            unit.resilient |= tpl.resilient;
             if tpl.intrinsic_golden {
                 unit.is_golden = true;
                 unit.intrinsic_golden = true;

@@ -1,0 +1,24 @@
+card: Alleycat
+scenarios:
+  - name: battlecry_summons_tabbycat_and_golden_summons_2_2
+    tavern: {hand: [Alleycat]}
+    steps:
+      - play: Alleycat
+      - expect: {board: ["Alleycat 1/1", "Tabbycat 1/1"]}
+      - add_to_hand: "golden Alleycat 2/2"
+      - play: {hand: 0, pos: 2}
+    expect:
+      board:
+        - "Alleycat 1/1"
+        - "Tabbycat 1/1"
+        - "golden Alleycat 2/2"
+        - "golden Tabbycat 2/2"
+
+  - name: no_tabbycat_summoned_when_board_has_6_minions
+    tavern:
+      board: ["1/1", "1/1", "1/1", "1/1", "1/1", "1/1"]
+      hand: [Alleycat]
+    steps:
+      - play: {hand: 0, pos: 0}
+    expect:
+      board: {count: 7, none: {card: Tabbycat}}

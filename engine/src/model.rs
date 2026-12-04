@@ -21,16 +21,18 @@ pub enum Keyword {
     Venomous,
     Stealth,
     Magnetic,
+    Resilient,
 }
 
-/// Bonus keywords eligible to be rolled by effects like `Bubble Gunner`.
+/// Bonus keywords eligible to be rolled by effects like `Bubble Gunner` (Patch 37.2: `Resilient`
+/// temporarily replaces `Stealth` in the Bonus Keyword pool).
 pub const BONUS_KEYWORDS: [Keyword; 6] = [
     Keyword::Taunt,
     Keyword::DivineShield,
     Keyword::Windfury,
     Keyword::Reborn,
     Keyword::Venomous,
-    Keyword::Stealth,
+    Keyword::Resilient,
 ];
 
 /// Minion tribe classification (Patch 36.6.3), including dual-tribe combinations: the 10 lobby
@@ -181,7 +183,7 @@ impl Tribe {
     }
 }
 
-/// Which Old God Deity answers the player's call in an Aberration game (Patch 36.6.1 / 36.6.3).
+/// Which Old God Deity answers the player's call in an Aberration game (Patch 37.2).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum DeityKind {
@@ -191,6 +193,8 @@ pub enum DeityKind {
     CThun,
     #[serde(rename = "yshaarj", alias = "y_shaarj")]
     YShaarj,
+    #[serde(rename = "nzoth", alias = "n_zoth")]
+    NZoth,
 }
 
 /// Persistent state of a player's Deity across the game.
@@ -359,6 +363,31 @@ pub struct PlayerAuras {
     /// `docs/dark_gifts.md` §11.1).
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub battlecries_triggered: u32,
+    /// Bonus Attack/Health applied to friendly Beasts wherever they are (`Goldrinn, the Great
+    /// Wolf`, `Goldrinn's Blessing`, `Elder Moonbeast`; Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub beast_bonus_atk: i32,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub beast_bonus_hp: i32,
+    /// Total damage your hero has taken this game (`Pain Promoter`; Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub hero_damage_taken: u32,
+    /// Tavern spells cast this turn (`Ambitious Recruit`; Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub tavern_spells_cast_this_turn: u32,
+    /// Minions bought this turn (`Vanessa the Ringleader`; Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub minions_bought_this_turn: u32,
+    /// Bonus Attack/Health applied to minions in the Tavern from Tier 3 and below
+    /// (`Void Pup Trainer`; Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub tavern_t3_below_atk: i32,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub tavern_t3_below_hp: i32,
+    /// Count of upcoming Battlecry minion purchases discounted by 1 Gold (`Future Fighter`;
+    /// Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub next_battlecry_discounts: u32,
 }
 
 /// A Dark Gift on a minion (`docs/dark_gifts.md` §2.2). The engine reads only `card_id`; the rest
@@ -612,6 +641,9 @@ pub struct Unit {
     pub venomous: bool,
     pub stealth: bool,
     pub magnetic: bool,
+    /// Takes half damage when attacked, rounded up (Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub resilient: bool,
     pub is_golden: bool,
     /// True if this Golden doesn't give a Triple Reward when played (and counts as a single copy
     /// for the card pool): it is intrinsically Golden (`Aureate Laureate`) or the card that made
@@ -762,6 +794,33 @@ pub struct Unit {
     /// (`docs/darkmoon_prizes.md` §4.2).
     #[serde(default, skip_serializing_if = "is_false")]
     pub not_from_pool: bool,
+    /// Temporary keywords until next turn (Patch 37.2: Elemental Invocations, `Temple Keeper`,
+    /// `Brutal Bristlethorn`, `Timewarped Endurer`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub temp_taunt: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub temp_windfury: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub temp_venomous: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub temp_resilient: bool,
+    /// Per-card shop cost reduction (Patch 37.2: `Hostile Haggler`, `Crooked Banker`,
+    /// `Ruthless Pursuer`).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub shop_cost_discount: i32,
+    /// Extra Attack/Health granted by this specific Tavern spell in hand (`Squirky`; Patch 37.2).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub spell_extra_atk: i32,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub spell_extra_hp: i32,
+    /// Deathrattles copied until next turn (`Cunning Chameleon`; Patch 37.2): cleared at turn
+    /// start, triggered after the unit's own Deathrattle.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub temp_extra_deathrattles: Vec<CardId>,
+    /// If set on a Discover option, choosing it invokes `hooks(cb).choose(state, &chosen, pool, rng)`
+    /// instead of adding it to hand (`Clunker Junker`, `Cunning Chameleon`; Patch 37.2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub discover_callback: Option<CardId>,
 }
 
 /// The hat card (*Hats*, `TB_BaconShop_HP_042e`): [`Unit::hats`] counts its copies on a minion,
@@ -812,6 +871,7 @@ impl Unit {
             venomous: false,
             stealth: false,
             magnetic: false,
+            resilient: false,
             is_golden: false,
             intrinsic_golden: false,
             golden_from_effect: false,
@@ -867,6 +927,15 @@ impl Unit {
             dark_gifts: Vec::new(),
             end_of_turn_stats: 0,
             not_from_pool: false,
+            temp_taunt: false,
+            temp_windfury: false,
+            temp_venomous: false,
+            temp_resilient: false,
+            shop_cost_discount: 0,
+            spell_extra_atk: 0,
+            spell_extra_hp: 0,
+            temp_extra_deathrattles: Vec::new(),
+            discover_callback: None,
         }
     }
 
@@ -924,6 +993,7 @@ impl Unit {
         match kw {
             Keyword::Taunt => {
                 self.taunt = true;
+                self.temp_taunt = false;
                 if !inherent {
                     self.granted_taunt = true;
                 }
@@ -936,16 +1006,63 @@ impl Unit {
                     self.inherent_divine_shield = true;
                 }
             }
-            Keyword::Windfury => self.windfury = true,
+            Keyword::Windfury => {
+                self.windfury = true;
+                self.temp_windfury = false;
+            }
             Keyword::Reborn => {
                 self.reborn = true;
                 // A lasting Reborn over one until next turn makes it lasting.
                 self.temp_reborn = false;
             }
-            Keyword::Venomous => self.venomous = true,
+            Keyword::Venomous => {
+                self.venomous = true;
+                self.temp_venomous = false;
+            }
+            Keyword::Stealth => self.stealth = true,
+            Keyword::Magnetic => self.magnetic = true,
+            Keyword::Resilient => {
+                self.resilient = true;
+                self.temp_resilient = false;
+            }
+        }
+    }
+
+    /// Grant a keyword until next turn. If the unit already has it permanently, leaves it
+    /// permanent; returns `true` if the unit gained the keyword (did not already have it).
+    pub fn apply_temp_keyword(&mut self, kw: Keyword) -> bool {
+        if self.has_keyword(kw) {
+            return false;
+        }
+        match kw {
+            Keyword::Taunt => {
+                self.taunt = true;
+                self.temp_taunt = true;
+            }
+            Keyword::DivineShield => {
+                self.divine_shield = true;
+                self.temp_divine_shield = true;
+            }
+            Keyword::Windfury => {
+                self.windfury = true;
+                self.temp_windfury = true;
+            }
+            Keyword::Reborn => {
+                self.reborn = true;
+                self.temp_reborn = true;
+            }
+            Keyword::Venomous => {
+                self.venomous = true;
+                self.temp_venomous = true;
+            }
+            Keyword::Resilient => {
+                self.resilient = true;
+                self.temp_resilient = true;
+            }
             Keyword::Stealth => self.stealth = true,
             Keyword::Magnetic => self.magnetic = true,
         }
+        true
     }
 
     /// Returns `true` if the unit already has the given keyword.
@@ -958,6 +1075,7 @@ impl Unit {
             Keyword::Venomous => self.venomous,
             Keyword::Stealth => self.stealth,
             Keyword::Magnetic => self.magnetic,
+            Keyword::Resilient => self.resilient,
         }
     }
 

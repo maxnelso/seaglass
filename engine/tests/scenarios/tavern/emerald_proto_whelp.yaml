@@ -1,0 +1,9 @@
+card: Emerald Proto-Whelp
+scenarios:
+  - name: end_of_turn_gains_1_1_and_golden_gains_2_2
+    tavern:
+      board: [Emerald Proto-Whelp, "golden Emerald Proto-Whelp 0/6"]
+    steps:
+      - end_turn
+    expect:
+      board: ["Emerald Proto-Whelp 1/4", "golden Emerald Proto-Whelp 2/8"]

@@ -195,6 +195,8 @@ impl SideCombatState {
             pending_attacks: &mut self.pending_immediate_attacks,
             destroys: Vec::new(),
             waiting: Vec::new(),
+            deity_return_to_sleep: false,
+            highest_hp_enemy_damage: Vec::new(),
             next_id,
             rng,
             events,
@@ -1131,17 +1133,18 @@ fn resolve_power_start_of_combat(
         else {
             continue;
         };
-        let (_, took) = apply_damage(
-            &mut opp_side.board,
+        let (_, took) = apply_damage_to_side(
+            side.other(),
+            opp_side,
             pos,
             amount,
             heroes::HERO_SOURCE,
             false,
+            next_id,
+            rng,
             events,
         );
-        if took {
-            cards::on_damage_taken(&opp_side.board[pos], &mut opp_side.hand, rng);
-        }
+        let _ = took;
     }
     for id in destroys {
         let target = opp_side
@@ -1254,10 +1257,10 @@ fn resolve_start_of_combat_aoe(
             .collect();
         for tid in own_ids {
             if let Some(pos) = own_side.board.iter().position(|u| u.id == tid) {
-                let (_, took) =
-                    apply_damage(&mut own_side.board, pos, amount, src_id, false, events);
+                let (_, took) = apply_damage_to_side(
+                    side, own_side, pos, amount, src_id, false, next_id, rng, events,
+                );
                 if took {
-                    cards::on_damage_taken(&own_side.board[pos], &mut own_side.hand, rng);
                     cards::on_damage_dealt(
                         &mut own_side.ctx(side, next_id, rng, events),
                         src_id,
@@ -1274,10 +1277,18 @@ fn resolve_start_of_combat_aoe(
             .collect();
         for tid in opp_ids {
             if let Some(pos) = opp_side.board.iter().position(|u| u.id == tid) {
-                let (_, took) =
-                    apply_damage(&mut opp_side.board, pos, amount, src_id, false, events);
+                let (_, took) = apply_damage_to_side(
+                    side.other(),
+                    opp_side,
+                    pos,
+                    amount,
+                    src_id,
+                    false,
+                    next_id,
+                    rng,
+                    events,
+                );
                 if took {
-                    cards::on_damage_taken(&opp_side.board[pos], &mut opp_side.hand, rng);
                     cards::on_damage_dealt(
                         &mut own_side.ctx(side, next_id, rng, events),
                         src_id,
@@ -1499,6 +1510,8 @@ fn perform_one_strike(
                     });
                     atk_side.board.insert(insert_pos, token);
                     insert_pos += 1;
+                } else {
+                    cards::on_excess_summon(&mut atk_side.ctx(side, next_id, rng, events), &token);
                 }
             }
             crate::trinkets::after_combat_summon(&mut atk_side.ctx(side, next_id, rng, events));
@@ -1508,8 +1521,9 @@ fn perform_one_strike(
             cards::after_friendly_rally(&mut atk_side.ctx(side, next_id, rng, events));
         }
 
-        // 2b. Fire friendly-attack observers.
+        // 2b. Fire friendly-attack observers and defender on-attacked hooks.
         cards::on_friendly_attack(&mut atk_side.ctx(side, next_id, rng, events), attacker_id);
+        cards::on_attacked(&mut def_side.ctx(side.other(), next_id, rng, events), target_id);
 
         // 2c. Resolve any deaths caused during Rally (`Obsidian Ravager`, `Deathstrider`).
         resolve_effect_deaths(side, atk_side, def_side, next_id, rng, events);
@@ -1545,23 +1559,31 @@ fn perform_one_strike(
         let target_attack = def_side.board[def_pos].attack;
         let target_venomous = def_side.board[def_pos].venomous;
         let def_pre_hp = def_side.board[def_pos].health;
+        // `Resilient`: takes half damage when attacked (rounded up; Patch 37.2).
+        let def_damage = if def_side.board[def_pos].resilient && attacker_attack > 0 {
+            (attacker_attack + 1) / 2
+        } else {
+            attacker_attack
+        };
 
         // 4. Simultaneous damage (target first, then attacker). A Venomous attacker destroys every
         //    minion its attack damages (cleave included); its Venomous is used up afterwards.
-        let (mut atk_consumed_venom, def_took_damage) = apply_damage(
-            &mut def_side.board,
+        let (mut atk_consumed_venom, def_took_damage) = apply_damage_to_side(
+            side.other(),
+            def_side,
             def_pos,
-            attacker_attack,
+            def_damage,
             attacker_id,
             attacker_venomous,
+            next_id,
+            rng,
             events,
         );
         if def_took_damage {
-            cards::on_damage_taken(&def_side.board[def_pos], &mut def_side.hand, rng);
             cards::on_damage_dealt(
                 &mut atk_side.ctx(side, next_id, rng, events),
                 attacker_id,
-                attacker_attack,
+                def_damage,
             );
         }
 
@@ -1570,12 +1592,15 @@ fn perform_one_strike(
             if crate::dark_gifts::immune_attacking(&atk_side.board[atk_pos]) {
                 (false, false)
             } else {
-                apply_damage(
-                    &mut atk_side.board,
+                apply_damage_to_side(
+                    side,
+                    atk_side,
                     atk_pos,
                     target_attack,
                     target_id,
                     target_venomous,
+                    next_id,
+                    rng,
                     events,
                 )
             };
@@ -1583,7 +1608,6 @@ fn perform_one_strike(
             use_venomous(&mut def_side.board[def_pos]);
         }
         if atk_took_damage {
-            cards::on_damage_taken(&atk_side.board[atk_pos], &mut atk_side.hand, rng);
             cards::on_damage_dealt(
                 &mut def_side.ctx(side.other(), next_id, rng, events),
                 target_id,
@@ -1601,17 +1625,19 @@ fn perform_one_strike(
                 adj_positions.push(def_pos + 1);
             }
             for n_pos in adj_positions {
-                let (n_consumed_venom, n_took_damage) = apply_damage(
-                    &mut def_side.board,
+                let (n_consumed_venom, n_took_damage) = apply_damage_to_side(
+                    side.other(),
+                    def_side,
                     n_pos,
                     attacker_attack,
                     attacker_id,
                     attacker_venomous,
+                    next_id,
+                    rng,
                     events,
                 );
                 atk_consumed_venom |= n_consumed_venom;
                 if n_took_damage {
-                    cards::on_damage_taken(&def_side.board[n_pos], &mut def_side.hand, rng);
                     cards::on_damage_dealt(
                         &mut atk_side.ctx(side, next_id, rng, events),
                         attacker_id,
@@ -1626,7 +1652,7 @@ fn perform_one_strike(
 
         // 4b. Excess attack damage to adjacent enemies (e.g., `Wildfire Elemental`).
         if def_took_damage && def_side.board[def_pos].health <= 0 {
-            let excess = (attacker_attack - def_pre_hp).max(0);
+            let excess = (def_damage - def_pre_hp).max(0);
             let has_cleave =
                 cards::deals_excess_damage_to_neighbors(atk_side.board[atk_pos].card_id);
             let is_golden_cleave = atk_side.board[atk_pos].is_golden;
@@ -1649,16 +1675,18 @@ fn perform_one_strike(
                     neighbors
                 };
                 for n_pos in targets {
-                    let (_, n_took_damage) = apply_damage(
-                        &mut def_side.board,
+                    let (_, n_took_damage) = apply_damage_to_side(
+                        side.other(),
+                        def_side,
                         n_pos,
                         excess,
                         attacker_id,
                         false,
+                        next_id,
+                        rng,
                         events,
                     );
                     if n_took_damage {
-                        cards::on_damage_taken(&def_side.board[n_pos], &mut def_side.hand, rng);
                         cards::on_damage_dealt(
                             &mut atk_side.ctx(side, next_id, rng, events),
                             attacker_id,
@@ -1691,16 +1719,18 @@ fn perform_one_strike(
                 } else {
                     candidates[rng.below(candidates.len())]
                 };
-                let (_, took) = apply_damage(
-                    &mut def_side.board,
+                let (_, took) = apply_damage_to_side(
+                    side.other(),
+                    def_side,
                     pick_pos,
                     after_dmg,
                     attacker_id,
                     false,
+                    next_id,
+                    rng,
                     events,
                 );
                 if took {
-                    cards::on_damage_taken(&def_side.board[pick_pos], &mut def_side.hand, rng);
                     cards::on_damage_dealt(
                         &mut atk_side.ctx(side, next_id, rng, events),
                         attacker_id,
@@ -1843,6 +1873,7 @@ fn perform_forced_target_strike(
 
     let should_emit_deaths = cards::with_deferred_stat_thresholds(|| {
         cards::on_friendly_attack(&mut atk_side.ctx(side, next_id, rng, events), attacker_id);
+        cards::on_attacked(&mut def_side.ctx(side.other(), next_id, rng, events), target_id);
 
         let Some(atk_pos) = atk_side
             .board
@@ -1863,40 +1894,49 @@ fn perform_forced_target_strike(
         let attacker_venomous = atk_side.board[atk_pos].venomous;
         let target_attack = def_side.board[def_pos].attack;
         let target_venomous = def_side.board[def_pos].venomous;
+        let def_damage = if def_side.board[def_pos].resilient && attacker_attack > 0 {
+            (attacker_attack + 1) / 2
+        } else {
+            attacker_attack
+        };
 
-        let (atk_consumed_venom, def_took_damage) = apply_damage(
-            &mut def_side.board,
+        let (atk_consumed_venom, def_took_damage) = apply_damage_to_side(
+            side.other(),
+            def_side,
             def_pos,
-            attacker_attack,
+            def_damage,
             attacker_id,
             attacker_venomous,
+            next_id,
+            rng,
             events,
         );
         if atk_consumed_venom {
             use_venomous(&mut atk_side.board[atk_pos]);
         }
         if def_took_damage {
-            cards::on_damage_taken(&def_side.board[def_pos], &mut def_side.hand, rng);
             cards::on_damage_dealt(
                 &mut atk_side.ctx(side, next_id, rng, events),
                 attacker_id,
-                attacker_attack,
+                def_damage,
             );
         }
 
-        let (def_consumed_venom, atk_took_damage) = apply_damage(
-            &mut atk_side.board,
+        let (def_consumed_venom, atk_took_damage) = apply_damage_to_side(
+            side,
+            atk_side,
             atk_pos,
             target_attack,
             target_id,
             target_venomous,
+            next_id,
+            rng,
             events,
         );
         if def_consumed_venom {
             use_venomous(&mut def_side.board[def_pos]);
         }
         if atk_took_damage {
-            cards::on_damage_taken(&atk_side.board[atk_pos], &mut atk_side.hand, rng);
             cards::on_damage_dealt(
                 &mut def_side.ctx(side.other(), next_id, rng, events),
                 target_id,
@@ -2122,8 +2162,50 @@ fn trace_sides(
     }
 }
 
-/// Apply `amount` damage from `source_id` to `board[pos]`.
+/// Apply `amount` damage from `source_id` to `side_state.board[pos]`, running Divine Shield loss
+/// and damage-taken hooks on `side_state`.
 /// Returns `(venomous_consumed, health_damage_dealt)`.
+#[allow(clippy::too_many_arguments)]
+fn apply_damage_to_side(
+    side: Side,
+    side_state: &mut SideCombatState,
+    pos: usize,
+    amount: i32,
+    source_id: UnitId,
+    source_venomous: bool,
+    next_id: &mut UnitId,
+    rng: &mut Rng,
+    events: &mut Vec<Event>,
+) -> (bool, bool) {
+    let target_id = side_state.board[pos].id;
+    let (venom, took, shield_popped) = apply_damage(
+        &mut side_state.board,
+        pos,
+        amount,
+        source_id,
+        source_venomous,
+        events,
+    );
+    if shield_popped {
+        cards::on_after_friendly_divine_shield_lost(
+            &mut side_state.ctx(side, next_id, rng, events),
+        );
+    }
+    if took {
+        if let Some(cur_pos) = side_state.board.iter().position(|u| u.id == target_id) {
+            cards::on_damage_taken(&side_state.board[cur_pos], &mut side_state.hand, rng);
+        }
+        cards::on_damage_taken_ctx(
+            &mut side_state.ctx(side, next_id, rng, events),
+            target_id,
+            amount,
+        );
+    }
+    (venom, took)
+}
+
+/// Apply `amount` damage from `source_id` to `board[pos]`.
+/// Returns `(venomous_consumed, health_damage_dealt, shield_popped)`.
 fn apply_damage(
     board: &mut [Unit],
     pos: usize,
@@ -2131,18 +2213,21 @@ fn apply_damage(
     source_id: UnitId,
     source_venomous: bool,
     events: &mut Vec<Event>,
-) -> (bool, bool) {
+) -> (bool, bool, bool) {
     if amount <= 0 {
-        return (false, false);
+        return (false, false, false);
     }
     if board[pos].divine_shield {
         // A Dark Gift may make the shield take more hits (`Toreth's Blessing`).
-        if board[pos].dark_gifts.is_empty()
+        let popped = if board[pos].dark_gifts.is_empty()
             || !crate::dark_gifts::absorb_shield_hit(&mut board[pos])
         {
             cards::pop_divine_shield(board, pos, events);
-        }
-        (false, false)
+            true
+        } else {
+            false
+        };
+        (false, false, popped)
     } else {
         let unit = &mut board[pos];
         unit.health -= amount;
@@ -2159,9 +2244,9 @@ fn apply_damage(
                 attacker: source_id,
                 target: unit.id,
             });
-            (true, true)
+            (true, true, false)
         } else {
-            (false, true)
+            (false, true, false)
         };
         if unit.health <= 0 {
             unit.killed_by = Some(source_id);
@@ -2252,6 +2337,8 @@ fn resolve_deaths(
         || crate::trinkets::has_friendly_death(&side_state.auras);
     let mut died: Vec<Unit> = Vec::new();
 
+    let mut deity_spawn_slot: Option<usize> = None;
+
     for unit in old_board {
         if unit.health > 0 {
             cursor += 1;
@@ -2270,14 +2357,68 @@ fn resolve_deaths(
         if watch_deaths {
             died.push(unit.clone());
         }
-        cards::on_friendly_death(&mut side_state.ctx(side, next_id, rng, events), &unit);
-
-        if unit.tribe.matches(Tribe::Aberration) {
-            if !unit.is_deity {
-                side_state.dead_aberrations.push(unit.clone());
+        let mut death_ctx = side_state.ctx(side, next_id, rng, events);
+        cards::on_friendly_death(&mut death_ctx, &unit);
+        let avenge_hits = std::mem::take(&mut death_ctx.highest_hp_enemy_damage);
+        for (src_id, dmg) in avenge_hits {
+            if dmg <= 0 {
+                continue;
             }
+            if let Some(m_hp) = opp_side
+                .board
+                .iter()
+                .filter(|u| u.health > 0)
+                .map(|u| u.health)
+                .max()
+            {
+                let cands: Vec<usize> = opp_side
+                    .board
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, u)| u.health == m_hp)
+                    .map(|(i, _)| i)
+                    .collect();
+                let pick = if cands.len() == 1 {
+                    cands[0]
+                } else {
+                    cands[rng.below(cands.len())]
+                };
+                let target_id = opp_side.board[pick].id;
+                let (_, took) = apply_damage_to_side(
+                    side.other(),
+                    opp_side,
+                    pick,
+                    dmg,
+                    src_id,
+                    false,
+                    next_id,
+                    rng,
+                    events,
+                );
+                if took {
+                    cards::on_damage_dealt(
+                        &mut side_state.ctx(side, next_id, rng, events),
+                        src_id,
+                        dmg,
+                    );
+                    if let Some(victim) = opp_side
+                        .board
+                        .iter()
+                        .find(|u| u.id == target_id && u.health <= 0)
+                    {
+                        events.push(Event::Death { unit: victim.id });
+                        killed_opp = true;
+                    }
+                }
+            }
+        }
+
+        let mut counted_for_deity = false;
+        if unit.tribe.matches(Tribe::Aberration) && !unit.is_deity {
+            side_state.dead_aberrations.push(unit.clone());
             if !side_state.deity_awakened {
                 side_state.aberration_deaths += 1;
+                counted_for_deity = true;
             }
         }
 
@@ -2286,6 +2427,7 @@ fn resolve_deaths(
             + cards::board_passive(&side_state.board, Passive::ExtraDeathrattles)
             + crate::trinkets::extra_deathrattles(&mut side_state.auras, &unit);
         let mut destroys = Vec::new();
+        let mut return_deity_to_sleep = false;
         let first_summon = *next_id;
         for _ in 0..dr_repeats {
             let mut dr_ctx = side_state.ctx(side, next_id, rng, events);
@@ -2293,6 +2435,15 @@ fn resolve_deaths(
             cards::on_deathrattle(&unit, &mut dr_ctx);
             cursor = dr_ctx.cursor;
             destroys.append(&mut dr_ctx.destroys);
+            return_deity_to_sleep |= dr_ctx.deity_return_to_sleep;
+        }
+        if return_deity_to_sleep {
+            side_state.deity_awakened = false;
+            side_state.aberration_deaths = 0;
+        }
+        if counted_for_deity {
+            // Patch 37.2: Deity awakens in the position of the last dead Aberration.
+            deity_spawn_slot = Some(cursor);
         }
         slot_summons.push((unit.id, first_summon..*next_id));
         for target_id in destroys {
@@ -2316,7 +2467,15 @@ fn resolve_deaths(
     }
 
     // 2. Deity Awakening, after all of this side's deaths and before any Reborn.
-    awaken_deity_if_due(side, side_state, next_id, rng, events);
+    if let Some(deity_idx) =
+        awaken_deity_if_due(side, side_state, deity_spawn_slot, next_id, rng, events)
+    {
+        for (_, slot) in &mut reborns {
+            if *slot >= deity_idx {
+                *slot += 1;
+            }
+        }
+    }
 
     // 3. Reborn resummons, left to right; each slot shifts by the units inserted before it.
     let mut inserted = 0;
@@ -2368,22 +2527,24 @@ fn resolve_deaths(
     }
 }
 
-/// Awaken the side's Deity at the right end of its board once 4 friendly Aberrations have died
-/// this combat (Patch 36.6.3) and there is room; called after a round of deaths resolves, before
-/// its Reborns (`docs/combat.md` §5.3.1 step 9).
+/// Awaken the side's Deity once enough friendly non-Deity Aberrations have died this combat
+/// (Patch 37.2: 3 for `N'Zoth`, 4 for `C'Thun` and `Y'Shaarj`) and there is room, inserting it
+/// at the position of the last dead Aberration (`spawn_slot`, or the right end if none).
 fn awaken_deity_if_due(
     side: Side,
     side_state: &mut SideCombatState,
+    spawn_slot: Option<usize>,
     next_id: &mut UnitId,
     rng: &mut Rng,
     events: &mut Vec<Event>,
-) {
+) -> Option<usize> {
+    let req = cards::deity_sacrifice_requirement(side_state.auras.deity.kind);
     if side_state.deity_awakened
         || side_state.auras.deity.kind == DeityKind::None
-        || side_state.aberration_deaths < cards::DEITY_SACRIFICE_REQUIREMENT
+        || side_state.aberration_deaths < req
         || side_state.board.len() >= MAX_BOARD_SIZE
     {
-        return;
+        return None;
     }
     side_state.deity_awakened = true;
     let deity_kind = side_state.auras.deity.kind;
@@ -2398,8 +2559,8 @@ fn awaken_deity_if_due(
     );
     let deity_id = deity_unit.id;
     let deity_name = deity_unit.name.clone();
-    let deity_idx = side_state.board.len();
-    side_state.board.push(deity_unit);
+    let deity_idx = spawn_slot.map_or(side_state.board.len(), |s| s.min(side_state.board.len()));
+    side_state.board.insert(deity_idx, deity_unit);
 
     events.push(Event::DeityAwakened {
         side,
@@ -2409,4 +2570,5 @@ fn awaken_deity_if_due(
     });
 
     cards::on_awaken(&mut side_state.ctx(side, next_id, rng, events), deity_idx);
+    Some(deity_idx)
 }

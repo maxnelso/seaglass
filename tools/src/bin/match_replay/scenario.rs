@@ -71,7 +71,7 @@ const VALUE_OPTIONS: [&str; 10] = [
 ];
 
 /// Every keyword, in the order the scenario view lists them.
-const KEYWORDS: [Keyword; 7] = [
+const KEYWORDS: [Keyword; 8] = [
     Keyword::Taunt,
     Keyword::DivineShield,
     Keyword::Windfury,
@@ -79,6 +79,7 @@ const KEYWORDS: [Keyword; 7] = [
     Keyword::Venomous,
     Keyword::Stealth,
     Keyword::Magnetic,
+    Keyword::Resilient,
 ];
 
 /// The fields `expect:` always checks (other fields only if the actions change them).

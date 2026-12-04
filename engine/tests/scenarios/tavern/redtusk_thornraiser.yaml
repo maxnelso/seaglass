@@ -1,0 +1,26 @@
+card: Redtusk Thornraiser
+scenarios:
+  - name: end_of_turn_gives_reborn_blood_gem
+    seed: 474
+    tavern:
+      board: [Redtusk Thornraiser]   # 3/7 Quilboar
+    steps:
+      - end_turn
+      - expect:
+          hand:
+            - {card: Blood Gem, counter: 3}
+      - play: {hand: 0, pos: 0}
+    expect:
+      board:
+        - "Redtusk Thornraiser 4/8 reborn"
+
+  - name: golden_gives_two_reborn_blood_gems
+    seed: 4741
+    tavern:
+      board: [golden Redtusk Thornraiser]
+    steps:
+      - end_turn
+    expect:
+      hand:
+        - {card: Blood Gem, counter: 3}
+        - {card: Blood Gem, counter: 3}

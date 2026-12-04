@@ -58,6 +58,9 @@ fn format_keywords(u: &Unit) -> String {
     if u.magnetic {
         kws.push("Magnetic");
     }
+    if u.resilient {
+        kws.push("Resilient");
+    }
     if kws.is_empty() {
         String::new()
     } else {
@@ -99,6 +102,7 @@ fn format_deity(kind: DeityKind, atk: i32, hp: i32) -> String {
         DeityKind::None => "None".to_string(),
         DeityKind::CThun => format!("C'Thun ({atk}/{hp})"),
         DeityKind::YShaarj => format!("Y'Shaarj ({atk}/{hp})"),
+        DeityKind::NZoth => format!("N'Zoth ({atk}/{hp})"),
     }
 }
 

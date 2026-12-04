@@ -1,0 +1,19 @@
+card: Rot Hide Gnoll
+scenarios:
+  - name: gains_1_attack_per_friendly_death_in_combat
+    seed: 127
+    combat:
+      board_a: ["1/1 taunt", "1/1 taunt", Rot Hide Gnoll]
+      board_b: ["1/4"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Rot Hide Gnoll 3/3"]
+
+  - name: golden_gains_2_attack_per_friendly_death_in_combat
+    seed: 127
+    combat:
+      board_a: ["1/1 taunt", "1/1 taunt", "golden Rot Hide Gnoll 2/8"]
+      board_b: ["1/8"]
+    expect:
+      outcome: a_win
+      survivors_a: ["golden Rot Hide Gnoll 6/7"]

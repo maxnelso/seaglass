@@ -6,6 +6,7 @@ scenarios:
     steps:
       - give_trinket: Glass of Perspective (Greater)
       - expect: {hand: {count: 2, all: {is_spell: false}}}
+      - clear: hand
       - end_turn
       - start_turn
-    expect: {hand: {count: 4, all: {is_spell: false}}}
+    expect: {hand: {count: 2, all: {is_spell: false}}}

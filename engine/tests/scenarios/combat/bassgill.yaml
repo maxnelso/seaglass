@@ -8,21 +8,21 @@ scenarios:
       pool: {Bassgill: null}
 
   - name: deathrattle_summons_the_highest_health_murloc_from_hand
-    description: Bubble Gunner (2/3) has more Health than Tad (2/2).
+    description: Flighty Scout (3/3) has more Health than Tad (2/2).
     seeds: "1..=4"
     combat:
       board_a: [Bassgill]
       board_b: ["Patient Scout 1/20"]
-      hand_a: [Tad, Bubble Gunner]
+      hand_a: [Tad, Flighty Scout]
     expect:
-      events: {where: {type: unit_summoned, reason: Bassgill}, count: 1, all: {name: Bubble Gunner}}
+      events: {where: {type: unit_summoned, reason: Bassgill}, count: 1, all: {name: Flighty Scout}}
 
   - name: golden_summons_the_two_highest_health_murlocs
     seeds: "1..=4"
     combat:
       board_a: ["golden Bassgill 10/4"]
       board_b: ["Patient Scout 1/40"]
-      hand_a: [Tad, Shoalfin Mystic, Bubble Gunner]
+      hand_a: [Tad, Shoalfin Mystic, Flighty Scout]
     expect:
       events: {where: {type: unit_summoned, reason: Bassgill}, count: 2, all: {name: {not: Tad}}}
 

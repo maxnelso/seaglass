@@ -9,7 +9,7 @@ scenarios:
       - fight: {board: ["99/99"]}
       - expect: {board: {count: 2}}
       - hero_power
-      - expect: {gold: 8, discover_pending: {count: 2, all: {any_of: ["Zoatroid 3/2", "Bubble Gunner 2/3"]}}}
+      - expect: {gold: 8, discover_pending: {count: 2, all: {any_of: ["Zoatroid 3/2", "Bubble Gunner 2/2"]}}}
       - choose_discover: 0
     expect: {hand: {count: 1}}
 

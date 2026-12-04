@@ -1,0 +1,11 @@
+card: Tainted Tormentor
+scenarios:
+  - name: summoning_an_aberration_gives_attack_improved_by_discards
+    tavern:
+      auras: {cards_discarded: 2}
+      board: [Tainted Tormentor]   # 4/9 Aberration
+      hand: [Brain Rotter]   # 3/4 Aberration
+    steps:
+      - play: Brain Rotter
+    expect:
+      board: ["Tainted Tormentor 4/9", "Brain Rotter 8/4"]   # 3 + (3 + 2) = 8 Attack

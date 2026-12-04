@@ -1,0 +1,14 @@
+card: Thundering Abomination
+scenarios:
+  - name: gains_2_2_on_undead_summon_and_6_6_on_excess_undead_summon_permanently
+    description: >-
+      Harmless Bonehead (pos 0 on a full 7-minion board) trades with B's 1/1 and summons 2 Undead
+      Skeletons: the first fits (+2/+2 permanently) and the second overflows (+6/+6 permanently),
+      leaving Thundering Abomination at 10/14 back in the Tavern.
+    seed: 577
+    tavern:
+      board: ["Harmless Bonehead 1/1", Thundering Abomination, "1/1", "1/1", "1/1", "1/1", "1/1"]
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      board: {1: "Thundering Abomination 10/14"}

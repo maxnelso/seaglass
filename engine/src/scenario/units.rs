@@ -88,7 +88,7 @@ impl CardIndex {
             (CardKind::Token, tokens::all_token_minions()),
             (
                 CardKind::Deity,
-                [DeityKind::CThun, DeityKind::YShaarj]
+                [DeityKind::CThun, DeityKind::YShaarj, DeityKind::NZoth]
                     .map(|kind| cards::instantiate_deity(&DeityState::new(kind)))
                     .to_vec(),
             ),
@@ -377,6 +377,7 @@ fn remove_keyword(unit: &mut Unit, kw: Keyword) {
         Keyword::Venomous => unit.venomous = false,
         Keyword::Stealth => unit.stealth = false,
         Keyword::Magnetic => unit.magnetic = false,
+        Keyword::Resilient => unit.resilient = false,
     }
 }
 
@@ -546,7 +547,7 @@ fn tribe_matches(actual: Tribe, want: Tribe) -> bool {
 }
 
 /// Every keyword, in a fixed order.
-pub const KEYWORDS: [Keyword; 7] = [
+pub const KEYWORDS: [Keyword; 8] = [
     Keyword::Taunt,
     Keyword::DivineShield,
     Keyword::Windfury,
@@ -554,6 +555,7 @@ pub const KEYWORDS: [Keyword; 7] = [
     Keyword::Venomous,
     Keyword::Stealth,
     Keyword::Magnetic,
+    Keyword::Resilient,
 ];
 
 /// The snake_case name of `kw`.

@@ -40,7 +40,7 @@ scenarios:
       players: {0: {hand: [{is_spell: true, tavern_tier: 1}]}}
 
   - name: in_a_duos_game_it_can_give_a_duos_exclusive_minion
-    seed: 44
+    seed: 15
     duos_tavern:
       players: [{board: [Bottom Feeder]}, {}]
     steps:

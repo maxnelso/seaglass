@@ -56,6 +56,7 @@ pub fn format_deity_kind(k: DeityKind) -> &'static str {
         DeityKind::None => "None",
         DeityKind::CThun => "C'Thun",
         DeityKind::YShaarj => "Y'Shaarj",
+        DeityKind::NZoth => "N'Zoth",
     }
 }
 
@@ -81,6 +82,9 @@ pub fn format_keywords(u: &Unit) -> String {
     }
     if u.magnetic {
         kws.push("Magnetic");
+    }
+    if u.resilient {
+        kws.push("Resilient");
     }
     if kws.is_empty() {
         String::new()

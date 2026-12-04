@@ -1,0 +1,26 @@
+topic: Resilient halves incoming attack damage rounded up (Patch 37.2)
+scenarios:
+  # A 5-Attack attacker hits a 1/4 Resilient defender: (5 + 1) / 2 = 3 damage, leaving it at 1/1.
+  # Then the Resilient minion attacks into a 1/10 enemy: when attacking, Resilient does NOT halve
+  # retaliation damage, so it takes 1 damage and dies.
+  - name: resilient_halves_damage_when_attacked_rounded_up_not_when_attacking
+    seed: 1
+    combat:
+      board_a: ["5/1", "1/10"]
+      board_b: ["1/4 resilient"]
+    expect:
+      outcome: a_win
+      events:
+        all_of:
+          - any: {type: damage_dealt, unit: 2, amount: 3}
+          - any: {type: damage_dealt, unit: 2, amount: 1}
+
+  # Even attack (4) halves cleanly to 2; 1 Attack rounds up to 1.
+  - name: resilient_even_and_one_damage
+    seed: 1
+    combat:
+      board_a: ["4/1", "1/1"]
+      board_b: ["1/4 resilient"]
+    expect:
+      outcome: b_win
+      survivors_b: ["1/1 resilient"]

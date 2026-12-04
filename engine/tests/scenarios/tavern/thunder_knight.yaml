@@ -1,0 +1,9 @@
+card: Thunder Knight
+scenarios:
+  - name: selling_it_gets_command_the_elements
+    tavern:
+      board: [Thunder Knight]   # 5/5 Elemental
+    steps:
+      - sell: Thunder Knight
+    expect:
+      hand: [Command the Elements]

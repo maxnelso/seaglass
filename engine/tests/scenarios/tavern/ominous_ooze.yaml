@@ -1,0 +1,13 @@
+card: Ominous Ooze
+scenarios:
+  - name: battlecry_and_deathrattle_give_growing_ooze
+    tavern:
+      hand: [Ominous Ooze]   # 5/3 Aberration
+    steps:
+      - play: Ominous Ooze
+      - expect:
+          hand: ["Growing Ooze 2/1"]
+      - fight: {board: ["10/10"]}
+    expect:
+      combat:
+        hand_a: ["Growing Ooze 2/1", "Growing Ooze 2/1"]

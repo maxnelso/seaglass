@@ -1,6 +1,6 @@
-//! `C'Thun` (`TB_BaconShop_HERO_29`) — Armor 20 (Duos 18).
+//! `C'Thun` (`TB_BaconShop_HERO_29`) — Armor 12 (Duos 10).
 //!
-//! Hero Power: `Saturday C'Thuns!` (`TB_BaconShop_HP_104`), 1 Gold: At end of turn, give a friendly minion +1/+1. Repeat 0 times. (Improves each turn!)
+//! Hero Power: `Saturday C'Thuns!` (`TB_BaconShop_HP_104`), 0 Gold: At end of turn, give a friendly minion +1/+1. Repeat 0 times. (Improves each turn!)
 //!
 //! Active, untargeted, once per turn: using it arms the turn's end (`armed`). At the end of the
 //! turn (`hero_end_turn`), `turn` times (once on turn 1, one more each turn: engine decision), a

@@ -1,0 +1,23 @@
+card: Manasaber
+scenarios:
+  - name: deathrattle_summons_two_0_1_taunt_cublings
+    seed: 125
+    combat:
+      board_a: [Manasaber]
+      board_b: ["1/4"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Cubling 0/1 taunt", "Cubling 0/1 taunt"]
+
+  - name: golden_deathrattle_summons_four_0_1_taunt_cublings
+    seed: 125
+    combat:
+      board_a: ["golden Manasaber 8/2"]
+      board_b: ["2/8"]
+    expect:
+      outcome: a_win
+      survivors_a:
+        - "Cubling 0/1 taunt"
+        - "Cubling 0/1 taunt"
+        - "Cubling 0/1 taunt"
+        - "Cubling 0/1 taunt"

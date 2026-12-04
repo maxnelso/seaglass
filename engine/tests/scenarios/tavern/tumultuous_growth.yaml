@@ -1,0 +1,13 @@
+card: Tumultuous Growth
+scenarios:
+  - name: casts_two_random_tavern_spells_on_target
+    seed: 1
+    tavern:
+      tavern_tier: 4
+      board: [Zoatroid]
+      hand: [Tumultuous Growth]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          auras:
+            tavern_spells_cast: 3

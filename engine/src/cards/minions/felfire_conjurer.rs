@@ -1,4 +1,4 @@
-//! `Felfire Conjurer` (`BG32_821`) — Tier 5 Demon / Dragon (`6/5`).
+//! `Felfire Conjurer` (`BG32_821`) — Tier 6 Demon / Dragon (`8/7`).
 //!
 //! At the end of your turn, your Tavern spells give an extra `+1/+1` (`+2/+2` if Golden) this game.
 
@@ -10,7 +10,7 @@ use crate::tavern::{CardPool, TavernState};
 pub const ID: CardId = 520;
 
 pub fn template() -> CardTemplate {
-    CardTemplate::new(ID, "Felfire Conjurer", 6, 5, 5)
+    CardTemplate::new(ID, "Felfire Conjurer", 8, 7, 6)
         .with_tribe(Tribe::DemonDragon)
         .on_end_of_turn(on_end_turn)
 }

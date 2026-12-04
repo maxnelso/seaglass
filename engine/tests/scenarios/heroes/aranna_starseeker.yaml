@@ -25,7 +25,7 @@ scenarios:
     tavern: {auras: {hero: Aranna Starseeker}, gold: 0, turn: 4}
     steps:
       - start_turn
-      - buy: 0
+      - buy: 1   # slot 0 is Cut-rate Crewman (costs 2)
     expect: {gold: 4}
 
   - name: it_is_never_an_action

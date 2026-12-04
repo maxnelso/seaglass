@@ -1,0 +1,28 @@
+card: Earthsong Shaman
+scenarios:
+  - name: end_of_turn_plays_blood_gems_for_base_plus_windfury
+    seed: 637
+    tavern:
+      board: [Earthsong Shaman, Patient Scout]   # 4/5 Windfury (1 Bonus Keyword -> 2 Blood Gems)
+    steps:
+      - end_turn
+    expect:
+      board: ["Earthsong Shaman 6/7 windfury", "Patient Scout 3/3"]
+
+  - name: extra_bonus_keyword_adds_another_repeat
+    seed: 637
+    tavern:
+      board: ["Earthsong Shaman taunt", Patient Scout]   # Windfury + Taunt -> 3 Blood Gems
+    steps:
+      - end_turn
+    expect:
+      board: ["Earthsong Shaman 7/8 windfury taunt", "Patient Scout 4/4"]
+
+  - name: golden_plays_double_blood_gems
+    seed: 637
+    tavern:
+      board: [Golden Earthsong Shaman, Patient Scout]   # (1 + 1) * 2 = 4 Blood Gems
+    steps:
+      - end_turn
+    expect:
+      board: ["Golden Earthsong Shaman 8/9 windfury", "Patient Scout 5/5"]

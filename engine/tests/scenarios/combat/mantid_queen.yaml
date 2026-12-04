@@ -1,0 +1,23 @@
+card: Mantid Queen
+scenarios:
+  - name: start_of_combat_gains_5_5_and_bonus_keyword_per_minion_type
+    seed: 642
+    combat:
+      # 2 distinct minion types (Demon + Elemental); 1/1 trades with enemy 1/1 leaving Queen untouched.
+      board_a: ["1/1", Mantid Queen, Wrath Weaver, Dune Dweller]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a:
+        0: {card: Mantid Queen, stats: "15/15", keywords: {count: 3}}
+
+  - name: golden_triggers_twice_per_minion_type
+    seed: 642
+    combat:
+      # 1 minion type (Demon), Golden -> 2 triggers (+10/+10 and 2 Bonus Keywords).
+      board_a: ["1/1", Golden Mantid Queen, Wrath Weaver]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      survivors_a:
+        0: {card: Mantid Queen, stats: "15/15", keywords: {count: 3}}

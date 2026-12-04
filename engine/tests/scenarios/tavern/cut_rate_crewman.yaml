@@ -1,0 +1,11 @@
+card: Cut-rate Crewman
+scenarios:
+  - name: costs_2_gold_to_buy_and_has_taunt
+    tavern:
+      gold: 2
+      shop: [Cut-rate Crewman]
+    steps:
+      - buy: Cut-rate Crewman
+    expect:
+      gold: 0
+      hand: ["Cut-rate Crewman 2/2 taunt"]

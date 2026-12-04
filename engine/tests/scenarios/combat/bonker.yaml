@@ -3,7 +3,7 @@ scenarios:
   - name: rally_plays_a_blood_gem_on_the_other_minions_twice_with_windfury
     seed: 406
     combat:
-      board_a: [Bonker, Bubble Gunner]   # Bonker: 2/7 Windfury; Bubble Gunner: 2/3
+      board_a: [Bonker, Bubble Gunner]   # Bonker: 2/7 Windfury; Bubble Gunner: 2/2
       board_b: [Fearless Foodie]
     expect:
-      survivors_a: {any: "Bubble Gunner 4/5"}   # two Rally triggers: +2/+2
+      survivors_a: {any: "Bubble Gunner 4/4"}   # two Rally triggers: +2/+2

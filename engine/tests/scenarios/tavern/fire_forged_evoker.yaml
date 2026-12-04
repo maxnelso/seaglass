@@ -1,0 +1,31 @@
+card: Fire-forged Evoker
+scenarios:
+  - name: tavern_spells_permanently_improve_start_of_combat_dragon_buff
+    seed: 639
+    tavern:
+      board: [Fire-forged Evoker, Blue Whelp, Patient Scout]   # 8/6 Dragon; 1/5 Dragon; 1/1
+      hand: [Tavern Coin, Tavern Coin]
+    steps:
+      - play: {hand: Tavern Coin, pos: 0}
+      - play: {hand: Tavern Coin, pos: 0}
+      - fight: {board: ["1/1"]}
+    expect:
+      combat:
+        survivors_a: ["Fire-forged Evoker 12/9", "Blue Whelp 5/9", "Patient Scout 1/1"]
+      board:
+        0: {card: Fire-forged Evoker, stacks: 2}
+
+  - name: combat_tavern_spells_improve_stacks_and_persist_after_combat
+    description: >-
+      Runic Arcanist casts Shiny Ring twice at Start of Combat, incrementing Fire-forged Evoker's
+      stacks to 2 before its own Start of Combat fires (+4/+4) and keeping stacks after combat.
+    seed: 639
+    tavern:
+      board: [Runic Arcanist, Fire-forged Evoker]   # 2/4 Dragon; 8/6 Dragon
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      combat:
+        survivors_a: ["Runic Arcanist 8/9", "Fire-forged Evoker 14/12"]
+      board:
+        1: {card: Fire-forged Evoker, stacks: 2}

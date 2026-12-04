@@ -1,0 +1,19 @@
+card: Twilight Traverser
+scenarios:
+  - name: end_of_turn_gives_random_chromadrake
+    seed: 481
+    tavern:
+      board: [Twilight Traverser]
+    steps:
+      - end_turn
+    expect:
+      hand: [dragon]
+
+  - name: golden_gives_two_random_chromadrakes
+    seed: 4811
+    tavern:
+      board: [golden Twilight Traverser]
+    steps:
+      - end_turn
+    expect:
+      hand: [dragon, dragon]

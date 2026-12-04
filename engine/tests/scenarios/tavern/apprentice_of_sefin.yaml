@@ -1,0 +1,21 @@
+card: Apprentice of Sefin
+scenarios:
+  - name: end_of_turn_gains_2_2_and_bonus_keyword
+    seed: 460
+    tavern:
+      board: [Apprentice of Sefin]   # 4/4
+    steps:
+      - end_turn
+    expect:
+      board:
+        - {card: Apprentice of Sefin, attack: 6, health: 6, keywords: {count: 1}}
+
+  - name: golden_gains_4_4_and_two_bonus_keywords
+    seed: 4601
+    tavern:
+      board: ["golden Apprentice of Sefin 8/8"]   # 8/8
+    steps:
+      - end_turn
+    expect:
+      board:
+        - {card: Apprentice of Sefin, is_golden: true, attack: 12, health: 12, keywords: {count: 2}}

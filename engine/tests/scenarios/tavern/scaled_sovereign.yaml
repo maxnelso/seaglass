@@ -1,0 +1,49 @@
+card: Scaled Sovereign
+scenarios:
+  - name: activate_casts_dragonstorm_and_playing_a_dragon_refreshes_it
+    seed: 645
+    tavern:
+      gold: 10
+      board: [Scaled Sovereign]   # 5/7 Dragon
+      hand: [Blue Whelp]          # 1/5 Dragon
+    steps:
+      - activate: Scaled Sovereign
+      - expect:
+          gold: 8
+          auras: {tavern_spells_cast: 1}
+          board: [{card: Scaled Sovereign, activated_this_turn: true, end_of_turn_stats: 2}]
+      - play: {hand: Blue Whelp, pos: 1}
+      - expect:
+          board: {0: {card: Scaled Sovereign, activated_this_turn: false}}
+      - activate: Scaled Sovereign
+      - expect:
+          gold: 6
+          auras: {tavern_spells_cast: 2}
+      - end_turn
+    expect:
+      board: ["Scaled Sovereign 9/11", "Blue Whelp 3/7"]
+
+  - name: golden_casts_dragonstorm_twice
+    seed: 645
+    tavern:
+      gold: 10
+      board: [Golden Scaled Sovereign]
+    steps:
+      - activate: Scaled Sovereign
+      - end_turn
+    expect:
+      gold: 8
+      auras: {tavern_spells_cast: 2}
+      board: ["Golden Scaled Sovereign 9/11"]
+
+  - name: playing_a_non_dragon_does_not_refresh_it
+    seed: 645
+    tavern:
+      gold: 10
+      board: [Scaled Sovereign]
+      hand: [Patient Scout]
+    steps:
+      - activate: Scaled Sovereign
+      - play: {hand: Patient Scout, pos: 1}
+    expect:
+      board: {0: {card: Scaled Sovereign, activated_this_turn: true}}

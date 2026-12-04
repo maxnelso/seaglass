@@ -1,0 +1,19 @@
+card: Sickly Ooze
+scenarios:
+  - name: rally_gets_a_growing_ooze
+    seed: 361
+    combat:
+      board_a: [Sickly Ooze, "1/1"]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      hand_a: [Growing Ooze]
+
+  - name: golden_rally_gets_two_growing_oozes
+    seed: 361
+    combat:
+      board_a: ["golden Sickly Ooze 4/8", "1/1"]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      hand_a: [Growing Ooze, Growing Ooze]

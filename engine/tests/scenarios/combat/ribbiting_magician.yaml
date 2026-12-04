@@ -1,0 +1,10 @@
+card: Ribbiting Magician
+scenarios:
+  - name: avenge_4_gives_tavern_spells_1_2_this_game
+    seed: 570
+    combat:
+      board_a: ["1/1 taunt", "1/1 taunt", "1/1 taunt", "1/1 taunt", Ribbiting Magician]
+      board_b: ["20/20"]
+    expect:
+      outcome: b_win
+      auras_a: {spell_bonus_atk: 1, spell_bonus_hp: 2}

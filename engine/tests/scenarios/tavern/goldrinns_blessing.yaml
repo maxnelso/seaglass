@@ -1,0 +1,14 @@
+card: Goldrinn's Blessing
+scenarios:
+  - name: buffs_beasts_this_game_wherever_they_are
+    tavern:
+      board: [Buzzing Vermin]
+      hand: [Goldrinn's Blessing, Flittering Bat]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          auras: {beast_bonus_atk: 1, beast_bonus_hp: 1}
+          board:
+            - {card: Buzzing Vermin, attack: 2, health: 2}
+          hand:
+            - {card: Flittering Bat, attack: 2, health: 5}

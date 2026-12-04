@@ -1,14 +1,14 @@
 card: Winner's Bread
 scenarios:
-  - name: gives_2_3_and_a_blood_gem_next_turn_after_a_win
+  - name: gives_2_3_and_4_6_next_turn_after_a_win
     seed: 815
     tavern: {board: [Lullabot], hand: ["Winner's Bread"]}
     steps:
       - play: {hand: "Winner's Bread", pos: 0}
       - expect: {board: [{card: Lullabot, stats: "4/5", winners_bread_stacks: 1}]}
       - fight: {board: [Patient Scout]}
-      - start_turn   # plays 1 Blood Gem on it
-    expect: {board: ["Lullabot 5/6"]}
+      - start_turn   # gives +4/+6
+    expect: {board: ["Lullabot 8/11"]}
 
   - name: gives_a_minion_in_the_tavern_2_3
     tavern: {shop: [Lullabot], hand: ["Winner's Bread"]}   # Lullabot: 2/2
@@ -16,10 +16,10 @@ scenarios:
       - play: {hand: "Winner's Bread", shop: 0}
     expect: {shop: [{card: Lullabot, stats: "4/5", winners_bread_stacks: 1}]}
 
-  - name: only_its_cast_counts_not_the_blood_gem_it_plays_next_turn
+  - name: only_its_cast_counts_not_the_buff_next_turn
     description: >-
       Felboar counts Winner's Bread once, and Glambot magnetizes one Satellite to its target, a
-      Mech; the Blood Gem it plays next turn triggers neither.
+      Mech; the +4/+6 next turn triggers neither.
     seed: 815
     tavern:
       board: [Felboar, Glambot]   # Felboar: 2/6; Glambot: 5/5 Mech
@@ -28,6 +28,6 @@ scenarios:
       - play: {hand: "Winner's Bread", pos: 1}   # on Glambot: +2/+3 and a 5/5 Satellite
       - expect: {board: [{card: Felboar, counter: 1}, "Glambot 12/13"]}
       - fight: {board: [Patient Scout]}
-      - start_turn   # plays 1 Blood Gem on Glambot
+      - start_turn   # gives +4/+6 to Glambot
     expect:
-      board: [{card: Felboar, counter: 1}, {card: Glambot, stats: 13/14, blood_gems_played: 1}]
+      board: [{card: Felboar, counter: 1}, {card: Glambot, stats: 16/19, blood_gems_played: 0}]

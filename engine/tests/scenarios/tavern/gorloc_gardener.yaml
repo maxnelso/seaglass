@@ -1,0 +1,14 @@
+card: Gorloc Gardener
+scenarios:
+  - name: playing_3_minions_gets_a_random_tier_3_tavern_spell
+    seed: 561
+    tavern:
+      board: [Gorloc Gardener]   # 4/6 Murloc
+      hand: [Cord Puller, Sellemental, Tad]
+    steps:
+      - play: Cord Puller
+      - play: Sellemental
+      - expect: {hand: [Tad]}
+      - play: Tad
+    expect:
+      hand: [{is_spell: true, tavern_tier: 3}]

@@ -1,0 +1,17 @@
+card: Reverber Drake
+scenarios:
+  - name: battlecry_casts_echoing_roar_on_a_friendly_dragon
+    tavern: {board: [Tarecgosa], hand: [Reverber Drake]}
+    steps:
+      - play: {hand: Reverber Drake, pos: 0}
+      - end_turn
+    expect:
+      board: {any: {card: Tarecgosa, stats: 7/7, end_of_turn_stats: 3}}
+
+  - name: golden_casts_echoing_roar_twice
+    tavern: {board: [Tarecgosa], hand: [golden Reverber Drake]}
+    steps:
+      - play: {hand: 0, pos: 0}
+      - end_turn
+    expect:
+      board: {any: {card: Tarecgosa, stats: 10/10, end_of_turn_stats: 6}}

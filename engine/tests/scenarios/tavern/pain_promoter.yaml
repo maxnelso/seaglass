@@ -1,0 +1,29 @@
+card: Pain Promoter
+scenarios:
+  - name: gains_1_2_per_hero_damage_taken_wherever_it_is
+    seed: 473
+    tavern:
+      health: 30
+      board: [Pain Promoter]   # 6/3
+      hand: [Pain Promoter]    # 6/3
+      shop: [Hasty Excavation] # costs 3 Health
+    steps:
+      - buy: 0   # hero takes 3 damage -> +3/+6 everywhere
+    expect:
+      auras: {hero_damage_taken: 3}
+      board:
+        - "Pain Promoter 9/9"
+      hand:
+        any: "Pain Promoter 9/9"
+
+  - name: golden_gains_2_4_per_hero_damage_taken
+    seed: 4731
+    tavern:
+      health: 30
+      board: ["golden Pain Promoter 12/6"]   # 12/6
+      shop: [Hasty Excavation]        # costs 3 Health
+    steps:
+      - buy: 0
+    expect:
+      board:
+        - "golden Pain Promoter 18/18"

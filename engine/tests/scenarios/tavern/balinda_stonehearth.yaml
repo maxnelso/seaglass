@@ -76,15 +76,15 @@ scenarios:
 
   - name: devilish_distractor_triggers_on_both_casts
     tavern:
-      board: [Balinda Stonehearth, Devilish Distractor]   # 4/7
+      board: [Balinda Stonehearth, Devilish Distractor]   # 5/8
       shop: [Iron Groundskeeper]
       hand: [Tavern Dish Banana]
     steps:
       - play: {hand: Tavern Dish Banana, pos: 1}   # on the Distractor
     expect:
-      board: [Balinda Stonehearth, "Devilish Distractor 8/11"]
-      auras: {tavern_all_atk: 2, tavern_all_hp: 4}   # +1/+2 per cast
-      shop: ["Iron Groundskeeper 4/6"]
+      board: [Balinda Stonehearth, "Devilish Distractor 9/12"]
+      auras: {tavern_all_atk: 2, tavern_all_hp: 2}   # +1/+1 per cast
+      shop: ["Iron Groundskeeper 4/4"]
 
   - name: gatekeeper_amalgam_triggers_on_both_casts
     tavern: {board: [Balinda Stonehearth, Gatekeeper Amalgam, Flittering Bat], hand: [Fortify]}   # a 6/6 All, a 1/4 Beast
@@ -188,16 +188,16 @@ scenarios:
 
   - name: the_casts_follow_their_target_when_it_moves
     tavern:
-      catalog: tier1   # the only other Tier 1 Beast is Flittering Bat
-      board: [Flittering Bat, Flittering Bat, Balinda Stonehearth, Buzzing Vermin]
+      catalog: tier1   # the only other Tier 1 Mech is Lullabot
+      board: [Lullabot, Lullabot, Balinda Stonehearth, Cord Puller]
       hand: ["Chef's Choice"]
     steps:
-      # The first cast gets a Flittering Bat: it triples with the two on the board, so the Vermin
-      # moves from slot 3 to slot 1. The second cast still targets the Vermin.
+      # The first cast gets a Lullabot: it triples with the two on the board, so the Cord Puller
+      # moves from slot 3 to slot 1. The second cast still targets the Cord Puller.
       - play: {hand: "Chef's Choice", pos: 3}
     expect:
-      board: [Balinda Stonehearth, Buzzing Vermin]
-      hand: ["golden Flittering Bat 2/8", "Flittering Bat 1/4"]
+      board: [Balinda Stonehearth, Cord Puller]
+      hand: ["golden Lullabot 4/4", "Lullabot 2/2"]
       auras: {tavern_spells_cast: 2}
 
   # A Choose One spell is chosen once; the chosen option applies once per cast.

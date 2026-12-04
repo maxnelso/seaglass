@@ -1,0 +1,19 @@
+card: Hammer Hero
+scenarios:
+  - name: magnetizing_improves_divine_shield_loss_buff
+    seed: 471
+    tavern:
+      board: [Lullabot, Hammer Hero]
+      hand: [Annoy-o-Module]
+    steps:
+      - play: {hand: 0, pos: 0}   # Magnetize Annoy-o-Module onto Lullabot -> Hammer Hero stacks = 1
+      - expect:
+          board:
+            - {card: Lullabot, divine_shield: true}
+            - {card: Hammer Hero, stacks: 1}
+      - fight:
+          board: ["1/100"]   # A has 2 units -> Lullabot attacks first and pops Divine Shield
+      - expect:
+          combat:
+            events:
+              any: {type: stat_buff, side: a, reason: Hammer Hero, atk_delta: 2, hp_delta: 2}

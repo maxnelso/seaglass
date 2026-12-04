@@ -1,0 +1,21 @@
+card: Bristleback Bully
+scenarios:
+  - name: deathrattle_blood_gem_gives_quilboar_taunt
+    seed: 238
+    tavern:
+      board: [Bristleback Bully, Razorfen Geomancer]
+    steps:
+      - fight: {board: ["5/3"]}
+      - expect: {hand: [{card: Blood Gem, counter: 1}]}
+      - play: {hand: 0, pos: 1}
+    expect:
+      board: ["Bristleback Bully 3/2 taunt", "Razorfen Geomancer 3/2 taunt"]
+
+  - name: golden_deathrattle_gives_two_taunt_blood_gems
+    seed: 238
+    tavern:
+      board: [golden Bristleback Bully]
+    steps:
+      - fight: {board: ["5/6"]}
+    expect:
+      hand: [{card: Blood Gem, counter: 1}, {card: Blood Gem, counter: 1}]

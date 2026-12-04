@@ -1,0 +1,17 @@
+card: Tsunami Surfer
+scenarios:
+  - name: end_of_turn_gets_a_random_elemental_invocation
+    seed: 364
+    tavern: {board: [Tsunami Surfer]}
+    steps:
+      - end_turn
+    expect:
+      hand: {count: 1, all: {is_spell: true}}
+
+  - name: golden_gets_two_random_elemental_invocations
+    seed: 364
+    tavern: {board: [golden Tsunami Surfer]}
+    steps:
+      - end_turn
+    expect:
+      hand: {count: 2, all: {is_spell: true}}

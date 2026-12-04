@@ -1,0 +1,25 @@
+card: Deepwater Chieftain
+scenarios:
+  - name: battlecry_and_deathrattle_give_deepwater_clan
+    seed: 467
+    tavern:
+      hand: [Deepwater Chieftain]
+    steps:
+      - play: Deepwater Chieftain
+      - expect:
+          hand: [Deepwater Clan]
+      - fight:
+          board: ["10/10"]
+    expect:
+      hand: [Deepwater Clan, Deepwater Clan]
+
+  - name: golden_gives_two_deepwater_clans_on_battlecry
+    seed: 4671
+    tavern:
+      hand: [golden Deepwater Chieftain]
+    steps:
+      - play: golden Deepwater Chieftain
+    expect:
+      hand:
+        where: {card: Deepwater Clan}
+        count: 2

@@ -1,0 +1,11 @@
+card: Patrolling Gargoyle
+scenarios:
+  - name: battlecry_gets_unholy_ritual_golden_gets_two
+    tavern: {hand: [Patrolling Gargoyle]}
+    steps:
+      - play: Patrolling Gargoyle
+      - expect: {hand: ["Unholy Ritual"]}
+      - add_to_hand: {card: Patrolling Gargoyle, is_golden: true, intrinsic_golden: true, attack: 6, health: 6}
+      - play: Patrolling Gargoyle
+    expect:
+      hand: ["Unholy Ritual", "Unholy Ritual", "Unholy Ritual"]

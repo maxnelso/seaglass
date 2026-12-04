@@ -13,6 +13,7 @@ scenarios:
           board: ["2/2 Beast"]
           auras: {hero: {power: {uses_left: 0, counter: 1, stored: ["2/2 beast"]}}}
       - start_turn
+      - clear: shop
       - push_shop: ["3/3 Murloc"]
       - hero_power: 7
       - expect:

@@ -1442,8 +1442,12 @@ fn check_combat_applied(
                 ),
             ));
         }
-        if effects {
-            continue; // an effect gift can give cards
+        let survived_hook = a
+            .board
+            .iter()
+            .any(|u| cards::hooks(u.card_id).after_combat_survived.is_some());
+        if effects || survived_hook {
+            continue; // an effect gift or a survival Mission (`Free Travel Winner`) can give cards
         }
         let gifts = results[1 - p]
             .auras
@@ -1777,16 +1781,22 @@ impl DuosGame {
             return Ok(());
         }
         let team = &self.teams[t];
+        // Season 14 portrait trinkets (e.g. `Sky Golem Portrait`) can explicitly grant rotated-out
+        // minions onto a player's hand/board when trinkets are active, though never in shop/prompts.
+        let has_trinkets = team.players.iter().any(|p| !p.auras.trinkets.is_empty());
         for (p, s) in team.players.iter().enumerate() {
             let prompts = s.discover_pending.iter().chain(&s.discover_queue).flatten();
-            let found = s
-                .board
-                .iter()
-                .chain(&s.hand)
-                .chain(&s.shop)
-                .chain(prompts)
-                .chain(&team.incoming[p])
-                .find(|u| given(u));
+            let found = if has_trinkets {
+                s.shop.iter().chain(prompts).find(|u| given(u))
+            } else {
+                s.board
+                    .iter()
+                    .chain(&s.hand)
+                    .chain(&s.shop)
+                    .chain(prompts)
+                    .chain(&team.incoming[p])
+                    .find(|u| given(u))
+            };
             if let Some(u) = found {
                 return Err(broken(
                     format!("a minion of no pool is in a Duos game: {}", u.name),

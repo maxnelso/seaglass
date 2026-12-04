@@ -1,6 +1,6 @@
 //! `Tavish Stormpike` (`BG22_HERO_000`) — Armor 14 (Duos 12).
 //!
-//! Hero Power: `Lock and Load` (`BG22_HERO_000p_Alt`), 0 Gold: Remove a minion in the Tavern. When you have space next combat, fire it at a random enemy minion.
+//! Hero Power: `Lock and Load` (`BG22_HERO_000p_Alt`), 0 Gold: Remove a minion in the Tavern. Once you have space next combat, fire it at a random enemy minion.
 //!
 //! Active, a minion in the Tavern, once per turn: it leaves the shop and the Hero Power keeps it
 //! (`stored`, with its stats; its copy out of the pool). Next combat, as soon as the board has

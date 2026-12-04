@@ -1,0 +1,33 @@
+card: Scaretaker
+scenarios:
+  - name: activate_casts_unholy_ritual_on_another_undead
+    seed: 477
+    tavern:
+      gold: 10
+      board: [Scaretaker, Risen Rider]
+    steps:
+      - activate: {pos: Scaretaker, target: 1}   # costs 1 Gold
+      - expect:
+          gold: 9
+      - fight:
+          board: ["10/10", "10/10"]
+      - expect:
+          combat:
+            events:
+              where: {type: unit_summoned, side: a, name: Skeleton}
+              count: 2
+
+  - name: golden_casts_unholy_ritual_twice
+    seed: 4771
+    tavern:
+      gold: 10
+      board: [golden Scaretaker, Risen Rider]
+    steps:
+      - activate: {pos: Scaretaker, target: 1}
+      - fight:
+          board: ["20/20", "20/20"]
+      - expect:
+          combat:
+            events:
+              where: {type: unit_summoned, side: a, name: Skeleton}
+              count: 4

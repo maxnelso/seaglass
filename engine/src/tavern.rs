@@ -853,6 +853,14 @@ impl TavernState {
         if self.auras.tavern_all_atk != 0 || self.auras.tavern_all_hp != 0 {
             unit.add_stats(self.auras.tavern_all_atk, self.auras.tavern_all_hp);
         }
+        if unit.tavern_tier <= 3
+            && (self.auras.tavern_t3_below_atk != 0 || self.auras.tavern_t3_below_hp != 0)
+        {
+            unit.add_stats(
+                self.auras.tavern_t3_below_atk,
+                self.auras.tavern_t3_below_hp,
+            );
+        }
         if self.auras.tavern_turn_atk != 0 || self.auras.tavern_turn_hp != 0 {
             unit.add_stats(self.auras.tavern_turn_atk, self.auras.tavern_turn_hp);
         }
@@ -928,6 +936,8 @@ impl TavernState {
             pending_attacks: &mut pending_attacks,
             destroys: Vec::new(),
             waiting: Vec::new(),
+            deity_return_to_sleep: false,
+            highest_hp_enemy_damage: Vec::new(),
             next_id: &mut next_id,
             rng,
             events: &mut events,
@@ -1175,11 +1185,22 @@ impl TavernState {
     /// ([`effective_spell_buy_cost`](Self::effective_spell_buy_cost)), in Health if the card
     /// `costs_health`, then the trinkets' price changes (`trinket_buy_price`).
     pub fn buy_price(&self, card: &Unit) -> BuyPrice {
-        let cost = if card.is_spell {
+        let mut cost = if card.is_spell {
             self.effective_spell_buy_cost(card)
         } else {
-            self.minion_buy_cost()
+            let mut c = if cards::hooks(card.card_id).has(CardFlags::COSTS_TWO) {
+                2u32.saturating_sub(self.auras.next_minion_discount.max(0) as u32)
+            } else {
+                self.minion_buy_cost()
+            };
+            if self.auras.next_battlecry_discounts > 0 && cards::is_battlecry_minion(card.card_id) {
+                c = c.saturating_sub(1);
+            }
+            c
         };
+        if card.shop_cost_discount > 0 {
+            cost = cost.saturating_sub(card.shop_cost_discount as u32);
+        }
         let base = BuyPrice {
             cost,
             health: card.costs_health,
@@ -1321,10 +1342,10 @@ impl TavernState {
     /// Whether a Choose One (an option card prompt) is still to be chosen, pending or queued: one
     /// that may need `pending_choice_target`.
     fn choice_prompt_left(&self) -> bool {
-        self.discover_pending
-            .iter()
-            .chain(&self.discover_queue)
-            .any(|opts| opts.iter().any(|o| cards::is_option_card(o.card_id)))
+        self.discover_pending.iter().chain(&self.discover_queue).any(|opts| {
+            opts.iter()
+                .any(|o| cards::is_option_card(o.card_id) || o.discover_callback.is_some())
+        })
     }
 
     /// The board slot targeted by the Choose One being resolved (`pending_choice_target`), if it
@@ -1382,6 +1403,7 @@ impl TavernState {
         }
         let taken = !cards::on_hero_damage(self, amount);
         if taken {
+            self.auras.hero_damage_taken += amount as u32;
             let absorbed = amount.min(self.armor.max(0));
             self.armor -= absorbed;
             self.health -= amount - absorbed;
@@ -1657,6 +1679,8 @@ impl TavernState {
         self.last_combat_won = false;
         self.gold_spent_this_turn = 0;
         self.elementals_played_this_turn = 0;
+        self.auras.tavern_spells_cast_this_turn = 0;
+        self.auras.minions_bought_this_turn = 0;
         self.dark_discovery_used_this_turn = false;
         self.auras.expire_turn_effects();
         heroes::turn_reset(self, pool);
@@ -1681,9 +1705,10 @@ impl TavernState {
             u.activated_this_turn = false;
             cards::on_start_turn(u);
             if won_last && u.winners_bread_stacks > 0 {
-                let stacks = u.winners_bread_stacks;
+                let stacks = u.winners_bread_stacks as i32;
                 u.winners_bread_stacks = 0;
-                u.play_blood_gems(stacks, &self.auras);
+                let (atk, hp) = self.auras.spell_stat_buff(4, 6);
+                u.add_stats(atk * stacks, hp * stacks);
             } else {
                 u.winners_bread_stacks = 0;
             }
@@ -1704,7 +1729,6 @@ impl TavernState {
         self.max_gold = base_cap;
         self.gold = self.max_gold + self.bonus_gold_next_turn;
         self.bonus_gold_next_turn = 0;
-        cards::on_start_turn_board(self, pool, rng);
 
         if self.turn > 1 && self.tavern_tier < 6 {
             self.upgrade_cost = self.upgrade_cost.saturating_sub(1);
@@ -1751,6 +1775,7 @@ impl TavernState {
             trinkets::after_refresh(self, RefreshKind::TurnStart, pool, rng);
             cards::after_shop_refresh(self, rng);
         }
+        cards::on_start_turn_board(self, pool, rng);
         heroes::on_turn_start(self, pool, rng);
         trinkets::on_turn_start(self, pool, rng);
         dark_gifts::on_turn_start(self, pool, rng);
@@ -1824,6 +1849,7 @@ impl TavernState {
             // A trinket may prevent fatal damage (`docs/trinkets.md` §6).
             let fatal = self.health - (dmg - absorbed) <= 0;
             if !(fatal && trinkets::prevent_fatal(&mut self.auras)) {
+                self.auras.hero_damage_taken += dmg as u32;
                 self.armor -= absorbed;
                 self.health -= dmg - absorbed;
             }
@@ -1879,6 +1905,17 @@ impl TavernState {
         post_units.extend_from_slice(dead_units);
         for (idx, tavern_unit) in self.board.iter_mut().enumerate() {
             cards::on_post_combat_unit(pre_combat_snapshot, idx, &post_units, tavern_unit);
+        }
+        let survived_indices: Vec<usize> = pre_combat_snapshot
+            .iter()
+            .enumerate()
+            .filter(|(idx, pre)| {
+                *idx < self.board.len() && survivors.iter().any(|s| s.id == pre.id)
+            })
+            .map(|(idx, _)| idx)
+            .collect();
+        for idx in survived_indices {
+            cards::on_after_combat_survived(self, idx);
         }
 
         // Triples from combat-generated hand cards resolve at `start_turn`, so knockouts and the
@@ -2385,8 +2422,10 @@ impl TavernState {
                 // of the payment see it there (`docs/tavern.md` §6).
                 let mut unit = self.shop.remove(shop_index);
                 unit.frozen = false;
-                let bought_snapshot = unit.clone();
                 let price = self.buy_price(&unit);
+                unit.shop_cost_discount = 0;
+                let mut bought_snapshot = unit.clone();
+                bought_snapshot.spell_cost = price.cost;
                 let obtained;
                 if unit.is_spell {
                     let cost = price.cost;
@@ -2405,6 +2444,12 @@ impl TavernState {
                 } else {
                     let cost = price.cost;
                     self.auras.next_minion_discount = 0;
+                    if self.auras.next_battlecry_discounts > 0
+                        && cards::is_battlecry_minion(unit.card_id)
+                    {
+                        self.auras.next_battlecry_discounts -= 1;
+                    }
+                    self.auras.minions_bought_this_turn += 1;
                     cards::on_minion_bought(self, &mut unit);
                     trinkets::minion_bought(self, &mut unit);
                     let cid = unit.card_id;
@@ -2526,6 +2571,24 @@ impl TavernState {
                         self.pending_choice_target = None;
                     }
                     heroes::keep_chosen(self, chosen, opts, pool, rng);
+                    return Ok(false);
+                }
+
+                if let Some(cb) = chosen.discover_callback.take() {
+                    if !chosen.not_from_pool {
+                        pool.return_unit(&chosen);
+                    }
+                    for opt in opts {
+                        if !opt.not_from_pool {
+                            pool.return_unit(&opt);
+                        }
+                    }
+                    if let Some(choose_fn) = cards::hooks(cb).choose {
+                        choose_fn(self, &chosen, pool, rng);
+                    }
+                    if !self.choice_prompt_left() {
+                        self.pending_choice_target = None;
+                    }
                     return Ok(false);
                 }
 
@@ -2844,6 +2907,7 @@ impl TavernState {
         golden.base_attack = 2 * base_atk;
         golden.base_health = 2 * base_hp;
         golden.taunt = copies.iter().any(|u| u.taunt);
+        golden.temp_taunt = golden.taunt && copies.iter().all(|u| !u.taunt || u.temp_taunt);
         golden.granted_taunt = copies.iter().any(|u| u.granted_taunt);
         golden.divine_shield = copies.iter().any(|u| u.divine_shield);
         // A Divine Shield the copies only have until next turn stays temporary.
@@ -2853,12 +2917,19 @@ impl TavernState {
                 .all(|u| !u.divine_shield || u.temp_divine_shield);
         golden.inherent_divine_shield = copies.iter().any(|u| u.inherent_divine_shield);
         golden.windfury = copies.iter().any(|u| u.windfury);
+        golden.temp_windfury =
+            golden.windfury && copies.iter().all(|u| !u.windfury || u.temp_windfury);
         golden.reborn = copies.iter().any(|u| u.reborn);
         // So does a Reborn they only have until next turn (`docs/heroes.md` §11.2).
         golden.temp_reborn = golden.reborn && copies.iter().all(|u| !u.reborn || u.temp_reborn);
         golden.venomous = copies.iter().any(|u| u.venomous);
+        golden.temp_venomous =
+            golden.venomous && copies.iter().all(|u| !u.venomous || u.temp_venomous);
         golden.stealth = copies.iter().any(|u| u.stealth);
         golden.magnetic = copies.iter().any(|u| u.magnetic);
+        golden.resilient = copies.iter().any(|u| u.resilient);
+        golden.temp_resilient =
+            golden.resilient && copies.iter().all(|u| !u.resilient || u.temp_resilient);
         golden.threshold_triggered = copies.iter().any(|u| u.threshold_triggered);
         golden.counter = copies.iter().map(|u| u.counter).max().unwrap_or(0);
         golden.stacks = copies.iter().map(|u| u.stacks).sum();

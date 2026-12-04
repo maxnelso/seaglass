@@ -1,0 +1,12 @@
+card: Nether Drake
+scenarios:
+  - name: end_of_turn_buffs_dragons_and_improves
+    tavern:
+      board: [Nether Drake, Cord Puller]   # 4/12 Dragon, 1/1 Mech
+    steps:
+      - end_turn
+      - expect:
+          board: ["Nether Drake 6/14", "Cord Puller 1/1"]
+      - end_turn
+    expect:
+      board: ["Nether Drake 9/17", "Cord Puller 1/1"]

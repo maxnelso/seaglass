@@ -1,0 +1,42 @@
+card: Catacomb Crasher
+scenarios:
+  - name: excess_summon_permanently_buffs_friendly_minions
+    description: >-
+      Harmless Bonehead dies on a full board and summons two Skeletons: the first fills the slot
+      and the second is an excess summon, giving all living friendly minions +2/+2 permanently.
+    seed: 635
+    tavern:
+      board:
+        - Harmless Bonehead   # 1/1 Undead, Deathrattle: summon two 1/1 Skeletons
+        - Catacomb Crasher    # 4/10 Undead
+        - Patient Scout       # 1/1
+        - Patient Scout
+        - Patient Scout
+        - Patient Scout
+        - Patient Scout
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      board:
+        0: "Harmless Bonehead 1/1"
+        1: "Catacomb Crasher 6/12"
+        2: "Patient Scout 3/3"
+
+  - name: golden_gives_4_4_permanently
+    seed: 635
+    tavern:
+      board:
+        - Harmless Bonehead
+        - Golden Catacomb Crasher
+        - Patient Scout
+        - Patient Scout
+        - Patient Scout
+        - Patient Scout
+        - Patient Scout
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      board:
+        0: "Harmless Bonehead 1/1"
+        1: "Golden Catacomb Crasher 8/14"
+        2: "Patient Scout 5/5"

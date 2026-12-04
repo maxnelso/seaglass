@@ -1,7 +1,7 @@
 card: Tomb Turning
 scenarios:
   - name: discovered_undead_dies_if_played_this_turn
-    seed: 843
+    seed: 2
     tavern: {tavern_tier: 4, hand: [Tomb Turning]}
     steps:
       - play: Tomb Turning

@@ -1,0 +1,11 @@
+card: Scrap Scraper
+scenarios:
+  - name: deathrattle_gives_a_random_magnetic_mech
+    seed: 571
+    combat:
+      hero_tier_a: 5
+      board_a: [Scrap Scraper]   # 6/5 Mech
+      board_b: ["10/10"]
+    expect:
+      outcome: b_win
+      hand_a: [{all_of: ["mech", {magnetic: true}]}]

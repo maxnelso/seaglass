@@ -1,6 +1,6 @@
 //! `Harbinger Aph'lass` (`BGFYM_005`) — Tier 5 Aberration (`3/6`).
 //!
-//! Whenever you discard a card, give your Deity `+2/+1` (`+4/+2` if Golden) and improve this.
+//! Whenever you discard a card, give your Deity `+1/+1` (`+2/+2` if Golden) and improve this.
 
 use crate::cards::CardTemplate;
 use crate::model::{CardId, Tribe, Unit};
@@ -25,6 +25,6 @@ pub fn after_friendly_discard(
     let aphlass = &mut state.board[self_idx];
     let mult = (1 + aphlass.stacks) * aphlass.golden_mult();
     aphlass.stacks += 1;
-    state.auras.deity.attack += 2 * mult;
+    state.auras.deity.attack += mult;
     state.auras.deity.health += mult;
 }

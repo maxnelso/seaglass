@@ -1,0 +1,12 @@
+card: Defense Mechanism
+scenarios:
+  - name: gives_another_friendly_minion_divine_shield_when_attacked
+    seed: 555
+    combat:
+      board_a: [Defense Mechanism, Cord Puller]   # 3/10 Taunt Mech, 1/1 Mech
+      board_b: ["1/1", "1/1", "1/1"]   # B has more minions and attacks Defense Mechanism first
+    expect:
+      outcome: a_win
+      survivors_a:
+        - "Defense Mechanism 3/7 taunt"
+        - "Cord Puller 1/1 divine_shield"

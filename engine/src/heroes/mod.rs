@@ -111,6 +111,7 @@ pub mod tickatus;
 pub mod time_twister_chromie;
 pub mod trade_prince_gallywix;
 pub mod trastath_soul_parasite;
+pub mod vanessa_the_ringleader;
 pub mod vanndar_stormpike;
 pub mod varden_dawngrasp;
 pub mod voljin;
@@ -296,6 +297,10 @@ const IMPLEMENTED: &[Implemented] = &[
     (
         trastath_soul_parasite::ID,
         trastath_soul_parasite::behaviors,
+    ),
+    (
+        vanessa_the_ringleader::ID,
+        vanessa_the_ringleader::behaviors,
     ),
     (vanndar_stormpike::ID, vanndar_stormpike::behaviors),
     (varden_dawngrasp::ID, varden_dawngrasp::behaviors),
@@ -1550,7 +1555,7 @@ mod tests {
 
     #[test]
     fn the_table_has_the_whole_pool() {
-        assert_eq!(HEROES.len(), 123);
+        assert_eq!(HEROES.len(), 125);
         let patchwerk = by_name("Patchwerk").expect("Patchwerk");
         assert_eq!(
             (patchwerk.health, patchwerk.armor, patchwerk.duos_armor),

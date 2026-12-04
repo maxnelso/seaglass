@@ -1,0 +1,21 @@
+card: U'cha the Mighty
+scenarios:
+  - name: deathrattle_summons_monkey_scaled_by_tavern_spells_cast
+    seed: 482
+    combat:
+      board_a: [U'cha the Mighty]
+      board_b: ["10/10"]
+      auras_a: {tavern_spells_cast: 3}
+    expect:
+      events:
+        any: {type: unit_summoned, side: a, name: Monkey, attack: 5, health: 5}
+
+  - name: golden_doubles_monkey_stats
+    seed: 4821
+    combat:
+      board_a: [golden U'cha the Mighty]
+      board_b: ["20/20"]
+      auras_a: {tavern_spells_cast: 3}
+    expect:
+      events:
+        any: {type: unit_summoned, side: a, name: Monkey, attack: 10, health: 10}

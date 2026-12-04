@@ -34,14 +34,14 @@ scenarios:
         survivors_a: ["1/1", "1/1", "Zoatroid 5/4"]
 
   - name: its_joining_is_a_summon
-    description: (confirmed) The summon observers trigger (Lurking Leviathan gives a Beast +3 Attack).
+    description: (confirmed) The summon observers trigger (Lurking Leviathan gives a Beast +2 Attack).
     tavern: {shop: ["2/2 beast"], board: [Lurking Leviathan]}
     steps:
       - hero_power: 0
       - fight: {board: ["0/30"]}
     expect:
       combat:
-        events: {any: {type: unit_summoned, reason: Lock and Load, attack: 5}}
+        events: {any: {type: unit_summoned, reason: Lock and Load, attack: 4}}
 
   - name: with_a_full_board_it_joins_once_a_slot_opens
     description: (confirmed)

@@ -1,0 +1,13 @@
+card: Command the Elements
+scenarios:
+  - name: gives_all_four_elemental_invocations
+    tavern:
+      hand: [Command the Elements]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          hand:
+            - Invocation of Earth
+            - Invocation of Fire
+            - Invocation of Air
+            - Invocation of Water

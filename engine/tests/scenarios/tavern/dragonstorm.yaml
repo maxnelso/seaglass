@@ -1,0 +1,13 @@
+card: Dragonstorm
+scenarios:
+  - name: gives_dragons_end_of_turn_plus_2_2
+    tavern:
+      board: [Glim Guardian, Zoatroid]
+      hand: [Dragonstorm]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - end_turn
+      - expect:
+          board:
+            - {card: Glim Guardian, end_of_turn_stats: 2}
+            - {card: Zoatroid, end_of_turn_stats: 0}

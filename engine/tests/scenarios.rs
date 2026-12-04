@@ -444,7 +444,7 @@ fn check_catalog(path: &Path) -> Result<(), Failed> {
         &unit_names(&token_minions),
         &want.token_minions,
     ));
-    let deities = [DeityKind::CThun, DeityKind::YShaarj]
+    let deities = [DeityKind::CThun, DeityKind::YShaarj, DeityKind::NZoth]
         .map(|kind| cards::instantiate_deity(&DeityState::new(kind)));
     check(list_diff("deities", &unit_names(&deities), &want.deities));
     // The Darkmoon Prize spells by prize Tier (`docs/darkmoon_prizes.md` §2.2).

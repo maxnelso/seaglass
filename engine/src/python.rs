@@ -31,8 +31,9 @@ fn parse_deity_kind(name: Option<&str>) -> PyResult<DeityKind> {
         None | Some("none") | Some("None") => Ok(DeityKind::None),
         Some("cthun") | Some("c'thun") | Some("C'Thun") => Ok(DeityKind::CThun),
         Some("yshaarj") | Some("y'shaarj") | Some("Y'Shaarj") => Ok(DeityKind::YShaarj),
+        Some("nzoth") | Some("n'zoth") | Some("N'Zoth") => Ok(DeityKind::NZoth),
         Some(other) => Err(PyValueError::new_err(format!(
-            "unknown deity {other:?} (expected None, 'cthun', or 'yshaarj')"
+            "unknown deity {other:?} (expected None, 'cthun', 'yshaarj', or 'nzoth')"
         ))),
     }
 }
@@ -42,6 +43,7 @@ fn deity_kind_str(kind: DeityKind) -> &'static str {
         DeityKind::None => "none",
         DeityKind::CThun => "cthun",
         DeityKind::YShaarj => "yshaarj",
+        DeityKind::NZoth => "nzoth",
     }
 }
 
@@ -172,6 +174,11 @@ impl PyUnit {
     #[getter]
     fn magnetic(&self) -> bool {
         self.inner.magnetic
+    }
+
+    #[getter]
+    fn resilient(&self) -> bool {
+        self.inner.resilient
     }
 
     /// The card's counter: a `Triple Reward` card's locked-in Discover Tier (`docs/tavern.md` §5.2),
@@ -344,6 +351,7 @@ impl PyCardTemplate {
                 Keyword::Venomous => "venomous",
                 Keyword::Stealth => "stealth",
                 Keyword::Magnetic => "magnetic",
+                Keyword::Resilient => "resilient",
             })
             .collect()
     }

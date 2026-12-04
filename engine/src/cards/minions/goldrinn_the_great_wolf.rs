@@ -1,33 +1,20 @@
-//! `Goldrinn, the Great Wolf` (`BGS_018`) — Tier 5 Beast (`7/7`).
+//! `Goldrinn, the Great Wolf` (`BGS_018`) — Tier 6 Beast (`5/5`).
 //!
-//! Deathrattle: Your Beasts have `+7/+7` (`+14/+14` if Golden) until next turn.
+//! Deathrattle: Your Beasts have `+5/+5` (`+10/+10` if Golden) this game (wherever they are).
 
 use crate::cards::{CardTemplate, DeathrattleContext};
-use crate::model::{CardId, EffectDuration, PlayerEffect, Tribe, Unit};
+use crate::model::{CardId, Tribe, Unit};
 
 pub const ID: CardId = 524;
 
 pub fn template() -> CardTemplate {
-    CardTemplate::new(ID, "Goldrinn, the Great Wolf", 7, 7, 5)
+    CardTemplate::new(ID, "Goldrinn, the Great Wolf", 5, 5, 6)
         .with_tribe(Tribe::Beast)
         .on_deathrattle(on_deathrattle)
-        .on_player_combat_summon(summoned_beast_bonus)
 }
 
 pub fn on_deathrattle(dying: &Unit, ctx: &mut DeathrattleContext<'_>) {
-    let bonus = if dying.is_golden { 14 } else { 7 };
-    ctx.auras.add_effect(ID, bonus as u32, EffectDuration::Turn);
-    for idx in 0..ctx.board.len() {
-        if ctx.board[idx].tribe.matches(Tribe::Beast) {
-            ctx.buff_unit(idx, bonus, bonus, "Goldrinn, the Great Wolf");
-        }
-    }
-}
-
-/// Until next turn, Beasts summoned in combat get the bonus too (the player effect's stacks).
-fn summoned_beast_bonus(effect: &PlayerEffect, summoned: &mut Unit) {
-    if summoned.tribe.matches(Tribe::Beast) {
-        let bonus = effect.stacks as i32;
-        summoned.add_stats(bonus, bonus);
-    }
+    let bonus = if dying.is_golden { 10 } else { 5 };
+    ctx.auras.beast_bonus_atk += bonus;
+    ctx.auras.beast_bonus_hp += bonus;
 }

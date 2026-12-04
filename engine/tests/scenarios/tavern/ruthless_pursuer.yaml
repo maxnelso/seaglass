@@ -1,0 +1,17 @@
+card: Ruthless Pursuer
+scenarios:
+  - name: selling_it_refreshes_with_two_1_cost_bounties
+    seed: 360
+    tavern: {gold: 10, board: [Ruthless Pursuer]}
+    steps:
+      - sell: Ruthless Pursuer
+    expect:
+      shop: {where: {is_spell: true, shop_cost_discount: 1}, count: 2}
+
+  - name: golden_refreshes_with_four_1_cost_bounties
+    seed: 360
+    tavern: {gold: 10, board: [golden Ruthless Pursuer]}
+    steps:
+      - sell: 0
+    expect:
+      shop: {where: {is_spell: true, shop_cost_discount: 1}, count: 4}

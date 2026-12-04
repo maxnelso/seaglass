@@ -10,6 +10,6 @@ scenarios:
       - start_turn
     expect:
       board:
-        2: "Deathstrider 17/18"
-        3: "Goldrinn, the Great Wolf 14/14"
-        4: "Flittering Bat 8/11"
+        2: "Deathstrider 15/16"
+        3: "Goldrinn, the Great Wolf 10/10"
+        4: "Flittering Bat 6/9"

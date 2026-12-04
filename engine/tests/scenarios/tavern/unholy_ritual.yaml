@@ -1,0 +1,15 @@
+card: Unholy Ritual
+scenarios:
+  - name: gives_undead_skeleton_deathrattle
+    tavern:
+      board: [Risen Rider]
+      hand: [Unholy Ritual]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - fight:
+          board: ["5/5"]
+      - expect:
+          combat:
+            events:
+              where: {type: unit_summoned, side: a, name: Skeleton}
+              count: 2

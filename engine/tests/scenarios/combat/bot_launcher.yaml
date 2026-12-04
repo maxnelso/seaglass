@@ -1,0 +1,17 @@
+card: Bot Launcher
+scenarios:
+  - name: five_divine_shield_losses_give_two_magnetic_mechs
+    seed: 344
+    combat:
+      board_a: [{card: Bot Launcher, counter: 4}]
+      board_b: ["1/10"]
+    expect:
+      hand_a: {count: 2, all: {magnetic: true}}
+
+  - name: golden_gives_four_magnetic_mechs
+    seed: 344
+    combat:
+      board_a: [{card: golden Bot Launcher, counter: 4}]
+      board_b: ["1/10"]
+    expect:
+      hand_a: {count: 4, all: {magnetic: true}}

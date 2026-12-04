@@ -1,0 +1,19 @@
+card: Hostile Haggler
+scenarios:
+  - name: start_of_turn_discounts_two_shop_cards_by_1
+    seed: 242
+    tavern:
+      board: [Hostile Haggler]
+    steps:
+      - start_turn
+    expect:
+      shop: {where: {shop_cost_discount: 1}, count: 2}
+
+  - name: golden_start_of_turn_discounts_two_shop_cards_by_2
+    seed: 242
+    tavern:
+      board: [golden Hostile Haggler]
+    steps:
+      - start_turn
+    expect:
+      shop: {where: {shop_cost_discount: 2}, count: 2}

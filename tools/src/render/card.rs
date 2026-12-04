@@ -430,6 +430,7 @@ pub fn big_card(unit: &Unit, glyphs: &Glyphs) -> Canvas {
         (unit.venomous, "Venomous"),
         (unit.reborn, "Reborn"),
         (unit.magnetic, "Magnetic"),
+        (unit.resilient, "Resilient"),
     ] {
         if on {
             keywords.push(name);

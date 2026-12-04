@@ -4,16 +4,16 @@ defaults:
 scenarios:
   - name: passes_a_different_minion_of_the_targets_type
     description: >-
-      At Tavern Tier 1 the only other Undead is Risen Rider. It comes from the pool and is
-      Passed at once.
+      At Tavern Tier 1 the other Undead are Risen Rider and Rot Hide Gnoll. The chosen one comes
+      from the pool and is Passed at once.
     duos_tavern:
       players: [{tavern_tier: 1, board: [Harmless Bonehead], hand: [Private Selection]}, {}]
     steps:
       - {player: 0, play: {hand: 0, pos: 0}}
     expect:
-      players: [{hand: [], board: [Harmless Bonehead]}, {hand: [Risen Rider]}]
+      players: [{hand: [], board: [Harmless Bonehead]}, {hand: [Rot Hide Gnoll]}]
       passes_this_turn: 1
-      pool: {Risen Rider: 14}
+      pool: {Rot Hide Gnoll: 14}
 
   - name: it_can_target_a_minion_in_the_tavern
     duos_tavern:
@@ -21,7 +21,7 @@ scenarios:
     steps:
       - {player: 0, play: {hand: 0, shop: 0}}
     expect:
-      players: [{shop: [Harmless Bonehead]}, {hand: [Risen Rider]}]
+      players: [{shop: [Harmless Bonehead]}, {hand: [Rot Hide Gnoll]}]
 
   - name: not_a_minion_without_a_type
     duos_tavern:
@@ -62,7 +62,7 @@ scenarios:
       players:
         - gold: 0
           board: [Harmless Bonehead, {card: Wanderer Cho, charges: 1}, Passenger 3/4, Transport Reactor 6/6]
-        - {hand: [Risen Rider]}
+        - {hand: [Rot Hide Gnoll]}
 
   - name: it_is_not_a_tavern_spell
     duos_tavern:

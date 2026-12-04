@@ -1,6 +1,6 @@
 //! `Drek'Thar` (`BG22_HERO_002`) — Armor 10 (Duos 8).
 //!
-//! Hero Power: `Frostwolf Fervor` (`BG22_HERO_002p`), 0 Gold: When you have space in combat, summon a copy of your highest-Attack minion. (Unlocks on Turn 7.)
+//! Hero Power: `Frostwolf Fervor` (`BG22_HERO_002p`), 0 Gold: Once you have space each combat, summon a copy of your highest-Attack minion. (Unlocks on Turn 7.)
 //!
 //! Passive. At each turn start (`hero_turn_start`) it reads the game's turn (`counter`); from the
 //! 7th on, each combat is armed, however long the player has had it (Genn's, Nguyen's). Once per

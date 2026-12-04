@@ -52,7 +52,7 @@ scenarios:
       health: 29
       players:
         - {board: ["Wrath Weaver 3/5", Ominous Seer]}
-        - {board: ["Soul Rewinder 4/2", "Tichondrius 4/4", {card: Eredar Escapist, counter: 0}]}
+        - {board: ["Soul Rewinder 4/2", "Tichondrius 4/8", {card: Eredar Escapist, counter: 0}]}
 
   - name: your_own_minions_trigger_on_your_damage_for_the_team
     description: Player 0's own Soul Rewinder rewinds the damage, so the team keeps its Health.
@@ -123,10 +123,10 @@ scenarios:
       ended: [false, false]
 
   - name: both_shops_come_from_the_one_card_pool
-    description: 21 Tier 1 minions with 15 copies each; each player's shop takes 3.
+    description: 22 Tier 1 minions with 15 copies each; each player's shop takes 3.
     duos_tavern: {catalog: tier1}
     steps: [start_turn]
-    expect: {pool_size: 309}
+    expect: {pool_size: 324}
 
   - name: teammates_act_in_the_same_turn
     duos_tavern:

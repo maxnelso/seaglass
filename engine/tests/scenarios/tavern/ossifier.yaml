@@ -1,0 +1,26 @@
+card: Ossifier
+scenarios:
+  - name: summons_skeleton_up_to_3_times_per_turn_and_resets_next_turn
+    seed: 472
+    tavern:
+      board: [Ossifier]
+      hand: [Blood Gem, Blood Gem, Blood Gem, Blood Gem, Blood Gem]
+    steps:
+      - play: {hand: 0, pos: 0}   # 1st cast -> 1 Skeleton, charges 2
+      - expect:
+          board: {count: 2, 0: {card: Ossifier, charges: 2}, 1: Skeleton}
+      - play: {hand: 0, pos: 0}   # 2nd cast -> 2nd Skeleton, charges 1
+      - expect:
+          board: {count: 3, 0: {card: Ossifier, charges: 1}}
+      - play: {hand: 0, pos: 0}   # 3rd cast -> 3rd Skeleton (triples into Golden Skeleton in hand), charges 0
+      - expect:
+          board: {count: 1, 0: {card: Ossifier, charges: 0}}
+      - play: {hand: 0, pos: 0}   # 4th cast -> no charges left, no Skeleton summoned
+      - expect:
+          board: {count: 1, 0: {card: Ossifier, charges: 0}}
+      - start_turn     # resets charges to 3
+      - expect:
+          board: {0: {card: Ossifier, charges: 3}}
+      - play: {hand: 0, pos: 0}   # 5th cast on new turn -> summons Skeleton again
+    expect:
+      board: {count: 2, 0: {card: Ossifier, charges: 2}, 1: Skeleton}

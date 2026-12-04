@@ -1,0 +1,37 @@
+card: Obsessive Artisan
+scenarios:
+  - name: buying_5_cards_discovers_a_tier_4_minion
+    seed: 244
+    tavern:
+      gold: 20
+      board: [Obsessive Artisan]
+      shop: [Cord Puller, Lullabot, Bubble Gunner, Joyous, Razorfen Geomancer]
+    steps:
+      - buy: Cord Puller
+      - buy: Lullabot
+      - buy: Bubble Gunner
+      - buy: Joyous
+      - expect:
+          board: [{card: Obsessive Artisan, counter: 4}]
+          discover_pending: null
+      - buy: Razorfen Geomancer
+    expect:
+      board: [{card: Obsessive Artisan, counter: 5, threshold_triggered: true}]
+      discover_pending: {count: 3, all: {tavern_tier: 4}}
+
+  - name: golden_buying_5_cards_queues_two_tier_4_discovers
+    seed: 244
+    tavern:
+      gold: 20
+      board: ["golden Obsessive Artisan 8/8"]
+      shop: [Cord Puller, Lullabot, Bubble Gunner, Joyous, Razorfen Geomancer]
+    steps:
+      - buy: Cord Puller
+      - buy: Lullabot
+      - buy: Bubble Gunner
+      - buy: Joyous
+      - buy: Razorfen Geomancer
+    expect:
+      board: [{card: Obsessive Artisan, is_golden: true, counter: 5, threshold_triggered: true}]
+      discover_pending: {count: 3, all: {tavern_tier: 4}}
+      discover_queue: {count: 1}

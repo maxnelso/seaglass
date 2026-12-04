@@ -383,6 +383,7 @@ pub fn deity_kind_of(card_or_dbid: &str) -> Option<DeityKind> {
     match card_or_dbid {
         "BGFYM_011" | "132532" => Some(DeityKind::YShaarj),
         "BGFYM_000" | "130610" => Some(DeityKind::CThun),
+        "BGFYM_009" | "132510" => Some(DeityKind::NZoth),
         _ => None,
     }
 }

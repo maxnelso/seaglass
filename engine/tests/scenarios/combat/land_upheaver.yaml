@@ -1,0 +1,21 @@
+card: Land Upheaver
+scenarios:
+  - name: deathrattle_buffs_elementals_scaled_by_elementals_played
+    seed: 640
+    combat:
+      auras_a: {elementals_played: 3}
+      board_a: [Land Upheaver, Dune Dweller, Patient Scout]   # 8/3 Elem; 3/3 Elem; 1/1
+      board_b: ["5/5"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Dune Dweller 8/8", "Patient Scout 1/1"]
+
+  - name: golden_triggers_twice
+    seed: 640
+    combat:
+      auras_a: {elementals_played: 2}
+      board_a: [Golden Land Upheaver, Dune Dweller]   # +(2+2) twice = +8/+8
+      board_b: ["5/5"]
+    expect:
+      outcome: a_win
+      survivors_a: ["Dune Dweller 11/11"]

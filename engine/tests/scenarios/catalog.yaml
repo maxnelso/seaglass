@@ -19,14 +19,11 @@
 # Card ids are unique across all of these.
 
 minions:
-  1:  # 21
+  1:  # 22
     - Joyous
     - Zoatroid
-    - Buzzing Vermin
-    - Flittering Bat
     - Wrath Weaver
     - Ominous Seer
-    - Glim Guardian
     - Scarlet Survivor
     - Crackling Cyclone
     - Dune Dweller
@@ -35,236 +32,238 @@ minions:
     - Bubble Gunner
     - Flighty Scout
     - Aureate Laureate
-    - Southsea Busker
     - Razorfen Geomancer
     - Tusked Camper
     - Harmless Bonehead
     - Risen Rider
-    - Suspicious Prisonguard
+    - Alleycat
+    - Cut-rate Crewman
+    - Emerald Proto-Whelp
+    - Manasaber
+    - Patron Gatherer
+    - Rot Hide Gnoll
   2:  # 34
     - Bilgewater Breakout
-    - Blue Volumizer
     - Brain Rotter
-    - Bronze Warden
-    - Clever Castaway
-    - Crater Miner
     - Decoy Conjurer
     - Electric Synthesizer
-    - Eternal Knight
     - Fire Baller
-    - Forest Rover
-    - Green Volumizer
     - Humming Bird
-    - Intrepid Botanist
     - Laboratory Assistant
-    - Lurking Lionfish
     - Mechagnome Interpreter
-    - Mind Muck
     - Nerubian Deathswarmer
     - Patient Scout
-    - Prodigious Tusker
-    - Red Volumizer
     - Roadboar
     - Scarlet Skull
     - Sellemental
     - Snow Baller
     - Soul Rewinder
-    - Surfing Sylvar
     - Tad
     - Tarecgosa
     - Underrot Spawn
     - Very Hungry Winterfinner
     - Wandering Willbreaker
-    - Murcules
-  3:  # 43
+    - Annoy-o-Module
+    - Shoalfin Mystic
+    - Ambitious Cannoneer
+    - Ancestral Automaton
+    - Bristleback Bully
+    - Free Travel Winner
+    - Future Fighter
+    - Hardy Felhound
+    - Hostile Haggler
+    - Moon-Bacon Jazzer
+    - Obsessive Artisan
+    - Patrolling Gargoyle
+    - Sewer Rat
+    - Young Mukla
+  3:  # 45
+    - Intrepid Botanist
+    - Surfing Sylvar
     - Abyssal Envoy
     - Accord-o-Tron
     - Amber Guardian
-    - Annoy-o-Module
-    - Auto Accelerator
-    - Azsharan Cutlassier
     - Blue Whelp
-    - Cadaver Caretaker
     - Deadly Spore
-    - Devout Hellcaller
     - Diremuck Forager
     - Disguised Graverobber
     - Drifting Sacrifice
     - Fearless Foodie
-    - Fetid Corroder
-    - Fruit Vendor
-    - Gem Rat
-    - Greedy Conniver
     - Handless Forsaken
-    - Hired Mount
     - Iron Groundskeeper
     - Locked-up Mutineer
     - Malchezaar, Prince of Dance
     - Mangled Bandit
     - Mummifier
     - Prosthetic Hand
-    - Relentless Deflector
-    - Rescue Bot
-    - Roaring Recruiter
-    - Shoalfin Mystic
-    - Sly Infiltrator
     - Sprightly Scarab
-    - Tasty Lobster
-    - Thorned Trailblazer
-    - Timecap'n Hooktail
+    - "Timecap'n Hooktail"
     - Trapped Clapper
     - Treasure Parrot
-    - Trench Fighter
-    - Unwilling Slacker
-    - Vicious Mindslasher
     - Waveling
     - Wildfire Elemental
-    - Wolf Pup
-  4:  # 58
-    - Air Baller
+    - Bot Launcher
+    - Crypt Crawler
+    - Deflect-o-Bot
+    - Driftaway Djinni
+    - Erupting Eyestalk
+    - Faceless Necromancer
+    - Flying Monkey
+    - Graveyard Skulker
+    - Great Wolf Cub
+    - Greymist Infiltrator
+    - Imp-erial
+    - Monstrous Macaw
+    - Peggy Sturdybone
+    - Prickly Piper
+    - Prototype Builder
+    - Reverber Drake
+    - Ruthless Pursuer
+    - Sickly Ooze
+    - Squirky
+    - Tenacious Thorn-witch
+    - Tsunami Surfer
+  4:  # 55
+    - Rescue Bot
     - Ashen Corruptor
     - Banana Slamma
     - Bigwig Bandit
     - Blade Collector
     - Bonker
     - Boom-in-a-Box
-    - Bramble Tunneler
     - Bream Counter
-    - Bronze Timewalker
-    - Cage Gnawer
-    - Conveyor Construct
-    - Cutthroat K'Thir
-    - Dark Paradox
-    - Dead Bellringer
-    - Drone Duplicator
+    - "Cutthroat K'Thir"
     - En-Djinn Blazer
     - Enchanted Sentinel
     - Faceless Operative
     - Flaming Enforcer
-    - Friendly Geist
-    - Gearfin
     - Geomagus Roogug
-    - Glambot
     - Gormling Gourmet
     - Gunpowder Courier
     - Headhunter Gryphon
     - Heroic Underdog
-    - Hoarding Hyena
-    - Holy Vanguard
-    - Humon'gozz
-    - Ichoron the Protector
     - Imp-lusionist
     - Imposing Percussionist
-    - Kelp Keeper
-    - Leyline Surfacer
-    - Living Prison
     - Lovesick Balladist
-    - Maritime Extortionist
     - Maw Caster
     - Mindbending Recruiter
-    - Nightmare Corroder
-    - Parasitic Fleshling
     - Persistent Poet
     - Plaguerunner
-    - Razorfen Flapper
-    - Refreshing Anomaly
     - Runic Arcanist
-    - Sacrificial Wrathguard
-    - Sin'dorei Straight Shot
-    - Sky-hatch Runaway
-    - Snare Trapper
-    - Snarky Shark
-    - Soulkeeping Jailer
+    - "Sin'dorei Straight Shot"
     - Tavern Tempest
     - Tortollan Blue Shell
-    - Twilight Tidehunter
-  5:  # 52
+    - Ambitious Recruit
+    - Apprentice of Sefin
+    - Auto Assembler
+    - Brutal Bristlethorn
+    - Clunker Junker
+    - Crafty Cookfire
+    - Crooked Banker
+    - Cunning Chameleon
+    - Deepwater Chieftain
+    - Divine Sparkbot
+    - Effusive Dancer
+    - Great Direwolf
+    - Hammer Hero
+    - Ossifier
+    - Pain Promoter
+    - Redtusk Thornraiser
+    - Reef Explorer
+    - Saronite Colossus
+    - Scaretaker
+    - Shadowdancer
+    - Temple Keeper
+    - Timeless Mount
+    - Twilight Traverser
+    - "U'cha the Mighty"
+    - Underrot Infestor
+    - Vindictive Preacher
+  5:  # 53
     - Air Revenant
-    - Barrier Banshee
-    - Bile Spitter
     - Brann Bronzebeard
-    - Cataclysmic Harbinger
-    - Charging Czarina
     - Costume Enthusiast
-    - De-volition-ist
-    - Deft Deserter
     - Devilish Distractor
     - Draconic Warden
     - Drakkari Enchanter
-    - Drustfallen Butcher
-    - Elite Navigator
-    - Enterprising Escapee
-    - Eternal Summoner
-    - Eternal Tycoon
-    - Faceless Converter
-    - Felboar
-    - Felfire Conjurer
-    - Firelands Fugitive
     - Firescale Hoarder
     - Ghastcoiler
-    - Goldrinn, the Great Wolf
     - Hackerfin
-    - Hopebringer
-    - Insatiable Ur'zul
     - Kalecgos, Arcane Aspect
     - Leeroy the Reckless
-    - Lichling Hoarder
     - Living Azerite
     - Lurking Leviathan
-    - Mindbender Ghur'sha
-    - Mysterious K'Thir
-    - Nightmare Par-tea Guest
-    - N'raqi Frostcaller
-    - N'raqi Sapper
+    - "Mindbender Ghur'sha"
     - Primalfin Lookout
     - Proud Privateer
     - Razorfen Vineweaver
-    - Resourceful Robot
     - Rodeo Performer
     - Sanguine Refiner
-    - Sewer Escapee
     - Sewer Lord
     - Shamanic Tidecaller
-    - Ship Master Eudora
     - Shipwrecked Rascal
-    - Spark Snapper
-    - Tichondrius
     - Titus Rivendare
-    - Turquoise Skitterer
-    - Hot-Air Surveyor
-    - Harbinger Aph'lass
-  6:  # 31
-    - Auto Reveille
+    - "Harbinger Aph'lass"
+    - Bloodfin Scholar
+    - Dauntless Adventurer
+    - Defense Mechanism
+    - Dream Inquisitor
+    - Eclectic Musician
+    - Efficient Engineer
+    - Freedom Fighter
+    - Gentle Djinni
+    - Gorloc Gardener
+    - Hog Watcher
+    - Ignition Specialist
+    - Junk Jouster
+    - "Kangor's Apprentice"
+    - Loti, Devilsaur Form
+    - Nether Drake
+    - Nonchalant Napper
+    - Ominous Ooze
+    - Ribbiting Magician
+    - Scrap Scraper
+    - Shackled Shade
+    - Shambling Shadowfiend
+    - Tainted Tormentor
+    - "Three Lil' Quilboar"
+    - Thunder Knight
+    - Thundering Abomination
+    - Void Pup Trainer
+    - Voidtouched Geopriestess
+    - Wave Watcher
+    - Wintergrasp Ghoul
+  6:  # 30
+    - Felfire Conjurer
+    - Goldrinn, the Great Wolf
+    - Tichondrius
     - Balinda Stonehearth
     - Choral Mrrrglr
-    - Crimson Vindicator
-    - Dark Puppeteer
     - Deathly Striker
-    - Deathstrider
-    - Elemental of Surprise
-    - Eredar Escapist
-    - Falling Sky Golem
     - Forsaken Weaver
     - Gatekeeper Amalgam
-    - Heroic Broodmother
     - Hooktusk, Master Marauder
-    - Magicfin Mycologist
-    - Nadina the Red
-    - Ravaging Scorpid
     - Sanguine Champion
-    - Silent Deliverer
     - Sky Admiral Rogers
-    - Snazzy Phantom
     - The Shadow of Doubt
-    - Turbo Hogrider
     - Twisted Wrathguard
-    - Tyrael
-    - Ultraviolet Ascendant
     - Unbound Tempest
-    - Utility Drone
-    - Veteran Brigand
-    - Victorious Geomant
     - Young Murk-Eye
+    - Batty Terrorguard
+    - Bloodsnout Warlord
+    - Catacomb Crasher
+    - Desert Duelist
+    - Earthsong Shaman
+    - Elder Moonbeast
+    - Fire-forged Evoker
+    - Land Upheaver
+    - Light Generator
+    - Mantid Queen
+    - Merciless Warden
+    - Primitive Painter
+    - Scaled Sovereign
+    - Surging Sanctifier
+    - Wizened Captain
   7:  # 12
     - Captain Sanders
     - Champion of Sargeras
@@ -280,20 +279,139 @@ minions:
     - The Last One Standing
 
 minion_ids:
-  1: [101, 121]
-  2: [201, 235]
-  3: [301, 343]
-  4: [401, 458]
-  5: [501, 552]
-  6: [601, 632]
+  1: [101, 127]
+  2: [201, 247]
+  3: [301, 364]
+  4: [401, 484]
+  5: [501, 581]
+  6: [601, 647]
   7: [701, 712]
 
 tier_moved_minion_ids:
-  5: [431, 613]
+  2: [304, 330]  # Annoy-o-Module, Shoalfin Mystic
+  3: [215, 229]  # Intrepid Botanist, Surfing Sylvar
+  4: [328]  # Rescue Bot
+  5: [613]  # Harbinger Aph'lass
+  6: [520, 524, 550]  # Felfire Conjurer, Goldrinn, the Great Wolf, Tichondrius
 
 solo_out_of_pool:
-  2:  # 1
+  1:  # 5
+    - Buzzing Vermin
+    - Flittering Bat
+    - Glim Guardian
+    - Southsea Busker
+    - Suspicious Prisonguard
+  2:  # 13
     - Expert Aviator
+    - Blue Volumizer
+    - Bronze Warden
+    - Clever Castaway
+    - Crater Miner
+    - Eternal Knight
+    - Forest Rover
+    - Green Volumizer
+    - Lurking Lionfish
+    - Mind Muck
+    - Prodigious Tusker
+    - Red Volumizer
+    - Murcules
+  3:  # 18
+    - Auto Accelerator
+    - Azsharan Cutlassier
+    - Cadaver Caretaker
+    - Devout Hellcaller
+    - Fetid Corroder
+    - Fruit Vendor
+    - Gem Rat
+    - Greedy Conniver
+    - Hired Mount
+    - Relentless Deflector
+    - Roaring Recruiter
+    - Sly Infiltrator
+    - Tasty Lobster
+    - Thorned Trailblazer
+    - Trench Fighter
+    - Unwilling Slacker
+    - Vicious Mindslasher
+    - Wolf Pup
+  4:  # 29
+    - Air Baller
+    - Bramble Tunneler
+    - Bronze Timewalker
+    - Cage Gnawer
+    - Conveyor Construct
+    - Dark Paradox
+    - Dead Bellringer
+    - Drone Duplicator
+    - Friendly Geist
+    - Gearfin
+    - Glambot
+    - Hoarding Hyena
+    - Holy Vanguard
+    - "Humon'gozz"
+    - Ichoron the Protector
+    - Kelp Keeper
+    - Leyline Surfacer
+    - Living Prison
+    - Maritime Extortionist
+    - Nightmare Corroder
+    - Parasitic Fleshling
+    - Razorfen Flapper
+    - Refreshing Anomaly
+    - Sacrificial Wrathguard
+    - Sky-hatch Runaway
+    - Snare Trapper
+    - Snarky Shark
+    - Soulkeeping Jailer
+    - Twilight Tidehunter
+  5:  # 27
+    - Barrier Banshee
+    - Bile Spitter
+    - Cataclysmic Harbinger
+    - Charging Czarina
+    - De-volition-ist
+    - Deft Deserter
+    - Drustfallen Butcher
+    - Elite Navigator
+    - Enterprising Escapee
+    - Eternal Summoner
+    - Eternal Tycoon
+    - Faceless Converter
+    - Felboar
+    - Firelands Fugitive
+    - Hopebringer
+    - "Insatiable Ur'zul"
+    - Lichling Hoarder
+    - "Mysterious K'Thir"
+    - Nightmare Par-tea Guest
+    - "N'raqi Frostcaller"
+    - "N'raqi Sapper"
+    - Resourceful Robot
+    - Sewer Escapee
+    - Ship Master Eudora
+    - Spark Snapper
+    - Turquoise Skitterer
+    - Hot-Air Surveyor
+  6:  # 19
+    - Auto Reveille
+    - Crimson Vindicator
+    - Dark Puppeteer
+    - Deathstrider
+    - Elemental of Surprise
+    - Eredar Escapist
+    - Falling Sky Golem
+    - Heroic Broodmother
+    - Magicfin Mycologist
+    - Nadina the Red
+    - Ravaging Scorpid
+    - Silent Deliverer
+    - Snazzy Phantom
+    - Turbo Hogrider
+    - Tyrael
+    - Ultraviolet Ascendant
+    - Utility Drone
+    - Veteran Brigand
+    - Victorious Geomant
 
 duos_minions:
   1:  # 1
@@ -369,11 +487,12 @@ tiers:
   7: {copies: 5}
 
 spells:
-  1:  # 8
+  1:  # 9
     - A New Sprout
     - Alliance Flag
     - Enchanted Lasso
     - Fortify
+    - Pointy Arrow
     - Recruit a Trainee
     - Tavern Coin
     - Tavern Dish Banana
@@ -386,6 +505,7 @@ spells:
     - Search Through Time
     - Strike Oil
     - Winner's Bread
+    - Invocation of Earth
   3:  # 15
     - Careful Investment
     - Friendly Bounty
@@ -402,6 +522,9 @@ spells:
     - Time Management
     - Tricky Trousers
     - Wealthy Bounty
+    - Echoing Roar
+    - Invocation of Fire
+    - Unholy Ritual
   4:  # 16
     - Blood Gem Barrage
     - Boon of Beetles
@@ -419,6 +542,11 @@ spells:
     - Temperature Shift
     - Tomb Turning
     - Weapons Forge
+    - Deepwater Clan
+    - "Goldrinn's Blessing"
+    - Invocation of Air
+    - Sanctify
+    - Tumultuous Growth
   5:  # 15
     - Armor Stash
     - Brood of Nozdormu
@@ -435,18 +563,20 @@ spells:
     - Unmasked Identity
     - Upper Hand
     - Wave of Gold
+    - Command the Elements
+    - Invocation of Water
   6:  # 5
     - Azerite Empowerment
     - Eyes of the Earth Mother
     - Fandral's Fortune
     - Lost Staff of Hamuul
     - Perfect Vision
+    - Dragonstorm
   7:  # 4
     - Hallowed Ritual
     - Menagerie Tableware
     - Sacred Gift
     - Sharing is Caring
-
 duos_spells:
   3:  # 1
     - Portal in a Fountain
@@ -455,10 +585,18 @@ duos_spells:
     - Portal in a Crystal
 
 not_in_pool:
+  - Alliance Flag
+  - Blood Gem Barrage
+  - Boon of Beetles
+  - Boundless Potential
   - Gem Confiscation
+  - Mighty Dragonbreath
   - Sludge Corrosion
+  - Butchering
+  - Energizing Chamber
   - Golden Touch
   - Unmasked Identity
+  - "Fandral's Fortune"
 
 token_minions:
   - Aberrant Tentacle
@@ -471,7 +609,6 @@ token_minions:
   - Fishbait
   - Helping Hand
   - Satellite
-  - Sewer Rat
   - Half-Shell
   - Magicfin Apprentice
   - Blood Golem
@@ -484,12 +621,15 @@ token_minions:
   - Sneed's New Shredder
   - Amalgam
   - Deserted Golem
+  - Tabbycat
+  - Cubling
+  - Monkey
+  - Growing Ooze
 
 token_spells:
   - Blood Gem
   - Lockbox
   - Gem Day
-  - Pointy Arrow
   - Arcane Absorption
   - Conflagration
   - Triple Reward
@@ -504,6 +644,7 @@ duos_token_spells:
 deities:
   - C'Thun
   - Y'Shaarj
+  - N'Zoth
 
 prize_spells:
   1:  # 7

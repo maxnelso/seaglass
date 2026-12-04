@@ -1,0 +1,10 @@
+card: Wave Watcher
+scenarios:
+  - name: end_of_turn_buffs_elementals_repeated_for_each_bonus_keyword
+    description: 1 base + 2 Bonus Keywords (Taunt, Divine Shield) = 3 x (+3/+3) = +9/+9 to Elementals.
+    tavern:
+      board: [Wave Watcher, Annoy-o-Module]   # 4/8 Elemental, 2/4 Taunt Divine Shield
+    steps:
+      - end_turn
+    expect:
+      board: ["Wave Watcher 13/17", "Annoy-o-Module 2/4"]

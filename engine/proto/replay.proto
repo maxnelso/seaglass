@@ -70,6 +70,7 @@ enum Deity {
   DEITY_NONE = 0;
   DEITY_CTHUN = 1;
   DEITY_YSHAARJ = 2;
+  DEITY_NZOTH = 3;
 }
 
 // One engine call.

@@ -1,0 +1,15 @@
+card: Invocation of Fire
+scenarios:
+  - name: buffs_elemental_with_temp_reborn
+    tavern:
+      board: [Crackling Cyclone]
+      hand: [Invocation of Fire]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          board:
+            - {card: Crackling Cyclone, attack: 6, health: 5, reborn: true, temp_reborn: true}
+      - start_turn
+      - expect:
+          board:
+            - {card: Crackling Cyclone, reborn: false, temp_reborn: false}

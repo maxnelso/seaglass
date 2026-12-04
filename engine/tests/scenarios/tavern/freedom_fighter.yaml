@@ -1,0 +1,14 @@
+card: Freedom Fighter
+scenarios:
+  - name: buying_a_card_costing_2_or_less_buffs_pirates
+    tavern:
+      gold: 10
+      board: [Freedom Fighter, Southsea Busker]   # 6/6 Pirate, 3/1 Pirate
+      shop: [Tavern Coin, Cord Puller]   # 1-cost spell, 3-cost minion
+    steps:
+      - buy: Tavern Coin
+      - expect:
+          board: ["Freedom Fighter 10/10", "Southsea Busker 7/5"]
+      - buy: Cord Puller
+    expect:
+      board: ["Freedom Fighter 10/10", "Southsea Busker 7/5"]

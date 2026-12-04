@@ -1,6 +1,6 @@
 //! `Teron Gorefiend` (`BG25_HERO_103`) — Armor 14 (Duos 12).
 //!
-//! Hero Power: `Rapid Reanimation` (`BG25_HERO_103p`), 0 Gold: Choose a friendly minion. Start of Combat: Destroy it. When you have space, resummon an exact copy.
+//! Hero Power: `Rapid Reanimation` (`BG25_HERO_103p`), 0 Gold: Choose a friendly minion. Start of Combat: Destroy it. Once you have space, resummon an exact copy.
 //!
 //! Active, a friendly minion, once per turn: using it marks the minion (`Unit::marked`, until the
 //! next combat; confirmed). At Start of Combat the marked minion, if it is on the board, is

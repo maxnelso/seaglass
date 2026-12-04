@@ -139,7 +139,7 @@ scenarios:
       health: 18
       players:
         - {board: ["Soul Rewinder 4/2", {card: Eredar Escapist, counter: 0}], hand: []}
-        - {board: ["Tichondrius 4/4", "Ashen Corruptor 4/8"], hand: []}
+        - {board: ["Tichondrius 4/8", "Ashen Corruptor 4/8"], hand: []}
 
   - name: a_warband_that_sat_out_takes_the_teams_result_after_combat
     description: >-
@@ -162,7 +162,7 @@ scenarios:
               auras: {effect_stacks: {Overconfidence: 0}}
       - start_turn
     expect:
-      players: {1: {gold: 6, board: ["Zoatroid 4/3"]}}   # 3 + 3 Gold; a Blood Gem
+      players: {1: {gold: 6, board: ["Zoatroid 7/8"]}}   # 3 + 3 Gold; +4/+6 from Winner's Bread
 
   - name: a_team_knocked_to_0_by_a_combat_is_out
     duos_tavern:

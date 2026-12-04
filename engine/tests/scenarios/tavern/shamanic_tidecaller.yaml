@@ -13,13 +13,13 @@ scenarios:
   - name: a_spell_on_a_murloc_in_the_tavern_triggers_it
     tavern:
       board: [Shamanic Tidecaller]   # a 6/9 Murloc
-      shop: [Bubble Gunner]   # a 2/3 Murloc
+      shop: [Bubble Gunner]   # a 2/2 Murloc
       hand: [Tavern Dish Banana, Flighty Scout]
     steps:
       - play: {hand: Tavern Dish Banana, shop: 0}
     expect:
       board: ["Shamanic Tidecaller 9/13"]   # +3/+4
-      shop: ["Bubble Gunner 4/5"]   # only the Banana's +2/+2: not one of your Murlocs
+      shop: ["Bubble Gunner 4/4"]   # only the Banana's +2/+2: not one of your Murlocs
       hand: ["Flighty Scout 6/7"]
 
   - name: a_blood_gem_your_minion_plays_on_a_murloc_doesnt_trigger_it

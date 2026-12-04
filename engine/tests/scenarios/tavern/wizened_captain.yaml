@@ -1,0 +1,32 @@
+card: Wizened Captain
+scenarios:
+  - name: casting_a_tavern_spell_gives_pirates_3_2
+    seed: 647
+    tavern:
+      board: [Wizened Captain, Aureate Laureate, Patient Scout]   # 6/6 Pirate; 2/2 Pirate; 1/1
+      hand: [Tavern Coin]
+    steps:
+      - play: {hand: Tavern Coin, pos: 0}
+    expect:
+      board: ["Wizened Captain 9/8", "Aureate Laureate 5/4", "Patient Scout 1/1"]
+
+  - name: golden_gives_3_2_twice
+    seed: 647
+    tavern:
+      board: [Golden Wizened Captain, Aureate Laureate]
+      hand: [Tavern Coin]
+    steps:
+      - play: {hand: Tavern Coin, pos: 0}
+    expect:
+      board: ["Golden Wizened Captain 12/10", "Aureate Laureate 8/6"]
+
+  - name: combat_tavern_spell_buffs_pirates_for_combat_only
+    seed: 647
+    tavern:
+      board: [Runic Arcanist, Wizened Captain]   # 2/4 Dragon; 6/6 Pirate
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      combat:
+        survivors_a: ["Runic Arcanist 4/5", "Wizened Captain 14/12"]
+      board: ["Runic Arcanist 2/4", "Wizened Captain 6/6"]

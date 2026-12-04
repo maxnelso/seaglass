@@ -19,14 +19,17 @@ use crate::tavern::{CardPool, TavernState};
 /// Reactor` was Magnetized onto).
 pub fn aura_bonus(unit: &Unit, auras: &PlayerAuras) -> (i32, i32) {
     let passes = unit.pass_aura * auras.team_passes_this_game as i32;
+    let mut atk = passes;
+    let mut hp = passes;
     if unit.tribe.matches(Tribe::Undead) {
-        (
-            auras.undead_bonus_attack + passes,
-            auras.undead_bonus_health + passes,
-        )
-    } else {
-        (passes, passes)
+        atk += auras.undead_bonus_attack;
+        hp += auras.undead_bonus_health;
     }
+    if unit.tribe.matches(Tribe::Beast) {
+        atk += auras.beast_bonus_atk;
+        hp += auras.beast_bonus_hp;
+    }
+    (atk, hp)
 }
 
 /// Hook contexts that carry the player's auras (and with them the player's effects).

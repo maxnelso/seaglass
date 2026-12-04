@@ -1,0 +1,15 @@
+card: Invocation of Water
+scenarios:
+  - name: buffs_elemental_with_temp_divine_shield
+    tavern:
+      board: [Dune Dweller]
+      hand: [Invocation of Water]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          board:
+            - {card: Dune Dweller, attack: 9, health: 9, divine_shield: true, temp_divine_shield: true}
+      - start_turn
+      - expect:
+          board:
+            - {card: Dune Dweller, divine_shield: false, temp_divine_shield: false}

@@ -1,0 +1,17 @@
+card: Squirky
+scenarios:
+  - name: activate_buffs_tavern_spell_in_hand_by_3_3
+    tavern: {board: [Squirky], hand: [Tavern Dish Banana]}
+    steps:
+      - activate: {pos: Squirky, target: 0}
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      board: ["Squirky 9/8"]
+
+  - name: golden_buffs_tavern_spell_by_6_6
+    tavern: {board: ["golden Squirky 8/6"], hand: [Tavern Dish Banana]}
+    steps:
+      - activate: {pos: 0, target: 0}
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      board: ["golden Squirky 16/14"]

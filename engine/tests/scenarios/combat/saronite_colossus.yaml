@@ -1,0 +1,19 @@
+card: Saronite Colossus
+scenarios:
+  - name: excess_summon_buffs_highest_health_minion_by_10_10
+    seed: 476
+    combat:
+      board_a: [Harmless Bonehead, Saronite Colossus, "1/20", "1/1", "1/1", "1/1", "1/1"]
+      board_b: ["5/100"]
+    expect:
+      events:
+        any: {type: stat_buff, side: a, reason: Saronite Colossus, atk_delta: 10, hp_delta: 10}
+
+  - name: golden_excess_summon_buffs_by_20_20
+    seed: 4761
+    combat:
+      board_a: [Harmless Bonehead, golden Saronite Colossus, "1/20", "1/1", "1/1", "1/1", "1/1"]
+      board_b: ["5/100"]
+    expect:
+      events:
+        any: {type: stat_buff, side: a, reason: Saronite Colossus, atk_delta: 20, hp_delta: 20}

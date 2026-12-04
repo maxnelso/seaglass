@@ -1,0 +1,12 @@
+card: Dream Inquisitor
+scenarios:
+  - name: casting_a_tavern_spell_deals_1_damage_and_buffs_demons
+    tavern:
+      health: 30
+      board: [Dream Inquisitor, Ominous Seer, Cord Puller]   # 5/5 Demon, 2/1 Demon, 1/1 Mech
+      hand: [Tavern Coin]
+    steps:
+      - play: {hand: Tavern Coin, pos: 0}
+    expect:
+      health: 29
+      board: ["Dream Inquisitor 6/6", "Ominous Seer 3/2", "Cord Puller 1/1"]

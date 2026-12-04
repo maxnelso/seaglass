@@ -1,0 +1,19 @@
+card: Divine Sparkbot
+scenarios:
+  - name: deathrattle_gives_sanctify
+    seed: 468
+    combat:
+      board_a: [Divine Sparkbot]
+      board_b: ["10/10", "10/10"]
+    expect:
+      outcome: b_win
+      hand_a: [Sanctify]
+
+  - name: golden_deathrattle_gives_two_sanctifies
+    seed: 4681
+    combat:
+      board_a: [golden Divine Sparkbot]
+      board_b: ["20/20", "20/20"]
+    expect:
+      outcome: b_win
+      hand_a: [Sanctify, Sanctify]

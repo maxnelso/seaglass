@@ -1,9 +1,7 @@
 //! `Winner's Bread` — Tier 2 Tavern spell (`2` Gold).
 //!
-//! Give a minion +2/+3; if you win your next combat, it gets a Blood Gem next turn.
-//!
-//! Only its cast counts as a spell cast, not the Blood Gem it plays next turn (`Felboar`;
-//! `docs/tavern.md` §7.4).
+//! Give a minion +2/+3. If you win your next combat, give it another +4/+6 at the start of your
+//! next turn (Patch 37.2).
 
 use super::targeted_minion;
 use crate::cards::CardHooks;
@@ -16,8 +14,8 @@ pub fn hooks() -> CardHooks {
     targeted_minion(cast)
 }
 
-/// `Winner's Bread`: give a minion +2/+3; if you win your next combat, it gets a Blood Gem next
-/// turn.
+/// `Winner's Bread`: give a minion +2/+3; if you win your next combat, give it another +4/+6 at
+/// the start of your next turn.
 pub fn cast(state: &mut TavernState, _: &Unit, target: MinionSlot, _: &mut CardPool, _: &mut Rng) {
     let (atk, hp) = state.auras.spell_stat_buff(2, 3);
     if let Some(target) = state.minion_mut(target) {

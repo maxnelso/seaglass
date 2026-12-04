@@ -1,11 +1,11 @@
 card: Sanguine Champion
 scenarios:
-  - name: battlecry_and_deathrattle_give_blood_gems_2_1
+  - name: battlecry_and_deathrattle_give_blood_gems_1_1
     seed: 619
     tavern: {hand: [Sanguine Champion]}
     steps:
       - play: Sanguine Champion
-      - expect: {auras: {blood_gem_bonus_atk: 2, blood_gem_bonus_hp: 1}}
+      - expect: {auras: {blood_gem_bonus_atk: 1, blood_gem_bonus_hp: 1}}
       - fight: {board: [Stalwart Kodo]}
     expect:
-      auras: {blood_gem_bonus_atk: 4, blood_gem_bonus_hp: 2}
+      auras: {blood_gem_bonus_atk: 2, blood_gem_bonus_hp: 2}

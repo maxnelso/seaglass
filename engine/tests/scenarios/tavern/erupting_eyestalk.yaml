@@ -1,0 +1,24 @@
+card: Erupting Eyestalk
+scenarios:
+  - name: summoning_an_aberration_buffs_this_and_deity_2_1
+    tavern:
+      auras: {deity: {kind: cthun}}
+      board: [Erupting Eyestalk]
+      hand: [Brain Rotter]
+    steps:
+      - play: Brain Rotter
+    expect:
+      board: ["Erupting Eyestalk 3/7", "Brain Rotter 3/4"]
+      auras: {deity: {attack: 3, health: 2}}
+
+  - name: golden_buffs_4_2_and_non_aberration_does_not_trigger
+    tavern:
+      auras: {deity: {kind: cthun}}
+      board: ["golden Erupting Eyestalk 2/12"]
+      hand: [Tad, Brain Rotter]
+    steps:
+      - play: Tad
+      - play: Brain Rotter
+    expect:
+      board: {0: "golden Erupting Eyestalk 6/14"}
+      auras: {deity: {attack: 5, health: 3}}

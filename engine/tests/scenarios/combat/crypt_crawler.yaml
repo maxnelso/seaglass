@@ -1,0 +1,19 @@
+card: Crypt Crawler
+scenarios:
+  - name: eighteen_friendly_deaths_give_undead_10_attack
+    seed: 345
+    combat:
+      board_a: ["1/1", {card: Crypt Crawler, counter: 17}]
+      board_b: ["5/5"]
+    expect:
+      outcome: a_win
+      auras_a: {undead_bonus_attack: 10}
+
+  - name: golden_gives_undead_20_attack
+    seed: 345
+    combat:
+      board_a: ["1/1", {card: golden Crypt Crawler, counter: 17}]
+      board_b: ["5/5"]
+    expect:
+      outcome: a_win
+      auras_a: {undead_bonus_attack: 20}

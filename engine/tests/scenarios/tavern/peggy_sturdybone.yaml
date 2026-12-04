@@ -1,0 +1,15 @@
+card: Peggy Sturdybone
+scenarios:
+  - name: adding_a_card_to_hand_buffs_another_pirate_2_2
+    tavern: {board: [Peggy Sturdybone, Blade Collector]}
+    steps:
+      - add_to_hand: Blood Gem
+    expect:
+      board: ["Peggy Sturdybone 2/2", "Blade Collector 5/4"]
+
+  - name: golden_buffs_another_pirate_twice
+    tavern: {board: ["golden Peggy Sturdybone 4/4", Blade Collector]}
+    steps:
+      - add_to_hand: Blood Gem
+    expect:
+      board: ["golden Peggy Sturdybone 4/4", "Blade Collector 7/6"]

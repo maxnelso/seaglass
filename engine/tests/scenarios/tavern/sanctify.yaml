@@ -1,0 +1,12 @@
+card: Sanctify
+scenarios:
+  - name: gives_divine_shield_minions_plus_4_attack
+    tavern:
+      board: [Cord Puller, Zoatroid]
+      hand: [Sanctify]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect:
+          board:
+            - {card: Cord Puller, attack: 5, health: 1}
+            - {card: Zoatroid, attack: 3, health: 2}

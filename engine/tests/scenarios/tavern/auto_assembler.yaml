@@ -1,0 +1,29 @@
+card: Auto Assembler
+scenarios:
+  - name: deathrattle_summons_ancestral_automaton
+    seed: 461
+    tavern:
+      board: [Auto Assembler]
+    steps:
+      - fight:
+          board: ["5/5"]
+      - expect:
+          combat:
+            events:
+              where: {type: unit_summoned, side: a, name: Ancestral Automaton}
+              count: 1
+
+  - name: magnetizing_transfers_deathrattle_to_target_mech
+    seed: 4611
+    tavern:
+      board: [Lullabot]
+      hand: [Auto Assembler]
+    steps:
+      - play: {hand: 0, pos: 0}   # Magnetize Auto Assembler onto Lullabot
+      - fight:
+          board: ["20/20"]
+      - expect:
+          combat:
+            events:
+              where: {type: unit_summoned, side: a, name: Ancestral Automaton}
+              count: 1

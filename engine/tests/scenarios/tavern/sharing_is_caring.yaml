@@ -3,7 +3,7 @@ scenarios:
   - name: left_most_minion_gains_the_nearest_enemys_stats_next_combat
     seed: 867
     tavern:
-      board: [Bubble Gunner, Lullabot]   # Bubble Gunner: 2/3
+      board: [Bubble Gunner, Lullabot]   # Bubble Gunner: 2/2
       hand: [Sharing is Caring]
     steps:
       - play: {hand: Sharing is Caring, pos: 0}
@@ -12,4 +12,4 @@ scenarios:
     expect:
       combat:
         outcome: a_win
-        survivors_a: {0: "Bubble Gunner 12/2"}   # 2/3 + 10/10, then traded with 10/10 and 1/1
+        survivors_a: {0: "Bubble Gunner 12/1"}   # 2/2 + 10/10, then traded with 10/10 and 1/1

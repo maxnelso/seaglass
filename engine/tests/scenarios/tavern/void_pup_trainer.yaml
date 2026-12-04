@@ -1,0 +1,11 @@
+card: Void Pup Trainer
+scenarios:
+  - name: battlecry_gives_tier_3_and_below_shop_minions_3_3_this_game
+    tavern:
+      shop: [Cord Puller, Flaming Enforcer]   # Tier 1 1/1, Tier 4 4/5
+      hand: [Void Pup Trainer]   # 7/7 Demon
+    steps:
+      - play: Void Pup Trainer
+    expect:
+      auras: {tavern_t3_below_atk: 3, tavern_t3_below_hp: 3}
+      shop: ["Cord Puller 4/4", "Flaming Enforcer 4/5"]

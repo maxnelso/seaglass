@@ -1,0 +1,21 @@
+card: Brutal Bristlethorn
+scenarios:
+  - name: spending_5_gold_grants_temp_bonus_keyword_that_expires_next_turn
+    seed: 462
+    tavern:
+      gold: 10
+      board: [Brutal Bristlethorn]
+      shop: [Patient Scout, Patient Scout]
+    steps:
+      - buy: 0   # 3 Gold spent
+      - expect:
+          board:
+            - {card: Brutal Bristlethorn, counter: 3, keywords: {count: 0}}
+      - buy: 0   # 6 Gold spent -> 1 proc, counter 1
+      - expect:
+          board:
+            - {card: Brutal Bristlethorn, counter: 1, keywords: {count: 1}}
+      - start_turn
+    expect:
+      board:
+        - {card: Brutal Bristlethorn, keywords: {count: 0}}

@@ -1,0 +1,10 @@
+card: Wintergrasp Ghoul
+scenarios:
+  - name: deathrattle_gives_a_tomb_turning
+    seed: 581
+    combat:
+      board_a: [Wintergrasp Ghoul]   # 5/3 Undead
+      board_b: ["10/10"]
+    expect:
+      outcome: b_win
+      hand_a: [Tomb Turning]

@@ -1,0 +1,13 @@
+card: Hog Watcher
+scenarios:
+  - name: battlecry_gives_blood_gem_that_grants_divine_shield_to_quilboar
+    tavern:
+      board: [Razorfen Geomancer]   # 2/1 Quilboar
+      hand: [Hog Watcher]
+    steps:
+      - play: Hog Watcher
+      - expect: {hand: [{card: Blood Gem, counter: 2}]}
+      - play: {hand: Blood Gem, pos: 0}
+    expect:
+      hand: []
+      board: ["Razorfen Geomancer 3/2 divine_shield", "Hog Watcher 5/5"]

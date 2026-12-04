@@ -299,6 +299,7 @@ impl ReplayUnit {
                 "Venomous" => u.apply_keyword(Keyword::Venomous, true),
                 "Stealth" => u.apply_keyword(Keyword::Stealth, true),
                 "Magnetic" => u.apply_keyword(Keyword::Magnetic, true),
+                "Resilient" => u.apply_keyword(Keyword::Resilient, true),
                 _ => {}
             }
         }

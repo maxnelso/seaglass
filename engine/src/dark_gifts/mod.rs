@@ -1175,17 +1175,17 @@ mod tests {
                 .unwrap_or_else(|| panic!("{name}"))
         };
         // No Battlecry before turn 5; no "when you sell this"; banned minions.
-        assert!(!minion_allowed(4, &by_name("Forest Rover")));
-        assert!(minion_allowed(5, &by_name("Forest Rover")));
+        assert!(!minion_allowed(4, &by_name("Bubble Gunner")));
+        assert!(minion_allowed(5, &by_name("Bubble Gunner")));
         assert!(!minion_allowed(9, &by_name("Patient Scout")));
         assert!(!minion_allowed(9, &by_name("Deadly Spore")));
         assert!(!minion_allowed(9, &by_name("Bream Counter")));
         assert!(minion_allowed(3, &by_name("Harmless Bonehead")));
         // What the gifts' rules read.
-        assert!(is_avenge(&by_name("Relentless Deflector")));
+        assert!(is_avenge(&by_name("Merciless Warden")));
         assert!(!is_avenge(&by_name("Harmless Bonehead")));
         assert!(is_deathrattle(&by_name("Harmless Bonehead")));
-        assert!(is_battlecry(&by_name("Forest Rover")));
+        assert!(is_battlecry(&by_name("Bubble Gunner")));
     }
 
     /// A few of the gifts' own rules (`docs/dark_gifts.md` §5).
@@ -1206,7 +1206,7 @@ mod tests {
                 .filter(|t| t.tribe != Tribe::Quilboar)
                 .collect(),
         );
-        let prisonguard = by_name("Suspicious Prisonguard");
+        let prisonguard = by_name("Wrath Weaver");
         let bonehead = by_name("Harmless Bonehead");
         let ctx = offer_ctx(&state, &full, 5);
         // Lobby bans (§5.1 rule 5): a full lobby has every type.

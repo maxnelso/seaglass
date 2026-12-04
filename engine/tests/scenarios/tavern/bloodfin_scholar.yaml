@@ -1,0 +1,21 @@
+card: Bloodfin Scholar
+scenarios:
+  - name: end_of_turn_casts_copy_of_leftmost_tavern_spell_targeting_self
+    tavern:
+      board: [Bloodfin Scholar]   # 6/8 Murloc
+      hand: [Tavern Dish Banana, Tavern Coin]
+    steps:
+      - end_turn
+    expect:
+      board: ["Bloodfin Scholar 8/10"]
+      hand: [Tavern Dish Banana, Tavern Coin]
+
+  - name: golden_casts_copy_of_leftmost_tavern_spell_twice
+    tavern:
+      board: ["golden Bloodfin Scholar 12/16"]
+      hand: [Tavern Dish Banana]
+    steps:
+      - end_turn
+    expect:
+      board: ["Bloodfin Scholar 16/20"]
+      hand: [Tavern Dish Banana]

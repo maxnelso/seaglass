@@ -1,0 +1,10 @@
+card: Junk Jouster
+scenarios:
+  - name: magnetizing_a_minion_gives_all_friendly_minions_5_5
+    tavern:
+      board: [Junk Jouster, Cord Puller]   # 5/5 Mech, 1/1 Mech
+      hand: [Lullabot]   # 2/2 Magnetic Mech
+    steps:
+      - play: {hand: Lullabot, pos: 1}
+    expect:
+      board: ["Junk Jouster 10/10", "Cord Puller 8/8"]

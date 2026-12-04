@@ -1,0 +1,19 @@
+card: Monstrous Macaw
+scenarios:
+  - name: rally_triggers_left_most_other_deathrattle
+    seed: 355
+    combat:
+      board_a: [Monstrous Macaw, Harmless Bonehead]
+      board_b: ["2/2"]
+    expect:
+      outcome: a_win
+      survivors_a: {where: Skeleton, count: 2}
+
+  - name: golden_triggers_left_most_other_deathrattle_twice
+    seed: 355
+    combat:
+      board_a: [golden Monstrous Macaw, Harmless Bonehead]
+      board_b: ["2/2"]
+    expect:
+      outcome: a_win
+      survivors_a: {where: Skeleton, count: 4}

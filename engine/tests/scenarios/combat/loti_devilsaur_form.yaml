@@ -1,0 +1,12 @@
+card: Loti, Devilsaur Form
+scenarios:
+  - name: mission_60_damage_gives_a_random_tier_7_minion
+    seed: 566
+    combat:
+      board_a: ["Loti, Devilsaur Form 60/60", "1/1"]   # A has more minions and attacks first
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      hand_a: [{tavern_tier: 7}]
+      survivors_a:
+        0: {card: "Loti, Devilsaur Form", counter: 60}

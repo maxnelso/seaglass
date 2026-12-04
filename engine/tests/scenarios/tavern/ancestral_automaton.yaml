@@ -1,0 +1,17 @@
+card: Ancestral Automaton
+scenarios:
+  - name: buffs_for_each_other_summoned_this_game_and_golden_doubles
+    tavern:
+      hand: [Ancestral Automaton, Ancestral Automaton]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - expect: {board: ["Ancestral Automaton 3/4"]}
+      - play: {hand: 0, pos: 1}
+      - expect: {board: ["Ancestral Automaton 6/6", "Ancestral Automaton 6/6"]}
+      - add_to_hand: "golden Ancestral Automaton 6/8"
+      - play: {hand: 0, pos: 2}
+    expect:
+      board:
+        - "Ancestral Automaton 9/8"
+        - "Ancestral Automaton 9/8"
+        - "golden Ancestral Automaton 18/16"

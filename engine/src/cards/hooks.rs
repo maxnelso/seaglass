@@ -31,8 +31,8 @@ use crate::cards::{
     TeammateWarband,
 };
 use crate::model::{
-    CardId, CombatResult, DarkGift, HeroPowerState, HeroState, PlayerAuras, PlayerEffect, Tribe,
-    TrinketState, Unit, UnitId,
+    CardId, CombatResult, DarkGift, HeroPowerState, HeroState, Keyword, PlayerAuras, PlayerEffect,
+    Tribe, TrinketState, Unit, UnitId,
 };
 use crate::rng::Rng;
 use crate::tavern::{CardPool, MinionSlot, TavernState};
@@ -103,9 +103,13 @@ impl CardFlags {
     pub const TRINKET_MINION_TYPE: CardFlags = CardFlags(1 << 24);
     /// Poisonous: its Venomous is never used up (`Tide Oracle Morgl`).
     pub const POISONOUS: CardFlags = CardFlags(1 << 25);
+    /// Mission: has a one-time goal with a reward (`BACON_MISSION`; Patch 37.2).
+    pub const MISSION: CardFlags = CardFlags(1 << 26);
+    /// This minion costs 2 Gold in the Tavern (`Cut-rate Crewman`; Patch 37.2).
+    pub const COSTS_TWO: CardFlags = CardFlags(1 << 27);
 
     /// The number of flag bits ([`Self::bit`]).
-    pub const COUNT: u32 = 26;
+    pub const COUNT: u32 = 28;
 
     /// Each flag bit's name, in bit order (for the RL card features, `python::card_tags`).
     pub const NAMES: [&'static str; Self::COUNT as usize] = [
@@ -135,6 +139,8 @@ impl CardFlags {
         "dark_gifts",
         "trinket_minion_type",
         "poisonous",
+        "mission",
+        "costs_two",
     ];
 
     /// Whether flag bit `i` (`0..COUNT`) is set.
@@ -531,10 +537,36 @@ card_hooks! {
     friendly_death(on_friendly_death): fn(&mut BoardCtx<'_>, usize, &Unit),
     /// A friendly minion is being summoned (Tavern or Combat): `(self, summoned, in_combat)`.
     friendly_summon(on_friendly_summon): SummonFn,
+    /// A friendly minion is being summoned (Tavern or Combat), with player auras:
+    /// `(self, summoned, auras, in_combat)`.
+    friendly_summon_auras(on_friendly_summon_auras): fn(&mut Unit, &mut Unit, &mut PlayerAuras, bool),
+    /// This minion itself is being summoned (Tavern or Combat): `(self, auras, in_combat)`
+    /// (e.g. `Ancestral Automaton` counting its summons).
+    summoned_self(on_summoned_self): fn(&mut Unit, &mut PlayerAuras, bool),
     /// After a friendly minion is Reborn: `(ctx, self_idx, reborn_attack)`.
     after_friendly_reborn(on_after_friendly_reborn): fn(&mut BoardCtx<'_>, usize, i32),
     /// A friendly minion lost its Divine Shield: `(self)`.
     friendly_divine_shield_lost(on_friendly_divine_shield_lost): UnitFn,
+    /// After a friendly minion lost its Divine Shield (with full combat context): `(ctx, self_idx)`.
+    after_friendly_divine_shield_lost(on_after_friendly_divine_shield_lost): CombatFn,
+    /// This minion is attacked in combat (before damage): `(ctx, self_idx)`.
+    attacked(on_attacked): CombatFn,
+    /// This unit took `amount` damage in combat (with full combat context):
+    /// `(ctx, self_idx, amount)`.
+    damage_taken_ctx(on_damage_taken_ctx): fn(&mut BoardCtx<'_>, usize, i32),
+    /// A friendly minion would be summoned onto a full board (excess summon):
+    /// `(ctx, self_idx, excess_unit)`.
+    excess_summon(on_excess_summon): fn(&mut BoardCtx<'_>, usize, &Unit),
+    /// A card was added to hand during combat: `(ctx, self_idx)`.
+    combat_card_added_to_hand(on_combat_card_added_to_hand): CombatFn,
+    /// A friendly minion gained a Bonus Keyword in combat:
+    /// `(ctx, self_idx, target_idx, keyword)`.
+    combat_bonus_keyword_gained(on_combat_bonus_keyword_gained): fn(&mut BoardCtx<'_>, usize, usize, Keyword),
+    /// A friendly minion gained a Bonus Keyword in the Tavern:
+    /// `(state, self_idx, target_idx, keyword, pool, rng)`.
+    bonus_keyword_gained(on_bonus_keyword_gained): fn(&mut TavernState, usize, usize, Keyword, &mut CardPool, &mut Rng),
+    /// This minion survived combat (reconciled in the Tavern after combat): `(state, self_idx)`.
+    after_combat_survived(on_after_combat_survived): fn(&mut TavernState, usize),
     /// A friendly minion casts a Tavern spell in combat, before the spell takes effect: `(ctx,
     /// self_idx)`. The combat counterpart of `spell_cast` (see
     /// [`cast_tavern_spell_in_combat`](super::cast_tavern_spell_in_combat)).

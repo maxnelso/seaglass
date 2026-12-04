@@ -1,0 +1,19 @@
+card: Light Generator
+scenarios:
+  - name: losing_divine_shield_gives_tavern_spells_1_attack
+    seed: 641
+    combat:
+      board_a: [Cord Puller, Light Generator]   # 1/1 DS; 6/6 Mech
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      auras_a: {spell_bonus_atk: 1}
+
+  - name: golden_gives_2_attack
+    seed: 641
+    combat:
+      board_a: [Cord Puller, Golden Light Generator]
+      board_b: ["1/1"]
+    expect:
+      outcome: a_win
+      auras_a: {spell_bonus_atk: 2}

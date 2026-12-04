@@ -1,0 +1,26 @@
+card: Faceless Necromancer
+scenarios:
+  - name: activate_discards_and_gives_left_most_aberration_temp_reborn
+    tavern:
+      board: [Brain Rotter, Faceless Necromancer]
+      hand: [Blood Gem]
+    steps:
+      - activate: {pos: Faceless Necromancer, target: 0}
+    expect:
+      hand: []
+      board:
+        - {card: Brain Rotter, keywords: {contains: reborn}, temp_reborn: true}
+        - Faceless Necromancer
+
+  - name: golden_gives_two_left_most_aberrations_temp_reborn
+    tavern:
+      board: [Brain Rotter, Underrot Spawn, golden Faceless Necromancer]
+      hand: [Blood Gem]
+    steps:
+      - activate: {pos: 2, target: 0}
+    expect:
+      hand: []
+      board:
+        - {card: Brain Rotter, keywords: {contains: reborn}, temp_reborn: true}
+        - {card: Underrot Spawn, keywords: {contains: reborn}, temp_reborn: true}
+        - golden Faceless Necromancer

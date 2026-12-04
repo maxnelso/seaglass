@@ -1,0 +1,10 @@
+card: Voidtouched Geopriestess
+scenarios:
+  - name: plays_2_blood_gems_on_all_minions_when_a_friendly_minion_gains_a_bonus_keyword
+    tavern:
+      board: [Voidtouched Geopriestess, Sellemental]   # 5/7 Quilboar, 3/3 Elemental
+      hand: [Invocation of Earth]   # +3/+3 and Taunt until next turn on an Elemental
+    steps:
+      - play: {hand: Invocation of Earth, pos: 1}
+    expect:
+      board: ["Voidtouched Geopriestess 7/9", "Sellemental 8/8 taunt"]

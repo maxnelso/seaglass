@@ -16,4 +16,4 @@ scenarios:
     steps:
       - give_trinket: Lens Case
       - play: {hand: 0, pos: 0}
-    expect: {board: ["Shoalfin Mystic 9/9"], hand: ["Shoalfin Mystic 4/4"]}
+    expect: {board: ["Shoalfin Mystic 9/9"], hand: ["Shoalfin Mystic 3/3"]}
