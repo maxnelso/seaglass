@@ -1,0 +1,384 @@
+topic: Timewarped Tavern neutral and all-tribe minions
+scenarios:
+  - name: amalgam_of_the_deep_discovers_same_type
+    seed: 101
+    tavern:
+      tavern_tier: 3
+      gold: 10
+      board: [Timewarped Amalgam of the Deep, Alleycat]
+    steps:
+      - activate: {pos: Timewarped Amalgam of the Deep, target: 1}
+    expect:
+      gold: 9
+      discover_pending:
+        count: 3
+        all: {tribe: {any_of: [beast, beast_pirate, all]}}
+
+  - name: botani_end_of_turn_gives_minion_of_current_tier
+    seed: 102
+    tavern:
+      tavern_tier: 4
+      board: [Timewarped Botani]
+    steps:
+      - end_turn
+    expect:
+      hand:
+        count: 1
+        all: {tavern_tier: 4}
+
+  - name: golden_botani_gives_two_minions_of_current_tier
+    seed: 103
+    tavern:
+      tavern_tier: 3
+      board: [golden Timewarped Botani]
+    steps:
+      - end_turn
+    expect:
+      hand:
+        count: 2
+        all: {tavern_tier: 3}
+
+  - name: chimera_taking_damage_buffs_each_type_permanently
+    seed: 104
+    tavern:
+      board: [Timewarped Chimera, Alleycat, Dune Dweller]   # 1/8 All, 1/1 Beast, 3/3 Elemental
+    steps:
+      - fight: {board: ["3/1"]}   # Chimera takes 3 damage (1/8 -> 1/5), buffs All + Beast + Elemental by +2/+1 permanently
+    expect:
+      board:
+        - "Timewarped Chimera 3/9"
+        - "Alleycat 3/2"
+        - "Dune Dweller 5/4"
+
+  - name: clan_trainer_doubles_two_lowest_attack_minions
+    seed: 105
+    tavern:
+      gold: 10
+      board: [Timewarped Clan Trainer, Alleycat, Dune Dweller, "10/10"]   # Atk: 4, 1, 3, 10 -> 1/1 and 3/3 doubled
+    steps:
+      - activate: {pos: Timewarped Clan Trainer}
+    expect:
+      gold: 8
+      board:
+        - "Timewarped Clan Trainer 4/4"
+        - "Alleycat 2/2"
+        - "Dune Dweller 6/6"
+        - "10/10"
+
+  - name: golden_clan_trainer_triples_two_lowest_attack_minions
+    seed: 106
+    tavern:
+      gold: 10
+      board: [golden Timewarped Clan Trainer, Alleycat, Dune Dweller]   # Atk: 4, 1, 3 -> 1/1 -> 3/3, 3/3 -> 9/9
+    steps:
+      - activate: {pos: Timewarped Clan Trainer}
+    expect:
+      gold: 8
+      board:
+        - {card: Timewarped Clan Trainer, is_golden: true, stats: 4/4}
+        - "Alleycat 3/3"
+        - "Dune Dweller 9/9"
+
+  - name: graverobber_destroys_ally_and_summons_it_on_death_until_next_turn
+    seed: 107
+    tavern:
+      board: [Timewarped Graverobber, "Dune Dweller 9/9"]
+    steps:
+      - activate: {pos: Timewarped Graverobber, target: 1}
+      - expect:
+          board:
+            - {card: Timewarped Graverobber, stitched_stored: {count: 1}}
+      - fight: {board: ["10/1"]}   # kills Graverobber (4/6), Deathrattle summons 9/9 Dune Dweller -> we win!
+      - expect:
+          last_combat_won: true
+      - start_turn
+    expect:
+      board:
+        - {card: Timewarped Graverobber, stitched_stored: {count: 0}}
+
+  - name: morchie_discovers_2_cost_minor_timewarp_minion
+    seed: 108
+    tavern:
+      gold: 10
+      board: [Timewarped Morchie]
+    steps:
+      - activate: {pos: Timewarped Morchie}
+    expect:
+      gold: 6
+      discover_pending:
+        count: 3
+        all: {is_spell: false}
+
+  - name: reflector_casts_tavern_spell_on_left_neighbor_without_recursing
+    seed: 109
+    tavern:
+      board: [Alleycat, Dune Dweller, Timewarped Reflector]   # 1/1, 3/3, 7/7
+      hand: [Tavern Dish Banana, Blood Gem]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 1}   # +2/+2 on Dune Dweller -> reflected onto Alleycat (once!)
+      - expect:
+          board:
+            - "Alleycat 3/3"
+            - "Dune Dweller 5/5"
+            - "Timewarped Reflector 7/7"
+      - play: {hand: Blood Gem, pos: 1}   # Blood Gem is NOT a Tavern spell -> must NOT reflect!
+    expect:
+      board:
+        - "Alleycat 3/3"
+        - "Dune Dweller 6/6"
+        - "Timewarped Reflector 7/7"
+
+  - name: golden_reflector_casts_tavern_spell_on_left_neighbor_twice
+    seed: 110
+    tavern:
+      board: [Alleycat, Dune Dweller, golden Timewarped Reflector]
+      hand: [Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 1}   # Dune Dweller +2/+2 -> Alleycat +4/+4
+    expect:
+      board:
+        - "Alleycat 5/5"
+        - "Dune Dweller 5/5"
+        - {card: Timewarped Reflector, is_golden: true, stats: 7/7}
+
+  - name: sr_scout_improves_each_turn_and_discovers_with_dark_gift
+    seed: 111
+    tavern:
+      turn: 5
+      board: [Timewarped Sr. Scout]
+    steps:
+      - start_turn   # Tier 2 -> Tier 3
+      - sell: Timewarped Sr. Scout
+    expect:
+      discover_pending:
+        count: 3
+        all: {tavern_tier: 3, dark_gifts: {count: 1}}
+
+  - name: tipper_increases_max_gold
+    seed: 112
+    tavern:
+      max_gold: 10
+      gold: 5
+      board: [Timewarped Tipper]
+    steps:
+      - activate: {pos: Timewarped Tipper}
+    expect:
+      gold: 4
+      max_gold: 11
+      auras: {base_max_gold_bonus: 1}
+
+  - name: traveler_avenge_4_gives_minor_timewarp_card
+    seed: 113
+    tavern:
+      board: ["1/1 taunt", "1/1 taunt", "1/1 taunt", "1/1 taunt", Timewarped Traveler]
+    steps:
+      - fight: {board: ["10/50"]}
+    expect:
+      hand: {count: 1}
+
+  - name: winner_gives_triple_reward_at_turn_start_if_survived
+    seed: 114
+    tavern:
+      tavern_tier: 4
+      board: [Timewarped Winner]
+    steps:
+      - fight: {board: ["1/1"]}   # 6/6 survives
+      - expect:
+          hand: []   # Not until start of turn!
+      - start_turn
+      - expect:
+          hand: ["Triple Reward"]
+      - fight: {board: ["20/20"]}   # 6/6 dies
+      - start_turn
+    expect:
+      hand: ["Triple Reward"]   # No second Triple Reward when it died
+
+  - name: zerus_transforms_into_minor_timewarp_minion_keeping_stats
+    seed: 115
+    tavern:
+      board: ["Timewarped Zerus 20/25"]
+    steps:
+      - activate: {pos: Timewarped Zerus}
+      - expect:
+          discover_pending: {count: 2}
+      - choose_discover: 0
+    expect:
+      board:
+        - {attack: 20, health: 25}
+
+  - name: amalgadon_has_keywords_and_summons_two_plants
+    seed: 116
+    tavern:
+      board: [Timewarped Amalgadon]
+    steps:
+      - expect:
+          board: ["Timewarped Amalgadon 8/8 taunt divine_shield windfury venomous"]
+      - fight: {board: ["1/1", "10/8"]}   # 1/1 pops DS & Venomous; 8/8 trades with 10/8; two 1/1 Plants survive -> win!
+    expect:
+      last_combat_won: true
+
+  - name: ball_of_minions_gives_stats_to_different_ally
+    seed: 117
+    tavern:
+      gold: 10
+      board: ["Timewarped Ball of Minions 12/15", Alleycat]
+    steps:
+      - activate: {pos: Timewarped Ball of Minions, target: 1}
+    expect:
+      gold: 7
+      board:
+        - "Timewarped Ball of Minions 12/15"
+        - "Alleycat 13/16"
+
+  - name: mecherel_does_not_regain_divine_shield_from_own_loss
+    seed: 118
+    tavern:
+      board: [Timewarped Mecherel]   # 12/5 DS
+    steps:
+      - fight: {board: ["5/20", "5/20"]}   # Enemy 1 pops DS (must NOT regain!), Mecherel dies to next hit -> loss!
+    expect:
+      last_combat_won: false
+
+  - name: mecherel_regains_divine_shield_when_ally_loses_divine_shield
+    seed: 119
+    tavern:
+      board:
+        - Timewarped Mecherel   # 12/5 DS
+        - "5/1 taunt divine_shield"
+    steps:
+      # 2 vs 1 -> We attack first:
+      # 1) Mecherel (12/5 DS) hits 5/24 -> enemy 5/12, Mecherel loses DS
+      # 2) Enemy 5/12 hits 5/1 Taunt DS -> Taunt loses DS -> Mecherel regains DS!, enemy 5/7
+      # 3) 5/1 Taunt hits 5/7 -> Taunt dies, enemy 5/2
+      # 4) Enemy 5/2 hits Mecherel (12/5 DS) -> regained DS absorbs hit, enemy dies -> WIN!
+      - fight: {board: ["5/24"]}
+    expect:
+      last_combat_won: true
+
+  - name: mirror_mage_copies_non_timewarped_ally_only
+    seed: 120
+    tavern:
+      board: [Timewarped Mirror Mage, Timewarped Botani, "Alleycat 10/10"]
+    steps:
+      - activate: {pos: Timewarped Mirror Mage}
+    expect:
+      hand: ["Alleycat 1/1"]
+
+  - name: mythrax_gains_stats_of_three_different_types_except_mythrax
+    seed: 121
+    tavern:
+      board:
+        - Timewarped Mythrax   # 8/9 All (excluded)
+        - "Alleycat 5/5"       # Beast
+        - "Dune Dweller 4/6"   # Elemental
+        - "Cord Puller 3/2"    # Mech
+    steps:
+      # Mythrax becomes 8+5+4+3 = 20 / 9+5+6+2 = 22 -> kills a 1/20 enemy cleanly!
+      - fight: {board: ["1/20"]}
+    expect:
+      last_combat_won: true
+
+  - name: nalaa_end_of_turn_improves_with_tavern_spells_this_turn
+    seed: 122
+    tavern:
+      board: [Timewarped Nalaa, Alleycat]   # All + Beast
+      hand: [Tavern Dish Banana, Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 1}   # Alleycat 1/1 -> 3/3 (1 spell)
+      - play: {hand: Tavern Dish Banana, pos: 1}   # Alleycat 3/3 -> 5/5 (2 spells)
+      - end_turn   # +3 + 2 = +5/+5 to each type (Nalaa and Alleycat)
+    expect:
+      board:
+        - "Timewarped Nalaa 18/18"
+        - "Alleycat 10/10"
+
+  - name: nether_construct_doubles_shop_minion_stats
+    seed: 123
+    tavern:
+      gold: 10
+      board: [Timewarped Nether Construct]
+      shop: [Alleycat, Dune Dweller, Tavern Dish Banana]
+    steps:
+      - activate: {pos: Timewarped Nether Construct}
+    expect:
+      gold: 9
+      shop:
+        - "Alleycat 2/2"
+        - "Dune Dweller 6/6"
+        - Tavern Dish Banana
+
+  - name: phalanx_improves_on_typeless_play_and_buffs_permanently_on_death
+    seed: 124
+    tavern:
+      board: [Timewarped Phalanx, Alleycat]   # 5/5 All, 1/1 Beast
+      hand: [Suspicious Prisonguard]          # Tier 1 Neutral (Tribe::None) 3/3 -> improves Phalanx by +1/+1 -> +3/+3
+    steps:
+      - play: {hand: Suspicious Prisonguard, pos: 2}
+      - expect:
+          board:
+            - {card: Timewarped Phalanx, stacks: 1}
+            - Alleycat
+            - Suspicious Prisonguard
+      - fight: {board: ["5/5"]}   # Phalanx dies (5/5 vs 5/5), gives Alleycat +3/+3 permanently!
+    expect:
+      board:
+        - {card: Timewarped Phalanx, stacks: 1}
+        - "Alleycat 4/4"
+        - "Suspicious Prisonguard 3/3"
+
+  - name: scout_improves_each_turn_and_gives_tier_7_minions
+    seed: 125
+    tavern:
+      board: [Timewarped Scout]
+    steps:
+      - start_turn   # 1 -> 2 Tier 7 minions
+      - sell: Timewarped Scout
+    expect:
+      hand:
+        count: 2
+        all: {tavern_tier: 7}
+
+  - name: tide_razor_deathrattle_summons_and_gets_4_pirates
+    seed: 126
+    tavern:
+      tavern_tier: 5
+      board: [Timewarped Tide Razor]
+    steps:
+      - fight: {board: ["8/12"]}   # kills 12/8 Tide Razor -> summons & gets 4 Pirates
+    expect:
+      last_combat_won: true
+      hand:
+        count: 4
+        all: {tribe: {any_of: [pirate, beast_pirate, dragon_pirate, all]}}
+
+  - name: tour_group_buffs_minions_of_played_tier_or_higher
+    seed: 127
+    tavern:
+      board: [Alleycat, Dune Dweller, Timewarped Tour Group]   # T1 (1/1), T2 (3/3), T5 (6/7)
+      hand: [Timewarped Botani]                                 # T3 (8/6)
+    steps:
+      - play: {hand: Timewarped Botani, pos: 3}   # T3 played -> T3+ get +2/+2 (Tour Group & Botani), T1 & T2 unchanged!
+    expect:
+      board:
+        - "Alleycat 1/1"
+        - "Dune Dweller 3/3"
+        - "Timewarped Tour Group 8/9"
+        - "Timewarped Botani 10/8"
+
+  - name: wallow_discovers_most_common_type_tier_4_plus_with_dark_gift
+    seed: 128
+    tavern:
+      turn: 9
+      tavern_tier: 5
+      gold: 10
+      board: [Timewarped Wallow, Alleycat, Alleycat]   # most common = Beast
+    steps:
+      - activate: {pos: Timewarped Wallow}
+    expect:
+      gold: 7
+      discover_pending:
+        count: 3
+        all:
+          tribe: {any_of: [beast, beast_pirate, all]}
+          tavern_tier: ">= 4"
+          dark_gifts: {count: 1}

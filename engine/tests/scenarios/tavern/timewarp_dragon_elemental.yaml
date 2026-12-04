@@ -1,0 +1,291 @@
+topic: Timewarped Tavern Dragon and Elemental minions
+scenarios:
+  - name: timewarped_avalanche_caller_sells_friendly_minion_for_stats_and_keywords
+    tavern:
+      gold: 0
+      board:
+        - Timewarped Avalanche Caller
+        - "4/5 divine_shield windfury"
+    steps:
+      - activate: {pos: 0, target: 1}
+    expect:
+      gold: 1
+      board: ["Timewarped Avalanche Caller 8/11 divine_shield windfury"]
+
+  - name: golden_timewarped_avalanche_caller_doubles_sold_stats
+    tavern:
+      gold: 0
+      board:
+        - golden Timewarped Avalanche Caller
+        - "4/5 taunt reborn"
+    steps:
+      - activate: {pos: 0, target: 1}
+    expect:
+      gold: 1
+      board: ["golden Timewarped Avalanche Caller 12/16 taunt reborn"]
+
+  - name: timewarped_lubber_buffs_spells_and_adds_extra_shop_spell_on_refresh
+    seed: 10
+    tavern:
+      tavern_tier: 2
+      gold: 5
+      hand: [Timewarped Lubber]
+    steps:
+      - play: {hand: Timewarped Lubber, pos: 0}
+      - expect:
+          auras: {spell_bonus_atk: 2, spell_bonus_hp: 2}
+      - refresh
+    expect:
+      shop:
+        count: 5
+        4: {is_spell: true}
+
+  - name: timewarped_outpourer_casts_invocation_on_played_elemental
+    seed: 11
+    tavern:
+      board: [Timewarped Outpourer]
+      hand: [Dune Dweller]
+    steps:
+      - play: {hand: Dune Dweller, pos: 1}
+    expect:
+      auras: {tavern_spells_cast: 1}
+      board:
+        - Timewarped Outpourer
+        - "Dune Dweller 7/7 reborn"
+
+  - name: timewarped_reverber_drake_casts_echoing_roar_on_self_and_target
+    tavern:
+      board: [Timewarped Reverber Drake, Alleycat]
+    steps:
+      - activate: {pos: 0, target: 1}
+      - end_turn
+    expect:
+      board: ["Timewarped Reverber Drake 7/7", "Alleycat 4/4"]
+
+  - name: golden_timewarped_reverber_drake_casts_echoing_roar_twice
+    tavern:
+      board: [golden Timewarped Reverber Drake, Alleycat]
+    steps:
+      - activate: {pos: 0, target: 1}
+      - end_turn
+    expect:
+      board: ["golden Timewarped Reverber Drake 10/10", "Alleycat 7/7"]
+
+  - name: timewarped_sellemental_gives_sellemental_at_end_of_turn
+    tavern:
+      board: [Timewarped Sellemental]
+    steps:
+      - end_turn
+    expect:
+      hand: [Sellemental]
+
+  - name: golden_timewarped_sellemental_gives_two_sellementals_at_end_of_turn
+    tavern:
+      board: [golden Timewarped Sellemental]
+    steps:
+      - end_turn
+    expect:
+      hand: [Sellemental, Sellemental]
+
+  - name: timewarped_snow_elemental_adds_frozen_elemental_on_refresh
+    seed: 12
+    tavern:
+      tavern_tier: 2
+      gold: 5
+      hand: [Timewarped Snow Elemental]
+    steps:
+      - play: {hand: Timewarped Snow Elemental, pos: 0}
+      - refresh
+    expect:
+      shop:
+        count: 5
+        4: {tribe: elemental, frozen: true}
+
+  - name: timewarped_traverser_gives_chromadrake_and_triggers_battlecry
+    seed: 13
+    tavern:
+      board: [Timewarped Traverser]
+    steps:
+      - end_turn
+    expect:
+      auras: {battlecries_triggered: 1}
+      hand:
+        count: 2
+        0: {card: Blue Chromadrake, tribe: dragon}
+        1: {is_spell: true}
+
+  - name: timewarped_vaelastrasz_rally_gives_random_dragon
+    seed: 14
+    tavern:
+      board: [Timewarped Vaelastrasz, "0/1"]
+    steps:
+      - fight: {board: ["6/100"]}
+    expect:
+      hand: {count: 1, all: {tribe: dragon}}
+
+  - name: timewarped_behemoth_gains_bought_elemental_stats
+    tavern:
+      gold: 10
+      board: [Timewarped Behemoth, golden Timewarped Behemoth]
+      shop: [Dune Dweller, Alleycat]
+    steps:
+      - buy: 0
+      - buy: 0
+    expect:
+      board:
+        - "Timewarped Behemoth 12/14 taunt"
+        - "golden Timewarped Behemoth 15/17 taunt"
+
+  - name: timewarped_centurion_copies_up_to_3_tavern_spells_per_turn
+    tavern:
+      board: [Timewarped Centurion]
+      hand: [Tavern Coin, Tavern Coin, Tavern Coin, Tavern Coin]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 0}
+    expect:
+      board: [{card: Timewarped Centurion, charges: 0}]
+      hand: [Tavern Coin, Tavern Coin, Tavern Coin]
+
+  - name: timewarped_engineer_activates_all_friendly_end_of_turn_effects
+    tavern:
+      gold: 3
+      board: [Timewarped Engineer, Timewarped Sellemental, Timewarped Substrate]
+    steps:
+      - activate: Timewarped Engineer
+    expect:
+      gold: 0
+      hand: [Sellemental, Temperature Shift]
+
+  - name: timewarped_molten_rock_scales_after_each_elemental_played
+    tavern:
+      board: [Timewarped Molten Rock, golden Timewarped Molten Rock]
+      hand: [Dune Dweller, Snow Baller]
+    steps:
+      - play: {hand: Dune Dweller, pos: 2}
+      - play: {hand: Snow Baller, pos: 3}
+    expect:
+      board:
+        - {card: Timewarped Molten Rock, attack: 10, health: 10, stacks: 2}
+        - {card: Timewarped Molten Rock, is_golden: true, attack: 13, health: 13, stacks: 2}
+        - Dune Dweller
+        - Snow Baller
+
+  - name: timewarped_mount_gives_dragonstorm_on_battlecry_rally_and_deathrattle
+    tavern:
+      board: ["0/1"]
+      hand: [Timewarped Mount]
+    steps:
+      - play: {hand: Timewarped Mount, pos: 0}
+      - expect:
+          hand: [Dragonstorm]
+      - fight: {board: ["10/10"]}
+    expect:
+      hand: [Dragonstorm, Dragonstorm, Dragonstorm]
+
+  - name: timewarped_murozond_discovers_2_cost_major_timewarp_card
+    seed: 15
+    tavern:
+      board: [Timewarped Murozond]
+    steps:
+      - activate: Timewarped Murozond
+      - expect:
+          discover_pending: {count: 3}
+      - choose_discover: 0
+    expect:
+      hand: {count: 1}
+
+  - name: timewarped_nomi_buffs_tavern_minions_after_elemental_played
+    tavern:
+      board: [Timewarped Nomi]
+      hand: [Dune Dweller]
+      shop: [Alleycat]
+    steps:
+      - play: {hand: Dune Dweller, pos: 1}
+    expect:
+      auras: {tavern_all_atk: 5, tavern_all_hp: 5}
+      shop: ["Alleycat 6/6"]
+
+  - name: timewarped_prismscale_casts_azerite_empowerment_twice
+    tavern:
+      board: [Timewarped Prismscale]
+    steps:
+      - end_turn
+    expect:
+      auras: {tavern_spells_cast: 2}
+      board: ["Timewarped Prismscale 16/20"]
+
+  - name: timewarped_sea_glass_doubles_stats_twice_per_combat
+    tavern:
+      board: [Timewarped Sea Glass]
+    steps:
+      - fight: {board: ["1/200"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["Timewarped Sea Glass 40/24"]
+
+  - name: golden_timewarped_sea_glass_triples_stats_twice_per_combat
+    seed: 17
+    tavern:
+      board: [golden Timewarped Sea Glass, "0/1"]
+    steps:
+      - fight: {board: ["1/300"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["golden Timewarped Sea Glass 90/69"]
+
+  - name: timewarped_stormcloud_gives_tavern_tempest_on_avenge_and_deathrattle
+    tavern:
+      board: ["1/1", "1/1", "1/1", Timewarped Stormcloud]
+    steps:
+      - fight: {board: ["20/200"]}
+    expect:
+      hand: [Tavern Tempest, Tavern Tempest]
+
+  - name: timewarped_substrate_gives_temperature_shift_at_end_of_turn
+    tavern:
+      board: [Timewarped Substrate]
+    steps:
+      - end_turn
+    expect:
+      hand: [Temperature Shift]
+
+  - name: timewarped_thunder_knight_gives_command_the_elements_on_battlecry_and_deathrattle
+    tavern:
+      hand: [Timewarped Thunder Knight]
+    steps:
+      - play: {hand: Timewarped Thunder Knight, pos: 0}
+      - expect:
+          hand: [Command the Elements]
+      - fight: {board: ["10/10"]}
+    expect:
+      hand: [Command the Elements, Command the Elements]
+
+  - name: timewarped_trumpeter_gives_elemental_after_selling_5_elementals
+    seed: 16
+    tavern:
+      board:
+        - Timewarped Trumpeter
+        - Dune Dweller
+        - Snow Baller
+        - Fire Baller
+        - Air Baller
+        - Crackling Cyclone
+    steps:
+      - sell: 1
+      - sell: 1
+      - sell: 1
+      - sell: 1
+      - expect:
+          board:
+            - {card: Timewarped Trumpeter, counter: 4}
+            - Crackling Cyclone
+          hand: []
+      - sell: 1
+    expect:
+      board: [{card: Timewarped Trumpeter, counter: 0}]
+      hand: {count: 1, all: {tribe: elemental}}

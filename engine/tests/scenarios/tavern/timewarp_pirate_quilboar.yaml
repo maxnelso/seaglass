@@ -1,0 +1,309 @@
+topic: Timewarped Tavern Pirate and Quilboar minions
+scenarios:
+  - name: timewarped_breakout_battlecry_rally_and_deathrattle_lockbox
+    tavern:
+      board: ["1/1"]
+      hand: [Timewarped Breakout]
+    steps:
+      - play: {hand: Timewarped Breakout, pos: 0}
+      - expect:
+          hand: [{card: Lockbox, lockbox_turns_left: 5}]
+      - fight: {board: ["10/10"]}   # A has more minions: Breakout attacks first (Rally: 5->4), then dies (Deathrattle: 4->3)
+    expect:
+      hand: [{card: Lockbox, lockbox_turns_left: 3}]
+
+  - name: timewarped_busker_battlecry_and_deathrattle_gain_gold_next_turn
+    tavern:
+      turn: 3
+      hand: [Timewarped Busker]
+    steps:
+      - play: Timewarped Busker
+      - expect:
+          bonus_gold_next_turn: 1
+      - fight: {board: ["10/10"]}   # dies in combat -> +1 more bonus gold next turn
+      - expect:
+          bonus_gold_next_turn: 2
+      - start_turn   # turn 4 -> base max_gold 6 + 2 bonus = 8 gold
+    expect:
+      turn: 4
+      gold: 8
+      bonus_gold_next_turn: 0
+
+  - name: timewarped_cutlassier_mission_completes_after_15_cards_added
+    tavern:
+      board: [{card: Timewarped Cutlassier, counter: 14}]
+    steps:
+      - add_to_hand: Tavern Coin
+    expect:
+      auras: {spell_bonus_atk: 5, spell_bonus_hp: 5}
+      board: [{card: Timewarped Cutlassier, counter: 15, threshold_triggered: true}]
+
+  - name: timewarped_cutlassier_golden_gives_10_10
+    tavern:
+      board: [{card: Timewarped Cutlassier, is_golden: true, counter: 14}, Alleycat]
+    steps:
+      - add_to_hand: Tavern Coin
+    expect:
+      auras: {spell_bonus_atk: 10, spell_bonus_hp: 10}
+
+  - name: timewarped_geomancer_avenge_5_gets_blood_gem_and_scales_gems
+    tavern:
+      board: ["1/1", "1/1", "1/1", "1/1", "1/1", Timewarped Geomancer]
+    steps:
+      - fight: {board: ["2/20 taunt"]}
+    expect:
+      auras: {blood_gem_bonus_atk: 1, blood_gem_bonus_hp: 1}
+      hand: [Blood Gem]
+
+  - name: timewarped_jazzer_deathrattle_scales_blood_gem_health
+    tavern:
+      board: [Timewarped Jazzer, "golden Timewarped Jazzer"]
+    steps:
+      - fight: {board: ["20/20"]}
+    expect:
+      auras: {blood_gem_bonus_hp: 6}   # +2 (plain) + +4 (golden)
+
+  - name: timewarped_pagle_once_per_combat_triple_reward_on_attack_kill
+    tavern:
+      tavern_tier: 4
+      board: [{card: Timewarped Pagle, windfury: true}]   # 8/6 with Windfury
+    steps:
+      - fight: {board: ["1/1", "1/1", "1/1"]}   # kills multiple on attack, triggers only once
+    expect:
+      hand: {count: 1, all: {card: Triple Reward, counter: 5}}
+
+  - name: timewarped_piper_scales_blood_gem_attack_up_to_3_times_per_combat
+    tavern:
+      board: [{card: Timewarped Piper, health: 20}]
+    steps:
+      - fight: {board: ["1/1", "1/1", "1/1", "1/1"]}   # takes damage 4 times, capped at 3
+    expect:
+      auras: {blood_gem_bonus_atk: 3}
+
+  - name: timewarped_prophet_of_the_boar_triggers_on_quilboar_play
+    tavern:
+      board: [Timewarped Prophet of the Boar]   # 4/8 Taunt
+      hand: [Razorfen Geomancer]   # Tier 1 Quilboar (Battlecry also gives 2 Blood Gems)
+    steps:
+      - play: Razorfen Geomancer
+    expect:
+      board: ["Timewarped Prophet of the Boar 5/9 taunt", Razorfen Geomancer]
+      hand: {count: 3, all: {card: Blood Gem}}
+
+  - name: timewarped_sailor_adds_extra_pirate_on_refresh_and_stops_when_sold
+    seed: 11
+    tavern:
+      tavern_tier: 3   # 4 base minions (include_shop_spells is false by default)
+      gold: 10
+      hand: [Timewarped Sailor]
+    steps:
+      - play: Timewarped Sailor
+      - refresh
+      - expect:
+          shop:
+            count: 5   # 4 base minions + 1 extra Pirate
+            4: {tribe: pirate}
+      - sell: 0
+      - refresh
+    expect:
+      shop: {count: 4}
+
+  - name: timewarped_scrapsmith_battlecry_and_deathrattle_keyword_blood_gems
+    seed: 7
+    tavern:
+      hand: [Timewarped Scrapsmith]
+    steps:
+      - play: Timewarped Scrapsmith
+      - expect:
+          hand: {count: 1, all: {card: Blood Gem}}
+      - fight: {board: ["10/10"]}
+    expect:
+      hand: {count: 2, all: {card: Blood Gem}}
+
+  - name: timewarped_bandit_discards_hand_card_and_plays_4_blood_gems_on_all
+    tavern:
+      board: [Timewarped Bandit, Dune Dweller]   # 7/13 and 3/3
+      hand: [Tavern Coin]
+    steps:
+      - activate: {pos: Timewarped Bandit, target: 0}
+    expect:
+      hand: []
+      board: ["Timewarped Bandit 11/17", "Dune Dweller 7/7"]
+
+  - name: timewarped_bonker_rally_plays_2_permanent_blood_gems_on_others
+    tavern:
+      board: [Timewarped Bonker, Dune Dweller]   # 7/14 Windfury, 3/3
+    steps:
+      - fight: {board: ["1/30"]}   # Bonker attacks twice (Windfury) -> 4 permanent gems on Dune Dweller
+    expect:
+      board: ["Timewarped Bonker 7/14 windfury", {card: Dune Dweller, attack: 7, health: 7, blood_gems_played: 4}]
+
+  - name: timewarped_collector_cleaves_and_gains_divine_shield_with_other_golden
+    tavern:
+      board: [Timewarped Collector, "golden Alleycat", "1/1", "1/1"]   # A has more minions so Collector attacks first
+    steps:
+      - fight: {board: ["5/12", "5/12 taunt", "5/12"]}   # Cleave kills all 3 in one hit; Divine Shield absorbs 5 damage
+    expect:
+      combat:
+        survivors_a: {0: "Timewarped Collector 12/12"}
+        survivors_b: []
+
+  - name: timewarped_collector_does_not_gain_shield_without_other_golden
+    tavern:
+      board: ["golden Timewarped Collector 24/24", "1/1"]   # golden itself, other minion is plain
+    steps:
+      - fight: {board: ["5/20"]}   # attacks first, kills 5/20, takes 5 damage (no Divine Shield) -> 24/19
+    expect:
+      combat:
+        survivors_a: {0: "golden Timewarped Collector 24/19"}
+        survivors_b: []
+
+  - name: timewarped_deliverer_discovers_golden_tier_4_minion
+    seed: 19
+    tavern:
+      gold: 5
+      board: [Timewarped Deliverer]
+    steps:
+      - activate: {pos: Timewarped Deliverer}
+      - expect:
+          gold: 3
+          discover_pending:
+            count: 3
+            all: {tavern_tier: 4, is_golden: true}
+      - choose_discover: 0
+    expect:
+      hand: [{tavern_tier: 4, is_golden: true}]
+
+  - name: timewarped_endurer_gives_resilient_until_next_turn_3_times_per_turn
+    tavern:
+      board: [Timewarped Endurer, Dune Dweller, Alleycat, "2/2", "3/3"]
+      hand: [Tavern Dish Banana, Blood Gem, Blood Gem, Blood Gem, Blood Gem]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 1}   # Tavern spell: does NOT grant Resilient or use charge
+      - expect:
+          board: {1: {resilient: false}}
+      - play: {hand: Blood Gem, pos: 1}
+      - play: {hand: Blood Gem, pos: 2}
+      - play: {hand: Blood Gem, pos: 3}
+      - play: {hand: Blood Gem, pos: 4}   # 4th gem exceeds 3/turn limit
+      - expect:
+          board:
+            1: {resilient: true}
+            2: {resilient: true}
+            3: {resilient: true}
+            4: {resilient: false}
+      - start_turn   # temporary Resilient expires at start of next turn
+    expect:
+      board:
+        1: {resilient: false}
+        2: {resilient: false}
+        3: {resilient: false}
+
+  - name: timewarped_flat_tusk_plays_blood_gems_on_quilboar_every_5_gold_spent
+    tavern:
+      gold: 10
+      board: [Timewarped Flat Tusk, Alleycat]   # 9/6 Quilboar, 1/1 Beast
+      shop: [Dune Dweller, Dune Dweller]
+    steps:
+      - buy: 0   # 3 gold spent
+      - expect:
+          board: ["Timewarped Flat Tusk 9/6", Alleycat]
+      - buy: 0   # 6 gold spent -> 1 trigger (1 gold carried over)
+    expect:
+      board: [{card: Timewarped Flat Tusk, attack: 10, health: 7, counter: 1}, Alleycat]
+
+  - name: timewarped_gem_smuggler_battlecry_and_activate_play_gems_on_others
+    tavern:
+      board: [Dune Dweller]   # 3/3
+      hand: [Timewarped Gem Smuggler]   # 6/6
+    steps:
+      - play: Timewarped Gem Smuggler   # Battlecry: +2 gems on Dune Dweller -> 5/5
+      - expect:
+          board: ["Dune Dweller 5/5", "Timewarped Gem Smuggler 6/6"]
+      - activate: {pos: Timewarped Gem Smuggler}   # Activate (0): +2 gems on Dune Dweller -> 7/7
+    expect:
+      board: ["Dune Dweller 7/7", "Timewarped Gem Smuggler 6/6"]
+
+  - name: timewarped_gemsplitter_scales_blood_gem_attack_on_shield_loss
+    tavern:
+      board: [Timewarped Gemsplitter, Deflect-o-Bot]   # both have Divine Shield
+    steps:
+      - fight: {board: ["1/10", "1/10"]}
+    expect:
+      auras: {blood_gem_bonus_atk: 2}
+
+  - name: timewarped_lil_quilboar_reborn_and_deathrattle_buffs_quilboar
+    tavern:
+      board: [Timewarped Lil' Quilboar, Razorfen Geomancer, Alleycat]   # 5/5 Reborn, 2/1 Quilboar, 1/1 Beast
+    steps:
+      - fight: {board: ["6/20 taunt"]}   # Lil' Quilboar dies -> plays 3 gems on Razorfen Geomancer (+3/+3), then Reborns
+    expect:
+      combat:
+        events:
+          where: {type: stat_buff, reason: "Timewarped Lil' Quilboar"}
+          any: {atk_delta: 3, hp_delta: 3}
+
+  - name: timewarped_looter_replaces_tier_2_and_below_shop_minions_with_bounties
+    seed: 13
+    tavern:
+      tavern_tier: 2   # all rolled minions are Tier 1 or 2 -> all replaced by Bounties
+      gold: 10
+      hand: [Timewarped Looter]
+    steps:
+      - play: Timewarped Looter
+      - refresh
+    expect:
+      shop:
+        all: {is_spell: true}
+
+  - name: timewarped_looter_golden_replaces_tier_3_and_below_with_bounties
+    seed: 17
+    tavern:
+      tavern_tier: 3   # all rolled minions are Tier 1..=3 -> all replaced by Bounties when Golden
+      gold: 10
+      hand: ["golden Timewarped Looter"]
+    steps:
+      - play: Timewarped Looter
+      - refresh
+    expect:
+      shop:
+        all: {is_spell: true}
+
+  - name: timewarped_peggy_buffs_all_pirates_on_card_added_to_hand
+    tavern:
+      board: [Timewarped Peggy, Southsea Busker, Alleycat]   # 9/5 Pirate, 3/1 Pirate, 1/1 Beast
+    steps:
+      - add_to_hand: Tavern Coin
+    expect:
+      board: ["Timewarped Peggy 10/6", "Southsea Busker 4/2", Alleycat]
+
+  - name: timewarped_plunderer_deathrattle_increases_max_gold_by_2
+    tavern:
+      turn: 8
+      max_gold: 10
+      board: [Timewarped Plunderer]
+    steps:
+      - fight: {board: ["10/10"]}
+      - start_turn
+    expect:
+      auras: {base_max_gold_bonus: 2}
+      max_gold: 12
+      gold: 12
+
+  - name: timewarped_raider_buffs_pirates_on_tier_4_plus_minion_and_spell
+    tavern:
+      board: [Timewarped Raider, Southsea Busker]   # 14/6 Pirate, 3/1 Pirate
+      hand: [Dune Dweller, Bonker, Staff of Enrichment, Easterly Winds]   # T1, T4, T3 spell, T4 spell
+    steps:
+      - play: Dune Dweller   # Tier 1: no trigger
+      - expect:
+          board: ["Timewarped Raider 14/6", "Southsea Busker 3/1", Dune Dweller]
+      - play: Bonker   # Tier 4: +3/+2 to Pirates
+      - expect:
+          board: ["Timewarped Raider 17/8", "Southsea Busker 6/3", Dune Dweller, Bonker]
+      - play: {hand: Staff of Enrichment, pos: 0}   # Tier 3 spell: no trigger
+      - expect:
+          board: ["Timewarped Raider 17/8", "Southsea Busker 6/3", Dune Dweller, Bonker]
+      - play: {hand: Easterly Winds, pos: 0}   # Tier 4 spell: +3/+2 to Pirates
+    expect:
+      board: ["Timewarped Raider 20/10", "Southsea Busker 9/5", Dune Dweller, Bonker]

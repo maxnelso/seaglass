@@ -473,12 +473,15 @@ fn check_catalog(path: &Path) -> Result<(), Failed> {
     // Card ids and names are unique across every card.
     let mut ids: BTreeMap<u32, String> = BTreeMap::new();
     let mut names: BTreeMap<String, String> = BTreeMap::new();
+    let timewarp_minions = seaglass::timewarp::minion_templates();
+    let timewarp_spells = seaglass::timewarp::all_spells();
     let everything = seaglass::full_catalog()
         .into_iter()
         .chain(duos_exclusive)
         .chain(solo_out_of_pool)
         .chain(out_of_pool)
         .chain(trinket_minions)
+        .chain(timewarp_minions)
         .map(|t| (t.card_id, t.name))
         .chain(
             all_spells
@@ -488,6 +491,7 @@ fn check_catalog(path: &Path) -> Result<(), Failed> {
                 .chain(&token_minions)
                 .chain(&deities)
                 .chain(&prize_spells)
+                .chain(&timewarp_spells)
                 .map(|u| (u.card_id, u.name.clone())),
         );
     for (id, name) in everything {

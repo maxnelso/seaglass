@@ -363,6 +363,9 @@ pub struct PlayerAuras {
     /// `docs/dark_gifts.md` §11.1).
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub battlecries_triggered: u32,
+    /// Extra Chronum granted at the next Timewarp visit (`Timewarped Investment`).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub bonus_chronum: u32,
     /// Bonus Attack/Health applied to friendly Beasts wherever they are (`Goldrinn, the Great
     /// Wolf`, `Goldrinn's Blessing`, `Elder Moonbeast`; Patch 37.2).
     #[serde(default, skip_serializing_if = "is_zero")]

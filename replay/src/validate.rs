@@ -239,6 +239,7 @@ impl Builder {
         u.reborn = m.reborn;
         u.venomous = m.venomous;
         u.stealth = m.stealth;
+        u.resilient = m.resilient;
         // Chosen by its player's Hero Power for this Start of Combat (`engine/docs/heroes.md`
         // §3.3): Teron's "Impending Death", Floop's "In the Gloop".
         u.marked = m

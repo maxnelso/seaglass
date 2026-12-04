@@ -607,6 +607,7 @@ mod tests {
             reborn: false,
             venomous: false,
             stealth: false,
+            resilient: false,
             enchantments: Vec::new(),
             dark_gifts: Vec::new(),
             script_data: [0, 0],

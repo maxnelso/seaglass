@@ -231,6 +231,10 @@ pub(super) enum Action {
     ChooseTrinket(Index),
     /// Use the Dark Discovery button (`docs/dark_gifts.md` §3).
     DarkDiscovery,
+    /// Buy the Timewarped card offered at this index (or with this name).
+    BuyTimewarp(Index),
+    /// Leave the Timewarped Tavern early (`docs/timewarp.md` §3).
+    ExitTimewarp,
 }
 
 /// Either given in the scenario, or `tavern` (copied from the Tavern when the step runs).
@@ -401,8 +405,9 @@ const STEP_NAMES: &str = "start_turn, buy, play, sell, reposition, activate, ref
 
 /// The steps that are only a name (`end_turn`); tagged with a player they are written
 /// `{player: 1, end_turn}`.
-const NAME_STEPS: [&str; 10] = [
+const NAME_STEPS: [&str; 11] = [
     "dark_discovery",
+    "exit_timewarp",
     "spin_wheel",
     "start_turn",
     "sync_all_auras",
@@ -1088,6 +1093,7 @@ fn step_kind(value: &Value, prefix: &str) -> Result<StepKind, String> {
                 "hero_power" => Ok(StepKind::Action(Action::HeroPower(None))),
                 "hero_power_2" => Ok(StepKind::Action(Action::HeroPower2(None))),
                 "dark_discovery" => Ok(StepKind::Action(Action::DarkDiscovery)),
+                "exit_timewarp" => Ok(StepKind::Action(Action::ExitTimewarp)),
                 "spin_wheel" => Ok(StepKind::SpinWheel(None)),
                 other => Err(unknown_step(other)),
             };
@@ -1159,6 +1165,7 @@ fn step_kind(value: &Value, prefix: &str) -> Result<StepKind, String> {
         })),
         "choose_hero" => StepKind::Action(Action::ChooseHero(index(arg)?)),
         "choose_trinket" => StepKind::Action(Action::ChooseTrinket(index(arg)?)),
+        "buy_timewarp" => StepKind::Action(Action::BuyTimewarp(index(arg)?)),
         "offer_dark_gifts" => StepKind::OfferDarkGifts(units::build_list(arg)?),
         "discover_prize" => StepKind::DiscoverPrize(
             arg.as_u64()

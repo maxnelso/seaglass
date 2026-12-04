@@ -45,7 +45,7 @@ const UNIT_LIST_LISTS: [&str; 2] = ["discover_queue", "incoming"];
 
 /// Unit fields serde leaves out while they have their default (`skip_serializing_if`): a patch
 /// can still set them.
-const SKIPPED_UNIT_FIELDS: [&str; 26] = [
+const SKIPPED_UNIT_FIELDS: [&str; 27] = [
     "granted_taunt",
     "pass_aura",
     "unchosen_to_teammate",
@@ -72,12 +72,14 @@ const SKIPPED_UNIT_FIELDS: [&str; 26] = [
     "spell_extra_atk",
     "spell_extra_hp",
     "temp_extra_deathrattles",
+    "discover_callback",
 ];
 
 /// `PlayerAuras` fields serde leaves out while they are 0: a patch can still set them.
-const SKIPPED_AURAS_FIELDS: [&str; 10] = [
+const SKIPPED_AURAS_FIELDS: [&str; 11] = [
     "next_minion_discount",
     "battlecries_triggered",
+    "bonus_chronum",
     "beast_bonus_atk",
     "beast_bonus_hp",
     "hero_damage_taken",
@@ -182,13 +184,25 @@ fn merge_fields(fields: &mut Mapping, changes: &Mapping, path: &str) -> Result<(
                 Value::Sequence(Vec::new()),
             );
         }
-        for name in ["dark_gifts_enabled", "dark_discovery_used_this_turn"] {
+        for name in [
+            "dark_gifts_enabled",
+            "dark_discovery_used_this_turn",
+            "timewarp_enabled",
+            "timewarp_lock_bought",
+        ] {
             if !fields.contains_key(name) {
                 fields.insert(Value::from(name), Value::Bool(false));
             }
         }
-        if !fields.contains_key("dark_discoveries_used") {
-            fields.insert(Value::from("dark_discoveries_used"), Value::from(0));
+        for name in ["dark_discoveries_used", "chronum"] {
+            if !fields.contains_key(name) {
+                fields.insert(Value::from(name), Value::from(0));
+            }
+        }
+        for name in ["timewarp_options", "timewarp_offer_queue"] {
+            if !fields.contains_key(name) {
+                fields.insert(Value::from(name), Value::Sequence(Vec::new()));
+            }
         }
         if !fields.contains_key("lobby") {
             let lobby = serde_yaml::to_value(crate::model::LobbyView::default())

@@ -148,6 +148,14 @@ impl DuosTavern {
         self
     }
 
+    /// Enable or disable the Timewarped Tavern offers for both players (`docs/timewarp.md`).
+    pub fn with_timewarp(mut self, enabled: bool) -> Self {
+        for state in &mut self.players {
+            state.timewarp_enabled = enabled;
+        }
+        self
+    }
+
     /// Set the chance that the first fighter switches each turn (§4.3).
     pub fn with_first_fighter_switch_chance(mut self, chance: f64) -> Self {
         self.first_fighter_switch_chance = chance;

@@ -48,6 +48,8 @@ pub struct PlayerSetup {
     pub trinkets: bool,
     /// The Dark Discovery button ([`TavernState::dark_gifts_enabled`]).
     pub dark_gifts: bool,
+    /// The Timewarped Tavern offers of turns 6 and 9 ([`TavernState::timewarp_enabled`]).
+    pub timewarp: bool,
     /// The heroes the player is offered at the start ([`TavernState::offer_heroes`],
     /// `docs/heroes.md` §6), if they have no [`Self::hero`]. They start with no Armor: the
     /// chosen hero gives it.
@@ -67,6 +69,7 @@ impl Default for PlayerSetup {
             hero: None,
             trinkets: true,
             dark_gifts: true,
+            timewarp: false,
             hero_options: Vec::new(),
         }
     }
@@ -134,6 +137,7 @@ impl MatchSetup {
                     hero: p.hero,
                     trinkets: p.trinkets,
                     dark_gifts: p.dark_gifts,
+                    timewarp: p.timewarp,
                     hero_options: p.hero_options.clone(),
                 })
                 .collect(),
@@ -189,6 +193,7 @@ impl MatchSetup {
                     hero: p.hero,
                     trinkets: p.trinkets,
                     dark_gifts: p.dark_gifts,
+                    timewarp: p.timewarp,
                     hero_options: p.hero_options.clone(),
                 })
             })
@@ -292,6 +297,7 @@ impl Match {
                 let mut state = TavernState::new().with_shop_spells(p.shop_spells);
                 state.trinkets_enabled = p.trinkets;
                 state.dark_gifts_enabled = p.dark_gifts;
+                state.timewarp_enabled = p.timewarp;
                 state.auras.deity.kind = p.deity;
                 if !setup.lobby_tribes.is_empty() {
                     state.lobby.tribes = setup.lobby_tribes.clone();

@@ -55,6 +55,8 @@ pub struct LogMinion {
     pub venomous: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub stealth: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub resilient: bool,
     /// Card IDs of its enchantments (Magnetized cards, buffs, Dark Gifts, ...).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub enchantments: Vec<String>,
@@ -76,6 +78,7 @@ impl LogMinion {
             (self.reborn, "reborn"),
             (self.venomous, "venomous"),
             (self.stealth, "stealth"),
+            (self.resilient, "resilient"),
         ] {
             if on {
                 kws.push(kw);
@@ -588,6 +591,7 @@ impl<'a> Tracker<'a> {
             reborn: e.int("REBORN") > 0,
             venomous: e.int("VENOMOUS") > 0 || e.int("POISONOUS") > 0,
             stealth: e.int("STEALTH") > 0,
+            resilient: e.int("KEYWORD_RESILIENT") > 0,
             enchantments,
             dark_gifts,
             script_data: [
@@ -1098,6 +1102,7 @@ impl<'a> Tracker<'a> {
             reborn: e.int("REBORN") > 0,
             venomous: e.int("VENOMOUS") > 0 || e.int("POISONOUS") > 0,
             stealth: e.int("STEALTH") > 0,
+            resilient: e.int("KEYWORD_RESILIENT") > 0,
             enchantments: Vec::new(),
             dark_gifts: Vec::new(),
             script_data: [

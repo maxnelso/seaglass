@@ -9,6 +9,7 @@ use crate::model::{
     Side, TeammateGift, Tribe, TrinketOption, Unit, HAT_CARD,
 };
 use crate::rng::Rng;
+use crate::timewarp::{self, TimewarpOption};
 use crate::trinkets;
 
 /// Maximum number of minions allowed on a player's board.
@@ -563,6 +564,12 @@ pub enum TavernAction {
     },
     /// Use the Dark Discovery button (`docs/dark_gifts.md` §3).
     DarkDiscovery,
+    /// Buy `timewarp_options[option_index]` with Chronum (`docs/timewarp.md` §3).
+    BuyTimewarp {
+        option_index: usize,
+    },
+    /// Leave the Timewarped Tavern early, saving unspent Chronum (`docs/timewarp.md` §3).
+    ExitTimewarp,
 }
 
 /// What buying a card costs (`TavernState::buy_price`): `cost` Gold, or `cost` Health if `health`.
@@ -664,6 +671,22 @@ pub struct TavernState {
     pub dark_discoveries_used: u32,
     #[serde(default, skip_serializing_if = "is_false")]
     pub dark_discovery_used_this_turn: bool,
+    /// The player visits the Timewarped Tavern on turns 6 and 9 (`docs/timewarp.md`). Off by default.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub timewarp_enabled: bool,
+    /// Chronum available to spend inside the Timewarped Tavern (carries over on Exit).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub chronum: u32,
+    /// Cards currently offered inside the Timewarped Tavern. While non-empty, only `BuyTimewarp`
+    /// and `ExitTimewarp` are legal.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub timewarp_options: Vec<TimewarpOption>,
+    /// Queued Timewarp offers waiting behind `timewarp_options`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub timewarp_offer_queue: Vec<Vec<TimewarpOption>>,
+    /// When `true` (`Eternus`), cards bought during this Timewarp visit enter hand locked.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub timewarp_lock_bought: bool,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -723,7 +746,18 @@ impl TavernState {
             dark_gifts_enabled: false,
             dark_discoveries_used: 0,
             dark_discovery_used_this_turn: false,
+            timewarp_enabled: false,
+            chronum: 0,
+            timewarp_options: Vec::new(),
+            timewarp_offer_queue: Vec::new(),
+            timewarp_lock_bought: false,
         }
+    }
+
+    /// Enable or disable the Timewarped Tavern offers of turns 6 and 9 (`docs/timewarp.md`).
+    pub fn with_timewarp(mut self, enabled: bool) -> Self {
+        self.timewarp_enabled = enabled;
+        self
     }
 
     /// Set the caller-supplied lobby snapshot (`docs/tavern.md` §3.1).
@@ -1779,10 +1813,12 @@ impl TavernState {
         heroes::on_turn_start(self, pool, rng);
         trinkets::on_turn_start(self, pool, rng);
         dark_gifts::on_turn_start(self, pool, rng);
+        timewarp::on_turn_start(self, pool, rng);
         cards::on_start_turn_spellcrafts(self);
         self.sync_all_auras();
         self.resolve_triples();
         trinkets::offer_at_turn_start(self, rng);
+        timewarp::offer_at_turn_start(self, rng);
     }
 
     /// Build the player's board snapshot for Combat (including Start-of-Combat hand summons).
@@ -2005,6 +2041,16 @@ impl TavernState {
                 TavernAction::ChooseHero { option_index } if *option_index < self.hero_options.len()
             );
         }
+        // A Timewarped Tavern visit: only BuyTimewarp and ExitTimewarp (`docs/timewarp.md` §3).
+        if !self.timewarp_options.is_empty() {
+            return match action {
+                TavernAction::BuyTimewarp { option_index } => {
+                    timewarp::can_buy(self, *option_index)
+                }
+                TavernAction::ExitTimewarp => true,
+                _ => false,
+            };
+        }
         // A trinket offer: only the pick (`docs/trinkets.md` §4).
         if !self.trinket_options.is_empty() {
             return matches!(
@@ -2164,6 +2210,7 @@ impl TavernState {
             TavernAction::HeroPower2 { target } => heroes::can_use_2(self, target),
             TavernAction::ChooseTrinket { .. } => false,
             TavernAction::DarkDiscovery => dark_gifts::can_use_button(self),
+            TavernAction::BuyTimewarp { .. } | TavernAction::ExitTimewarp => false,
         }
     }
 
@@ -2174,6 +2221,14 @@ impl TavernState {
             return (0..self.hero_options.len())
                 .map(|option_index| TavernAction::ChooseHero { option_index })
                 .collect();
+        }
+        if !self.timewarp_options.is_empty() {
+            let mut out: Vec<TavernAction> = (0..self.timewarp_options.len())
+                .filter(|&i| timewarp::can_buy(self, i))
+                .map(|option_index| TavernAction::BuyTimewarp { option_index })
+                .collect();
+            out.push(TavernAction::ExitTimewarp);
+            return out;
         }
         if !self.trinket_options.is_empty() {
             return (0..self.trinket_options.len())
@@ -2681,6 +2736,14 @@ impl TavernState {
             }
             TavernAction::DarkDiscovery => {
                 dark_gifts::use_button(self, pool, rng);
+                Ok(false)
+            }
+            TavernAction::BuyTimewarp { option_index } => {
+                timewarp::buy_option(self, option_index, pool, rng);
+                Ok(false)
+            }
+            TavernAction::ExitTimewarp => {
+                timewarp::exit_timewarp(self);
                 Ok(false)
             }
         }

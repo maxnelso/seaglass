@@ -648,6 +648,7 @@ impl UnitView {
             (u.venomous, "Venomous"),
             (u.stealth, "Stealth"),
             (u.magnetic, "Magnetic"),
+            (u.resilient, "Resilient"),
         ]
         .into_iter()
         .filter_map(|(has, keyword)| has.then_some(keyword))
@@ -857,6 +858,13 @@ fn short_action(state: &TavernState, action: &TavernAction) -> String {
             }
         }
         TavernAction::DarkDiscovery => "Dark Discovery".to_string(),
+        TavernAction::BuyTimewarp { option_index } => {
+            match state.timewarp_options.get(option_index) {
+                Some(o) => format!("Buy Timewarp {}", o.unit.name),
+                None => format!("Buy Timewarp {option_index}"),
+            }
+        }
+        TavernAction::ExitTimewarp => "Exit Timewarped Tavern".to_string(),
     }
 }
 

@@ -1,0 +1,19 @@
+hero: Morchie
+scenarios:
+  - name: visits_minor_timewarp_on_turn_5
+    seed: 102
+    tavern:
+      turn: 4
+    steps:
+      - set_hero: Morchie
+      - start_turn
+      - expect:
+          turn: 5
+          chronum: 2
+          timewarp_options:
+            count: 5
+            all: {major: false}
+      - exit_timewarp
+      - expect:
+          chronum: 2
+          timewarp_options: {count: 0}

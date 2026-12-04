@@ -51,6 +51,7 @@ pub struct LobbyConfig {
     pub hero_offers: usize,
     pub trinkets: bool,
     pub dark_gifts: bool,
+    pub timewarp: bool,
     /// The card catalog; `None`: `"duos"` in Duos, `"full"` in Solo.
     pub catalog: Option<String>,
     pub deity: DeityKind,
@@ -80,6 +81,7 @@ impl Default for LobbyConfig {
             hero_offers: 2,
             trinkets: true,
             dark_gifts: true,
+            timewarp: false,
             catalog: None,
             deity: DeityKind::None,
             first_fighter_switch_chance: crate::duos_tavern::DEFAULT_FIRST_FIGHTER_SWITCH_CHANCE,
@@ -241,6 +243,7 @@ impl LobbyGame {
                 deity: config.deity,
                 trinkets: config.trinkets,
                 dark_gifts: config.dark_gifts,
+                timewarp: config.timewarp,
                 hero_options: offers[p].clone(),
                 ..Default::default()
             })
@@ -490,6 +493,7 @@ impl LobbyGame {
                         TavernAction::ChooseHero { .. }
                             | TavernAction::ChooseDiscover { .. }
                             | TavernAction::ChooseTrinket { .. }
+                            | TavernAction::ExitTimewarp
                     )
                 });
                 match prompt.or(actions.first()) {

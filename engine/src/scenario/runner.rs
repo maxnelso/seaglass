@@ -301,6 +301,33 @@ fn tavern_action(
             },
         },
         Action::DarkDiscovery => TavernAction::DarkDiscovery,
+        Action::ExitTimewarp => TavernAction::ExitTimewarp,
+        Action::BuyTimewarp(i) => TavernAction::BuyTimewarp {
+            option_index: match i {
+                Index::At(n) => {
+                    let len = state.timewarp_options.len() as i64;
+                    let n = if *n < 0 { len + n } else { *n };
+                    usize::try_from(n).map_err(|_| {
+                        Failure::Mismatch(format!(
+                            "timewarp_options[{n}]: {len} card(s) offered"
+                        ))
+                    })?
+                }
+                Index::Find(Value::String(name)) => state
+                    .timewarp_options
+                    .iter()
+                    .position(|o| o.unit.name.eq_ignore_ascii_case(name))
+                    .ok_or_else(|| {
+                        Failure::Mismatch(format!("{name} is not among the timewarp options"))
+                    })?,
+                Index::Find(other) => {
+                    return Err(Failure::Invalid(format!(
+                        "`buy_timewarp` takes an index or a card name, got {}",
+                        show(other)
+                    )))
+                }
+            },
+        },
         Action::ChooseHero(i) => TavernAction::ChooseHero {
             option_index: match i {
                 Index::At(n) => {

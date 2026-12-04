@@ -18,12 +18,14 @@ const NO_SLOT: u16 = u16::MAX;
 struct Registry {
     /// The full Solo catalog, then the Duos-exclusive minions of the Duos pool (from `solo_len`
     /// on), then those in no pool (from `duos_len` on: the Naga-only ones), then the minions only
-    /// trinkets give (from `naga_end` on), then retired Solo pool minions (from `trinket_end` on).
+    /// trinkets give (from `naga_end` on), then retired Solo pool minions (from `trinket_end` on),
+    /// then Timewarped Tavern minions (from `solo_out_end` on).
     templates: Vec<CardTemplate>,
     solo_len: usize,
     duos_len: usize,
     naga_end: usize,
     trinket_end: usize,
+    solo_out_end: usize,
     template_slot: Vec<u16>,
     hooks: Vec<CardHooks>,
     hook_slot: Vec<u16>,
@@ -54,6 +56,8 @@ fn build() -> Registry {
     templates.extend(trinket_minion_catalog());
     let trinket_end = templates.len();
     templates.extend(solo_out_of_pool_catalog());
+    let solo_out_end = templates.len();
+    templates.extend(crate::timewarp::minion_templates());
     let mut template_slot = Vec::new();
     let mut hooks = Vec::new();
     let mut hook_slot = Vec::new();
@@ -70,7 +74,8 @@ fn build() -> Registry {
         .chain(crate::trinkets::behaviors())
         .chain(crate::dark_gifts::behaviors())
         .chain(crate::darkmoon::behaviors())
-        .chain(crate::yogg::behaviors());
+        .chain(crate::yogg::behaviors())
+        .chain(crate::timewarp::spell_behaviors());
     for (card_id, h) in extra {
         set_slot(&mut hook_slot, card_id, hooks.len(), "hooks");
         hooks.push(h);
@@ -81,6 +86,7 @@ fn build() -> Registry {
         duos_len,
         naga_end,
         trinket_end,
+        solo_out_end,
         template_slot,
         hooks,
         hook_slot,
@@ -177,5 +183,12 @@ pub fn trinket_minion_templates() -> &'static [CardTemplate] {
 /// minion, so unit specs, replays, and the RL vocabulary can find them.
 pub fn solo_out_of_pool_templates() -> &'static [CardTemplate] {
     let r = registry();
-    &r.templates[r.trinket_end..]
+    &r.templates[r.trinket_end..r.solo_out_end]
+}
+
+/// Timewarped Tavern minion templates (`docs/timewarp.md`), in no Bob's Tavern pool, registered
+/// so Reborn, copies, unit specs, and replays can look them up by id or name.
+pub fn timewarp_minion_templates() -> &'static [CardTemplate] {
+    let r = registry();
+    &r.templates[r.solo_out_end..]
 }

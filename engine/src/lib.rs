@@ -22,6 +22,7 @@ pub mod rng;
 pub mod scenario;
 pub mod sim;
 pub mod tavern;
+pub mod timewarp;
 pub mod trinkets;
 pub mod types;
 pub mod vocab;
@@ -59,3 +60,4 @@ pub use tavern::{
     base_copies_for_tier, base_upgrade_cost, shop_capacity, CardPool, MinionSlot, TavernAction,
     TavernState, MAX_SHOP_SIZE,
 };
+pub use timewarp::{TimewarpData, TimewarpOption};

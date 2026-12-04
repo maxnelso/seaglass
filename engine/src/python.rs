@@ -562,6 +562,22 @@ impl PyTavernAction {
         }
     }
 
+    /// Buy `timewarp_options[option_index]` with Chronum (`docs/timewarp.md` §3).
+    #[staticmethod]
+    fn buy_timewarp(option_index: usize) -> Self {
+        Self {
+            inner: TavernAction::BuyTimewarp { option_index },
+        }
+    }
+
+    /// Exit the Timewarped Tavern early, saving remaining Chronum (`docs/timewarp.md` §3).
+    #[staticmethod]
+    fn exit_timewarp() -> Self {
+        Self {
+            inner: TavernAction::ExitTimewarp,
+        }
+    }
+
     #[getter]
     fn kind(&self) -> &'static str {
         match self.inner {
@@ -582,6 +598,8 @@ impl PyTavernAction {
             TavernAction::HeroPower2 { .. } => "hero_power_2",
             TavernAction::ChooseTrinket { .. } => "choose_trinket",
             TavernAction::DarkDiscovery => "dark_discovery",
+            TavernAction::BuyTimewarp { .. } => "buy_timewarp",
+            TavernAction::ExitTimewarp => "exit_timewarp",
         }
     }
 
@@ -609,11 +627,13 @@ impl PyTavernAction {
             TavernAction::ChooseHero { option_index } => (Some(option_index), None),
             TavernAction::HeroPower2 { target } => (target, None),
             TavernAction::ChooseTrinket { option_index } => (Some(option_index), None),
+            TavernAction::BuyTimewarp { option_index } => (Some(option_index), None),
             TavernAction::Refresh
             | TavernAction::UpgradeTavern
             | TavernAction::ToggleFreeze
             | TavernAction::EndTurn
-            | TavernAction::DarkDiscovery => (None, None),
+            | TavernAction::DarkDiscovery
+            | TavernAction::ExitTimewarp => (None, None),
         }
     }
 

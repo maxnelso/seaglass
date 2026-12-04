@@ -1,0 +1,348 @@
+topic: Timewarped Tavern Beast and Mech minions
+scenarios:
+  - name: timewarped_alleycat_summons_tabbycat_with_its_stats
+    tavern:
+      board: ["Timewarped Alleycat 12/15"]
+    steps:
+      - end_turn
+    expect:
+      board: ["Timewarped Alleycat 12/15", "Tabbycat 12/15"]
+
+  - name: golden_timewarped_alleycat_summons_two_tabbycats
+    tavern:
+      board: ["golden Timewarped Alleycat 14/14"]
+    steps:
+      - end_turn
+    expect:
+      board: ["golden Timewarped Alleycat 14/14", "Tabbycat 14/14", "Tabbycat 14/14"]
+
+  - name: timewarped_annoy_o_tron_has_printed_keywords
+    tavern:
+      board: [Timewarped Annoy-o-Tron]
+    steps: []
+    expect:
+      board: ["Timewarped Annoy-o-Tron 6/6 taunt divine_shield reborn"]
+
+  - name: timewarped_boar_every_third_death_gives_random_golden_beast
+    seed: 101
+    tavern:
+      tavern_tier: 3
+      board: [Timewarped Boar, Timewarped Boar, Timewarped Boar]
+    steps:
+      - fight: {board: ["10/10"]}
+    expect:
+      hand:
+        count: 1
+        all: {tribe: beast, is_golden: true}
+
+  - name: timewarped_copter_avenge_3_gives_random_mech
+    seed: 102
+    tavern:
+      tavern_tier: 3
+      board: ["1/1", "1/1", "1/1", Timewarped Copter]
+    steps:
+      - fight: {board: ["10/10"]}
+    expect:
+      hand:
+        count: 1
+        all: {tribe: mech}
+
+  - name: timewarped_cub_deathrattle_gives_goldrinns_blessing
+    seed: 103
+    tavern:
+      board: [Timewarped Cub]
+    steps:
+      - fight: {board: ["10/10"]}
+    expect:
+      hand: [Goldrinn's Blessing]
+
+  - name: timewarped_fruit_vendor_activate_0_gives_3_bananas
+    tavern:
+      gold: 0
+      board: [Timewarped Fruit Vendor]
+    steps:
+      - activate: {pos: Timewarped Fruit Vendor}
+    expect:
+      gold: 0
+      hand:
+        count: 3
+        all: {card: Tavern Dish Banana}
+
+  - name: timewarped_hyena_permanently_gains_stats_when_friendly_beast_dies
+    seed: 104
+    tavern:
+      board: ["Alleycat 1/1", Timewarped Hyena]
+    steps:
+      - fight: {board: ["2/2"]}
+    expect:
+      # Alleycat dies -> Hyena gains +2/+3 permanently (3/5 -> 5/8), then kills 2/2 and survives.
+      board: ["Alleycat 1/1", "Timewarped Hyena 5/8"]
+
+  - name: timewarped_muscle_o_tron_mission_magnetize_3_mechs_doubles_stats
+    tavern:
+      board: [Timewarped Muscle-o-Tron] # 4/4
+      hand: [Annoy-o-Module, Annoy-o-Module, Annoy-o-Module] # each 2/4 Magnetic Mech
+    steps:
+      - play: {hand: 0, pos: 0} # 6/8
+      - play: {hand: 0, pos: 0} # 8/12
+      - expect:
+          board: ["Timewarped Muscle-o-Tron 8/12"]
+      - play: {hand: 0, pos: 0} # 10/16 -> Mission completes -> doubled to 20/32!
+    expect:
+      board: ["Timewarped Muscle-o-Tron 20/32"]
+
+  - name: timewarped_recyclebot_sell_gives_satellite_with_stats_and_bonus_keywords
+    tavern:
+      board: ["Timewarped Recyclebot 12/15 divine_shield taunt windfury"]
+    steps:
+      - sell: Timewarped Recyclebot
+    expect:
+      hand: ["Satellite 12/15 magnetic divine_shield taunt windfury"]
+
+  - name: timewarped_rylak_deathrattle_triggers_adjacent_battlecries
+    seed: 105
+    tavern:
+      tavern_tier: 3
+      board: ["Great Wolf Cub 0/5", Timewarped Rylak, "Moon-Bacon Jazzer 0/5"]
+    steps:
+      # Timewarped Rylak (6/4 Taunt) attacks enemy 10/1 and dies -> triggers Great Wolf Cub
+      # (+1 Goldrinn's Blessing) and Moon-Bacon Jazzer (+1 Blood Gem HP).
+      - fight: {board: ["10/1"]}
+    expect:
+      hand: [Goldrinn's Blessing]
+      auras: {blood_gem_bonus_hp: 1}
+
+  - name: timewarped_saurolisk_permanently_gains_stats_after_deathrattle_triggers
+    seed: 106
+    tavern:
+      board: ["Timewarped Cub 1/1 taunt", Timewarped Saurolisk] # Saurolisk is 4/3
+    steps:
+      - fight: {board: ["2/2"]}
+    expect:
+      # Cub dies and triggers 1 Deathrattle -> Saurolisk gains +4/+3 permanently (4/3 -> 8/6)
+      board: ["Timewarped Cub 1/1 taunt", "Timewarped Saurolisk 8/6"]
+
+  - name: timewarped_sensei_casts_repair_job_on_adjacent_mechs_at_eot
+    tavern:
+      board: ["Cord Puller 1/1", Timewarped Sensei, "Alleycat 1/1"]
+    steps:
+      - end_turn
+    expect:
+      # Repair Job (+4/+8) hits adjacent Mech Cord Puller (1/1 -> 5/9), not non-Mech Alleycat.
+      board: ["Cord Puller 5/9", Timewarped Sensei, "Alleycat 1/1"]
+
+  - name: timewarped_bronze_gatekeeper_magnetizes_resilient
+    tavern:
+      board: ["Cord Puller 1/1"]
+      hand: [Timewarped Bronze Gatekeeper] # 1/20 Magnetic Resilient
+    steps:
+      - play: {hand: Timewarped Bronze Gatekeeper, pos: 0}
+    expect:
+      board: ["Cord Puller 2/21 resilient"]
+
+  - name: timewarped_bubblebot_grants_shield_and_multi_hit_shield
+    seed: 107
+    tavern:
+      board: ["Alleycat 1/1", Timewarped Bubblebot, "Cord Puller 1/10 divine_shield"]
+    steps:
+      # Enemy has three 1/1s: Alleycat got a 1-hit Divine Shield; Cord Puller already had Divine Shield
+      # so it takes 2 MORE hits (3 total hits) to break!
+      - fight: {board: ["1/1", "1/1", "1/1"]}
+    expect:
+      combat:
+        outcome: a_win
+
+  - name: timewarped_bubblebot_multi_hit_shield_survives_two_extra_hits
+    seed: 108
+    tavern:
+      board: ["Cord Puller 1/10 divine_shield taunt", Timewarped Bubblebot]
+    steps:
+      # Enemy 50/1 attacks Cord Puller (1st hit absorbed), then 50/1 attacks (2nd hit absorbed),
+      # then 50/1 attacks (3rd hit pops shield), Cord Puller still at full 10 HP!
+      - fight: {board: ["50/1", "50/1", "50/1"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["Cord Puller 1/10 taunt", "Timewarped Bubblebot 3/8"]
+
+  - name: timewarped_cage_gnawer_casts_goldrinns_blessing_when_other_beast_attacks
+    seed: 109
+    tavern:
+      board: ["Alleycat 1/1", Timewarped Cage Gnawer]
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      # Alleycat attacks -> Cage Gnawer casts Goldrinn's Blessing (+1/+1 to Beasts this game).
+      auras: {beast_bonus_atk: 1, beast_bonus_hp: 1}
+
+  - name: timewarped_chameleon_transforms_into_copy_of_left_minion
+    seed: 110
+    tavern:
+      board: ["Dune Dweller 10/10", Timewarped Chameleon]
+    steps:
+      - fight: {board: ["10/10"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["Dune Dweller 10/10"]
+      # Remains Timewarped Chameleon back in the Tavern.
+      board: ["Dune Dweller 10/10", "Timewarped Chameleon 6/15"]
+
+  - name: golden_timewarped_chameleon_transforms_into_golden_copy
+    seed: 111
+    tavern:
+      board: ["Dune Dweller 3/3", golden Timewarped Chameleon]
+    steps:
+      - fight: {board: ["3/3"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["golden Dune Dweller 6/6"]
+
+  - name: timewarped_clunker_activate_2_discovers_3_magnetic_mechs
+    seed: 112
+    tavern:
+      gold: 5
+      tavern_tier: 4
+      board: [Timewarped Clunker]
+    steps:
+      - activate: {pos: Timewarped Clunker}
+      - expect:
+          gold: 3
+          discover_pending: {count: 3, all: {magnetic: true}}
+      - choose_discover: 0
+      - expect:
+          discover_pending: {count: 3, all: {magnetic: true}}
+      - choose_discover: 0
+      - expect:
+          discover_pending: {count: 3, all: {magnetic: true}}
+      - choose_discover: 0
+    expect:
+      hand: {count: 3, all: {magnetic: true}}
+
+  - name: timewarped_goldrinn_deathrattle_casts_goldrinns_blessing_twice
+    seed: 113
+    tavern:
+      board: ["Timewarped Goldrinn 12/12"]
+    steps:
+      - fight: {board: ["20/20"]}
+    expect:
+      auras: {beast_bonus_atk: 2, beast_bonus_hp: 2}
+
+  - name: timewarped_hawkstrider_triggers_all_friendly_deathrattles_at_soc
+    seed: 114
+    tavern:
+      board: [Timewarped Hawkstrider, Timewarped Cub, Timewarped Goldrinn]
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      # Start of Combat triggers Cub (+1 Goldrinn's Blessing in hand) and Goldrinn (+2/+2 Beast aura).
+      hand: [Goldrinn's Blessing]
+      auras: {beast_bonus_atk: 2, beast_bonus_hp: 2}
+
+  - name: timewarped_immortal_gains_adjacent_stats_at_soc
+    seed: 115
+    tavern:
+      board: ["Dune Dweller 5/6", Timewarped Immortal, "Alleycat 3/4"]
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a:
+          - "Dune Dweller 5/5"
+          - "Timewarped Immortal 16/18" # 8/8 + 5/6 + 3/4 = 16/18
+          - "Alleycat 3/4"
+
+  - name: timewarped_interpreter_buffs_all_mechs_when_playing_or_magnetizing_mech
+    tavern:
+      board: [Timewarped Interpreter, "Cord Puller 1/1"] # Interpreter is 6/8
+      hand: [Annoy-o-Module] # 2/4 Magnetic Mech
+    steps:
+      - play: {hand: Annoy-o-Module, pos: 1}
+    expect:
+      # Cord Puller gets +2/+4 from Magnetize -> 3/5, then all Mechs get +3/+3!
+      board: ["Timewarped Interpreter 9/11", "Cord Puller 6/8"]
+
+  - name: timewarped_jungle_king_buffs_summoned_beasts_and_improves_after_spell
+    tavern:
+      board: [Timewarped Jungle King] # 8/12 Stealth
+      hand: [Tavern Coin, Alleycat]
+    steps:
+      - play: {hand: Tavern Coin, pos: 0} # improves +4/+3 -> +5/+4
+      - play: {hand: Alleycat, pos: 1} # Alleycat (1/1 -> 6/5) and Tabbycat (1/1 -> 6/5)
+    expect:
+      board: ["Timewarped Jungle King 8/12 stealth", "Alleycat 6/5", "Tabbycat 6/5"]
+
+  - name: timewarped_sabercat_buffs_tavern_spell_attack_when_deathrattle_dies
+    seed: 116
+    tavern:
+      board: ["Timewarped Cub 1/1", Timewarped Sabercat]
+    steps:
+      - fight: {board: ["2/2"]}
+    expect:
+      auras: {spell_bonus_atk: 1}
+
+  - name: timewarped_sanctifier_casts_sanctify_repeated_for_each_divine_shield
+    tavern:
+      board: ["Cord Puller 1/1 divine_shield", "Timewarped Annoy-o-Tron 6/6 divine_shield", Timewarped Sanctifier]
+    steps:
+      - end_turn
+    expect:
+      # 2 Divine Shield minions -> casts Sanctify 1 + 2 = 3 times -> +12 Attack to each DS minion!
+      board:
+        - "Cord Puller 13/1 divine_shield"
+        - "Timewarped Annoy-o-Tron 18/6 divine_shield"
+        - Timewarped Sanctifier
+
+  - name: timewarped_tamuzo_doubles_summoned_minion_stats_in_combat
+    seed: 117
+    tavern:
+      board: ["Harmless Bonehead 1/1", Timewarped Tamuzo]
+    steps:
+      # Harmless Bonehead dies and summons two 1/1 Skeletons -> Tamuzo doubles each to 2/2!
+      - fight: {board: ["1/1"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["Skeleton 2/2", "Skeleton 2/2", "Timewarped Tamuzo 5/5"]
+
+  - name: golden_timewarped_wargear_triples_target_stats
+    tavern:
+      board: ["Cord Puller 2/3"]
+      hand: ["golden Timewarped Wargear 10/10"] # 10/10 Magnetic
+    steps:
+      - play: {hand: Timewarped Wargear, pos: 0}
+    expect:
+      # 2/3 + 10/10 = 12/13 -> tripled to 36/39!
+      board: ["Cord Puller 36/39"]
+
+  - name: golden_timewarped_sanctifier_casts_twice_per_trigger
+    tavern:
+      board: ["Cord Puller 1/1 divine_shield", golden Timewarped Sanctifier]
+    steps:
+      - end_turn
+    expect:
+      # 1 Divine Shield minion -> (1 + 1) * 2 = 4 casts of Sanctify -> +16 Attack (1/1 -> 17/1)!
+      board: ["Cord Puller 17/1 divine_shield", golden Timewarped Sanctifier]
+
+  - name: golden_timewarped_muscle_o_tron_triples_stats
+    tavern:
+      board: ["golden Timewarped Muscle-o-Tron 8/8"]
+      hand: [Annoy-o-Module, Annoy-o-Module, Annoy-o-Module] # each 2/4
+    steps:
+      - play: {hand: 0, pos: 0} # 10/12
+      - play: {hand: 0, pos: 0} # 12/16
+      - play: {hand: 0, pos: 0} # 14/20 -> tripled to 42/60!
+    expect:
+      board: ["golden Timewarped Muscle-o-Tron 42/60"]
+
+  - name: timewarped_wargear_doubles_target_stats_after_magnetizing
+    tavern:
+      board: ["Cord Puller 3/5"]
+      hand: [Timewarped Wargear] # 5/5 Magnetic
+    steps:
+      - play: {hand: Timewarped Wargear, pos: 0}
+    expect:
+      # 3/5 + 5/5 = 8/10 -> doubled to 16/20!
+      board: ["Cord Puller 16/20"]

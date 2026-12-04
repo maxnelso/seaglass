@@ -115,6 +115,7 @@ impl Cards {
         u.reborn = m.reborn;
         u.venomous = m.venomous;
         u.stealth = m.stealth;
+        u.resilient = m.resilient;
         u
     }
 
@@ -129,6 +130,7 @@ impl Cards {
         u.venomous = has("Venomous");
         u.stealth = has("Stealth");
         u.magnetic = has("Magnetic");
+        u.resilient = has("Resilient");
         u
     }
 

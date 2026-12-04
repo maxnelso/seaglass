@@ -64,6 +64,9 @@ message PlayerSetup {
   // The heroes the player is offered at the start (`TavernState::offer_heroes`,
   // `docs/heroes.md` §6), if they have no `hero`.
   repeated uint32 hero_options = 9;
+  // The Timewarped Tavern offers of turns 6 and 9 (`TavernState::timewarp_enabled`,
+  // `docs/timewarp.md`).
+  bool timewarp = 10;
 }
 
 enum Deity {
@@ -153,6 +156,9 @@ message Action {
     // Trinket option index.
     uint32 choose_trinket = 16;
     Empty dark_discovery = 17;
+    // Timewarped Tavern option index.
+    uint32 buy_timewarp = 18;
+    Empty exit_timewarp = 19;
   }
 }
 

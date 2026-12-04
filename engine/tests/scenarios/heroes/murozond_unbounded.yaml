@@ -1,0 +1,19 @@
+hero: Murozond, Unbounded
+scenarios:
+  - name: visits_major_timewarp_on_turn_8
+    seed: 103
+    tavern:
+      turn: 7
+    steps:
+      - set_hero: Murozond, Unbounded
+      - start_turn
+      - expect:
+          turn: 8
+          chronum: 2
+          timewarp_options:
+            count: 5
+            all: {major: true}
+      - exit_timewarp
+      - expect:
+          chronum: 2
+          timewarp_options: {count: 0}

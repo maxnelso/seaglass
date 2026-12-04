@@ -453,6 +453,18 @@ fn check_duos_legality(
                 format!("{valid:?}"),
             ));
         }
+    } else if !s.timewarp_options.is_empty() {
+        let mut expected: Vec<TavernAction> = (0..s.timewarp_options.len())
+            .filter(|&i| seaglass::timewarp::can_buy(s, i))
+            .map(|option_index| TavernAction::BuyTimewarp { option_index })
+            .collect();
+        expected.push(TavernAction::ExitTimewarp);
+        if valid != expected.as_slice() {
+            return Err(broken(
+                "a pending Timewarp visit allows other actions",
+                format!("{valid:?}"),
+            ));
+        }
     } else if !s.trinket_options.is_empty() {
         // Then the trinket pick (`docs/trinkets.md` §4).
         let expected: Vec<TavernAction> = (0..s.trinket_options.len())

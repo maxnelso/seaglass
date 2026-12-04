@@ -109,6 +109,8 @@ pub fn action_to_pb(action: &TavernAction) -> pb::Action {
         }),
         TavernAction::ChooseTrinket { option_index } => Kind::ChooseTrinket(option_index as u32),
         TavernAction::DarkDiscovery => Kind::DarkDiscovery(pb::Empty {}),
+        TavernAction::BuyTimewarp { option_index } => Kind::BuyTimewarp(option_index as u32),
+        TavernAction::ExitTimewarp => Kind::ExitTimewarp(pb::Empty {}),
     };
     pb::Action { kind: Some(kind) }
 }
@@ -163,6 +165,10 @@ pub fn action_from_pb(action: &pb::Action) -> Result<TavernAction, String> {
             option_index: *i as usize,
         },
         Kind::DarkDiscovery(_) => TavernAction::DarkDiscovery,
+        Kind::BuyTimewarp(i) => TavernAction::BuyTimewarp {
+            option_index: *i as usize,
+        },
+        Kind::ExitTimewarp(_) => TavernAction::ExitTimewarp,
     })
 }
 
@@ -212,6 +218,10 @@ pub fn action_card(state: &TavernState, action: &TavernAction) -> Option<CardId>
             .discover_pending
             .as_ref()
             .and_then(|options| options.get(option_index)),
+        TavernAction::BuyTimewarp { option_index } => state
+            .timewarp_options
+            .get(option_index)
+            .map(|o| &o.unit),
         TavernAction::Refresh
         | TavernAction::UpgradeTavern
         | TavernAction::ToggleFreeze
@@ -220,7 +230,8 @@ pub fn action_card(state: &TavernState, action: &TavernAction) -> Option<CardId>
         | TavernAction::HeroPower2 { .. }
         | TavernAction::ChooseHero { .. }
         | TavernAction::ChooseTrinket { .. }
-        | TavernAction::DarkDiscovery => None,
+        | TavernAction::DarkDiscovery
+        | TavernAction::ExitTimewarp => None,
     };
     unit.map(|u| u.card_id)
 }

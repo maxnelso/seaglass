@@ -1510,6 +1510,8 @@ fn action_step(before: &TavernState, action: TavernAction) -> Value {
             single("choose_trinket", index(option_index))
         }
         TavernAction::DarkDiscovery => "dark_discovery".into(),
+        TavernAction::BuyTimewarp { option_index } => single("buy_timewarp", index(option_index)),
+        TavernAction::ExitTimewarp => "exit_timewarp".into(),
     }
 }
 
@@ -1550,6 +1552,15 @@ fn describe(action: TavernAction, card: Option<CardId>) -> (String, String) {
         }
         TavernAction::DarkDiscovery => {
             return ("use Dark Discovery".into(), "dark_discovery".into())
+        }
+        TavernAction::BuyTimewarp { option_index } => {
+            return (
+                format!("buy timewarp option {option_index}"),
+                format!("buy_timewarp_{option_index}"),
+            )
+        }
+        TavernAction::ExitTimewarp => {
+            return ("exit the Timewarped Tavern".into(), "exit_timewarp".into())
         }
     };
     let phrase = match card {

@@ -1,0 +1,383 @@
+topic: Timewarped Tavern Murloc and Demon minions
+scenarios:
+  - name: timewarped_acolyte_spins_wheel_at_start_of_turn
+    seed: 1
+    tavern:
+      board: [Timewarped Acolyte]
+      shop: [Alleycat, Tad]
+    steps:
+      - start_turn
+    expect:
+      # Seed 1 lands on Hand of Fate (get 2 random Darkmoon Prizes).
+      hand: {count: 2}
+
+  - name: timewarped_acolyte_golden_doubles_wheel_outcome
+    seed: 1
+    tavern:
+      board: ["golden Timewarped Acolyte 8/12"]
+      shop: [Alleycat, Tad]
+    steps:
+      - start_turn
+    expect:
+      # Seed 1 lands on Hand of Fate; Golden resolves it twice (4 Darkmoon Prizes).
+      hand: {count: 4}
+
+  - name: timewarped_assistant_battlecry_and_rally_add_fodder
+    seed: 1
+    tavern:
+      board: ["Alleycat 1/1"]
+      hand: [Timewarped Assistant]
+    steps:
+      - play: {hand: Timewarped Assistant, pos: 0}
+      - expect:
+          auras: {effects: [{card: Demon Fodder, stacks: 1, duration: {Refreshes: 3}}]}
+      # 2 minions vs 1 guarantees Timewarped Assistant attacks first and kills the 1/1 in one hit.
+      - fight: {board: ["Patient Scout 1/1"]}
+    expect:
+      auras: {effects: [{card: Demon Fodder, stacks: 2, duration: {Refreshes: 3}}]}
+
+  - name: timewarped_bassgill_summons_highest_health_minion_with_divine_shield
+    seed: 1
+    combat:
+      board_a: [Timewarped Bassgill]
+      board_b: ["Patient Scout 10/10"]
+      hand_a: ["Alleycat 1/1", "Dune Dweller 3/8"]
+    expect:
+      events:
+        where: {type: unit_summoned, reason: Timewarped Bassgill}
+        count: 1
+        all: {name: Dune Dweller}
+      # Hand copy keeps its original state (no permanent Divine Shield).
+      hand_a: ["Alleycat 1/1", {card: Dune Dweller, divine_shield: false}]
+
+  - name: timewarped_contortionist_rally_buffs_tavern_spells
+    seed: 1
+    tavern:
+      board: [Timewarped Contortionist, "Alleycat 1/1"]
+    steps:
+      # 2 minions vs 1 guarantees Timewarped Contortionist attacks first and kills the 1/1 in one hit.
+      - fight: {board: ["Patient Scout 1/1"]}
+    expect:
+      auras: {spell_bonus_atk: 1, spell_bonus_hp: 1}
+
+  - name: timewarped_devourer_consumes_friendly_minion_for_stats_and_gold
+    tavern:
+      gold: 0
+      board: ["Alleycat 4/6", Timewarped Devourer]
+    steps:
+      - activate: {pos: Timewarped Devourer, target: 0}
+    expect:
+      gold: 3
+      board: ["Timewarped Devourer 9/11"]
+
+  - name: timewarped_devourer_golden_gains_double_stats_and_6_gold
+    tavern:
+      gold: 0
+      board: ["golden Timewarped Devourer 10/10", "Alleycat 3/4"]
+    steps:
+      - activate: {pos: 0, target: 1}
+    expect:
+      gold: 6
+      board: ["golden Timewarped Devourer 16/18"]
+
+  - name: timewarped_holmes_guesses_opponent_minion_and_gets_copy
+    tavern:
+      board: [Timewarped Holmes]
+    steps:
+      - set:
+          lobby:
+            opponents:
+              - last_warband: ["Alleycat 9/9"]
+            next_opponent: 0
+      - activate: {pos: Timewarped Holmes}
+      - expect:
+          discover_pending: ["Alleycat 1/1"]
+      - choose_discover: 0
+    expect:
+      discover_pending: null
+      hand: ["Alleycat 1/1"]
+
+  - name: timewarped_holmes_golden_gets_two_copies
+    tavern:
+      board: ["golden Timewarped Holmes 8/8"]
+    steps:
+      - set:
+          lobby:
+            opponents:
+              - last_warband: ["Alleycat 9/9"]
+            next_opponent: 0
+      - activate: {pos: 0}
+      - choose_discover: 0
+    expect:
+      hand: ["Alleycat 1/1", "Alleycat 1/1"]
+
+  - name: timewarped_kilrek_deathrattle_adds_random_demon
+    seed: 1
+    combat:
+      board_a: [Timewarped Kil'rek]
+      board_b: ["Patient Scout 10/10"]
+    expect:
+      hand_a:
+        count: 1
+        0: {card: Ominous Seer}
+
+  - name: timewarped_murcules_buffs_leftmost_minion_in_hand_on_kill
+    seed: 1
+    combat:
+      board_a: [Timewarped Murcules]
+      board_b: ["Alleycat 1/1"]
+      hand_a: [Tavern Dish Banana, "Tad 2/2", "Alleycat 1/1"]
+    expect:
+      outcome: a_win
+      hand_a: ["Tavern Dish Banana 0/0", "Tad 6/6", "Alleycat 1/1"]
+
+  - name: timewarped_mycologist_discovers_spell_and_teaches_apprentice
+    seed: 1
+    tavern:
+      gold: 2
+      tavern_tier: 3
+      board: [Timewarped Mycologist]
+    steps:
+      - activate: {pos: Timewarped Mycologist}
+      - expect:
+          gold: 1
+          discover_pending: {count: 3, all: {is_spell: true}}
+      - choose_discover: 0
+    expect:
+      hand:
+        count: 2
+        0: {is_spell: true}
+        1: {card: Magicfin Apprentice}
+
+  - name: timewarped_picky_eater_consumes_shop_minion_and_gains_keywords
+    tavern:
+      board: [Timewarped Picky Eater]
+      shop: ["Alleycat 4/5 taunt divine_shield"]
+    steps:
+      - activate: {pos: Timewarped Picky Eater, target: 0}
+    expect:
+      shop: []
+      board: ["Timewarped Picky Eater 7/8 taunt divine_shield"]
+
+  - name: timewarped_rewinder_rewinds_damage_and_buffs_demons_health
+    tavern:
+      health: 20
+      board: [Timewarped Rewinder, "Ominous Seer 2/1", "Alleycat 1/1"]
+    steps:
+      - deal_hero_damage: 3
+    expect:
+      health: 20
+      board: ["Timewarped Rewinder 5/8", "Ominous Seer 2/3", "Alleycat 1/1"]
+
+  - name: timewarped_scourfin_buffs_and_summons_hand_minion
+    seed: 1
+    combat:
+      board_a: [Timewarped Scourfin]
+      board_b: ["Patient Scout 7/10"]
+      hand_a: ["Tad 2/2"]
+    expect:
+      outcome: a_win
+      hand_a: ["Tad 9/9"]
+      events:
+        where: {type: unit_summoned, reason: Timewarped Scourfin}
+        count: 1
+        all: {name: Tad, attack: 9, health: 9}
+
+  - name: timewarped_shadowdancer_casts_staff_of_enrichment_at_end_of_turn
+    tavern:
+      board: [Timewarped Shadowdancer]
+      shop: ["Alleycat 1/1"]
+    steps:
+      - end_turn
+    expect:
+      auras: {tavern_all_atk: 2, tavern_all_hp: 2}
+      shop: ["Alleycat 3/3"]
+
+  - name: timewarped_skipper_gives_tier1_minion_when_selling_tier2
+    seed: 1
+    tavern:
+      board: [Timewarped Skipper, Soul Rewinder, Alleycat]
+    steps:
+      - sell: Alleycat        # Tier 1: does not trigger
+      - expect: {hand: []}
+      - sell: Soul Rewinder   # Tier 2: grants a random Tier 1 minion
+    expect:
+      hand: {count: 1, all: {tavern_tier: 1}}
+
+  - name: timewarped_archimonde_rewinds_damage_and_discounts_next_spell
+    tavern:
+      health: 20
+      board: [Timewarped Archimonde]
+    steps:
+      - deal_hero_damage: 2
+    expect:
+      health: 20
+      auras: {next_spell_discount: 1}
+
+  - name: timewarped_imp_filtrator_buffs_tavern_after_spending_7_gold
+    tavern:
+      gold: 10
+      board: [Timewarped Imp-filtrator]
+      shop: ["Alleycat 1/1", "Tad 2/2", "Dune Dweller 3/3"]
+    steps:
+      - buy: Alleycat      # 3 gold spent
+      - buy: Tad           # 6 gold spent
+      - expect: {auras: {tavern_all_atk: 0, tavern_all_hp: 0}}
+      - refresh            # 7 gold spent -> triggers +3/+3 to Tavern this game
+    expect:
+      auras: {tavern_all_atk: 3, tavern_all_hp: 3}
+
+  - name: timewarped_kiljaeden_adds_buffed_demons_on_refresh_and_upgrades_each_turn
+    seed: 1
+    tavern:
+      gold: 5
+      tavern_tier: 2
+      include_shop_spells: false
+      hand: [Timewarped Kil'jaeden]
+    steps:
+      - play: Timewarped Kil'jaeden
+      - refresh
+      - expect:
+          # Tier 2 normally offers 4 minions; Kil'jaeden adds 2 extra Demons (6 total) with +7/+7.
+          shop:
+            count: 6
+            4: {attack: ">= 8", health: ">= 8"}
+            5: {attack: ">= 8", health: ">= 8"}
+      - start_turn
+    expect:
+      # Next turn upgrades to +14/+14 on the turn-start Refresh.
+      shop:
+        count: 6
+        4: {attack: ">= 15", health: ">= 15"}
+        5: {attack: ">= 15", health: ">= 15"}
+
+  - name: timewarped_mosher_gives_another_demon_15_health_and_resilient
+    tavern:
+      gold: 2
+      board: [Timewarped Mosher, "Ominous Seer 2/1"]
+    steps:
+      - activate: {pos: Timewarped Mosher, target: 1}
+    expect:
+      gold: 1
+      board: [Timewarped Mosher, "Ominous Seer 2/16 resilient"]
+
+  - name: timewarped_mrrrglr_gives_adjacent_murlocs_hand_stats_at_soc
+    seed: 1
+    combat:
+      board_a: ["Tad 2/2", Timewarped Mrrrglr, "Alleycat 1/1"]
+      board_b: ["Patient Scout 1/50"]
+      hand_a: ["Dune Dweller 4/5", Tavern Dish Banana]
+    expect:
+      events:
+        where: {type: stat_buff, reason: Timewarped Mrrrglr}
+        count: 1
+        all: {atk_delta: 4, hp_delta: 5}
+
+  - name: timewarped_murk_eye_triggers_all_friendly_battlecries_at_end_of_turn
+    tavern:
+      board: [Razorfen Geomancer, Alleycat, Timewarped Murk-Eye]
+    steps:
+      - end_turn
+    expect:
+      # Razorfen Geomancer is not adjacent to Timewarped Murk-Eye, but still triggers!
+      # Alleycat's Battlecry also summons a Tabbycat.
+      hand: [Blood Gem, Blood Gem]
+      board: [Razorfen Geomancer, Alleycat, Tabbycat, Timewarped Murk-Eye]
+
+  - name: timewarped_murky_scales_with_battlecries_triggered
+    tavern:
+      board: [Timewarped Murky]
+      auras: {battlecries_triggered: 2}
+    steps:
+      - end_turn
+    expect:
+      # Base 5/5 + 2*(1 + 2) = +6/+6 -> 11/11.
+      board: ["Timewarped Murky 11/11"]
+
+  - name: timewarped_mystic_buffs_tavern_spells_after_selling_3_murlocs
+    tavern:
+      board: [Timewarped Mystic, Tad, Tad, Tad]
+    steps:
+      - sell: Tad
+      - sell: Tad
+      - expect: {auras: {spell_bonus_atk: 0, spell_bonus_hp: 0}}
+      - sell: Tad
+    expect:
+      auras: {spell_bonus_atk: 2, spell_bonus_hp: 1}
+
+  - name: timewarped_overfiend_buffs_demons_after_buying_card
+    tavern:
+      gold: 5
+      board: [Timewarped Overfiend, "Ominous Seer 2/1", "Alleycat 1/1"]
+      shop: [Tavern Dish Banana]
+    steps:
+      - buy: Tavern Dish Banana
+    expect:
+      board: ["Timewarped Overfiend 11/17", "Ominous Seer 6/5", "Alleycat 1/1"]
+
+  - name: timewarped_painter_improves_on_tier3_or_below_play_and_buffs_board
+    tavern:
+      board: [Timewarped Painter]
+      hand: [Tad, Tavern Dish Banana]
+    steps:
+      - play: Tad
+      - play: {hand: Tavern Dish Banana, pos: 0}
+      - end_turn
+    expect:
+      # Base +1/+1 improved twice (+2/+2) -> +3/+3 to all friendly minions.
+      # Painter: 4/9 + 2/2 (Banana) + 3/3 = 9/14; Tad: 2/2 + 3/3 = 5/5.
+      board: ["Timewarped Painter 9/14", "Tad 5/5"]
+
+  - name: timewarped_slinger_makes_another_murloc_golden
+    tavern:
+      board: [Tad, Alleycat]
+      hand: [Timewarped Slinger]
+    steps:
+      - play: {hand: Timewarped Slinger, pos: 0}
+    expect:
+      board:
+        - Timewarped Slinger
+        - {card: Tad, is_golden: true}
+        - {card: Alleycat, is_golden: false}
+
+  - name: timewarped_slinger_golden_makes_two_other_murlocs_golden
+    tavern:
+      board: [Tad, Shoalfin Mystic]
+      hand: ["golden Timewarped Slinger 10/10"]
+    steps:
+      - play: {hand: 0, pos: 0}
+    expect:
+      board:
+        - {card: Timewarped Slinger, is_golden: true}
+        - {card: Tad, is_golden: true}
+        - {card: Shoalfin Mystic, is_golden: true}
+
+  - name: timewarped_squallfin_buffs_hand_and_board_after_playing_murloc
+    tavern:
+      board: [Timewarped Squallfin, "Alleycat 1/1"]
+      hand: ["Tad 2/2", "Dune Dweller 3/3"]
+    steps:
+      - play: Tad
+    expect:
+      board: ["Timewarped Squallfin 8/16", "Alleycat 3/3", "Tad 4/4"]
+      hand: ["Dune Dweller 5/5"]
+
+  - name: timewarped_terrorguard_adds_2_fodders_after_casting_tavern_spell
+    tavern:
+      board: [Timewarped Terrorguard]
+      hand: [Tavern Dish Banana]
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      auras: {effects: [{card: Demon Fodder, stacks: 2, duration: {Refreshes: 1}}]}
+
+  - name: timewarped_tickatus_discovers_tier3_darkmoon_prize
+    seed: 1
+    tavern:
+      gold: 5
+      board: [Timewarped Tickatus]
+    steps:
+      - activate: {pos: Timewarped Tickatus}
+    expect:
+      gold: 2
+      discover_pending: {count: 3}

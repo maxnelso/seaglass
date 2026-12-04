@@ -484,6 +484,13 @@ pub fn describe_action(state: &TavernState, action: &TavernAction) -> String {
             }
         }
         TavernAction::DarkDiscovery => "Dark Discovery for 3g".to_string(),
+        TavernAction::BuyTimewarp { option_index } => {
+            match state.timewarp_options.get(option_index) {
+                Some(o) => format!("Buy Timewarp {} for {}c", o.unit.name, o.chronum_cost),
+                None => format!("Buy Timewarp {option_index}"),
+            }
+        }
+        TavernAction::ExitTimewarp => "Exit Timewarped Tavern".to_string(),
     }
 }
 

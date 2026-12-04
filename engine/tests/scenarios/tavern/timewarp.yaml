@@ -1,0 +1,129 @@
+topic: Timewarped Tavern offers, Chronum, and Timewarped spells (docs/timewarp.md)
+scenarios:
+  - name: turn_6_minor_exit_carries_chronum_to_turn_9_major
+    seed: 42
+    tavern:
+      timewarp_enabled: true
+      turn: 5
+    steps:
+      - start_turn
+      - expect:
+          turn: 6
+          chronum: 2
+          timewarp_options:
+            count: 5
+            all: {major: false}
+      - expect_illegal: end_turn
+      - expect_legal: exit_timewarp
+      - exit_timewarp
+      - expect:
+          chronum: 2
+          timewarp_options: {count: 0}
+      - expect_legal: end_turn
+      - set: {turn: 8}
+      - start_turn
+      - expect:
+          turn: 9
+          chronum: 4
+          timewarp_options:
+            count: 5
+            all: {major: true}
+
+  - name: timewarped_strike_oil_increases_max_gold_and_gains_4_gold
+    tavern:
+      max_gold: 10
+      gold: 3
+      hand: [Timewarped Strike Oil]
+    steps:
+      - play: {hand: Timewarped Strike Oil, pos: 0}
+    expect:
+      max_gold: 14
+      gold: 7
+
+  - name: timewarped_goldenizer_makes_target_golden
+    tavern:
+      board: [Alleycat]
+      hand: [Timewarped Goldenizer]
+    steps:
+      - play: {hand: Timewarped Goldenizer, pos: 0}
+    expect:
+      board: [{card: Alleycat, is_golden: true}]
+
+  - name: timewarped_rat_in_a_cage_buffs_2_2_then_doubles
+    tavern:
+      board: [Dune Dweller]   # 3/3 -> +2/+2 = 5/5 -> doubled = 10/10
+      hand: [Timewarped Rat in a Cage]
+    steps:
+      - play: {hand: Timewarped Rat in a Cage, pos: 0}
+    expect:
+      board: ["Dune Dweller 10/10"]
+
+  - name: timewarped_story_grants_every_bonus_keyword
+    tavern:
+      board: [Dune Dweller]
+      hand: [Timewarped Story]
+    steps:
+      - play: {hand: Timewarped Story, pos: 0}
+    expect:
+      board: ["Dune Dweller 3/3 taunt divine_shield windfury reborn venomous resilient"]
+
+  - name: timewarped_bananas_fills_hand_and_buffs_spell_power
+    tavern:
+      hand: [Timewarped B.A.N.A.N.A.S.]
+    steps:
+      - play: {hand: Timewarped B.A.N.A.N.A.S., pos: 0}
+    expect:
+      auras: {spell_bonus_atk: 3, spell_bonus_hp: 3}
+      hand: {count: 10, all: {card: Tavern Dish Banana}}
+
+  - name: timewarped_new_recruit_buffs_tavern_and_expands_shop_to_7
+    tavern:
+      tavern_tier: 1
+      hand: [Timewarped New Recruit]
+    steps:
+      - play: {hand: Timewarped New Recruit, pos: 0}
+      - set: {gold: 5}
+      - refresh
+    expect:
+      auras: {tavern_all_atk: 2, tavern_all_hp: 2}
+      shop: {count: 7}
+
+  - name: timewarped_piggy_bank_improves_each_turn_in_hand
+    tavern:
+      hand: [Timewarped Piggy Bank]
+      gold: 0
+    steps:
+      - start_turn
+      - set: {gold: 0}
+      - play: {hand: Timewarped Piggy Bank, pos: 0}
+    expect:
+      gold: 3
+
+  - name: timewarped_investment_and_armor_stash_work
+    tavern:
+      timewarp_enabled: true
+      turn: 5
+      armor: 5
+      hand: [Timewarped Investment, Timewarped Armor Stash]
+    steps:
+      - play: {hand: Timewarped Investment, pos: 0}
+      - play: {hand: Timewarped Armor Stash, pos: 0}
+      - expect:
+          armor: 15
+          auras: {bonus_chronum: 1}
+      - start_turn
+    expect:
+      turn: 6
+      chronum: 3
+      auras: {bonus_chronum: 0}
+
+  - name: power_of_alakir_installs_second_hero_power
+    tavern:
+      hand: [Power of Al'Akir]
+    steps:
+      - set_hero: Patchwerk
+      - play: {hand: Power of Al'Akir, pos: 0}
+    expect:
+      auras:
+        hero:
+          second_power: {card_id: 64402}

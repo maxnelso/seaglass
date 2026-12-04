@@ -1,0 +1,376 @@
+topic: Timewarped Tavern Aberration and Undead minions
+scenarios:
+  # ---- Minor Timewarp ----
+
+  - name: timewarped_deathswarmer_buffs_undead_attack_when_damaged
+    tavern:
+      board: [Timewarped Deathswarmer]   # 1/9 Undead
+      hand: [Harmless Bonehead]          # 1/1 Undead
+    steps:
+      - fight: {board: ["1/1", "1/1"]}   # takes damage twice -> +2 Undead Attack
+    expect:
+      auras: {undead_bonus_attack: 2}
+      board: ["Timewarped Deathswarmer 3/9"]
+      hand: ["Harmless Bonehead 3/1"]
+
+  - name: timewarped_deathswarmer_golden_doubles_undead_attack_gain
+    tavern:
+      board: ["golden Timewarped Deathswarmer 2/18"]
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      auras: {undead_bonus_attack: 2}
+      board: ["golden Timewarped Deathswarmer 4/18"]
+
+  - name: timewarped_duke_scales_with_cards_discarded_wherever_it_is
+    tavern:
+      board: [Timewarped Duke, Brain Rotter]
+      hand: ["golden Timewarped Duke 8/8", Tavern Coin]
+    steps:
+      - activate: {pos: Brain Rotter, target: 1}
+    expect:
+      auras: {cards_discarded: 1}
+      board:
+        0: "Timewarped Duke 8/8"
+      hand:
+        0: "golden Timewarped Duke 16/16"
+
+  - name: timewarped_necromancer_discards_to_give_leftmost_aberration_permanent_reborn
+    tavern:
+      board: [Zoatroid, Timewarped Necromancer]
+      hand: [Tavern Coin]
+    steps:
+      - activate: {pos: Timewarped Necromancer, target: 0}
+      - start_turn
+    expect:
+      auras: {cards_discarded: 1}
+      board:
+        0: {card: Zoatroid, reborn: true, temp_reborn: false}
+      hand: {count: 0}
+
+  - name: timewarped_necromancer_golden_gives_two_leftmost_aberrations_reborn
+    tavern:
+      board: [Zoatroid, Joyous, "golden Timewarped Necromancer 8/4"]
+      hand: [Tavern Coin]
+    steps:
+      - activate: {pos: 2, target: 0}
+    expect:
+      board:
+        0: {card: Zoatroid, reborn: true}
+        1: {card: Joyous, reborn: true}
+
+  - name: timewarped_pillager_deathrattle_gives_tavern_coin
+    tavern:
+      board: [Timewarped Pillager]   # 4/3 Taunt, Reborn
+    steps:
+      - fight: {board: ["10/10"]}   # dies twice (with Reborn) -> 2 Tavern Coins
+    expect:
+      hand: {count: 2, all: {card: Tavern Coin}}
+
+  - name: timewarped_recycler_avenge_4_increases_max_gold
+    tavern:
+      turn: 5
+      board: ["1/1 taunt", "1/1 taunt", "1/1 taunt", "1/1 taunt", Timewarped Recycler]
+    steps:
+      - fight: {board: ["20/20"]}   # all 4 taunts die before Recycler attacks -> Avenge (4) triggers
+      - start_turn
+    expect:
+      auras: {base_max_gold_bonus: 1}
+      max_gold: 9   # turn 6 base (2+6=8) + 1
+
+  - name: timewarped_rot_gives_growing_ooze_twice_per_turn_when_targeted
+    tavern:
+      board: [Timewarped Rot]
+      hand: [Tavern Dish Banana, Tavern Dish Banana, Tavern Dish Banana]
+    steps:
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 0}
+      - play: {hand: 0, pos: 0}   # 3rd cast exceeds 2/turn limit
+    expect:
+      hand: {count: 2, all: {card: Growing Ooze}}
+
+  - name: timewarped_soldier_shares_stat_gains_with_deity_in_tavern_and_combat
+    tavern:
+      auras: {deity: {kind: cthun, attack: 1, health: 1}}
+      board: [Timewarped Sergeant, Timewarped Soldier]   # Sergeant 8/5, Soldier 4/6
+      hand: [Tavern Dish Banana]                         # +2/+2 -> Deity becomes 3/3
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 1}
+      - expect:
+          board: {1: "Timewarped Soldier 6/8"}
+          auras: {deity: {attack: 3, health: 3}}
+      - fight: {board: ["20/8"]}   # Sergeant attacks 20/8 and dies -> gives Soldier +3 Health -> Deity gains +3 Health
+    expect:
+      auras: {deity: {attack: 3, health: 6}}
+      board: {1: "Timewarped Soldier 6/8"}
+
+  - name: timewarped_soldier_golden_gives_double_stats_to_deity
+    tavern:
+      auras: {deity: {kind: cthun, attack: 1, health: 1}}
+      board: ["golden Timewarped Soldier 8/12"]
+      hand: [Tavern Dish Banana]   # +2/+2 -> +4/+4 to Deity
+    steps:
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      auras: {deity: {attack: 5, health: 5}}
+
+  - name: timewarped_tumor_gains_discarded_minion_stats_and_bonus_keywords
+    tavern:
+      board: [Timewarped Tumor, Brain Rotter]
+      hand: ["Risen Rider 5/4 taunt divine_shield"]
+    steps:
+      - activate: {pos: Brain Rotter, target: 0}
+    expect:
+      board:
+        0: "Timewarped Tumor 7/12 taunt divine_shield reborn"
+
+  - name: timewarped_tumor_golden_doubles_discarded_minion_stats_and_ignores_spells
+    tavern:
+      board: ["golden Timewarped Tumor 4/16", Brain Rotter]
+      hand: [Tavern Coin, "Tad 3/5"]
+    steps:
+      - activate: {pos: Brain Rotter, target: 0}   # spell -> ignored
+      - start_turn
+      - activate: {pos: Brain Rotter, target: 0}   # Tad 3/5 -> +6/+10
+    expect:
+      board:
+        0: "golden Timewarped Tumor 10/26"
+
+  - name: timewarped_willbreaker_gives_3_spells_and_discards_others_after_1_cast
+    seed: 11
+    tavern:
+      gold: 5
+      tavern_tier: 1
+      board: [Timewarped Willbreaker, Dune Dweller]
+    steps:
+      - activate: {pos: Timewarped Willbreaker}
+      - expect:
+          gold: 4
+          hand: {count: 3, all: {is_spell: true}}
+      - play: {hand: 0, pos: 0}
+    expect:
+      hand: {count: 0}
+      auras: {cards_discarded: 2}
+
+  # ---- Major Timewarp ----
+
+  - name: timewarped_anubarak_buffs_undead_attack_after_playing_undead
+    tavern:
+      board: [Timewarped Anub'arak]   # 12/8 Undead
+      hand: [Harmless Bonehead, Alleycat]
+    steps:
+      - play: {hand: Alleycat, pos: 1}          # Beast -> no trigger
+      - expect: {auras: {undead_bonus_attack: 0}}
+      - play: {hand: Harmless Bonehead, pos: 1} # Undead -> +3 Attack
+    expect:
+      auras: {undead_bonus_attack: 3}
+      board:
+        0: "Timewarped Anub'arak 15/8"
+        1: "Harmless Bonehead 4/1"
+
+  - name: timewarped_caretaker_summons_skeletons_and_excess_buffs_undead_attack
+    tavern:
+      board:
+        - Timewarped Caretaker   # 5/5 Undead; attacks first and dies -> 2 slots free -> 2 fit, 3 excess -> +3 Attack
+        - "1/100"
+        - "1/100"
+        - "1/100"
+        - "1/100"
+        - "1/100"
+    steps:
+      - fight: {board: ["10/10"]}
+    expect:
+      auras: {undead_bonus_attack: 3}
+      board:
+        0: "Timewarped Caretaker 8/5"
+
+  - name: timewarped_converter_deathrattle_buffs_deity_improved_by_discards
+    tavern:
+      auras: {cards_discarded: 3, deity: {kind: cthun, attack: 1, health: 1}}
+      board: [Timewarped Converter]   # +4 + 3 = +7/+7
+    steps:
+      - fight: {board: ["10/10"]}
+    expect:
+      auras: {deity: {attack: 8, health: 8}}
+
+  - name: timewarped_eye_of_gorath_gains_deity_stats_at_start_of_combat
+    tavern:
+      auras: {deity: {kind: cthun, attack: 10, health: 12}}
+      board: [Timewarped Eye of Go'rath]   # 1/1 -> 11/13 in combat
+    steps:
+      - fight: {board: ["1/1"]}
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["Timewarped Eye of Go'rath 11/12"]
+
+  - name: timewarped_ghoulacabra_permanently_buffs_minions_after_deathrattle
+    tavern:
+      board: [Harmless Bonehead, Timewarped Ghoul-acabra]   # 1/1, 6/15
+    steps:
+      - fight: {board: ["1/10"]}   # Bonehead dies -> DR triggers -> Ghoul-acabra gives +3/+2 permanently
+    expect:
+      board:
+        1: "Timewarped Ghoul-acabra 9/17"
+
+  - name: timewarped_hag_gives_right_undead_full_health_enchanted_reborn
+    tavern:
+      board: [Timewarped Hag, "Risen Rider 10/10"]   # right Undead has 10/10 (not 2/1)
+    steps:
+      - fight: {board: ["10/10", "1/1"]}
+    expect:
+      combat:
+        outcome: a_win
+        # Risen Rider is Reborn with full 10/10 stats instead of 2/1
+        survivors_a:
+          1: {card: Risen Rider, attack: 10, health: 10, reborn: false}
+
+  - name: timewarped_hag_golden_gives_both_adjacent_undead_full_health_reborn
+    tavern:
+      board: ["Risen Rider 10/10 -reborn -taunt", "golden Timewarped Hag 12/16", "Risen Rider 9/9 -reborn -taunt"]
+    steps:
+      - fight: {board: ["10/10", "10/10"]}
+    expect:
+      combat:
+        outcome: a_win
+        events:
+          where: {type: unit_summoned, reason: Reborn}
+          count: 1
+          all: {attack: 10, health: 10}
+
+  - name: timewarped_huhuran_triggers_played_deathrattle_and_rally_minions
+    tavern:
+      board: [Timewarped Huhuran]
+      hand: [Timewarped Pillager, Sickly Ooze]
+    steps:
+      - play: {hand: Timewarped Pillager, pos: 1}   # DR -> 1 Tavern Coin
+      - play: {hand: Sickly Ooze, pos: 2}           # Rally -> 1 Growing Ooze
+    expect:
+      hand: [Tavern Coin, Growing Ooze]
+
+  - name: timewarped_huhuran_golden_triggers_twice
+    tavern:
+      board: ["golden Timewarped Huhuran 16/18"]
+      hand: [Timewarped Pillager]
+    steps:
+      - play: {hand: Timewarped Pillager, pos: 1}
+    expect:
+      hand: {count: 2, all: {card: Tavern Coin}}
+
+  - name: timewarped_kthir_discards_entire_hand_and_buffs_board
+    tavern:
+      board: [Timewarped K'Thir, Dune Dweller]   # 6/7, 3/3
+      hand: [Tavern Coin, Tavern Coin, Tavern Coin]
+    steps:
+      - activate: {pos: Timewarped K'Thir}
+    expect:
+      hand: {count: 0}
+      auras: {cards_discarded: 3}
+      board:
+        0: "Timewarped K'Thir 21/22"
+        1: "Dune Dweller 18/18"
+
+  - name: timewarped_nightmare_passes_summon_deathrattle_to_friendly_undead
+    tavern:
+      board: [Timewarped Nightmare, "Risen Rider 1/1 -reborn -taunt"]
+    steps:
+      - fight: {board: ["10/10"]}   # Nightmare (8/5) attacks 10/10 -> dies -> gives Risen Rider DR -> Rider dies -> summons Timewarped Nightmare (8/5) -> kills 10/1!
+    expect:
+      combat:
+        outcome: draw
+        events:
+          where: {type: unit_summoned, name: Timewarped Nightmare}
+          count: 1
+
+  - name: timewarped_nightmare_golden_summons_golden_nightmare
+    tavern:
+      board: ["golden Timewarped Nightmare 16/10", "Risen Rider 1/1 -reborn -taunt"]
+    steps:
+      - fight: {board: ["20/20"]}   # Golden Nightmare (16/10) dies -> gives Rider Golden Nightmare DR -> Rider dies -> summons Golden Timewarped Nightmare (16/10) -> kills 20/3!
+    expect:
+      combat:
+        events:
+          where: {type: unit_summoned, attack: 16, health: 10}
+          count: 1
+
+  - name: timewarped_replicator_discards_two_rightmost_cards_to_resummon
+    tavern:
+      board: [Timewarped Replicator]   # 12/4
+      hand: [Alleycat, Tavern Coin, Corrupted Coin]
+    steps:
+      - fight: {board: ["4/10"]}   # Replicator kills 4/10 and dies -> discards Tavern Coin & Corrupted Coin -> resummons 12/4!
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["Timewarped Replicator 12/4"]
+      auras:
+        cards_discarded: 2
+        base_max_gold_bonus: 2   # from Corrupted Coin discard!
+      hand: [Alleycat]
+
+  - name: timewarped_sergeant_improves_permanently_when_gaining_attack
+    tavern:
+      board: [Timewarped Sergeant, "Dune Dweller 3/3"]   # Sergeant 8/5
+      hand: [Tavern Dish Banana, Tavern Dish Banana]
+    steps:
+      - play: {hand: 0, pos: 0}   # gains Attack -> stacks 1 (+6 Health)
+      - play: {hand: 0, pos: 0}   # gains Attack -> stacks 2 (+9 Health)
+      - fight: {board: ["20/1"]}  # Sergeant (12/9) attacks 20/1 -> dies -> gives Dune Dweller +9 Health (3/12)
+    expect:
+      combat:
+        outcome: a_win
+        survivors_a: ["Dune Dweller 3/12"]
+      board:
+        0: {card: Timewarped Sergeant, stacks: 2}
+
+  - name: timewarped_spawn_of_nzoth_gives_max_stats_to_deity
+    tavern:
+      auras: {deity: {kind: cthun, attack: 1, health: 1}}
+      board: ["Timewarped Spawn of N'Zoth +5/+3"]   # 12/10
+    steps:
+      - fight: {board: ["10/20"]}
+    expect:
+      auras: {deity: {attack: 13, health: 11}}
+
+  - name: timewarped_sweet_tooth_battlecry_and_deathrattle_give_corrupted_coins
+    tavern:
+      hand: [Timewarped Sweet Tooth]
+    steps:
+      - play: {hand: Timewarped Sweet Tooth, pos: 0}
+      - expect:
+          hand: [Corrupted Coin]
+      - fight: {board: ["10/10"]}
+    expect:
+      hand: [Corrupted Coin, Corrupted Coin]
+
+  - name: timewarped_voidpriest_copies_discarded_cards_up_to_3_times_per_turn
+    tavern:
+      board: [Timewarped Voidpriest, Timewarped K'Thir]
+      hand: [Tavern Coin, Corrupted Coin, Alleycat, Tad]
+    steps:
+      - activate: {pos: Timewarped K'Thir}   # discards all 4; Voidpriest copies first 3
+    expect:
+      auras: {cards_discarded: 4}
+      hand: {count: 3}
+      board:
+        0: {card: Timewarped Voidpriest, charges: 0}
+
+  - name: timewarped_warghoul_triggers_adjacent_deathrattle_not_warghoul
+    tavern:
+      board: [Timewarped Warghoul, Timewarped Pillager]   # Warghoul 9/3 Taunt, Pillager 4/3 Taunt Reborn
+    steps:
+      - fight: {board: ["3/1"]}   # Warghoul attacks 3/1 and dies -> triggers Pillager's DR (+1 Tavern Coin)
+    expect:
+      combat:
+        outcome: a_win
+      hand: [Tavern Coin]
+
+  - name: timewarped_warghoul_golden_triggers_both_adjacent_deathrattles
+    tavern:
+      board: ["Timewarped Pillager -taunt", "golden Timewarped Warghoul 18/6", Timewarped Sweet Tooth]
+    steps:
+      - fight: {board: ["6/1", "0/1", "0/1", "0/1"]}   # Enemy has more minions -> 6/1 attacks taunted Warghoul (18/6) -> Warghoul dies -> triggers BOTH Pillager (Tavern Coin) & Sweet Tooth (Corrupted Coin)
+    expect:
+      combat:
+        outcome: a_win
+      hand: [Tavern Coin, Corrupted Coin]

@@ -168,6 +168,18 @@ fn tables() -> &'static Tables {
                 by_hs_id.entry(hs_id.to_string()).or_insert((card_id, kind));
             }
         }
+        for tw in seaglass::timewarp::TIMEWARP_CARDS {
+            if seaglass::timewarp::is_implemented(tw.id) {
+                let kind = if tw.is_spell {
+                    CardKind::Spell
+                } else {
+                    CardKind::Minion
+                };
+                by_hs_id
+                    .entry(tw.card_id.to_string())
+                    .or_insert((tw.id, kind));
+            }
+        }
 
         let mut variant_bases = HashMap::new();
         for &(hs_id, card_id, _) in ENGINE_MINION_HS_IDS {

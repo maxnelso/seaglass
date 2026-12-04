@@ -1,0 +1,27 @@
+hero: Eternus
+scenarios:
+  - name: skips_turn_1_visits_major_timewarp_and_locks_bought_cards_until_45_gold
+    seed: 101
+    tavern: {}
+    steps:
+      - set_hero: Eternus
+      - start_turn
+      - expect:
+          turn: 1
+          chronum: 2
+          timewarp_lock_bought: true
+          timewarp_options: {count: 5}
+      - buy_timewarp: 0
+      - exit_timewarp
+      - expect:
+          timewarp_options: {count: 0}
+          timewarp_lock_bought: false
+      # Turn 1 is skipped after leaving the Major Timewarp: only EndTurn is legal.
+      - expect_legal: end_turn
+      - expect_illegal: refresh
+      - end_turn
+      # Turn 2 resumes normally.
+      - start_turn
+      - expect:
+          turn: 2
+      - expect_legal: refresh

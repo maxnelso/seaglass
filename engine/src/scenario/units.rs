@@ -72,6 +72,7 @@ impl CardIndex {
             .chain(cards::duos_out_of_pool_templates())
             .chain(cards::trinket_minion_templates())
             .chain(cards::solo_out_of_pool_templates())
+            .chain(cards::timewarp_minion_templates())
         {
             list.push(Card {
                 name: tpl.name.clone(),
@@ -83,6 +84,7 @@ impl CardIndex {
         let mut spell_cards = spells::all_spells();
         spell_cards.extend(spells::all_duos_spells());
         spell_cards.extend(crate::darkmoon::prize_spells());
+        spell_cards.extend(crate::timewarp::all_spells());
         let others = [
             (CardKind::Spell, spell_cards),
             (CardKind::Token, tokens::all_token_minions()),

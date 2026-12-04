@@ -173,6 +173,11 @@ fn from_value(value: &Value) -> View {
                 "dark_discovery_used_this_turn",
                 View::Bool(false),
             );
+            with_default(&mut view, "timewarp_enabled", View::Bool(false));
+            with_default(&mut view, "chronum", View::Int(0));
+            with_default(&mut view, "timewarp_options", View::List(Vec::new()));
+            with_default(&mut view, "timewarp_offer_queue", View::List(Vec::new()));
+            with_default(&mut view, "timewarp_lock_bought", View::Bool(false));
             if let Some((_, View::List(options))) =
                 view.iter_mut().find(|(k, _)| k == "trinket_options")
             {
@@ -268,6 +273,7 @@ fn unit_view(value: &Value, m: &Mapping) -> View {
     with_default(&mut view, "spell_extra_atk", View::Int(0));
     with_default(&mut view, "spell_extra_hp", View::Int(0));
     with_default(&mut view, "temp_extra_deathrattles", View::List(Vec::new()));
+    with_default(&mut view, "discover_callback", View::Null);
     let id = unit.card_id;
     let keywords = KEYWORDS
         .iter()
@@ -310,6 +316,7 @@ fn auras_view(value: &Value, m: &Mapping) -> View {
     with_default(&mut view, "hero", View::Null);
     with_default(&mut view, "next_minion_discount", View::Int(0));
     with_default(&mut view, "battlecries_triggered", View::Int(0));
+    with_default(&mut view, "bonus_chronum", View::Int(0));
     with_default(&mut view, "beast_bonus_atk", View::Int(0));
     with_default(&mut view, "beast_bonus_hp", View::Int(0));
     with_default(&mut view, "hero_damage_taken", View::Int(0));

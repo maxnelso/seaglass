@@ -13,23 +13,24 @@ Status: **deferred** (not planned now) or **out of scope** (not part of the engi
 
 | System | Status | Why / what it blocks |
 | :--- | :--- | :--- |
-| Buddies (companions, the Buddy meter) | Deferred **(confirmed)** | No Buddy system: `E.T.C., Band Manager`, the Buddy trinkets, `Ticket Collector` (Tickatus's Buddy), `Acolyte of Yogg-Saron` (Yogg-Saron's Buddy, which spins the Wheel of Yogg-Saron). `Mishmash` (The Curator's Buddy) exists only as the minion `Curator Sticker` gives ([`trinkets.md`](trinkets.md) §11.9). |
+| Buddies (companions, the Buddy meter) | Deferred **(confirmed)** | No Buddy system: `E.T.C., Band Manager`, the Buddy trinkets, `Ticket Collector` (Tickatus's Buddy), `Acolyte of Yogg-Saron` (Yogg-Saron's Buddy, which spins the Wheel of Yogg-Saron), `Timewarped Lei`. `Mishmash` (The Curator's Buddy) exists only as the minion `Curator Sticker` gives ([`trinkets.md`](trinkets.md) §11.9). |
 | Quests | Deferred **(confirmed)** | `Sire Denathrius`, the Quest trinkets. |
-| Timewarp | Deferred **(confirmed)** | `Timewarped Big Winner!` ([`darkmoon_prizes.md`](darkmoon_prizes.md) §1), `Morchie`, `Murozond, Unbounded`, `Timeworn Candelabra` (both), `Poet Portrait` and the other Timewarp trinkets, `Timewarped Acolyte` (which spins the Wheel of Yogg-Saron). |
 | Anomalies | Deferred **(confirmed)**; the Dark Gift anomaly (`BG36_Anomaly_002`) is out of scope **(confirmed)** | Lobby-wide rule changes, the Darkmoon Prize anomalies `Up-Prizing` and `A Faire Reward` included ([`darkmoon_prizes.md`](darkmoon_prizes.md) §1). |
 | Secrets | Deferred **(confirmed)** | `The Great Akazamzarak`. (`Safety Patch`'s Ice Block is the trinket's own state, not a Secret: [`trinkets.md`](trinkets.md) §11.9.) |
-| Spellcraft outside Duos | Deferred **(confirmed)** | `Lady Vashj`. The Duos Spellcraft minions and the Spellcraft trinkets are implemented ([`duos_tavern.md`](duos_tavern.md) §8.3, [`trinkets.md`](trinkets.md) §11.6). |
-| Custom Undead creations | Deferred **(confirmed)** | `Professor Putricide`, `Putricide Sticker`. |
-| StarCraft multi-piece boards and upgrade spells | Deferred **(confirmed)** | `Jim Raynor`, `Kerrigan, Queen of Blades`, `Artanis`. |
-| Naga | Out of scope: no lobby of Patch 37.0.2 has Naga **(confirmed)** | `Queen Azshara`; the Naga-only minions are implemented but in no pool (`Private Chef`, `Storm Splitter`: [`duos_tavern.md`](duos_tavern.md) §8); a trinket whose only type is Naga is never offered ([`trinkets.md`](trinkets.md) §1). |
+| Spellcraft outside Duos | Deferred **(confirmed)** | `Lady Vashj`, `Timewarped Summoner`. The Duos Spellcraft minions and the Spellcraft trinkets are implemented ([`duos_tavern.md`](duos_tavern.md) §8.3, [`trinkets.md`](trinkets.md) §11.6). |
+| Custom Undead creations | Deferred **(confirmed)** | `Professor Putricide`, `Putricide Sticker`, `Timewarped Festergut`. |
+| StarCraft multi-piece boards and upgrade spells | Deferred **(confirmed)** | `Jim Raynor`, `Kerrigan, Queen of Blades`, `Artanis`, `Timewarped Mothership`. |
+| Naga | Out of scope: no lobby of Patch 37.2 has Naga **(confirmed)** | `Queen Azshara`; the Naga-only minions are implemented but in no pool (`Private Chef`, `Storm Splitter`: [`duos_tavern.md`](duos_tavern.md) §8); Naga-only trinkets and Naga-only Timewarped cards are never offered. |
 | Duos gift delivery during combat | Out of scope | The incoming queue is delivered in the Tavern ([`duos_tavern.md`](duos_tavern.md) §6). |
 
 Bounties are not a missing system: the engine has the 5 Bounty spells (`spells::BOUNTY_SPELL_IDS`, `CardFlags::BOUNTY`), so `Sunken Anchor` and `Privateer Portrait` are implemented. The systems above have no code in the engine (only their cards' table rows); `Silas Darkmoon`'s Darkmoon Tickets are his Hero Power, not Darkmoon Prizes. Darkmoon Prizes are implemented ([`darkmoon_prizes.md`](darkmoon_prizes.md)).
 
-The Wheel of Yogg-Saron is implemented, with `Yogg-Tastic Pastry` ([`wheel_of_yogg.md`](wheel_of_yogg.md)).
-The other cards that spin it are not: `Acolyte of Yogg-Saron` (Yogg-Saron's Buddy: Buddies),
-`Timewarped Acolyte` (Timewarp) and the Tier 5 Tavern spell `Jaws of Fate` (left out by the user)
+The Wheel of Yogg-Saron is implemented, with `Yogg-Tastic Pastry` ([`wheel_of_yogg.md`](wheel_of_yogg.md)) and `Timewarped Acolyte` ([`timewarp.md`](timewarp.md)).
+The other cards that spin it are not: `Acolyte of Yogg-Saron` (Yogg-Saron's Buddy: Buddies)
+and the Tier 5 Tavern spell `Jaws of Fate` (left out by the user)
 **(confirmed)**; each would spin it with `yogg::spin_wheel`.
+
+The Timewarped Tavern (Patch 37.2 / Season 15) is implemented ([`timewarp.md`](timewarp.md)), including `Eternus`, `Morchie`, `Murozond, Unbounded`, 38 Timewarped spells, and 146 Timewarped minions. Unimplemented Timewarped cards (not offered by `draw_offer`): `Power of Buttons` (`Buttons` hero), `Timewarped Thief` / `Timewarped Master Thief` (cross-game warband), `Timewarped Mothership` (Protoss), `Timewarped Lei` (Buddies), `Timewarped Festergut` (Putricide creations), `Timewarped Summoner` (Spellcraft), and 12 Timewarped minions awaiting specialized engine observer hooks (`Timewarped Astrogill`, `Timewarped Bloodbinder`, `Timewarped Concierge`, `Timewarped Elise`, `Timewarped Future Fighter`, `Timewarped Greenskeeper`, `Timewarped Hardlight`, `Timewarped Henchman`, `Timewarped Poet`, `Timewarped Ragnaros`, `Timewarped Shivarra`, `Timewarped Whelp Smuggler`).
 
 ## 2. Heroes
 
@@ -41,7 +42,6 @@ In the hero table, not implemented, never offered ([`heroes.md`](heroes.md) §1,
 | `Buttons`, `Marin the Manager` | Deferred **(confirmed)** | Systems the engine doesn't have ([`heroes.md`](heroes.md) §1). |
 | `E.T.C., Band Manager` | Deferred **(confirmed)** | Buddies. |
 | `Lady Vashj` | Deferred **(confirmed)** | Spellcraft outside Duos. |
-| `Morchie`, `Murozond, Unbounded` | Deferred **(confirmed)** | Timewarp. |
 | `Professor Putricide` | Deferred **(confirmed)** | Custom Undead creations. |
 | `Queen Azshara` | Out of scope **(confirmed)** | Her Hero Power Discovers Naga. |
 | `Sire Denathrius` | Deferred **(confirmed)** | Quests. |

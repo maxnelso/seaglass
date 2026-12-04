@@ -24,7 +24,7 @@ pub use deities::{
 pub use hooks::{CardFlags, CardHooks, Passive, Played, SocAction};
 pub use registry::{
     all_templates, duos_exclusive_templates, duos_out_of_pool_templates, hooks, plain_instance,
-    solo_out_of_pool_templates, template, trinket_minion_templates,
+    solo_out_of_pool_templates, template, timewarp_minion_templates, trinket_minion_templates,
 };
 
 use crate::combat::MAX_BOARD_SIZE;
