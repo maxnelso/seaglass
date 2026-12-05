@@ -260,6 +260,25 @@ fn print_turn_detail(g: &GameReplay, t: &TurnReplay) {
         t.tavern.deity_health
     );
     println!("--------------------------------------------------------------------------------");
+    for visit in &t.tavern.timewarp_visits {
+        let kind = if visit.major { "Major" } else { "Minor" };
+        let offered = visit
+            .offered
+            .iter()
+            .map(|c| format!("{} ({}c)", c.name, c.cost.unwrap_or(1)))
+            .collect::<Vec<_>>()
+            .join(", ");
+        println!(
+            "  {kind} Timewarp ({}c): {offered}",
+            visit.starting_chronum
+        );
+        for p in &visit.picks {
+            println!(
+                "    -> Bought {} ({}c, {}c left)",
+                p.card.name, p.chronum_cost, p.chronum_after
+            );
+        }
+    }
     println!("  Initial Board : {}", fmt_units(&t.tavern.initial_board));
     println!("  Initial Hand  : {}", fmt_cards(&t.tavern.initial_hand));
     println!("  Initial Shop  : {}", fmt_cards(&t.tavern.initial_shop));

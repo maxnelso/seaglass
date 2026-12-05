@@ -91,6 +91,29 @@ pub struct TavernPhaseReplay {
     /// The Tavern after each action: `snapshots[i]` follows `actions[i]` (for viewers).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub snapshots: Vec<TavernSnapshot>,
+    /// Timewarped Tavern visits before Bob's Tavern on this turn (Patch 37.2).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub timewarp_visits: Vec<TimewarpVisit>,
+}
+
+/// One visit to the Timewarped Tavern (Minor on Turn 6, Major on Turn 9, or via Hero Power).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimewarpVisit {
+    pub major: bool,
+    pub starting_chronum: i32,
+    pub offered: Vec<ReplayCard>,
+    pub picks: Vec<TimewarpPick>,
+    /// Player state (board, hand, hero, trinkets) when entering the Timewarped Tavern.
+    pub snapshot: TavernSnapshot,
+}
+
+/// One card purchased with Chronum during a [`TimewarpVisit`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimewarpPick {
+    pub card: ReplayCard,
+    pub chronum_cost: i32,
+    pub chronum_after: i32,
+    pub snapshot_after: TavernSnapshot,
 }
 
 /// The local player's Tavern at one moment of the Tavern phase.
@@ -474,7 +497,12 @@ impl RawEntity {
         } else {
             None
         };
-        let cost = if ctype == "BATTLEGROUND_SPELL" || ctype == "SPELL" {
+        let override_cost = self.tag_int("BACON_OVERRIDE_BG_COST");
+        let cost = if override_cost > 0 {
+            Some(override_cost)
+        } else if self.tag_int("BACON_TIMEWARPED") > 0 && self.tag_int("COST") > 0 {
+            Some(self.tag_int("COST"))
+        } else if ctype == "BATTLEGROUND_SPELL" || ctype == "SPELL" {
             Some(self.tag_int("COST"))
         } else {
             None
@@ -639,8 +667,13 @@ pub fn parse_power_log_str(content: &str) -> Result<Vec<GameReplay>, String> {
     for card in full_catalog() {
         card_names.insert(card.name.clone(), card.name);
     }
+    for tw in seaglass::timewarp::TIMEWARP_CARDS {
+        card_names.insert(tw.card_id.to_string(), tw.name.to_string());
+    }
     for line in content.lines() {
-        if !line.contains("GameState.DebugPrintPower() - ") {
+        if !line.contains("GameState.DebugPrintPower() - ")
+            && !line.contains("GameState.DebugPrintEntityChoices() - ")
+        {
             continue;
         }
         let mut rest = line;
@@ -1003,6 +1036,7 @@ fn parse_single_game(
     let mut combat_boards_captured_this_turn = false;
     let mut last_combat_fighter_a: i32 = 0;
     let mut last_combat_fighter_b: i32 = 0;
+    let mut active_timewarp: Option<TimewarpVisit> = None;
 
     for &raw in lines {
         let indent = raw.len() - raw.trim_start().len();
@@ -1387,6 +1421,115 @@ fn parse_single_game(
                 .get(&game_entity_id)
                 .map(|g| g.tag_int("BACON_IN_COMBAT_PHASE") == 1)
                 .unwrap_or(false);
+
+            // Track Timewarped Tavern visits (`BACON_ALT_TAVERN_IN_PROGRESS`).
+            if eid == game_entity_id && tag_name == "BACON_ALT_TAVERN_IN_PROGRESS" {
+                if tag_val == "1" {
+                    let (_, _, tier, health, armor) = find_active_hero(
+                        &entities,
+                        local_player_id,
+                        local_player_entity_id,
+                        card_names,
+                    );
+                    active_timewarp = Some(TimewarpVisit {
+                        major: false,
+                        starting_chronum: 0,
+                        offered: Vec::new(),
+                        picks: Vec::new(),
+                        snapshot: TavernSnapshot {
+                            gold: 0,
+                            tavern_tier: tier,
+                            upgrade_cost: find_upgrade_cost(&entities, local_player_id),
+                            hero_health: health,
+                            hero_armor: armor,
+                            board: snapshot_board(&entities, local_player_id, card_names),
+                            hand: snapshot_hand(&entities, local_player_id, card_names),
+                            shop: Vec::new(),
+                            trinkets: snapshot_trinkets(&entities, local_player_id),
+                            is_frozen: false,
+                        },
+                    });
+                } else if tag_val == "0" {
+                    if let Some(visit) = active_timewarp.take() {
+                        if !visit.offered.is_empty() {
+                            if let Some(cur_turn) = turns.last_mut() {
+                                cur_turn.tavern.timewarp_visits.push(visit);
+                            }
+                        }
+                    }
+                }
+            } else if let Some(visit) = active_timewarp.as_mut() {
+                if eid == local_player_entity_id && tag_name == "RESOURCES" {
+                    if let Ok(r) = tag_val.parse::<i32>() {
+                        if r > 0 && visit.starting_chronum == 0 {
+                            visit.starting_chronum = r;
+                            visit.snapshot.gold = r;
+                        }
+                    }
+                } else if tag_name == "IS_A_SHOP_CHOICE_CARD" && tag_val == "1" {
+                    if let Some(ent) = entities.get(&eid) {
+                        if ent.tag_int("CONTROLLER") == local_player_id
+                            && ent.tag_str("ZONE") == "SETASIDE"
+                            && !visit.offered.iter().any(|c| c.entity_id == eid)
+                        {
+                            if ent.tag_int("4467") == 1
+                                || seaglass::timewarp::by_card_id(&ent.card_id)
+                                    .is_some_and(|d| d.major)
+                            {
+                                visit.major = true;
+                            }
+                            visit.offered.push(ent.to_replay_card(card_names));
+                        }
+                    }
+                } else if tag_name == "ZONE" && tag_val == "HAND" {
+                    if let Some(offered_card) =
+                        visit.offered.iter().find(|c| c.entity_id == eid).cloned()
+                    {
+                        if !visit.picks.iter().any(|p| p.card.entity_id == eid) {
+                            let cost = offered_card.cost.unwrap_or(1).max(0);
+                            let prev_spent: i32 = visit.picks.iter().map(|p| p.chronum_cost).sum();
+                            let after = (visit.starting_chronum - prev_spent - cost).max(0);
+                            let (_, _, tier, health, armor) = find_active_hero(
+                                &entities,
+                                local_player_id,
+                                local_player_entity_id,
+                                card_names,
+                            );
+                            visit.picks.push(TimewarpPick {
+                                card: offered_card,
+                                chronum_cost: cost,
+                                chronum_after: after,
+                                snapshot_after: TavernSnapshot {
+                                    gold: after,
+                                    tavern_tier: tier,
+                                    upgrade_cost: find_upgrade_cost(&entities, local_player_id),
+                                    hero_health: health,
+                                    hero_armor: armor,
+                                    board: snapshot_board(&entities, local_player_id, card_names),
+                                    hand: snapshot_hand(&entities, local_player_id, card_names),
+                                    shop: Vec::new(),
+                                    trinkets: snapshot_trinkets(&entities, local_player_id),
+                                    is_frozen: false,
+                                },
+                            });
+                        }
+                    }
+                } else if eid == local_player_entity_id && tag_name == "RESOURCES_USED" {
+                    if let Some(last_pick) = visit.picks.last_mut() {
+                        if let Ok(used) = tag_val.parse::<i32>() {
+                            let after = (visit.starting_chronum - used).max(0);
+                            last_pick.chronum_after = after;
+                            last_pick.snapshot_after.gold = after;
+                        }
+                        last_pick.snapshot_after.board =
+                            snapshot_board(&entities, local_player_id, card_names);
+                        last_pick.snapshot_after.hand =
+                            snapshot_hand(&entities, local_player_id, card_names);
+                        last_pick.snapshot_after.trinkets =
+                            snapshot_trinkets(&entities, local_player_id);
+                    }
+                }
+            }
 
             if eid == game_entity_id && tag_name == "PROPOSED_ATTACKER" {
                 if let Ok(aid) = tag_val.parse::<u32>() {

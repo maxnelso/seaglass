@@ -272,6 +272,71 @@ impl PowerLogSource {
                 trinkets: t.initial_trinkets.clone(),
                 is_frozen: false,
             };
+            for visit in &t.timewarp_visits {
+                let kind = if visit.major { "Major" } else { "Minor" };
+                let mut remaining = visit.offered.clone();
+                let mut tw_snap = visit.snapshot.clone();
+                tw_snap.shop = remaining.clone();
+                let enter_view = timewarp_view(
+                    &cards,
+                    &g.card_names,
+                    &player,
+                    &g.hero_name,
+                    g.is_duos,
+                    &tw_snap,
+                    None,
+                    &teammate,
+                    kind,
+                    visit.starting_chronum,
+                    &remaining,
+                );
+                frames.push(LogFrame {
+                    info: FrameInfo {
+                        turn: turn.turn,
+                        kind: Kind::TurnStart,
+                        actor: Some(0),
+                    },
+                    title: format!(
+                        "{player} enters {kind} Timewarp (turn {}) · {} Chronum",
+                        turn.turn, visit.starting_chronum
+                    ),
+                    tavern: enter_view,
+                    combat: None,
+                });
+                let mut prev_tw = tw_snap;
+                for pick in &visit.picks {
+                    remaining.retain(|c| c.entity_id != pick.card.entity_id);
+                    let mut after_snap = pick.snapshot_after.clone();
+                    after_snap.shop = remaining.clone();
+                    let pick_view = timewarp_view(
+                        &cards,
+                        &g.card_names,
+                        &player,
+                        &g.hero_name,
+                        g.is_duos,
+                        &after_snap,
+                        Some(&prev_tw),
+                        &teammate,
+                        kind,
+                        pick.chronum_after,
+                        &remaining,
+                    );
+                    frames.push(LogFrame {
+                        info: FrameInfo {
+                            turn: turn.turn,
+                            kind: Kind::Act,
+                            actor: Some(0),
+                        },
+                        title: format!(
+                            "{player}: buy Timewarp {} ({}c, {}c left)",
+                            pick.card.name, pick.chronum_cost, pick.chronum_after
+                        ),
+                        tavern: pick_view,
+                        combat: None,
+                    });
+                    prev_tw = after_snap;
+                }
+            }
             frames.push(LogFrame {
                 info: FrameInfo {
                     turn: turn.turn,
@@ -492,6 +557,51 @@ fn tavern_view(
         rows,
         offers: Vec::new(),
     }
+}
+
+/// Tavern view during a Timewarped Tavern visit, showing the offered Timewarped cards in the Shop
+/// row and their Chronum costs in the offers line.
+#[allow(clippy::too_many_arguments)]
+fn timewarp_view(
+    cards: &Cards,
+    card_names: &HashMap<String, String>,
+    player: &str,
+    hero: &str,
+    duos: bool,
+    snap: &TavernSnapshot,
+    before: Option<&TavernSnapshot>,
+    teammate: &Option<TeammateBoard>,
+    kind: &str,
+    chronum: i32,
+    remaining: &[ReplayCard],
+) -> TavernView {
+    let mut tv = tavern_view(
+        cards, card_names, player, hero, duos, snap, before, teammate, false,
+    );
+    let armor = if snap.hero_armor > 0 {
+        format!("+{}", snap.hero_armor)
+    } else {
+        String::new()
+    };
+    let trinkets = trinket_list(&snap.trinkets, card_names)
+        .map(|t| format!(" · {t}"))
+        .unwrap_or_default();
+    tv.hero_line = format!(
+        "{player} · {hero} ♥{}{armor} · Tier {} · {kind} Timewarp · {chronum} Chronum{trinkets}",
+        snap.hero_health, snap.tavern_tier
+    );
+    if let Some(shop_row) = tv.rows.first_mut() {
+        shop_row.label = format!("{kind} Timewarp · {chronum}c");
+    }
+    if !remaining.is_empty() {
+        let list = remaining
+            .iter()
+            .map(|c| format!("{} ({}c)", c.name, c.cost.unwrap_or(1)))
+            .collect::<Vec<_>>()
+            .join(" · ");
+        tv.offers.push(format!("{kind} Timewarp ({chronum}c): {list}"));
+    }
+    tv
 }
 
 /// `Your team wins · 5 damage`, `The opponents win · 5 damage`.

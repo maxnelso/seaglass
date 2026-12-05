@@ -134,6 +134,9 @@ fn player_line(name: &str, s: &TavernState) -> String {
     };
     parts.push(format!("Tier {}{upgrade}", s.tavern_tier));
     parts.push(format!("Gold {}/{}", s.gold, s.max_gold));
+    if s.chronum > 0 || !s.timewarp_options.is_empty() {
+        parts.push(format!("Chronum {}", s.chronum));
+    }
     if let Some((state, data)) = s
         .hero()
         .and_then(|h| heroes::data(h.hero_id).map(|d| (h, d)))
@@ -257,24 +260,46 @@ impl Source for ReplaySource {
                 ..
             } if *player == p
         );
-        let shop = match &state.discover_pending {
-            Some(options) => {
-                let is_choose_one = !options.is_empty()
-                    && options
-                        .iter()
-                        .all(|u| cards::is_choose_one_option(u.card_id));
-                Row {
-                    label: if is_choose_one {
-                        "Choose One".to_string()
-                    } else {
-                        "Discover".to_string()
-                    },
-                    units: options.clone(),
-                    fresh: vec![false; options.len()],
-                    slots: 0,
-                }
+        let shop = if !state.timewarp_options.is_empty() {
+            let kind = if state.timewarp_options.iter().any(|o| o.major) {
+                "Major"
+            } else {
+                "Minor"
+            };
+            let units: Vec<Unit> = state
+                .timewarp_options
+                .iter()
+                .map(|o| {
+                    let mut u = o.unit.clone();
+                    if u.is_spell {
+                        u.spell_cost = o.chronum_cost;
+                    }
+                    u
+                })
+                .collect();
+            Row {
+                label: format!("{kind} Timewarp · {}c", state.chronum),
+                fresh: vec![true; units.len()],
+                units,
+                slots: 0,
             }
-            None => Row {
+        } else if let Some(options) = &state.discover_pending {
+            let is_choose_one = !options.is_empty()
+                && options
+                    .iter()
+                    .all(|u| cards::is_choose_one_option(u.card_id));
+            Row {
+                label: if is_choose_one {
+                    "Choose One".to_string()
+                } else {
+                    "Discover".to_string()
+                },
+                units: options.clone(),
+                fresh: vec![false; options.len()],
+                slots: 0,
+            }
+        } else {
+            Row {
                 label: if state.is_frozen {
                     "Shop ❄ frozen".to_string()
                 } else if shop_refreshed {
@@ -292,7 +317,7 @@ impl Source for ReplaySource {
                 },
                 units: state.shop.clone(),
                 slots: 0,
-            },
+            }
         };
         let board = Row {
             label: "Board".to_string(),
@@ -307,6 +332,19 @@ impl Source for ReplaySource {
             slots: 0,
         };
         let mut offers = Vec::new();
+        if !state.timewarp_options.is_empty() {
+            let kind = if state.timewarp_options.iter().any(|o| o.major) {
+                "Major"
+            } else {
+                "Minor"
+            };
+            let names: Vec<String> = state
+                .timewarp_options
+                .iter()
+                .map(|o| format!("{} ({}c)", o.unit.name, o.chronum_cost))
+                .collect();
+            offers.push(format!("{kind} Timewarp ({}c): {}", state.chronum, names.join(" · ")));
+        }
         if !state.trinket_options.is_empty() {
             let names: Vec<String> = state
                 .trinket_options
