@@ -382,3 +382,34 @@ scenarios:
           tribe: {any_of: [beast, beast_pirate, all]}
           tavern_tier: ">= 4"
           dark_gifts: {count: 1}
+
+  - name: elise_makes_highest_tier_shop_minion_golden_after_5_refreshes
+    seed: 129
+    tavern:
+      tavern_tier: 5
+      gold: 10
+      board: [Timewarped Elise]
+    steps:
+      - refresh
+      - refresh
+      - refresh
+      - refresh
+      - expect:
+          board: [{card: Timewarped Elise, stacks: 4}]
+      - refresh
+    expect:
+      board: [{card: Timewarped Elise, stacks: 0}]
+      shop:
+        any:
+          is_golden: true
+
+  - name: henchman_gets_plain_copy_of_second_enemy_killed
+    seed: 130
+    tavern:
+      board: ["Alleycat 20/20", Timewarped Henchman]
+    steps:
+      - fight:
+          board: ["Alleycat 1/1 taunt", "Dune Dweller 1/1"]
+    expect:
+      hand:
+        - {card: Dune Dweller, attack: 3, health: 3, is_golden: false}

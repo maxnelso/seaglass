@@ -289,3 +289,88 @@ scenarios:
     expect:
       board: [{card: Timewarped Trumpeter, counter: 0}]
       hand: {count: 1, all: {tribe: elemental}}
+
+  - name: timewarped_greenskeeper_rally_triggers_rightmost_battlecry_and_deathrattle
+    tavern:
+      board:
+        - "Timewarped Greenskeeper 5/9"
+        - Alleycat
+        - "Cord Puller 1/1"
+    steps:
+      - fight:
+          seed: 1
+          board: ["1/5"]
+    expect:
+      # Rally triggers Alleycat's Battlecry (summons Tabbycat) and Cord Puller's Deathrattle (summons Microbot).
+      combat:
+        outcome: a_win
+        survivors_a:
+          - "Timewarped Greenskeeper 5/8"
+          - Alleycat
+          - Tabbycat
+          - "Cord Puller 1/1 divine_shield"
+          - Microbot
+      board: ["Timewarped Greenskeeper 5/9", Alleycat, "Cord Puller 1/1 divine_shield"]
+
+  - name: timewarped_ragnaros_start_of_combat_deals_attack_to_highest_hp_enemy
+    tavern:
+      board: ["Timewarped Ragnaros 10/8"]
+    steps:
+      - fight:
+          seed: 1
+          board: ["1/5", "1/10"]
+    expect:
+      # Start of Combat deals 10 to the 1/10 (killing it), leaving only the 1/5.
+      combat:
+        outcome: a_win
+        survivors_a: ["Timewarped Ragnaros 10/7"]
+
+  - name: timewarped_whelp_smuggler_gives_health_on_attack_gain
+    tavern:
+      board: [Timewarped Whelp Smuggler, "Alleycat 1/1"]
+      hand: [Pointy Arrow, Fortify]
+    steps:
+      # Fortify (+0/+3) gives no Attack -> Whelp Smuggler does not trigger.
+      - play: {hand: Fortify, pos: 1}
+      - expect:
+          board: ["Timewarped Whelp Smuggler 3/8", "Alleycat 1/4 taunt"]
+      # Pointy Arrow (+4/+0) gives Attack -> Whelp Smuggler gives +3 Health (1/4 -> 5/7)!
+      - play: {hand: Pointy Arrow, pos: 1}
+    expect:
+      board: ["Timewarped Whelp Smuggler 3/8", "Alleycat 5/7 taunt"]
+
+  - name: timewarped_future_fighter_discounts_battlecry_minions_in_shop
+    tavern:
+      gold: 5
+      board: [Timewarped Future Fighter]
+      shop: [Alleycat, Cord Puller]   # Alleycat has Battlecry (2g), Cord Puller does not (3g)
+    steps:
+      - buy: 0   # costs 2 -> gold 3
+      - buy: 0   # costs 3 -> gold 0
+    expect:
+      gold: 0
+      hand: [Alleycat, Cord Puller]
+
+  - name: timewarped_poet_keeps_combat_stats_and_keywords_for_all_dragons
+    tavern:
+      # Non-adjacent Dragon (Blue Whelp at slot 3, separated by Alleycat) keeps combat gains from Golden Poet!
+      board:
+        - "Timewarped Bonker 7/14"
+        - "golden Timewarped Poet 12/14"
+        - "Alleycat 1/1"
+        - "Blue Whelp 2/3"
+    steps:
+      - fight:
+          seed: 1
+          board: ["1/1"]
+    expect:
+      combat:
+        outcome: a_win
+      # Timewarped Bonker Rally plays 2 Blood Gems (+2/+2) on all other minions;
+      # Golden Timewarped Poet doubles combat gains for all Dragons (Poet +4/+4, Blue Whelp +4/+4),
+      # while Alleycat is not a Dragon so keeps only permanent +2/+2 from Bonker's permanent Blood Gems.
+      board:
+        - "Timewarped Bonker 7/14 windfury"
+        - "golden Timewarped Poet 16/18 divine_shield"
+        - "Alleycat 3/3"
+        - "Blue Whelp 6/7"

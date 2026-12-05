@@ -87,6 +87,7 @@ def single_or_dual_tribe(races: list[str]) -> str:
         frozenset(("Demon", "Naga")): "DemonNaga",
         frozenset(("Dragon", "Murloc")): "DragonMurloc",
         frozenset(("Mech", "Demon")): "MechDemon",
+        frozenset(("Demon", "Aberration")): "DemonAberration",
     }
     if pair in duals:
         return f"Tribe::{duals[pair]}"
@@ -100,14 +101,14 @@ def collect(entities: dict[str, dict], hsjson: dict[str, dict]) -> list[dict]:
         if cid.endswith(("_G", "_Gt", "t", "e")):
             continue
         t = e["tags"]
-        if t.get(TAG_TIMEWARPED) != "1" or t.get(TAG_TW_POOL) != "1":
-            continue
-        h = hsjson.get(cid, {})
-        if h.get("battlegroundsNormalDbfId"):
+        if t.get(TAG_TW_POOL) != "1":
             continue
         is_major = t.get(TAG_TW_MAJOR) == "1"
         is_minor = t.get(TAG_TW_MINOR) == "1"
         if not is_major and not is_minor:
+            continue
+        h = hsjson.get(cid, {})
+        if h.get("battlegroundsNormalDbfId"):
             continue
         ctype = h.get("type")
         is_spell = ctype == "BATTLEGROUND_SPELL" or t.get(TAG_CARDTYPE) == "42"

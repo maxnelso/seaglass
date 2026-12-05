@@ -127,3 +127,16 @@ scenarios:
       auras:
         hero:
           second_power: {card_id: 64402}
+
+  - name: timewarped_scroll_transforms_at_turn_start
+    seed: 10
+    tavern:
+      turn: 6
+      hand: [Timewarped Scroll]
+    steps:
+      - start_turn
+    expect:
+      hand:
+        count: 1
+        all:
+          card: {not: Timewarped Scroll}

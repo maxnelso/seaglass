@@ -61,6 +61,7 @@ pub const SPELL_TRIPLE_REWARD: CardId = 960;
 pub const SPELL_BANANAS: CardId = 961;
 pub const SPELL_BIG_BANANA: CardId = 962;
 pub const SPELL_CONSOLATION_COIN: CardId = 963;
+pub const SPELL_TAVERN_BLOOD_GEM: CardId = 965;
 
 // Choose-One / Hero Power sub-option cards (presented via `discover_pending`).
 pub const CHOICE_BRIGAND_GEMS: CardId = 973;
@@ -348,6 +349,13 @@ pub fn left_most_beast_attacks_fishbait(
 /// `Blood Gem` (`+1/+1` targeted spell card, scaled by `blood_gem_bonus_atk / hp` when cast).
 pub fn make_blood_gem() -> Unit {
     let mut gem = Unit::new("Blood Gem", 1, 1).with_card_id(SPELL_BLOOD_GEM);
+    gem.is_spell = true;
+    gem
+}
+
+/// `Tavern Blood Gem` (`Timewarped Bloodbinder` — a Blood Gem that also counts as a Tavern spell).
+pub fn make_tavern_blood_gem() -> Unit {
+    let mut gem = Unit::new("Tavern Blood Gem", 1, 1).with_card_id(SPELL_TAVERN_BLOOD_GEM);
     gem.is_spell = true;
     gem
 }

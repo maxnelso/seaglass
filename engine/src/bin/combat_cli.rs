@@ -94,6 +94,7 @@ fn format_tribe(t: Tribe) -> &'static str {
         Tribe::DemonNaga => "Demon/Naga",
         Tribe::DragonMurloc => "Dragon/Murloc",
         Tribe::MechDemon => "Mech/Demon",
+        Tribe::DemonAberration => "Demon/Aberration",
     }
 }
 

@@ -180,6 +180,9 @@ impl<'a> BoardCtx<'a> {
         hp_delta: i32,
         reason: &'static str,
     ) {
+        let Some((pre_atk, pre_hp)) = self.board.get(board_idx).map(|u| (u.attack, u.health)) else {
+            return;
+        };
         buff_board_unit(
             self.side,
             self.board,
@@ -190,6 +193,21 @@ impl<'a> BoardCtx<'a> {
             self.in_combat,
             self.events,
         );
+        if self.in_combat && reason != "Friendly Attack Gained" {
+            let (post_atk, post_hp) = (self.board[board_idx].attack, self.board[board_idx].health);
+            let gained_atk = post_atk > pre_atk;
+            if gained_atk || post_hp > pre_hp {
+                on_combat_unit_gained_stats(
+                    self.side,
+                    self.board,
+                    self.hand,
+                    self.in_combat,
+                    self.events,
+                    board_idx,
+                    gained_atk,
+                );
+            }
+        }
     }
 
     /// Buff all friendly minions currently on `self.board` by `(atk_delta, hp_delta)`.
@@ -276,7 +294,17 @@ pub fn combat_gain_mult(board: &[Unit], idx: usize) -> i32 {
         })
         .max()
         .unwrap_or(0);
-    self_mult.max(neighbor_mult).max(1)
+    let board_mult = board
+        .iter()
+        .enumerate()
+        .filter(|(_, u)| u.health > 0)
+        .filter_map(|(n, u)| {
+            let f = hooks(u.card_id).post_combat_board_mult?;
+            Some(f(board, n, idx))
+        })
+        .max()
+        .unwrap_or(0);
+    self_mult.max(neighbor_mult).max(board_mult).max(1)
 }
 
 fn scale_combat_deltas(
@@ -485,6 +513,9 @@ impl CombatCastCtx<'_> {
         hp_delta: i32,
         reason: &'static str,
     ) {
+        let Some((pre_atk, pre_hp)) = self.board.get(board_idx).map(|u| (u.attack, u.health)) else {
+            return;
+        };
         buff_board_unit(
             self.side,
             self.board,
@@ -495,6 +526,21 @@ impl CombatCastCtx<'_> {
             self.in_combat,
             self.events,
         );
+        if self.in_combat && reason != "Friendly Attack Gained" {
+            let (post_atk, post_hp) = (self.board[board_idx].attack, self.board[board_idx].health);
+            let gained_atk = post_atk > pre_atk;
+            if gained_atk || post_hp > pre_hp {
+                on_combat_unit_gained_stats(
+                    self.side,
+                    self.board,
+                    self.hand,
+                    self.in_combat,
+                    self.events,
+                    board_idx,
+                    gained_atk,
+                );
+            }
+        }
     }
 
     /// Re-synchronize the "wherever this is" auras of the minions on the board and in the hand
@@ -1017,7 +1063,8 @@ pub fn is_choose_one_option(card_id: CardId) -> bool {
 
 /// Returns `true` if `card_id` has a Rally.
 pub fn is_rally_minion(card_id: CardId) -> bool {
-    hooks(card_id).rally.is_some()
+    let h = hooks(card_id);
+    h.rally.is_some() || h.rally_board_ctx.is_some()
 }
 
 /// Returns `true` if `card_id` has a Deathrattle.
@@ -1468,6 +1515,7 @@ fn trigger_battlecry(
             |s, idx, f| f(s, idx, played.then_some(&mut *unit)),
         );
         crate::trinkets::battlecry_triggered(state, unit);
+        flush_tavern_stat_gains_mapped(state, target_id.map(|orig| (BATTLECRY_TARGET_ID, orig)));
     }
     if let Some(id) = target_id {
         // Unmark the target (and any copy of it that went to the hand, shop, a prompt, or the
@@ -1778,6 +1826,7 @@ pub fn on_end_turn(state: &mut TavernState, repeats: u32, pool: &mut CardPool, r
         }
         notify_tavern(state, |h| h.end_of_turn, |s, idx, f| f(s, idx, pool, rng));
         resolve_pending_effects(&mut state.board, &state.auras, rng);
+        flush_tavern_stat_gains(state);
     }
 }
 
@@ -2428,6 +2477,12 @@ fn tavern_rally(
             spells::cast_spell_by_effect(state, spell, MinionSlot::Board(0), pool, rng);
         }
     }
+    let attacker_id = state.board.get(target_pos).map(|u| u.id);
+    if let Some(attacker_id) = attacker_id {
+        with_tavern_ctx(state, next_id, rng, |ctx| {
+            on_rally_board_ctx(ctx, attacker_id);
+        });
+    }
     if is_rally {
         with_tavern_ctx(state, next_id, rng, after_friendly_rally);
     }
@@ -2618,6 +2673,341 @@ pub fn on_after_friendly_divine_shield_lost(ctx: &mut BoardCtx<'_>) {
         |h| h.after_friendly_divine_shield_lost,
         |c, idx, f| f(c, idx),
     );
+}
+
+/// Notify living friendly minions that a friendly Divine Shield prevented `amount` damage
+/// (`after_friendly_divine_shield_prevented` hook, `Timewarped Hardlight`).
+pub fn on_after_friendly_divine_shield_prevented(ctx: &mut BoardCtx<'_>, amount: i32) {
+    if amount <= 0 {
+        return;
+    }
+    notify_board(
+        ctx,
+        |h| h.after_friendly_divine_shield_prevented,
+        |c, idx, f| f(c, idx, amount),
+    );
+}
+
+/// `true` if any living minion on `board` has a `friendly_enemy_killed` hook (`Timewarped Henchman`).
+pub fn has_friendly_enemy_killed(board: &[Unit]) -> bool {
+    board
+        .iter()
+        .any(|u| u.health > 0 && hooks(u.card_id).friendly_enemy_killed.is_some())
+}
+
+/// Notify living friendly minions that a friendly minion killed `victim` in combat
+/// (`friendly_enemy_killed` hook, `Timewarped Henchman`).
+pub fn on_friendly_enemy_killed(ctx: &mut BoardCtx<'_>, victim: &Unit) {
+    notify_board(
+        ctx,
+        |h| h.friendly_enemy_killed,
+        |c, idx, f| f(c, idx, victim),
+    );
+}
+
+/// Run the `rally_board_ctx` hook of `attacker_id`, if it is alive on `ctx.board` and has one
+/// (`Timewarped Greenskeeper`).
+pub fn on_rally_board_ctx(ctx: &mut BoardCtx<'_>, attacker_id: UnitId) {
+    let Some(pos) = ctx
+        .board
+        .iter()
+        .position(|u| u.id == attacker_id && u.health > 0)
+    else {
+        return;
+    };
+    if let Some(f) = hooks(ctx.board[pos].card_id).rally_board_ctx {
+        f(ctx, pos);
+    }
+}
+
+/// Notify board minions after the player Refreshes the Tavern (`after_player_refresh` hook,
+/// `Timewarped Elise`).
+pub fn on_after_player_refresh(state: &mut TavernState, pool: &mut CardPool, rng: &mut Rng) {
+    notify_tavern(
+        state,
+        |h| h.after_player_refresh,
+        |s, idx, f| f(s, idx, pool, rng),
+    );
+}
+
+/// Notify board minions after any minion is consumed (`after_consume` hook, `Timewarped Shivarra`).
+pub fn on_after_consume(state: &mut TavernState, consumed: &Unit) {
+    notify_tavern(state, |h| h.after_consume, |s, idx, f| {
+        f(s, idx, consumed)
+    });
+}
+
+/// Total Gold discount granted by board minions when buying `card` from the Tavern
+/// (`board_buy_discount` hook: `Timewarped Future Fighter`, `Timewarped Concierge`).
+pub fn board_buy_discount(state: &TavernState, card: &Unit) -> u32 {
+    state
+        .board
+        .iter()
+        .enumerate()
+        .filter_map(|(idx, u)| hooks(u.card_id).board_buy_discount.map(|f| f(state, idx, card)))
+        .sum()
+}
+
+/// Notify `friendly_attack_gained_buff` board observers and `hand_friendly_stat_gained` hand
+/// observers after `board[target_idx]` gained stats in combat.
+pub fn on_combat_unit_gained_stats(
+    side: Side,
+    board: &mut [Unit],
+    hand: &mut [Unit],
+    in_combat: bool,
+    events: &mut Vec<Event>,
+    target_idx: usize,
+    gained_atk: bool,
+) {
+    if target_idx >= board.len() {
+        return;
+    }
+    if gained_atk {
+        let mut total_atk = 0i32;
+        let mut total_hp = 0i32;
+        for u in board.iter().filter(|u| u.health > 0) {
+            if let Some(f) = hooks(u.card_id).friendly_attack_gained_buff {
+                let (a, h) = f(u, &board[target_idx]);
+                total_atk = total_atk.saturating_add(a);
+                total_hp = total_hp.saturating_add(h);
+            }
+        }
+        if total_atk != 0 || total_hp != 0 {
+            buff_board_unit(
+                side,
+                board,
+                target_idx,
+                total_atk,
+                total_hp,
+                "Friendly Attack Gained",
+                in_combat,
+                events,
+            );
+        }
+    }
+    if hand
+        .iter()
+        .any(|h| hooks(h.card_id).hand_friendly_stat_gained.is_some())
+    {
+        let target_snapshot = board[target_idx].clone();
+        for h in hand.iter_mut() {
+            if let Some(f) = hooks(h.card_id).hand_friendly_stat_gained {
+                f(h, &target_snapshot);
+            }
+        }
+    }
+}
+
+// --- Zero-overhead Tavern stat-gain observer (`Timewarped Whelp Smuggler`, `Timewarped Astrogill`) ---
+
+const STAT_OBS_ID_BASE: UnitId = 100_000;
+const STAT_OBS_ID_LIMIT: UnitId = 200_000;
+
+struct TavernStatObserver {
+    /// `(temp_id, original_id, baseline_atk, baseline_hp)` for tracked board units.
+    entries: Vec<(UnitId, UnitId, i32, i32)>,
+    next_id: UnitId,
+}
+
+std::thread_local! {
+    static TAVERN_STAT_OBS: std::cell::RefCell<Option<TavernStatObserver>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+fn has_tavern_stat_observers(state: &TavernState) -> bool {
+    state
+        .board
+        .iter()
+        .any(|u| hooks(u.card_id).friendly_attack_gained_buff.is_some())
+        || state
+            .hand
+            .iter()
+            .any(|h| hooks(h.card_id).hand_friendly_stat_gained.is_some())
+}
+
+fn init_tavern_stat_observer(state: &mut TavernState) -> TavernStatObserver {
+    let mut entries = Vec::with_capacity(state.board.len() + 2);
+    let mut next_id = STAT_OBS_ID_BASE;
+    for u in &mut state.board {
+        let orig = u.id;
+        let tid = if (STAT_OBS_ID_BASE..STAT_OBS_ID_LIMIT).contains(&orig) {
+            orig
+        } else {
+            let t = next_id;
+            next_id += 1;
+            u.id = t;
+            t
+        };
+        entries.push((tid, orig, u.attack, u.health));
+    }
+    TavernStatObserver { entries, next_id }
+}
+
+/// Run `f` while observing board stat gains for `friendly_attack_gained_buff` and
+/// `hand_friendly_stat_gained` hooks. Zero overhead when no such observer is present.
+pub fn with_tavern_stat_observer<R>(
+    state: &mut TavernState,
+    f: impl FnOnce(&mut TavernState) -> R,
+) -> R {
+    let already_active = TAVERN_STAT_OBS.with(|cell| cell.borrow().is_some());
+    if already_active || !has_tavern_stat_observers(state) {
+        return f(state);
+    }
+    let obs = init_tavern_stat_observer(state);
+    TAVERN_STAT_OBS.with(|cell| *cell.borrow_mut() = Some(obs));
+    let out = f(state);
+    flush_tavern_stat_gains(state);
+    let obs = TAVERN_STAT_OBS.with(|cell| cell.borrow_mut().take());
+    if let Some(obs) = obs {
+        let restore = |u: &mut Unit| {
+            if (STAT_OBS_ID_BASE..STAT_OBS_ID_LIMIT).contains(&u.id) {
+                if let Some(&(_, orig, _, _)) = obs.entries.iter().find(|&&(tid, _, _, _)| tid == u.id) {
+                    u.id = orig;
+                } else {
+                    u.id = 0;
+                }
+            }
+        };
+        for u in &mut state.board {
+            restore(u);
+        }
+        for u in &mut state.hand {
+            restore(u);
+        }
+        for u in &mut state.shop {
+            restore(u);
+        }
+        for opts in state
+            .discover_pending
+            .iter_mut()
+            .chain(&mut state.discover_queue)
+        {
+            for u in opts {
+                restore(u);
+            }
+        }
+    }
+    out
+}
+
+/// Register a newly placed board unit at `state.board[pos]` with baseline `(base_atk, base_hp)`
+/// so subsequent buffs (or its own Battlecry buff) trigger stat-gain observers.
+pub fn register_tavern_board_unit(
+    state: &mut TavernState,
+    pos: usize,
+    base_atk: i32,
+    base_hp: i32,
+) {
+    if pos >= state.board.len() {
+        return;
+    }
+    TAVERN_STAT_OBS.with(|cell| {
+        let mut borrow = cell.borrow_mut();
+        let Some(obs) = borrow.as_mut() else {
+            return;
+        };
+        let u = &mut state.board[pos];
+        if (STAT_OBS_ID_BASE..STAT_OBS_ID_LIMIT).contains(&u.id) {
+            return;
+        }
+        let orig = u.id;
+        let tid = obs.next_id;
+        obs.next_id += 1;
+        u.id = tid;
+        obs.entries.push((tid, orig, base_atk, base_hp));
+    });
+}
+
+/// Flush pending Tavern board stat gains to `friendly_attack_gained_buff` and
+/// `hand_friendly_stat_gained` observers.
+pub fn flush_tavern_stat_gains(state: &mut TavernState) {
+    flush_tavern_stat_gains_mapped(state, None);
+}
+
+/// Like [`flush_tavern_stat_gains`], mapping temporary target `marker` id back to its tracked
+/// unit id `orig` while a spell or Battlecry target is marked.
+pub fn flush_tavern_stat_gains_mapped(
+    state: &mut TavernState,
+    marker_map: Option<(UnitId, UnitId)>,
+) {
+    let is_active = TAVERN_STAT_OBS.with(|cell| cell.borrow().is_some());
+    if !is_active {
+        return;
+    }
+    let mut triggered: Vec<(usize, bool)> = Vec::new();
+    TAVERN_STAT_OBS.with(|cell| {
+        let mut borrow = cell.borrow_mut();
+        let Some(obs) = borrow.as_mut() else {
+            return;
+        };
+        for (idx, u) in state.board.iter_mut().enumerate() {
+            let lookup_id = match marker_map {
+                Some((marker, orig)) if u.id == marker => orig,
+                _ => u.id,
+            };
+            if let Some(entry) = obs.entries.iter_mut().find(|e| e.0 == lookup_id) {
+                let gained_atk = u.attack > entry.2;
+                let gained_hp = u.health > entry.3;
+                if gained_atk || gained_hp {
+                    triggered.push((idx, gained_atk));
+                }
+                entry.2 = u.attack;
+                entry.3 = u.health;
+            } else if u.id == 0 {
+                let tid = obs.next_id;
+                obs.next_id += 1;
+                u.id = tid;
+                obs.entries.push((tid, 0, u.attack, u.health));
+            }
+        }
+    });
+    if triggered.is_empty() {
+        return;
+    }
+    for (idx, gained_atk) in triggered {
+        if idx >= state.board.len() {
+            continue;
+        }
+        if gained_atk {
+            let mut total_atk = 0i32;
+            let mut total_hp = 0i32;
+            for u in &state.board {
+                if let Some(f) = hooks(u.card_id).friendly_attack_gained_buff {
+                    let (a, h) = f(u, &state.board[idx]);
+                    total_atk = total_atk.saturating_add(a);
+                    total_hp = total_hp.saturating_add(h);
+                }
+            }
+            if total_atk != 0 || total_hp != 0 {
+                state.board[idx].add_stats(total_atk, total_hp);
+                let u = &state.board[idx];
+                let lookup_id = match marker_map {
+                    Some((marker, orig)) if u.id == marker => orig,
+                    _ => u.id,
+                };
+                TAVERN_STAT_OBS.with(|cell| {
+                    if let Some(obs) = cell.borrow_mut().as_mut() {
+                        if let Some(entry) = obs.entries.iter_mut().find(|e| e.0 == lookup_id) {
+                            entry.2 = u.attack;
+                            entry.3 = u.health;
+                        }
+                    }
+                });
+            }
+        }
+        if state
+            .hand
+            .iter()
+            .any(|h| hooks(h.card_id).hand_friendly_stat_gained.is_some())
+        {
+            let target_snapshot = state.board[idx].clone();
+            for h in &mut state.hand {
+                if let Some(f) = hooks(h.card_id).hand_friendly_stat_gained {
+                    f(h, &target_snapshot);
+                }
+            }
+        }
+    }
 }
 
 /// Notify living friendly minions that `excess` could not be summoned because the board was full.
@@ -2930,7 +3320,16 @@ pub fn on_post_combat_unit(
         })
         .max()
         .unwrap_or(0);
-    let keep_mult = self_mult.max(neighbor_mult);
+    let board_mult = pre_board
+        .iter()
+        .enumerate()
+        .filter_map(|(n, u)| {
+            let f = hooks(u.card_id).post_combat_board_mult?;
+            Some(f(pre_board, n, idx))
+        })
+        .max()
+        .unwrap_or(0);
+    let keep_mult = self_mult.max(neighbor_mult).max(board_mult);
     if keep_mult > 0 {
         // Positive combat stat gains were already scaled in combat (`combat_gain_mult`), so `post`
         // already holds the full kept total (`mult = 1` here).

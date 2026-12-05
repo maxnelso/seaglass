@@ -1,34 +1,25 @@
 //! Timewarped Tavern Dragon and Elemental minions (Batch 4, Patch 37.2).
 //!
-//! Implemented (21 of 27):
-//! - Minor: `Timewarped Avalanche Caller`, `Timewarped Lubber`, `Timewarped Outpourer`,
-//!   `Timewarped Reverber Drake`, `Timewarped Sellemental`, `Timewarped Snow Elemental`,
-//!   `Timewarped Traverser`, `Timewarped Vaelastrasz`.
+//! Implemented (26 of 27):
+//! - Minor: `Timewarped Avalanche Caller`, `Timewarped Greenskeeper`, `Timewarped Lubber`,
+//!   `Timewarped Outpourer`, `Timewarped Ragnaros`, `Timewarped Reverber Drake`,
+//!   `Timewarped Sellemental`, `Timewarped Snow Elemental`, `Timewarped Traverser`,
+//!   `Timewarped Vaelastrasz`, `Timewarped Whelp Smuggler`.
 //! - Major: `Timewarped Behemoth`, `Timewarped Centurion`, `Timewarped Engineer`,
-//!   `Timewarped Molten Rock`, `Timewarped Mount`, `Timewarped Murozond`, `Timewarped Nomi`,
-//!   `Timewarped Prismscale`, `Timewarped Sea Glass`, `Timewarped Stormcloud`,
-//!   `Timewarped Substrate`, `Timewarped Thunder Knight`, `Timewarped Trumpeter`.
+//!   `Timewarped Future Fighter`, `Timewarped Molten Rock`, `Timewarped Mount`,
+//!   `Timewarped Murozond`, `Timewarped Nomi`, `Timewarped Poet`, `Timewarped Prismscale`,
+//!   `Timewarped Sea Glass`, `Timewarped Stormcloud`, `Timewarped Substrate`,
+//!   `Timewarped Thunder Knight`, `Timewarped Trumpeter`.
 //!
-//! Deferred (6, require shared engine hooks / spell registration outside this module):
-//! - `Timewarped Greenskeeper` (`126524`): Rally triggering right-most Battlecry & Deathrattle
-//!   (`RallyCtx` has neither `TavernState`/`CardPool` nor `BoardCtx`).
-//! - `Timewarped Ragnaros` (`127246`): Start of Combat dealing its Attack to the highest-Health
-//!   enemy (`resolve_minion_start_of_combat` does not drain `highest_hp_enemy_damage` or expose
-//!   `enemy_board`).
-//! - `Timewarped Whelp Smuggler` (`126754`): Whenever a friendly minion gains Attack, give it
-//!   +3/+6 Health (no `on_attack_gained` observer hook in `CardHooks`).
-//! - `Timewarped Future Fighter` (`136409`): Battlecry minions in the Tavern cost (1)/(2) less
-//!   (no board-aura buy-price discount hook read by `TavernState::buy_price`).
-//! - `Timewarped Poet` (`127441`): All your Dragons keep Bonus Keywords and stats gained in
-//!   combat (`post_combat_neighbor_mult` only checks adjacent slots, not board-wide).
+//! Deferred (1 of 27 — Spellcraft outside Duos, `docs/deferred.md`):
 //! - `Timewarped Summoner` (`127830`): Spellcraft transforming Tavern minions into target's type
-//!   keeping Tiers (requires registering a separate Spellcraft token spell `CardId` in the spell
-//!   registry).
+//!   keeping Tiers.
 
 use crate::cards::{
-    self, minions, spells, tokens, ActivateTargetKind, BoardCtx, CardFlags, CardTemplate, Played,
-    RallyCtx,
+    self, minions, spells, tokens, ActivateTargetKind, BoardCtx, CardFlags, CardTemplate, Passive,
+    Played, RallyCtx,
 };
+use crate::events::Event;
 use crate::model::{
     CardId, EffectDuration, PlayerEffect, Tribe, Unit, UnitId, BONUS_KEYWORDS,
 };
@@ -37,22 +28,27 @@ use crate::tavern::{CardPool, MinionSlot, TavernState, MAX_SHOP_SIZE};
 
 // ---- Minor Timewarp ----
 pub const TIMEWARPED_AVALANCHE_CALLER: CardId = 135_962;
+pub const TIMEWARPED_GREENSKEEPER: CardId = 126_524;
 pub const TIMEWARPED_LUBBER: CardId = 126_756;
 pub const TIMEWARPED_OUTPOURER: CardId = 135_960;
+pub const TIMEWARPED_RAGNAROS: CardId = 127_246;
 pub const TIMEWARPED_REVERBER_DRAKE: CardId = 136_445;
 pub const TIMEWARPED_SELLEMENTAL: CardId = 126_757;
 pub const TIMEWARPED_SNOW_ELEMENTAL: CardId = 127_727;
 pub const TIMEWARPED_TRAVERSER: CardId = 136_447;
 pub const TIMEWARPED_VAELASTRASZ: CardId = 127_725;
+pub const TIMEWARPED_WHELP_SMUGGLER: CardId = 126_754;
 
 // ---- Major Timewarp ----
 pub const TIMEWARPED_BEHEMOTH: CardId = 127_710;
 pub const TIMEWARPED_CENTURION: CardId = 127_293;
 pub const TIMEWARPED_ENGINEER: CardId = 136_407;
+pub const TIMEWARPED_FUTURE_FIGHTER: CardId = 136_409;
 pub const TIMEWARPED_MOLTEN_ROCK: CardId = 126_285;
 pub const TIMEWARPED_MOUNT: CardId = 136_405;
 pub const TIMEWARPED_MUROZOND: CardId = 136_067;
 pub const TIMEWARPED_NOMI: CardId = 126_514;
+pub const TIMEWARPED_POET: CardId = 127_441;
 pub const TIMEWARPED_PRISMSCALE: CardId = 126_565;
 pub const TIMEWARPED_SEA_GLASS: CardId = 127_167;
 pub const TIMEWARPED_STORMCLOUD: CardId = 126_568;
@@ -69,6 +65,7 @@ pub fn templates() -> Vec<CardTemplate> {
         super::base(TIMEWARPED_AVALANCHE_CALLER)
             .with_activate_target(ActivateTargetKind::BoardOther)
             .on_activate(avalanche_caller_activate),
+        super::base(TIMEWARPED_GREENSKEEPER).on_rally_board_ctx(greenskeeper_rally),
         super::base(TIMEWARPED_LUBBER)
             .with_spell_aura(2, 2)
             .on_play_or_magnetize(|state, _| ensure_effect(state, TIMEWARPED_LUBBER))
@@ -77,6 +74,7 @@ pub fn templates() -> Vec<CardTemplate> {
             .on_sell(|state, _, _, _| prune_effect_if_absent(state, TIMEWARPED_LUBBER))
             .on_player_after_refresh(lubber_after_refresh),
         super::base(TIMEWARPED_OUTPOURER).on_after_friendly_play(outpourer_after_play),
+        super::base(TIMEWARPED_RAGNAROS).on_start_of_combat(ragnaros_start_of_combat),
         super::base(TIMEWARPED_REVERBER_DRAKE)
             .with_activate_target(ActivateTargetKind::BoardOther)
             .on_activate(reverber_drake_activate),
@@ -89,12 +87,15 @@ pub fn templates() -> Vec<CardTemplate> {
             .on_player_after_refresh(snow_elemental_after_refresh),
         super::base(TIMEWARPED_TRAVERSER).on_end_of_turn(traverser_end_of_turn),
         super::base(TIMEWARPED_VAELASTRASZ).on_rally(vaelastrasz_rally),
+        super::base(TIMEWARPED_WHELP_SMUGGLER)
+            .on_friendly_attack_gained_buff(whelp_smuggler_attack_gained),
         // ---- Major Timewarp ----
         super::base(TIMEWARPED_BEHEMOTH).on_after_buy(behemoth_after_buy),
         super::base(TIMEWARPED_CENTURION)
             .on_reset_turn_charges(|u| u.charges = 3)
             .on_spell_cast(centurion_spell_cast),
         super::base(TIMEWARPED_ENGINEER).on_activate(engineer_activate),
+        super::base(TIMEWARPED_FUTURE_FIGHTER).on_board_buy_discount(future_fighter_buy_discount),
         super::base(TIMEWARPED_MOLTEN_ROCK).on_after_friendly_play(molten_rock_after_play),
         super::base(TIMEWARPED_MOUNT)
             .on_battlecry(mount_battlecry)
@@ -102,6 +103,7 @@ pub fn templates() -> Vec<CardTemplate> {
             .on_rally(mount_rally),
         super::base(TIMEWARPED_MUROZOND).on_activate(murozond_activate),
         super::base(TIMEWARPED_NOMI).on_after_friendly_play(nomi_after_play),
+        super::base(TIMEWARPED_POET).on_post_combat_board_mult(poet_board_mult),
         super::base(TIMEWARPED_PRISMSCALE).on_end_of_turn(prismscale_end_of_turn),
         super::base(TIMEWARPED_SEA_GLASS)
             .on_reset_turn_charges(|u| u.charges = 2)
@@ -629,5 +631,180 @@ fn trumpeter_after_sell(
             state.apply_global_unit_auras(&mut elem);
             state.add_to_hand(elem);
         }
+    }
+}
+
+/// `Timewarped Greenskeeper`: Rally: Trigger your right-most Battlecry and Deathrattle (twice if
+/// Golden).
+fn greenskeeper_rally(ctx: &mut BoardCtx<'_>, self_idx: usize) {
+    let source_id = ctx.board[self_idx].id;
+    let repeats = ctx.board[self_idx].golden_mult();
+    let bc_id = ctx
+        .board
+        .iter()
+        .rev()
+        .find(|u| u.health > 0 && cards::hooks(u.card_id).battlecry.is_some())
+        .map(|u| u.id);
+    let dr_id = ctx
+        .board
+        .iter()
+        .rev()
+        .find(|u| {
+            u.health > 0 && (cards::has_deathrattle(u) || !u.temp_extra_deathrattles.is_empty())
+        })
+        .map(|u| u.id);
+
+    let mut pool = bc_id.map(|_| CardPool::new(cards::game_templates(ctx.auras).to_vec()));
+
+    for _ in 0..repeats {
+        if let (Some(target_bc), Some(pool)) = (bc_id, pool.as_mut()) {
+            if let Some(bc_pos) = ctx
+                .board
+                .iter()
+                .position(|u| u.id == target_bc && u.health > 0)
+            {
+                let before_stats: Vec<(UnitId, i32, i32)> =
+                    ctx.board.iter().map(|u| (u.id, u.attack, u.health)).collect();
+
+                let mut tmp = TavernState::new();
+                tmp.tavern_tier = ctx.hero_tier.max(1);
+                tmp.triples_deferred = true;
+                tmp.board = ctx.board.clone();
+                tmp.auras = ctx.auras.clone();
+
+                cards::trigger_board_battlecry(&mut tmp, bc_pos, pool, ctx.rng);
+
+                while let Some(opts) = tmp.discover_pending.take() {
+                    if !opts.is_empty() {
+                        let pick = if opts.len() == 1 {
+                            0
+                        } else {
+                            ctx.rng.below(opts.len())
+                        };
+                        let chosen = opts[pick].clone();
+                        if let Some(cb) = chosen.discover_callback {
+                            if let Some(f) = cards::hooks(cb).choose {
+                                f(&mut tmp, &chosen, pool, ctx.rng);
+                            }
+                        } else if cards::hooks(chosen.card_id).has(CardFlags::CHOOSE_ONE_OPTION) {
+                            if let Some(f) = cards::hooks(chosen.card_id).choose {
+                                f(&mut tmp, &chosen, pool, ctx.rng);
+                            }
+                        } else {
+                            tmp.add_to_hand(chosen);
+                        }
+                    }
+                    if tmp.discover_pending.is_none() && !tmp.discover_queue.is_empty() {
+                        tmp.discover_pending = Some(tmp.discover_queue.remove(0));
+                    }
+                }
+
+                *ctx.auras = tmp.auras;
+                for u in &mut tmp.board {
+                    if u.id == 0 {
+                        if ctx.in_combat {
+                            u.id = *ctx.next_id;
+                            *ctx.next_id += 1;
+                            if u.tribe.matches(Tribe::Beast) && *ctx.beast_bonus_atk != 0 {
+                                u.add_stats(*ctx.beast_bonus_atk, 0);
+                            }
+                            ctx.events.push(Event::UnitSummoned {
+                                side: ctx.side,
+                                source: source_id,
+                                unit: u.id,
+                                name: u.name.clone(),
+                                attack: u.attack,
+                                health: u.health,
+                                reason: "Timewarped Greenskeeper",
+                            });
+                        }
+                    } else if let Some(&(_, old_atk, old_hp)) =
+                        before_stats.iter().find(|&&(id, _, _)| id == u.id)
+                    {
+                        if u.attack != old_atk || u.health != old_hp {
+                            ctx.events.push(Event::StatBuff {
+                                side: ctx.side,
+                                unit: u.id,
+                                atk_delta: u.attack - old_atk,
+                                hp_delta: u.health - old_hp,
+                                attack: u.attack,
+                                health: u.health,
+                                reason: "Timewarped Greenskeeper",
+                            });
+                        }
+                    }
+                }
+
+                let old_len = ctx.board.len();
+                *ctx.board = tmp.board;
+                if ctx.board.len() > old_len {
+                    ctx.cursor = (ctx.cursor + ctx.board.len() - old_len).min(ctx.board.len());
+                } else {
+                    ctx.cursor = ctx.cursor.min(ctx.board.len());
+                }
+
+                for card in tmp.hand.into_iter().chain(tmp.waiting_for_hand) {
+                    ctx.add_to_hand(card);
+                }
+            }
+        }
+
+        if let Some(target_dr) = dr_id {
+            if let Some(dr_pos) = ctx
+                .board
+                .iter()
+                .position(|u| u.id == target_dr && u.health > 0)
+            {
+                let dr_unit = ctx.board[dr_pos].clone();
+                ctx.cursor = dr_pos + 1;
+                let dr_mult = 1 + cards::board_passive(ctx.board, Passive::ExtraDeathrattles);
+                let extra = if ctx.in_combat {
+                    crate::trinkets::extra_deathrattles(ctx.auras, &dr_unit)
+                } else {
+                    0
+                };
+                for _ in 0..dr_mult + extra {
+                    cards::on_deathrattle(&dr_unit, ctx);
+                }
+            }
+        }
+    }
+}
+
+/// `Timewarped Ragnaros`: Start of Combat: Deal (double if Golden) this minion's Attack to the
+/// highest-Health enemy minion.
+fn ragnaros_start_of_combat(ctx: &mut BoardCtx<'_>, self_id: UnitId, is_golden: bool) {
+    let Some(unit) = ctx.board.iter().find(|u| u.id == self_id && u.health > 0) else {
+        return;
+    };
+    let mult = if is_golden { 2 } else { 1 };
+    let dmg = unit.attack.max(0).saturating_mul(mult);
+    if dmg > 0 {
+        ctx.highest_hp_enemy_damage.push((self_id, dmg));
+    }
+}
+
+/// `Timewarped Whelp Smuggler`: Whenever a friendly minion gains Attack, give it +3 (+6 if Golden)
+/// Health.
+fn whelp_smuggler_attack_gained(self_unit: &Unit, _target: &Unit) -> (i32, i32) {
+    (0, 3 * self_unit.golden_mult())
+}
+
+/// `Timewarped Future Fighter`: Battlecry minions in the Tavern cost (1) ((2) if Golden) less.
+fn future_fighter_buy_discount(state: &TavernState, self_idx: usize, card: &Unit) -> u32 {
+    if !card.is_spell && cards::is_battlecry_minion(card.card_id) {
+        state.board[self_idx].golden_mult() as u32
+    } else {
+        0
+    }
+}
+
+/// `Timewarped Poet`: Divine Shield. All your Dragons keep Bonus Keywords and (double if Golden)
+/// stats gained in combat.
+fn poet_board_mult(board: &[Unit], self_idx: usize, target_idx: usize) -> i32 {
+    if board[target_idx].tribe.matches(Tribe::Dragon) {
+        board[self_idx].golden_mult()
+    } else {
+        0
     }
 }

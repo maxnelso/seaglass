@@ -1,13 +1,6 @@
 //! Timewarped Tavern Murloc and Demon minions (`docs/timewarp.md`, Patch 37.2).
 //!
-//! Implements 28 of the 30 Murloc and Demon Timewarped minions.
-//!
-//! Skipped (require new shared engine hooks outside this module):
-//! - `Timewarped Astrogill` (`130290`, `BG34_Giant_801`): "While this is in your hand, after a
-//!   different friendly Murloc gains stats, gain +3/+2." — requires a shared observer hook
-//!   dispatched whenever friendly minions gain stats.
-//! - `Timewarped Shivarra` (`127567`, `BG34_Giant_311`): "Whenever a minion is consumed, this gains
-//!   its stats." — `trinkets::after_consume` currently notifies trinkets only, not board minions.
+//! Implements all 30 of the 30 Murloc and Demon Timewarped minions.
 
 use crate::cards::{
     self, spells, tokens, ActivateTargetKind, BoardCtx, CardFlags, CardTemplate, Played, RallyCtx,
@@ -36,6 +29,7 @@ pub const TIMEWARPED_SKIPPER: CardId = 127_129;
 
 // ---- Major Timewarp Murloc & Demon minions ----
 pub const TIMEWARPED_ARCHIMONDE: CardId = 127_771;
+pub const TIMEWARPED_ASTROGILL: CardId = 130_290;
 pub const TIMEWARPED_IMP_FILTRATOR: CardId = 126_560;
 pub const TIMEWARPED_KILJAEDEN: CardId = 127_780;
 pub const TIMEWARPED_MOSHER: CardId = 136_433;
@@ -45,6 +39,7 @@ pub const TIMEWARPED_MURKY: CardId = 127_180;
 pub const TIMEWARPED_MYSTIC: CardId = 127_801;
 pub const TIMEWARPED_OVERFIEND: CardId = 126_558;
 pub const TIMEWARPED_PAINTER: CardId = 127_800;
+pub const TIMEWARPED_SHIVARRA: CardId = 127_567;
 pub const TIMEWARPED_SLINGER: CardId = 135_902;
 pub const TIMEWARPED_SQUALLFIN: CardId = 126_574;
 pub const TIMEWARPED_TERRORGUARD: CardId = 136_435;
@@ -108,6 +103,9 @@ pub fn templates() -> Vec<CardTemplate> {
         super::base(TIMEWARPED_ARCHIMONDE)
             .with_flags(CardFlags::REWINDS_HERO_DAMAGE)
             .on_hero_damage(archimonde_hero_damage),
+        // Timewarped Astrogill: While this is in your hand, after a different friendly Murloc gains
+        // stats, gain +3/+2 (+6/+4).
+        super::base(TIMEWARPED_ASTROGILL).on_hand_friendly_stat_gained(astrogill_hand_stat_gained),
         // Timewarped Imp-filtrator: After you spend 7 Gold, give minions in the Tavern +3/+3
         // (+6/+6) this game.
         super::base(TIMEWARPED_IMP_FILTRATOR).on_gold_spent(imp_filtrator_gold_spent),
@@ -149,6 +147,8 @@ pub fn templates() -> Vec<CardTemplate> {
             .on_merge_golden(|copies, golden| {
                 golden.counter = copies.iter().map(|c| c.counter).sum();
             }),
+        // Timewarped Shivarra: Whenever a minion is consumed, this gains (double) its stats.
+        super::base(TIMEWARPED_SHIVARRA).on_after_consume(shivarra_after_consume),
         // Timewarped Slinger: Battlecry: Make another Murloc (two other Murlocs) Golden.
         super::base(TIMEWARPED_SLINGER)
             .on_battlecry_target(slinger_pick_target)
@@ -820,4 +820,18 @@ fn tickatus_activate(
     for _ in 0..count {
         crate::darkmoon::discover_prize(state, 3, pool, rng);
     }
+}
+
+fn astrogill_hand_stat_gained(self_card: &mut Unit, target: &Unit) {
+    if target.tribe.matches(Tribe::Murloc) {
+        let m = self_card.golden_mult();
+        self_card.add_stats(3 * m, 2 * m);
+    }
+}
+
+fn shivarra_after_consume(state: &mut TavernState, self_idx: usize, consumed: &Unit) {
+    let mult = state.board[self_idx].golden_mult();
+    let atk = consumed.attack.max(0).saturating_mul(mult);
+    let hp = consumed.health.max(0).saturating_mul(mult);
+    state.board[self_idx].add_stats(atk, hp);
 }

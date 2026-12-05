@@ -30,7 +30,7 @@ The other cards that spin it are not: `Acolyte of Yogg-Saron` (Yogg-Saron's Budd
 and the Tier 5 Tavern spell `Jaws of Fate` (left out by the user)
 **(confirmed)**; each would spin it with `yogg::spin_wheel`.
 
-The Timewarped Tavern (Patch 37.2 / Season 15) is implemented ([`timewarp.md`](timewarp.md)), including `Eternus`, `Morchie`, `Murozond, Unbounded`, 38 Timewarped spells, and 146 Timewarped minions. Unimplemented Timewarped cards (not offered by `draw_offer`): `Power of Buttons` (`Buttons` hero), `Timewarped Thief` / `Timewarped Master Thief` (cross-game warband), `Timewarped Mothership` (Protoss), `Timewarped Lei` (Buddies), `Timewarped Festergut` (Putricide creations), `Timewarped Summoner` (Spellcraft), and 12 Timewarped minions awaiting specialized engine observer hooks (`Timewarped Astrogill`, `Timewarped Bloodbinder`, `Timewarped Concierge`, `Timewarped Elise`, `Timewarped Future Fighter`, `Timewarped Greenskeeper`, `Timewarped Hardlight`, `Timewarped Henchman`, `Timewarped Poet`, `Timewarped Ragnaros`, `Timewarped Shivarra`, `Timewarped Whelp Smuggler`).
+The Timewarped Tavern (Patch 37.2 / Season 15) is implemented ([`timewarp.md`](timewarp.md)), including `Eternus`, `Morchie`, `Murozond, Unbounded`, 39 Timewarped spells, and 158 Timewarped minions (100% of non-deferred Timewarp cards). Unimplemented Timewarped cards (not offered by `draw_offer`, all tied to deferred systems): `Power of Buttons` (`Buttons` hero), `Timewarped Thief` / `Timewarped Master Thief` (cross-game warband), `Timewarped Mothership` (Protoss), `Timewarped Lei` (Buddies), `Timewarped Festergut` (Putricide creations), and `Timewarped Summoner` (Spellcraft outside Duos).
 
 ## 2. Heroes
 

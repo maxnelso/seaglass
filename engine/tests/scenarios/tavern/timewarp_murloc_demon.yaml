@@ -380,4 +380,30 @@ scenarios:
       - activate: {pos: Timewarped Tickatus}
     expect:
       gold: 2
+      board: [{card: Timewarped Tickatus, tribe: demon_aberration}]
       discover_pending: {count: 3}
+
+  - name: timewarped_astrogill_gains_stats_in_hand_when_friendly_murloc_buffed
+    tavern:
+      board: ["Tad 2/2", "Alleycat 1/1"]
+      hand: [Timewarped Astrogill, Tavern Dish Banana, Tavern Dish Banana]
+    steps:
+      # Buffing a non-Murloc does not trigger Astrogill.
+      - play: {hand: Tavern Dish Banana, pos: 1}
+      - expect:
+          hand: ["Timewarped Astrogill 5/5", Tavern Dish Banana]
+      # Buffing a Murloc triggers Astrogill (+3/+2 -> 8/7).
+      - play: {hand: Tavern Dish Banana, pos: 0}
+    expect:
+      board: ["Tad 4/4", "Alleycat 3/3"]
+      hand: ["Timewarped Astrogill 8/7"]
+
+  - name: timewarped_shivarra_gains_consumed_minion_stats
+    tavern:
+      board: [Timewarped Picky Eater, Timewarped Shivarra]
+      shop: ["Alleycat 6/8"]
+    steps:
+      - activate: {pos: Timewarped Picky Eater, target: 0}
+    expect:
+      # Picky Eater 3/3 + 6/8 = 9/11; Shivarra 4/2 + 6/8 = 10/10.
+      board: ["Timewarped Picky Eater 9/11", "Timewarped Shivarra 10/10"]

@@ -144,6 +144,9 @@ pub struct PlayerSetup {
     pub hero_armor: i32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hero_power: Option<String>,
+    /// Second Hero Power (`ADDITIONAL_HERO_POWER_ENTITY_1`: `Power of <Hero>`, `Genn`, etc.).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub second_hero_power: Option<String>,
     /// The hero power has a Start of Combat effect (`START_OF_COMBAT` tag).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hero_power_start_of_combat: bool,
@@ -1432,6 +1435,14 @@ impl<'a> Tracker<'a> {
     fn package_player(&self, p: &Package) -> PlayerSetup {
         let hero = self.ent(p.hero).cloned().unwrap_or_default();
         let hero_power = p.hero_power.and_then(|id| self.ent(id));
+        let second_hero_power = {
+            let eid = hero.int("ADDITIONAL_HERO_POWER_ENTITY_1");
+            (eid > 0)
+                .then(|| self.ent(eid as u32))
+                .flatten()
+                .filter(|e| !e.card_id.is_empty())
+                .map(|e| e.card_id.clone())
+        };
         let deity = p.deity.and_then(|id| self.ent(id)).map(|d| {
             (
                 d.int("TAG_SCRIPT_DATA_NUM_2"),
@@ -1459,6 +1470,7 @@ impl<'a> Tracker<'a> {
             hero_health: hero.health(),
             hero_armor: hero.int("ARMOR"),
             hero_power: hero_power.map(|h| h.card_id.clone()),
+            second_hero_power,
             hero_power_start_of_combat: hero_power.is_some_and(|h| h.int("START_OF_COMBAT") > 0),
             hero_power_activated: hero_power
                 .is_some_and(|h| h.int("BACON_HERO_POWER_ACTIVATED") > 0),
@@ -1505,6 +1517,14 @@ impl<'a> Tracker<'a> {
 
         // The local player.
         let hero = c.local_hero_tags.clone();
+        let local_second_power = {
+            let eid = hero.int("ADDITIONAL_HERO_POWER_ENTITY_1");
+            (eid > 0)
+                .then(|| self.ent(eid as u32))
+                .flatten()
+                .filter(|e| !e.card_id.is_empty())
+                .map(|e| e.card_id.clone())
+        };
         let mut local_player = PlayerSetup {
             player_id: self.local_pid,
             hero_card_id: hero.card_id.clone(),
@@ -1513,6 +1533,7 @@ impl<'a> Tracker<'a> {
             hero_health: hero.health(),
             hero_armor: hero.int("ARMOR"),
             hero_power: c.local_hero_power.as_ref().map(|h| h.card_id.clone()),
+            second_hero_power: local_second_power,
             hero_power_start_of_combat: c
                 .local_hero_power
                 .as_ref()
@@ -1627,6 +1648,7 @@ impl<'a> Tracker<'a> {
                         hero_health: hero.health(),
                         hero_armor: hero.int("ARMOR"),
                         hero_power: None,
+                        second_hero_power: None,
                         hero_power_start_of_combat: false,
                         hero_power_activated: false,
                         hero_power_number: 0,

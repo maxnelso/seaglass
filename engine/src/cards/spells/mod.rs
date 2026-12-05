@@ -337,6 +337,51 @@ pub fn is_tavern_spell(card_id: CardId) -> bool {
     !hooks(card_id).has(CardFlags::NOT_TAVERN_SPELL) && !is_choice_option(card_id)
 }
 
+/// Returns `true` if `card_id` is a Tavern spell that directly gives stats (`Timewarped Concierge`).
+pub fn is_stat_giving_tavern_spell(card_id: CardId) -> bool {
+    matches!(
+        card_id,
+        SPELL_ALLIANCE_FLAG
+            | SPELL_FORTIFY
+            | tokens::SPELL_POINTY_ARROW
+            | SPELL_TAVERN_DISH_BANANA
+            | SPELL_THEM_APPLES
+            | SPELL_MIGHT_OF_STORMWIND
+            | SPELL_WINNERS_BREAD
+            | SPELL_INVOCATION_OF_EARTH
+            | SPELL_HEALTHY_BOUNTY
+            | SPELL_HOSTILE_BOUNTY
+            | SPELL_REPAIR_JOB
+            | SPELL_SEAFOOD_STEW
+            | SPELL_SELFISH_BOUNTY
+            | SPELL_SHINY_RING
+            | SPELL_STAFF_OF_ENRICHMENT
+            | SPELL_TIME_MANAGEMENT
+            | SPELL_TRICKY_TROUSERS
+            | SPELL_INVOCATION_OF_FIRE
+            | SPELL_DEFENDERS_RITES
+            | SPELL_EASTERLY_WINDS
+            | SPELL_EONARS_FAVOR
+            | SPELL_MIGHTY_DRAGONBREATH
+            | SPELL_MISPLACED_TEA_SET
+            | SPELL_NATURAL_BLESSING
+            | SPELL_DEEPWATER_CLAN
+            | SPELL_GOLDRINNS_BLESSING
+            | SPELL_INVOCATION_OF_AIR
+            | SPELL_SANCTIFY
+            | tokens::SPELL_CONFLAGRATION
+            | tokens::SPELL_SLUDGE_CORROSION
+            | SPELL_BUTCHERING
+            | SPELL_ENERGIZING_CHAMBER
+            | SPELL_FORESTS_BOUNTY
+            | SPELL_WAVE_OF_GOLD
+            | SPELL_INVOCATION_OF_WATER
+            | SPELL_AZERITE_EMPOWERMENT
+            | SPELL_PERFECT_VISION
+            | SPELL_MENAGERIE_TABLEWARE
+    )
+}
+
 /// Tier 1 Tavern Spells (Patch 37.2; `Alliance Flag` rotated out, `Pointy Arrow` added to pool).
 pub fn tier1_spells() -> Vec<Unit> {
     vec![
@@ -551,6 +596,7 @@ pub fn all_spells() -> Vec<Unit> {
     let mut list = spells_up_to_tier(7);
     list.extend([
         tokens::make_blood_gem(),
+        tokens::make_tavern_blood_gem(),
         tokens::make_lockbox(),
         tokens::make_gem_day(),
         tokens::make_arcane_absorption(),
@@ -1070,6 +1116,7 @@ pub fn cast_spell_from(
             }
         }
         crate::cards::after_cast_any_spell(state, pool, rng);
+        crate::cards::flush_tavern_stat_gains_mapped(state, target_id.map(|orig| (marker, orig)));
     }
 
     let final_target = if targeted {
@@ -1292,6 +1339,11 @@ pub fn behaviors() -> Vec<(CardId, CardHooks)> {
         // Token spells
         (tokens::SPELL_ARCANE_ABSORPTION, arcane_absorption::hooks()),
         (tokens::SPELL_BLOOD_GEM, blood_gem::hooks()),
+        (
+            tokens::SPELL_TAVERN_BLOOD_GEM,
+            targeted_minion(blood_gem::cast)
+                .with_flags(CardFlags::BLOOD_GEM | CardFlags::NOT_IN_POOL),
+        ),
         (tokens::SPELL_CONFLAGRATION, conflagration::hooks()),
         (tokens::SPELL_GEM_CONFISCATION, gem_confiscation::hooks()),
         (tokens::SPELL_GEM_DAY, gem_day::hooks()),

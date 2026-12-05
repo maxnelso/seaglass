@@ -1627,6 +1627,7 @@ pub fn refresh(state: &mut TavernState, pool: &mut CardPool, rng: &mut Rng) -> b
 /// `consumer` consumed `consumed` (a minion that left the Tavern): each trinket's
 /// `trinket_after_consume` hook.
 pub fn after_consume(state: &mut TavernState, consumer: MinionSlot, consumed: &Unit) {
+    crate::cards::on_after_consume(state, consumed);
     for (slot, id) in owned_slots(&state.auras) {
         if let Some(after_consume) = hooks(id).trinket_after_consume {
             in_slot(slot, || after_consume(state, consumer, consumed));
@@ -1840,6 +1841,7 @@ pub fn after_refresh(
             in_slot(slot, || after_refresh(state, pool, rng));
         }
     }
+    crate::cards::on_after_player_refresh(state, pool, rng);
 }
 
 /// Extra times the effects counted by `passive` trigger, summed over the trinkets'

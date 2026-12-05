@@ -1,5 +1,5 @@
 //! `Drifting Sacrifice` (`BG36_113`) — Tier 3 Aberration (`2/1`).
-//! **Reborn**. **Deathrattle:** Give your **Deity** `+2/+1` (`+4/+2` if Golden).
+//! **Taunt**, **Reborn**. **Deathrattle:** Give your **Deity** `+2/+1` (`+4/+2` if Golden).
 
 use crate::cards::{CardTemplate, DeathrattleContext};
 use crate::model::{CardId, Keyword, Tribe, Unit};
@@ -10,6 +10,7 @@ pub const NAME: &str = "Drifting Sacrifice";
 pub fn template() -> CardTemplate {
     CardTemplate::new(ID, NAME, 2, 1, 3)
         .with_tribe(Tribe::Aberration)
+        .with_keyword(Keyword::Taunt)
         .with_keyword(Keyword::Reborn)
         .on_deathrattle(on_deathrattle)
 }

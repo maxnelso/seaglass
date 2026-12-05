@@ -47,6 +47,7 @@ pub const TIMEWARPED_EVOLVING_TAVERN: CardId = 126_154;
 pub const TIMEWARPED_LASSO: CardId = 127_970;
 pub const TIMEWARPED_NEW_RECRUIT: CardId = 126_262;
 pub const TIMEWARPED_PIGGY_BANK: CardId = 136_063;
+pub const TIMEWARPED_SCROLL: CardId = 127_972;
 pub const TIMEWARPED_TELESCOPE: CardId = 135_959;
 pub const TIMEWARPED_TRAINEE: CardId = 127_967;
 
@@ -110,6 +111,7 @@ pub const IMPLEMENTED: &[CardId] = &[
     TIMEWARPED_LASSO,
     TIMEWARPED_NEW_RECRUIT,
     TIMEWARPED_PIGGY_BANK,
+    TIMEWARPED_SCROLL,
     TIMEWARPED_TELESCOPE,
     TIMEWARPED_TRAINEE,
     TIMEWARPED_BANANAS,
@@ -204,6 +206,12 @@ pub fn behaviors() -> Vec<(CardId, CardHooks)> {
     out.push((
         TIMEWARPED_PIGGY_BANK,
         tw_spell(cast_piggy_bank).on_turn_start_in_hand(piggy_bank_in_hand),
+    ));
+    out.push((
+        TIMEWARPED_SCROLL,
+        CardHooks::EMPTY
+            .with_flags(CardFlags::NOT_TAVERN_SPELL)
+            .on_turn_start_in_hand(scroll_in_hand),
     ));
     out.push((TIMEWARPED_TELESCOPE, tw_spell(cast_telescope)));
     out.push((TIMEWARPED_TRAINEE, tw_spell(cast_trainee)));
@@ -364,6 +372,21 @@ fn cast_piggy_bank(state: &mut TavernState, card: &Unit, _: usize, _: &mut CardP
 fn piggy_bank_in_hand(state: &mut TavernState, hand_idx: usize, _: &mut Rng) {
     if let Some(u) = state.hand.get_mut(hand_idx) {
         u.counter += 1;
+    }
+}
+
+fn scroll_in_hand(state: &mut TavernState, hand_idx: usize, rng: &mut Rng) {
+    let mut opts = super::draw_discover_matching(
+        state,
+        1,
+        |c| !c.major && c.chronum_cost == 2 && !c.casts_when_bought,
+        rng,
+    );
+    if let Some(mut replacement) = opts.pop() {
+        replacement.not_from_pool = true;
+        if let Some(slot) = state.hand.get_mut(hand_idx) {
+            *slot = replacement;
+        }
     }
 }
 

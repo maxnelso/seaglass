@@ -1208,6 +1208,9 @@ fn card_description(card_id: CardId, is_golden: bool) -> &'static str {
             "Battlecry: Your Tavern spells give an extra +1 Attack this game."
         }
         (tokens::SPELL_BLOOD_GEM, _) => "Spell: Give a friendly minion +1/+1 (plus Gem bonuses).",
+        (tokens::SPELL_TAVERN_BLOOD_GEM, _) => {
+            "Tavern Spell: Give a friendly minion +1/+1 (plus Gem bonuses)."
+        }
         (tokens::SPELL_TAVERN_COIN, _) => "Spell: Gain 1 Gold.",
         (tokens::SPELL_LOCKBOX, _) => "Unplayable. Opens in 5 turns for a Golden typed minion.",
         (tokens::SPELL_GEM_DAY, _) => "Choose One: Blood Gems give +1 Attack; or +1 Health.",
@@ -1425,6 +1428,7 @@ fn format_tribe(t: Tribe) -> &'static str {
         Tribe::DemonNaga => "Demon/Naga",
         Tribe::DragonMurloc => "Dragon/Murloc",
         Tribe::MechDemon => "Mech/Demon",
+        Tribe::DemonAberration => "Demon/Aberration",
     }
 }
 

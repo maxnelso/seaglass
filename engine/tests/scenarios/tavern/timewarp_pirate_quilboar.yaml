@@ -307,3 +307,30 @@ scenarios:
       - play: {hand: Easterly Winds, pos: 0}   # Tier 4 spell: +3/+2 to Pirates
     expect:
       board: ["Timewarped Raider 20/10", "Southsea Busker 9/5", Dune Dweller, Bonker]
+
+  - name: timewarped_bloodbinder_gives_tavern_spell_blood_gems
+    tavern:
+      board: [Timewarped Bloodbinder]
+      auras: {blood_gem_bonus_atk: 2, blood_gem_bonus_hp: 1}
+    steps:
+      - activate: {pos: Timewarped Bloodbinder}
+      - expect:
+          hand: {count: 5, all: {card: Tavern Blood Gem}}
+      - play: {hand: 0, pos: 0}
+    expect:
+      # Blood Gem (+3/+2 with bonuses) AND counts as a Tavern spell!
+      board: ["Timewarped Bloodbinder 15/10"]
+      hand: {count: 4}
+      auras: {tavern_spells_cast: 1, tavern_spells_cast_this_turn: 1}
+
+  - name: timewarped_concierge_discounts_stat_giving_tavern_spells
+    tavern:
+      gold: 4
+      board: [Timewarped Concierge]
+      shop: [Repair Job, A New Sprout]   # Repair Job (2g -> 1g), A New Sprout (3g -> 3g)
+    steps:
+      - buy: 0   # Repair Job costs 1 -> gold 3
+      - buy: 0   # A New Sprout costs 3 -> gold 0
+    expect:
+      gold: 0
+      hand: [Repair Job, A New Sprout]

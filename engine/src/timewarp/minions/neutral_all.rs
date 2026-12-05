@@ -1,18 +1,16 @@
 //! Timewarped Tavern neutral and All/dual-tribe minions (Batch 1: `neutral_all`, Patch 37.2).
 //!
-//! Implemented (24 of 27):
+//! Implemented (26 of 27):
 //! - Minor: `Timewarped Amalgam of the Deep`, `Timewarped Botani`, `Timewarped Chimera`,
-//!   `Timewarped Clan Trainer`, `Timewarped Graverobber`, `Timewarped Morchie`,
-//!   `Timewarped Reflector`, `Timewarped Sr. Scout`, `Timewarped Tipper`, `Timewarped Traveler`,
-//!   `Timewarped Winner`, `Timewarped Zerus`.
+//!   `Timewarped Clan Trainer`, `Timewarped Elise`, `Timewarped Graverobber`,
+//!   `Timewarped Henchman`, `Timewarped Morchie`, `Timewarped Reflector`, `Timewarped Sr. Scout`,
+//!   `Timewarped Tipper`, `Timewarped Traveler`, `Timewarped Winner`, `Timewarped Zerus`.
 //! - Major: `Timewarped Amalgadon`, `Timewarped Ball of Minions`, `Timewarped Mecherel`,
 //!   `Timewarped Mirror Mage`, `Timewarped Mythrax`, `Timewarped Nalaa`,
 //!   `Timewarped Nether Construct`, `Timewarped Phalanx`, `Timewarped Scout`,
 //!   `Timewarped Tide Razor`, `Timewarped Tour Group`, `Timewarped Wallow`.
 //!
-//! Deferred (3 of 27 — require new shared engine hooks/subsystems):
-//! - `Timewarped Elise` (`126521`): needs a board-minion `after_player_refresh` observer hook.
-//! - `Timewarped Henchman` (`127765`): needs a board-minion `friendly_enemy_killed` observer hook.
+//! Deferred (1 of 27 — requires deferred Buddy subsystem):
 //! - `Timewarped Lei` (`127790`): needs a Hero Buddy catalog and hero-power-to-buddy mapping.
 
 use crate::cards::{
@@ -34,7 +32,9 @@ pub const TIMEWARPED_AMALGAM_OF_THE_DEEP: CardId = 136_151;
 pub const TIMEWARPED_BOTANI: CardId = 127_767;
 pub const TIMEWARPED_CHIMERA: CardId = 129_428;
 pub const TIMEWARPED_CLAN_TRAINER: CardId = 135_908;
+pub const TIMEWARPED_ELISE: CardId = 126_521;
 pub const TIMEWARPED_GRAVEROBBER: CardId = 136_016;
+pub const TIMEWARPED_HENCHMAN: CardId = 127_765;
 pub const TIMEWARPED_MORCHIE: CardId = 136_064;
 pub const TIMEWARPED_REFLECTOR: CardId = 135_970;
 pub const TIMEWARPED_SR_SCOUT: CardId = 135_968;
@@ -66,11 +66,19 @@ pub fn templates() -> Vec<CardTemplate> {
         base(TIMEWARPED_BOTANI).on_end_of_turn(botani_end_of_turn),
         base(TIMEWARPED_CHIMERA).on_damage_taken_ctx(chimera_damage_taken),
         base(TIMEWARPED_CLAN_TRAINER).on_activate(clan_trainer_activate),
+        base(TIMEWARPED_ELISE)
+            .on_after_player_refresh(elise_after_player_refresh)
+            .on_merge_golden(|copies, golden| {
+                golden.stacks = copies.iter().map(|c| c.stacks).max().unwrap_or(0);
+            }),
         base(TIMEWARPED_GRAVEROBBER)
             .with_activate_target(ActivateTargetKind::BoardOther)
             .on_activate(graverobber_activate)
             .on_deathrattle(graverobber_deathrattle)
             .on_turn_start_unit(|u| u.stitched_stored.clear()),
+        base(TIMEWARPED_HENCHMAN)
+            .on_combat_start(|u| u.counter = 0)
+            .on_friendly_enemy_killed(henchman_friendly_enemy_killed),
         base(TIMEWARPED_MORCHIE).on_activate(morchie_activate),
         base(TIMEWARPED_REFLECTOR)
             .on_spell_cast(reflector_spell_cast)
@@ -404,6 +412,65 @@ fn sr_scout_sell(state: &mut TavernState, sold: &Unit, pool: &mut CardPool, rng:
     };
     for _ in 0..count {
         dark_gifts::discover(state, pool, rng, &rules);
+    }
+}
+
+/// `Timewarped Elise`: After you Refresh 5 times, make the highest-Tier (two highest-Tier if
+/// Golden) minion(s) in the Tavern Golden.
+fn elise_after_player_refresh(
+    state: &mut TavernState,
+    self_idx: usize,
+    _pool: &mut CardPool,
+    rng: &mut Rng,
+) {
+    state.board[self_idx].stacks += 1;
+    if state.board[self_idx].stacks < 5 {
+        return;
+    }
+    state.board[self_idx].stacks = 0;
+    let count = state.board[self_idx].golden_mult() as usize;
+    for _ in 0..count {
+        let Some(max_tier) = state
+            .shop
+            .iter()
+            .filter(|u| !u.is_spell && !u.is_golden)
+            .map(|u| u.tavern_tier)
+            .max()
+        else {
+            break;
+        };
+        let cands: Vec<usize> = state
+            .shop
+            .iter()
+            .enumerate()
+            .filter(|(_, u)| !u.is_spell && !u.is_golden && u.tavern_tier == max_tier)
+            .map(|(i, _)| i)
+            .collect();
+        if cands.is_empty() {
+            break;
+        }
+        let pick = if cands.len() == 1 {
+            cands[0]
+        } else {
+            cands[rng.below(cands.len())]
+        };
+        state.shop[pick].make_golden();
+        cards::sync_unit_auras(&mut state.shop[pick], &state.auras);
+    }
+}
+
+/// `Timewarped Henchman`: After you kill a second minion each combat, get a (2 if Golden) plain
+/// copy(ies) of it.
+fn henchman_friendly_enemy_killed(ctx: &mut BoardCtx<'_>, self_idx: usize, victim: &Unit) {
+    ctx.board[self_idx].counter += 1;
+    if ctx.board[self_idx].counter != 2 {
+        return;
+    }
+    let copies = ctx.board[self_idx].golden_mult();
+    for _ in 0..copies {
+        let mut copy = cards::instantiate_plain_copy(victim);
+        cards::sync_unit_auras(&mut copy, ctx.auras);
+        ctx.add_to_hand(copy);
     }
 }
 

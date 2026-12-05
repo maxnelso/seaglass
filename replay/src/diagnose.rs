@@ -572,6 +572,7 @@ mod tests {
             hero_health: 30,
             hero_armor: 0,
             hero_power: None,
+            second_hero_power: None,
             hero_power_start_of_combat: false,
             hero_power_activated: false,
             hero_power_number: 0,

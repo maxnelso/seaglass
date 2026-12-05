@@ -152,6 +152,22 @@ fn hero_state(p: &PlayerSetup) -> Option<HeroState> {
             .as_deref()
             .is_some_and(|hp| ARMED_WHEN_UNLOCKED.contains(&hp));
     state.power.armed = u32::from(p.hero_power_activated || unlocked);
+    if let Some(sp) = p
+        .second_hero_power
+        .as_deref()
+        .and_then(heroes::power_card)
+    {
+        state.second_power = Some(HeroPowerState {
+            card_id: sp,
+            cost: 0,
+            uses_left: 0,
+            counter: 0,
+            stacks: 0,
+            armed: 0,
+            stored: Vec::new(),
+            picked: None,
+        });
+    }
     Some(state)
 }
 

@@ -1008,7 +1008,14 @@ fn resolve_minion_start_of_combat(
     rng: &mut Rng,
     events: &mut Vec<Event>,
 ) {
-    cards::on_minion_start_of_combat(&mut own_side.ctx(side, next_id, rng, events), src_id);
+    let mut soc_ctx = own_side.ctx(side, next_id, rng, events);
+    cards::on_minion_start_of_combat(&mut soc_ctx, src_id);
+    let soc_hits = std::mem::take(&mut soc_ctx.highest_hp_enemy_damage);
+    if !soc_hits.is_empty() {
+        apply_highest_hp_enemy_hits(
+            side, own_side, opp_side, soc_hits, false, next_id, rng, events,
+        );
+    }
     resolve_effect_deaths(side, own_side, opp_side, next_id, rng, events);
     let action = own_side
         .board
@@ -1465,17 +1472,30 @@ fn perform_one_strike(
             if already_logged_units.contains(&id) {
                 continue;
             }
-            if let Some(u) = atk_side.board.iter().find(|u| u.id == id) {
-                if u.attack != old_atk || u.health != old_hp {
+            if let Some(pos) = atk_side.board.iter().position(|u| u.id == id) {
+                let (cur_atk, cur_hp) = (atk_side.board[pos].attack, atk_side.board[pos].health);
+                if cur_atk != old_atk || cur_hp != old_hp {
                     events.push(Event::StatBuff {
                         side,
                         unit: id,
-                        atk_delta: u.attack - old_atk,
-                        hp_delta: u.health - old_hp,
-                        attack: u.attack,
-                        health: u.health,
+                        atk_delta: cur_atk - old_atk,
+                        hp_delta: cur_hp - old_hp,
+                        attack: cur_atk,
+                        health: cur_hp,
                         reason: "Rally",
                     });
+                    let gained_atk = cur_atk > old_atk;
+                    if gained_atk || cur_hp > old_hp {
+                        cards::on_combat_unit_gained_stats(
+                            side,
+                            &mut atk_side.board,
+                            &mut atk_side.hand,
+                            true,
+                            events,
+                            pos,
+                            gained_atk,
+                        );
+                    }
                 }
             }
         }
@@ -1516,6 +1536,8 @@ fn perform_one_strike(
             }
             crate::trinkets::after_combat_summon(&mut atk_side.ctx(side, next_id, rng, events));
         }
+
+        cards::on_rally_board_ctx(&mut atk_side.ctx(side, next_id, rng, events), attacker_id);
 
         if attacker_has_rally {
             cards::after_friendly_rally(&mut atk_side.ctx(side, next_id, rng, events));
@@ -2178,7 +2200,7 @@ fn apply_damage_to_side(
     events: &mut Vec<Event>,
 ) -> (bool, bool) {
     let target_id = side_state.board[pos].id;
-    let (venom, took, shield_popped) = apply_damage(
+    let (venom, took, shield_popped, shield_prevented) = apply_damage(
         &mut side_state.board,
         pos,
         amount,
@@ -2189,6 +2211,12 @@ fn apply_damage_to_side(
     if shield_popped {
         cards::on_after_friendly_divine_shield_lost(
             &mut side_state.ctx(side, next_id, rng, events),
+        );
+    }
+    if shield_prevented {
+        cards::on_after_friendly_divine_shield_prevented(
+            &mut side_state.ctx(side, next_id, rng, events),
+            amount,
         );
     }
     if took {
@@ -2205,7 +2233,7 @@ fn apply_damage_to_side(
 }
 
 /// Apply `amount` damage from `source_id` to `board[pos]`.
-/// Returns `(venomous_consumed, health_damage_dealt, shield_popped)`.
+/// Returns `(venomous_consumed, health_damage_dealt, shield_popped, shield_prevented)`.
 fn apply_damage(
     board: &mut [Unit],
     pos: usize,
@@ -2213,9 +2241,9 @@ fn apply_damage(
     source_id: UnitId,
     source_venomous: bool,
     events: &mut Vec<Event>,
-) -> (bool, bool, bool) {
+) -> (bool, bool, bool, bool) {
     if amount <= 0 {
-        return (false, false, false);
+        return (false, false, false, false);
     }
     if board[pos].divine_shield {
         // A Dark Gift may make the shield take more hits (`Toreth's Blessing`).
@@ -2227,7 +2255,7 @@ fn apply_damage(
         } else {
             false
         };
-        (false, false, popped)
+        (false, false, popped, true)
     } else {
         let unit = &mut board[pos];
         unit.health -= amount;
@@ -2244,9 +2272,9 @@ fn apply_damage(
                 attacker: source_id,
                 target: unit.id,
             });
-            (true, true, false)
+            (true, true, false, false)
         } else {
-            (false, true, false)
+            (false, true, false, false)
         };
         if unit.health <= 0 {
             unit.killed_by = Some(source_id);
@@ -2330,7 +2358,8 @@ fn resolve_deaths(
     let mut slot_summons: Vec<(UnitId, Range<UnitId>)> = Vec::new();
     // The enemy minions these deaths' killers are, for their player's Hero Power
     // (`docs/heroes.md` §7.3).
-    let watch_kills = heroes::has_enemy_killed(&opp_side.auras);
+    let watch_kills = heroes::has_enemy_killed(&opp_side.auras)
+        || cards::has_friendly_enemy_killed(&opp_side.board);
     let mut kills: Vec<(UnitId, Unit)> = Vec::new();
     // This side's dead minions, for its player's Hero Power (`docs/heroes.md` §4).
     let watch_deaths = heroes::has_friendly_death(&side_state.auras)
@@ -2360,57 +2389,17 @@ fn resolve_deaths(
         let mut death_ctx = side_state.ctx(side, next_id, rng, events);
         cards::on_friendly_death(&mut death_ctx, &unit);
         let avenge_hits = std::mem::take(&mut death_ctx.highest_hp_enemy_damage);
-        for (src_id, dmg) in avenge_hits {
-            if dmg <= 0 {
-                continue;
-            }
-            if let Some(m_hp) = opp_side
-                .board
-                .iter()
-                .filter(|u| u.health > 0)
-                .map(|u| u.health)
-                .max()
-            {
-                let cands: Vec<usize> = opp_side
-                    .board
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, u)| u.health == m_hp)
-                    .map(|(i, _)| i)
-                    .collect();
-                let pick = if cands.len() == 1 {
-                    cands[0]
-                } else {
-                    cands[rng.below(cands.len())]
-                };
-                let target_id = opp_side.board[pick].id;
-                let (_, took) = apply_damage_to_side(
-                    side.other(),
-                    opp_side,
-                    pick,
-                    dmg,
-                    src_id,
-                    false,
-                    next_id,
-                    rng,
-                    events,
-                );
-                if took {
-                    cards::on_damage_dealt(
-                        &mut side_state.ctx(side, next_id, rng, events),
-                        src_id,
-                        dmg,
-                    );
-                    if let Some(victim) = opp_side
-                        .board
-                        .iter()
-                        .find(|u| u.id == target_id && u.health <= 0)
-                    {
-                        events.push(Event::Death { unit: victim.id });
-                        killed_opp = true;
-                    }
-                }
-            }
+        if apply_highest_hp_enemy_hits(
+            side,
+            side_state,
+            opp_side,
+            avenge_hits,
+            true,
+            next_id,
+            rng,
+            events,
+        ) {
+            killed_opp = true;
         }
 
         let mut counted_for_deity = false;
@@ -2512,11 +2501,9 @@ fn resolve_deaths(
         crate::trinkets::on_friendly_death(&mut ctx, &dying);
     }
     for (killer, victim) in kills {
-        heroes::on_enemy_killed(
-            &mut opp_side.ctx(side.other(), next_id, rng, events),
-            killer,
-            &victim,
-        );
+        let mut opp_ctx = opp_side.ctx(side.other(), next_id, rng, events);
+        heroes::on_enemy_killed(&mut opp_ctx, killer, &victim);
+        cards::on_friendly_enemy_killed(&mut opp_ctx, &victim);
     }
 
     if killed_own {
@@ -2525,6 +2512,78 @@ fn resolve_deaths(
     if killed_opp {
         resolve_deaths(side.other(), opp_side, side_state, next_id, rng, events);
     }
+}
+
+/// Apply queued `(source_id, damage)` hits from `side` to the highest-Health living enemy minion
+/// (`Merciless Warden`, `Timewarped Ragnaros`). Returns `true` if any enemy minion was reduced to
+/// `<= 0` Health (emitting `Event::Death`).
+#[allow(clippy::too_many_arguments)]
+fn apply_highest_hp_enemy_hits(
+    side: Side,
+    own_side: &mut SideCombatState,
+    opp_side: &mut SideCombatState,
+    hits: Vec<(UnitId, i32)>,
+    emit_death_events: bool,
+    next_id: &mut UnitId,
+    rng: &mut Rng,
+    events: &mut Vec<Event>,
+) -> bool {
+    let mut killed_opp = false;
+    for (src_id, dmg) in hits {
+        if dmg <= 0 {
+            continue;
+        }
+        if let Some(m_hp) = opp_side
+            .board
+            .iter()
+            .filter(|u| u.health > 0)
+            .map(|u| u.health)
+            .max()
+        {
+            let cands: Vec<usize> = opp_side
+                .board
+                .iter()
+                .enumerate()
+                .filter(|(_, u)| u.health == m_hp)
+                .map(|(i, _)| i)
+                .collect();
+            let pick = if cands.len() == 1 {
+                cands[0]
+            } else {
+                cands[rng.below(cands.len())]
+            };
+            let target_id = opp_side.board[pick].id;
+            let (_, took) = apply_damage_to_side(
+                side.other(),
+                opp_side,
+                pick,
+                dmg,
+                src_id,
+                false,
+                next_id,
+                rng,
+                events,
+            );
+            if took {
+                cards::on_damage_dealt(
+                    &mut own_side.ctx(side, next_id, rng, events),
+                    src_id,
+                    dmg,
+                );
+                if let Some(victim) = opp_side
+                    .board
+                    .iter()
+                    .find(|u| u.id == target_id && u.health <= 0)
+                {
+                    if emit_death_events {
+                        events.push(Event::Death { unit: victim.id });
+                    }
+                    killed_opp = true;
+                }
+            }
+        }
+    }
+    killed_opp
 }
 
 /// Awaken the side's Deity once enough friendly non-Deity Aberrations have died this combat

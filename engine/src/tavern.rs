@@ -1165,6 +1165,8 @@ impl TavernState {
             pool.return_unit(&card);
         } else {
             cards::on_first_play_or_magnetize(self, &mut card);
+            let pre_play_atk = card.attack;
+            let pre_play_hp = card.health;
             let spellcraft = cards::spellcraft_spell(&card);
             self.combine_choose_one = card.combine_choose_one;
             self.defer_combined_choose_one = true;
@@ -1180,6 +1182,7 @@ impl TavernState {
             // The Battlecry may have changed the auras (a Deathrattle it triggered).
             self.apply_global_unit_auras(&mut card);
             self.board.insert(insert_idx, card);
+            cards::register_tavern_board_unit(self, insert_idx, pre_play_atk, pre_play_hp);
             self.flush_combined_choices(pool, rng);
             let played = Played {
                 card_id: played_card_id,
@@ -1234,6 +1237,10 @@ impl TavernState {
         };
         if card.shop_cost_discount > 0 {
             cost = cost.saturating_sub(card.shop_cost_discount as u32);
+        }
+        let board_disc = cards::board_buy_discount(self, card);
+        if board_disc > 0 {
+            cost = cost.saturating_sub(board_disc);
         }
         let base = BuyPrice {
             cost,
@@ -1735,20 +1742,22 @@ impl TavernState {
             }
         }
 
-        for u in &mut self.board {
-            u.activated_this_turn = false;
-            cards::on_start_turn(u);
-            if won_last && u.winners_bread_stacks > 0 {
-                let stacks = u.winners_bread_stacks as i32;
-                u.winners_bread_stacks = 0;
-                let (atk, hp) = self.auras.spell_stat_buff(4, 6);
-                u.add_stats(atk * stacks, hp * stacks);
-            } else {
-                u.winners_bread_stacks = 0;
+        cards::with_tavern_stat_observer(self, |state| {
+            for u in &mut state.board {
+                u.activated_this_turn = false;
+                cards::on_start_turn(u);
+                if won_last && u.winners_bread_stacks > 0 {
+                    let stacks = u.winners_bread_stacks as i32;
+                    u.winners_bread_stacks = 0;
+                    let (atk, hp) = state.auras.spell_stat_buff(4, 6);
+                    u.add_stats(atk * stacks, hp * stacks);
+                } else {
+                    u.winners_bread_stacks = 0;
+                }
             }
-        }
-        cards::resolve_pending_effects(&mut self.board, &self.auras, rng);
-        cards::on_player_turn_start(self);
+            cards::resolve_pending_effects(&mut state.board, &state.auras, rng);
+            cards::on_player_turn_start(state);
+        });
 
         for idx in 0..self.hand.len() {
             self.hand[idx].dies_on_play_this_turn = false;
@@ -2449,10 +2458,13 @@ impl TavernState {
             return Err(format!("illegal tavern action: {action:?}"));
         }
         self.sold_this_step.clear();
-        let ended = self.apply_action(action, pool, rng)?;
-        self.deliver_waiting_for_hand();
-        cards::after_action(self, pool, rng);
-        trinkets::after_action(self, pool, rng);
+        let ended = cards::with_tavern_stat_observer(self, |state| {
+            let ended = state.apply_action(action, pool, rng)?;
+            state.deliver_waiting_for_hand();
+            cards::after_action(state, pool, rng);
+            trinkets::after_action(state, pool, rng);
+            Ok::<bool, String>(ended)
+        })?;
         // Only a card in the shop is frozen on its own (`docs/tavern.md` §3.1).
         for card in self.board.iter_mut().chain(&mut self.hand) {
             card.frozen = false;

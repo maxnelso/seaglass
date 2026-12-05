@@ -1,20 +1,18 @@
 //! Timewarped Tavern Beast and Mech minions (`docs/timewarp.md`, Patch 37.2).
 //!
-//! Covers 26 of the 28 Season 15 Beast & Mech Timewarped minions:
+//! Covers 27 of the 28 Season 15 Beast & Mech Timewarped minions:
 //! - Minor (12 implemented, 1 deferred):
 //!   - `Timewarped Alleycat`, `Timewarped Annoy-o-Tron`, `Timewarped Boar`, `Timewarped Copter`,
 //!     `Timewarped Cub`, `Timewarped Fruit Vendor`, `Timewarped Hyena`,
 //!     `Timewarped Muscle-o-Tron`, `Timewarped Recyclebot`, `Timewarped Rylak`,
 //!     `Timewarped Saurolisk`, `Timewarped Sensei`
 //!   - Deferred: `Timewarped Mothership` (requires Protoss minion catalog, deferred with `Artanis`)
-//! - Major (14 implemented, 1 deferred):
+//! - Major (15 implemented, 0 deferred):
 //!   - `Timewarped Bronze Gatekeeper`, `Timewarped Bubblebot`, `Timewarped Cage Gnawer`,
 //!     `Timewarped Chameleon`, `Timewarped Clunker`, `Timewarped Goldrinn`,
-//!     `Timewarped Hawkstrider`, `Timewarped Immortal`, `Timewarped Interpreter`,
-//!     `Timewarped Jungle King`, `Timewarped Sabercat`, `Timewarped Sanctifier`,
-//!     `Timewarped Tamuzo`, `Timewarped Wargear`
-//!   - Deferred: `Timewarped Hardlight` (requires a combat hook exposing prevented Divine Shield
-//!     damage amount)
+//!     `Timewarped Hardlight`, `Timewarped Hawkstrider`, `Timewarped Immortal`,
+//!     `Timewarped Interpreter`, `Timewarped Jungle King`, `Timewarped Sabercat`,
+//!     `Timewarped Sanctifier`, `Timewarped Tamuzo`, `Timewarped Wargear`
 
 use crate::cards::{
     self, spells, tokens, BoardCtx, CardFlags, CardTemplate, CombatCastCtx, Passive, Played,
@@ -49,6 +47,7 @@ pub const TIMEWARPED_CAGE_GNAWER: CardId = 136_238;
 pub const TIMEWARPED_CHAMELEON: CardId = 126_525;
 pub const TIMEWARPED_CLUNKER: CardId = 136_294;
 pub const TIMEWARPED_GOLDRINN: CardId = 128_111;
+pub const TIMEWARPED_HARDLIGHT: CardId = 135_019;
 pub const TIMEWARPED_HAWKSTRIDER: CardId = 128_211;
 pub const TIMEWARPED_IMMORTAL: CardId = 127_773;
 pub const TIMEWARPED_INTERPRETER: CardId = 127_739;
@@ -98,6 +97,9 @@ pub fn templates() -> Vec<CardTemplate> {
         super::base(TIMEWARPED_CHAMELEON).on_start_of_combat(chameleon_start_of_combat),
         super::base(TIMEWARPED_CLUNKER).on_activate(clunker_activate),
         super::base(TIMEWARPED_GOLDRINN).on_deathrattle(goldrinn_deathrattle),
+        super::base(TIMEWARPED_HARDLIGHT)
+            .with_keyword(Keyword::DivineShield)
+            .on_after_friendly_divine_shield_prevented(hardlight_shield_prevented),
         super::base(TIMEWARPED_HAWKSTRIDER).on_start_of_combat(hawkstrider_start_of_combat),
         super::base(TIMEWARPED_IMMORTAL).on_start_of_combat(immortal_start_of_combat),
         super::base(TIMEWARPED_INTERPRETER).on_after_friendly_play(interpreter_after_play),
@@ -871,4 +873,13 @@ fn wargear_magnetize_transfer(source: &Unit, target: &mut Unit) {
     let add_atk = target.attack.saturating_mul(factor);
     let add_hp = target.health.saturating_mul(factor);
     target.add_stats(add_atk, add_hp);
+}
+
+/// `Timewarped Hardlight` — Divine Shield. After a friendly Divine Shield prevents damage, gain
+/// that much (twice that much if Golden) Attack.
+fn hardlight_shield_prevented(ctx: &mut BoardCtx<'_>, self_idx: usize, amount: i32) {
+    let gain = amount.saturating_mul(ctx.board[self_idx].golden_mult());
+    if gain > 0 {
+        ctx.buff_unit(self_idx, gain, 0, "Timewarped Hardlight");
+    }
 }

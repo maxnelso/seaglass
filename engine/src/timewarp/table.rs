@@ -8,7 +8,7 @@ use crate::model::Tribe;
 /// The CardDefs build this table was generated from.
 pub const CARD_DEFS_BUILD: u32 = 258741;
 
-/// Every active Timewarped Tavern card (214 cards: 100 Minor, 114 Major).
+/// Every active Timewarped Tavern card (215 cards: 101 Minor, 114 Major).
 pub static TIMEWARP_CARDS: &[TimewarpData] = &[
     TimewarpData {
         id: 126237,
@@ -2141,6 +2141,32 @@ pub static TIMEWARP_CARDS: &[TimewarpData] = &[
         activate_cost: None,
         text: "Battlecry and Deathrattle: Get a Blood Gem that gives a Quilboar Taunt, Divine Shield, or Reborn.",
         golden_text: "Battlecry and Deathrattle: Get 2 Blood Gems that give a Quilboar Taunt, Divine Shield, or Reborn.",
+    },
+    TimewarpData {
+        id: 127972,
+        card_id: "BG34_Treasure_610",
+        name: "Timewarped Scroll",
+        major: false,
+        is_spell: true,
+        casts_when_bought: false,
+        chronum_cost: 1,
+        tier: 3,
+        attack: 0,
+        health: 0,
+        tribe: Tribe::None,
+        assoc_tribes: &[],
+        duos_only: false,
+        taunt: false,
+        divine_shield: false,
+        windfury: false,
+        reborn: false,
+        venomous: false,
+        stealth: false,
+        magnetic: false,
+        resilient: false,
+        activate_cost: None,
+        text: "Each turn this is in your hand, transform into a random 2-Cost card from the Minor Timewarp.",
+        golden_text: "",
     },
     TimewarpData {
         id: 126757,
@@ -5351,7 +5377,7 @@ pub static TIMEWARP_CARDS: &[TimewarpData] = &[
         tier: 5,
         attack: 6,
         health: 8,
-        tribe: Tribe::Demon,
+        tribe: Tribe::DemonAberration,
         assoc_tribes: &[Tribe::Demon, Tribe::Aberration],
         duos_only: false,
         taunt: false,

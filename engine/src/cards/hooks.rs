@@ -434,6 +434,9 @@ card_hooks! {
     /// combat (see [`keep_combat_gains`](super::keep_combat_gains); the largest across self and
     /// both neighbours applies, 0 = none): `(pre_board, self_idx, neighbour_idx)`.
     post_combat_neighbor_mult(on_post_combat_neighbor_mult): fn(&[Unit], usize, usize) -> i32,
+    /// Multiplier with which any friendly minion at `target_idx` permanently keeps what it gained
+    /// in combat (`Timewarped Poet`; 0 = none): `(board, self_idx, target_idx)`.
+    post_combat_board_mult(on_post_combat_board_mult): fn(&[Unit], usize, usize) -> i32,
 
     // ---- Own card text: spells ----------------------------------------------------------
     /// This spell is cast on `target_pos` (0 if untargeted; see `spell_target`), once per cast. A
@@ -498,6 +501,20 @@ card_hooks! {
     after_hero_damage(on_after_hero_damage): fn(&mut TavernState, usize, i32),
     /// Numeric contribution to a board-wide [`Passive`] (0 = none).
     passive(with_passive): fn(&Unit, Passive) -> u32,
+    /// After the player Refreshes the Tavern (`RefreshKind::Player`, not turn start):
+    /// `(state, self_idx, pool, rng)`.
+    after_player_refresh(on_after_player_refresh): TavernFn,
+    /// After any minion is consumed (from the Tavern or board): `(state, self_idx, consumed)`.
+    after_consume(on_after_consume): fn(&mut TavernState, usize, &Unit),
+    /// Gold discount this board minion grants when buying `card` from the Tavern (`0` = none):
+    /// `(state, self_idx, card) -> discount`.
+    board_buy_discount(on_board_buy_discount): fn(&TavernState, usize, &Unit) -> u32,
+    /// Stat buff `(atk, hp)` this board minion gives to a friendly minion whenever that minion
+    /// gains Attack (`Timewarped Whelp Smuggler`): `(self_observer, target) -> (atk, hp)`.
+    friendly_attack_gained_buff(on_friendly_attack_gained_buff): fn(&Unit, &Unit) -> (i32, i32),
+    /// While this card is in hand, after a friendly minion on board gains stats
+    /// (`Timewarped Astrogill`): `(self_in_hand, buffed_board_unit)`.
+    hand_friendly_stat_gained(on_hand_friendly_stat_gained): fn(&mut Unit, &Unit),
 
     // ---- Own card text: Combat ---------------------------------------------------------
     deathrattle(on_deathrattle): DeathrattleFn,
@@ -505,6 +522,8 @@ card_hooks! {
     /// `(ctx, self_idx, victim)`.
     attack_kill(on_attack_kill): fn(&mut BoardCtx<'_>, usize, &Unit),
     rally(on_rally): RallyFn,
+    /// Rally with full [`BoardCtx`] access (`Timewarped Greenskeeper`): `(ctx, self_idx)`.
+    rally_board_ctx(on_rally_board_ctx): CombatFn,
     start_of_combat(on_start_of_combat): SocFn,
     /// Engine-resolved Start-of-Combat action (destroys, AoE, immediate attacks).
     start_of_combat_action(on_start_of_combat_action): fn(&Unit) -> SocAction,
@@ -549,6 +568,12 @@ card_hooks! {
     friendly_divine_shield_lost(on_friendly_divine_shield_lost): UnitFn,
     /// After a friendly minion lost its Divine Shield (with full combat context): `(ctx, self_idx)`.
     after_friendly_divine_shield_lost(on_after_friendly_divine_shield_lost): CombatFn,
+    /// After a friendly Divine Shield prevented `amount` damage (including multi-hit shields):
+    /// `(ctx, self_idx, amount)`.
+    after_friendly_divine_shield_prevented(on_after_friendly_divine_shield_prevented): fn(&mut BoardCtx<'_>, usize, i32),
+    /// After a friendly minion killed an enemy minion in combat (for each living friendly board
+    /// unit, left to right): `(ctx, self_idx, victim)`.
+    friendly_enemy_killed(on_friendly_enemy_killed): fn(&mut BoardCtx<'_>, usize, &Unit),
     /// This minion is attacked in combat (before damage): `(ctx, self_idx)`.
     attacked(on_attacked): CombatFn,
     /// This unit took `amount` damage in combat (with full combat context):

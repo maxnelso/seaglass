@@ -1,21 +1,14 @@
 //! Timewarped Tavern Pirate and Quilboar minions (`docs/timewarp.md`, Patch 37.2).
 //!
-//! Implemented (23 of 25):
+//! Implemented (25 of 25):
 //! - Minor (10): `Timewarped Breakout`, `Timewarped Busker`, `Timewarped Cutlassier`,
 //!   `Timewarped Geomancer`, `Timewarped Jazzer`, `Timewarped Pagle`, `Timewarped Piper`,
 //!   `Timewarped Prophet of the Boar`, `Timewarped Sailor`, `Timewarped Scrapsmith`
-//! - Major (13): `Timewarped Bandit`, `Timewarped Bonker`, `Timewarped Collector`,
-//!   `Timewarped Deliverer`, `Timewarped Endurer`, `Timewarped Flat Tusk`,
-//!   `Timewarped Gem Smuggler`, `Timewarped Gemsplitter`, `Timewarped Lil' Quilboar`,
-//!   `Timewarped Looter`, `Timewarped Peggy`, `Timewarped Plunderer`, `Timewarped Raider`
-//!
-//! Deferred (2 — require new shared engine hooks):
-//! - `Timewarped Bloodbinder` (`126583`, `BG34_PreMadeChamp_076`): Blood Gems that also count as
-//!   Tavern spells (`spells::is_tavern_spell` only checks `CardId`, so a dedicated spell token or
-//!   `Unit` flag in `spells/mod.rs` is needed).
-//! - `Timewarped Concierge` (`136300`, `BG37_Giant_231`): board aura reducing the cost of
-//!   stat-giving Tavern spells (`TavernState::effective_spell_buy_cost` / `player_spell_cost` do
-//!   not receive the spell card or board state).
+//! - Major (15): `Timewarped Bandit`, `Timewarped Bloodbinder`, `Timewarped Bonker`,
+//!   `Timewarped Collector`, `Timewarped Concierge`, `Timewarped Deliverer`,
+//!   `Timewarped Endurer`, `Timewarped Flat Tusk`, `Timewarped Gem Smuggler`,
+//!   `Timewarped Gemsplitter`, `Timewarped Lil' Quilboar`, `Timewarped Looter`,
+//!   `Timewarped Peggy`, `Timewarped Plunderer`, `Timewarped Raider`
 
 use crate::cards::{
     self, spells, tokens, ActivateTargetKind, BoardCtx, CardFlags, CardTemplate,
@@ -42,8 +35,10 @@ pub const TIMEWARPED_SCRAPSMITH: CardId = 135_966;
 
 // ---- Major Timewarp minions ----
 pub const TIMEWARPED_BANDIT: CardId = 127_868;
+pub const TIMEWARPED_BLOODBINDER: CardId = 126_583;
 pub const TIMEWARPED_BONKER: CardId = 126_974;
 pub const TIMEWARPED_COLLECTOR: CardId = 129_114;
+pub const TIMEWARPED_CONCIERGE: CardId = 136_300;
 pub const TIMEWARPED_DELIVERER: CardId = 136_302;
 pub const TIMEWARPED_ENDURER: CardId = 136_133;
 pub const TIMEWARPED_FLAT_TUSK: CardId = 135_904;
@@ -68,8 +63,10 @@ pub fn templates() -> Vec<CardTemplate> {
         timewarped_sailor(),
         timewarped_scrapsmith(),
         timewarped_bandit(),
+        timewarped_bloodbinder(),
         timewarped_bonker(),
         timewarped_collector(),
+        timewarped_concierge(),
         timewarped_deliverer(),
         timewarped_endurer(),
         timewarped_flat_tusk(),
@@ -885,5 +882,47 @@ fn raider_spell_cast(state: &mut TavernState, self_idx: usize, _: &mut CardPool,
         .unwrap_or(0);
     if tier >= 4 {
         raider_buff_pirates(state, self_idx);
+    }
+}
+
+// ============================================================================
+// 24. Timewarped Bloodbinder (`126583`, `BG34_PreMadeChamp_076`)
+// Activate (0): Get 5 (10 if Golden) Blood Gems. They also count as Tavern spells.
+// ============================================================================
+
+fn timewarped_bloodbinder() -> CardTemplate {
+    base(TIMEWARPED_BLOODBINDER).on_activate(bloodbinder_activate)
+}
+
+fn bloodbinder_activate(
+    state: &mut TavernState,
+    source_pos: usize,
+    _target_pos: Option<usize>,
+    _pool: &mut CardPool,
+    _rng: &mut Rng,
+) {
+    let count = 5 * state.board[source_pos].golden_mult();
+    for _ in 0..count {
+        state.add_to_hand(tokens::make_tavern_blood_gem());
+    }
+}
+
+// ============================================================================
+// 25. Timewarped Concierge (`136300`, `BG37_Giant_231`)
+// Tavern spells that give stats cost (1) ((2) if Golden) less.
+// ============================================================================
+
+fn timewarped_concierge() -> CardTemplate {
+    base(TIMEWARPED_CONCIERGE).on_board_buy_discount(concierge_buy_discount)
+}
+
+fn concierge_buy_discount(state: &TavernState, self_idx: usize, card: &Unit) -> u32 {
+    if card.is_spell
+        && spells::is_tavern_spell(card.card_id)
+        && spells::is_stat_giving_tavern_spell(card.card_id)
+    {
+        state.board[self_idx].golden_mult() as u32
+    } else {
+        0
     }
 }

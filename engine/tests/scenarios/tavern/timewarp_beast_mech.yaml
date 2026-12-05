@@ -346,3 +346,18 @@ scenarios:
     expect:
       # 3/5 + 5/5 = 8/10 -> doubled to 16/20!
       board: ["Cord Puller 16/20"]
+
+  - name: timewarped_hardlight_gains_prevented_divine_shield_attack
+    tavern:
+      board: ["Timewarped Hardlight 7/100"]
+    steps:
+      - fight:
+          seed: 1
+          board: ["12/100"]
+    expect:
+      # First exchange: 12 damage hits Hardlight's Divine Shield -> prevented -> Hardlight gains +12 Attack (7 -> 19),
+      # so Hardlight kills the 12/100 (19*6 = 114 >= 100 in 6 hits, taking 12*5 = 60 damage -> 40 HP left) and wins!
+      combat:
+        outcome: a_win
+        survivors_a: ["Timewarped Hardlight 19/40"]
+      board: [{card: Timewarped Hardlight, divine_shield: true}]
