@@ -14,11 +14,25 @@ pub const ID: CardId = 538;
 pub fn template() -> CardTemplate {
     CardTemplate::new(ID, "Primalfin Lookout", 3, 2, 5)
         .with_tribe(Tribe::Murloc)
-        .on_battlecry(|state, unit, _, pool, rng| on_battlecry(state, unit, pool, rng))
+        .on_battlecry(|state, unit, board_pos, pool, rng| {
+            on_battlecry(state, unit, board_pos, pool, rng)
+        })
 }
 
-pub fn on_battlecry(state: &mut TavernState, unit: &Unit, pool: &mut CardPool, rng: &mut Rng) {
-    if !state.board.iter().any(|u| u.tribe.matches(Tribe::Murloc)) {
+pub fn on_battlecry(
+    state: &mut TavernState,
+    unit: &Unit,
+    board_pos: usize,
+    pool: &mut CardPool,
+    rng: &mut Rng,
+) {
+    let self_pos = state.play_slot.is_none().then_some(board_pos);
+    if !state
+        .board
+        .iter()
+        .enumerate()
+        .any(|(i, u)| Some(i) != self_pos && u.tribe.matches(Tribe::Murloc))
+    {
         return;
     }
     let count = if unit.is_golden { 2 } else { 1 };

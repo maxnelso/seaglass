@@ -374,3 +374,22 @@ scenarios:
       combat:
         outcome: a_win
       hand: [Tavern Coin, Corrupted Coin]
+
+  - name: timewarped_graverobber_destroying_warghoul_in_tavern_does_not_recurse
+    tavern:
+      board: [Timewarped Graverobber, Timewarped Warghoul, Titus Rivendare]
+    steps:
+      - activate: {pos: Timewarped Graverobber, target: 1}
+    expect:
+      board:
+        0: {card: Timewarped Graverobber}
+        1: {card: Timewarped Warghoul}
+
+  - name: timewarped_warghoul_stitched_salvager_infinite_loop_caps_as_draw
+    tavern:
+      board: [Timewarped Warghoul, Stitched Salvager]
+    steps:
+      - fight: {board: ["100000/100000"]}
+    expect:
+      combat:
+        outcome: draw

@@ -12,16 +12,17 @@ pub const NAME: &str = "Electric Synthesizer";
 pub fn template() -> CardTemplate {
     CardTemplate::new(ID, NAME, 3, 4, 2)
         .with_tribe(Tribe::Dragon)
-        .on_battlecry(|state, unit, _, _, _| on_battlecry(state, unit))
+        .on_battlecry(|state, unit, board_pos, _, _| on_battlecry(state, unit, board_pos))
         .on_start_of_combat(|c, id, is_golden| {
             on_start_of_combat(c.side, c.board, id, is_golden, c.events)
         })
 }
 
-pub fn on_battlecry(state: &mut TavernState, unit: &Unit) {
+pub fn on_battlecry(state: &mut TavernState, unit: &Unit, board_pos: usize) {
     let delta = if unit.is_golden { 2 } else { 1 };
-    for other in &mut state.board {
-        if other.tribe.matches(Tribe::Dragon) {
+    let self_pos = state.play_slot.is_none().then_some(board_pos);
+    for (i, other) in state.board.iter_mut().enumerate() {
+        if Some(i) != self_pos && other.tribe.matches(Tribe::Dragon) {
             other.add_stats(delta, delta);
         }
     }

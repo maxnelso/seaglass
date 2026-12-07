@@ -155,21 +155,22 @@ fn goldrinns_blessing_in_combat(ctx: &mut CombatCastCtx<'_>) {
 
 /// `Timewarped Alleycat` — At the end of your turn, summon 1 (2 if Golden) Tabbycat with this
 /// minion's stats.
-fn alleycat_end_of_turn(state: &mut TavernState, self_idx: usize, _: &mut CardPool, _: &mut Rng) {
+fn alleycat_end_of_turn(state: &mut TavernState, self_idx: usize, _: &mut CardPool, rng: &mut Rng) {
     let count = state.board[self_idx].golden_mult();
     let atk = state.board[self_idx].attack;
     let hp = state.board[self_idx].health;
     let aura_applied = state.board[self_idx].aura_applied;
     for _ in 0..count {
-        if state.board.len() >= MAX_BOARD_SIZE {
-            break;
-        }
         let mut cat = tokens::make_tabbycat(false);
         cat.attack = atk;
         cat.health = hp;
         cat.max_attack = atk;
         cat.max_health = hp;
         cat.aura_applied = aura_applied;
+        if state.board.len() >= MAX_BOARD_SIZE {
+            cards::on_tavern_excess_summon(state, &cat, rng);
+            continue;
+        }
         let insert_pos = (self_idx + 1).min(state.board.len());
         state.board.insert(insert_pos, cat);
         cards::on_tavern_summon(&mut state.board, &mut state.auras, insert_pos);
@@ -317,9 +318,9 @@ fn recyclebot_on_sell(state: &mut TavernState, card: &Unit, _: &mut CardPool, _:
 /// `Timewarped Rylak` — Taunt. Deathrattle: Trigger the Battlecries of adjacent minions (twice if
 /// Golden).
 fn rylak_deathrattle(dying: &Unit, ctx: &mut BoardCtx<'_>) {
-    // When triggered in the Tavern, board units have `id == 0`; assign temporary ids so we can
-    // track adjacent units across board insertions, then restore `0` before returning.
-    let assign_temp_ids = !ctx.in_combat;
+    // When triggered in the Tavern without `with_distinct_board_ids`, board units have `id == 0`;
+    // assign temporary ids only when needed so we don't clobber outer distinct board ids.
+    let assign_temp_ids = !ctx.in_combat && ctx.board.iter().any(|u| u.id == 0);
     if assign_temp_ids {
         for (i, u) in ctx.board.iter_mut().enumerate() {
             u.id = (i + 1) as UnitId;
