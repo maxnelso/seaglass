@@ -2105,7 +2105,9 @@ pub fn on_activate(
     pool: &mut CardPool,
     rng: &mut Rng,
 ) {
-    let unit = &state.board[source_pos];
+    let Some(unit) = state.board.get(source_pos) else {
+        return;
+    };
     let Some(activate) = hooks(unit.card_id).activate else {
         return;
     };
@@ -2310,13 +2312,16 @@ const TAVERN_BOARD_IDS: UnitId = 1 << 30;
 const TAVERN_ATTACK_TARGET_ID: UnitId = TAVERN_BOARD_IDS - 1;
 
 /// First id given to the minions summoned while a Tavern Rally or attack resolves.
-const TAVERN_SUMMON_IDS: UnitId = 10_000;
+pub(crate) const TAVERN_SUMMON_IDS: UnitId = 10_000;
 
 /// Run `f` with distinct ids on the minions of `state.board` (from [`TAVERN_BOARD_IDS`] on), so
 /// that the hooks that tell minions apart by id (`Wolf Pup`'s "your other minions", "another
 /// friendly minion attacks") work in the Tavern as in combat, then give the minions their own ids
 /// back, wherever they went. A minion whose id marks a target keeps it.
-fn with_distinct_board_ids<R>(state: &mut TavernState, f: impl FnOnce(&mut TavernState) -> R) -> R {
+pub(crate) fn with_distinct_board_ids<R>(
+    state: &mut TavernState,
+    f: impl FnOnce(&mut TavernState) -> R,
+) -> R {
     let saved: Vec<Option<UnitId>> = state
         .board
         .iter_mut()
@@ -2408,6 +2413,15 @@ fn with_tavern_ctx<R>(
     out
 }
 
+/// Fire `on_excess_summon` observers (e.g. `Catacomb Crasher`, `Thundering Abomination`,
+/// `Saronite Colossus`) when a Tavern effect attempts to summon `token` onto a full board.
+pub fn on_tavern_excess_summon(state: &mut TavernState, token: &Unit, rng: &mut Rng) {
+    let mut next_id = 10_000u32;
+    with_tavern_ctx(state, &mut next_id, rng, |ctx| {
+        on_excess_summon(ctx, token);
+    });
+}
+
 /// Trigger a friendly minion's `Rally` effect on `state.board[target_pos]` during the Tavern Phase
 /// (`Sky-hatch Runaway`; `docs/tavern.md` §7.7).
 pub fn trigger_tavern_rally(
@@ -2470,6 +2484,10 @@ fn tavern_rally(
             on_tavern_summon(&mut state.board, &mut state.auras, insert_pos);
             insert_pos += 1;
             state.check_and_resolve_triple(cid);
+        } else {
+            with_tavern_ctx(state, next_id, rng, |ctx| {
+                on_excess_summon(ctx, &token);
+            });
         }
     }
     for spell in tavern_casts.into_iter().filter_map(spells::spell_by_id) {

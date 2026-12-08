@@ -7,3 +7,9 @@ scenarios:
       - add_to_hand: Hackerfin
       - play: Hackerfin
     expect: {board: ["Annoy-o-Module 11/10", "Hackerfin 5/3"]}
+
+  - name: young_murk_eye_trigger_does_not_buff_self
+    description: Triggering Hackerfin's Battlecry on board buffs other minions, not Hackerfin itself.
+    tavern: {board: [Hackerfin, Young Murk-Eye]}
+    steps: [end_turn]
+    expect: {board: ["Hackerfin 5/3", "Young Murk-Eye 11/7"]}

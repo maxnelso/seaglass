@@ -3,6 +3,7 @@
 //! ([`replay_text`]) and terminal card art ([`render`]).
 
 pub mod bot;
+pub mod build_finder;
 pub mod fmt;
 pub mod render;
 pub mod replay_text;

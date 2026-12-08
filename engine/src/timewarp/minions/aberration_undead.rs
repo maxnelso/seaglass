@@ -841,7 +841,26 @@ fn voidpriest_after_discard(
 }
 
 fn warghoul_deathrattle(dying: &Unit, ctx: &mut BoardCtx<'_>) {
-    let (left_idx, right_idx) =
+    let assign_temp_ids = !ctx.in_combat && ctx.board.iter().any(|u| u.id == 0);
+    let mut temp_assigned: Vec<UnitId> = Vec::new();
+    if assign_temp_ids {
+        let mut next = ctx
+            .board
+            .iter()
+            .map(|u| u.id)
+            .max()
+            .unwrap_or(0)
+            .max(100_000);
+        for u in ctx.board.iter_mut() {
+            if u.id == 0 {
+                next = next.saturating_add(1);
+                u.id = next;
+                temp_assigned.push(next);
+            }
+        }
+    }
+
+    let (left_idx, right_idx) = if dying.id != 0 {
         if let Some(self_pos) = ctx.board.iter().position(|u| u.id == dying.id) {
             (
                 self_pos.checked_sub(1),
@@ -852,12 +871,20 @@ fn warghoul_deathrattle(dying: &Unit, ctx: &mut BoardCtx<'_>) {
                 ctx.cursor.checked_sub(1),
                 (ctx.cursor < ctx.board.len()).then_some(ctx.cursor),
             )
-        };
+        }
+    } else {
+        (
+            ctx.cursor.checked_sub(1),
+            (ctx.cursor < ctx.board.len()).then_some(ctx.cursor),
+        )
+    };
 
     let eligible = |idx: usize| -> Option<UnitId> {
         let u = ctx.board.get(idx)?;
         if u.health > 0
             && u.card_id != TIMEWARPED_WARGHOUL
+            && !u.extra_deathrattles.contains(&TIMEWARPED_WARGHOUL)
+            && !u.temp_extra_deathrattles.contains(&TIMEWARPED_WARGHOUL)
             && (cards::has_deathrattle(u) || !u.temp_extra_deathrattles.is_empty())
         {
             Some(u.id)
@@ -872,6 +899,13 @@ fn warghoul_deathrattle(dying: &Unit, ctx: &mut BoardCtx<'_>) {
         .filter_map(eligible)
         .collect();
     if targets.is_empty() {
+        if !temp_assigned.is_empty() {
+            for u in ctx.board.iter_mut() {
+                if temp_assigned.contains(&u.id) {
+                    u.id = 0;
+                }
+            }
+        }
         return;
     }
     if !dying.is_golden && targets.len() > 1 {
@@ -906,4 +940,11 @@ fn warghoul_deathrattle(dying: &Unit, ctx: &mut BoardCtx<'_>) {
         }
     }
     ctx.cursor = warghoul_cursor.min(ctx.board.len());
+    if !temp_assigned.is_empty() {
+        for u in ctx.board.iter_mut() {
+            if temp_assigned.contains(&u.id) {
+                u.id = 0;
+            }
+        }
+    }
 }

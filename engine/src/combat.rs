@@ -352,6 +352,10 @@ fn with_combat_ids(board: &[Unit], next_id: &mut UnitId) -> Vec<Unit> {
 
 /// Run attack turns, `current` first, until a side has no minions left (`docs/combat.md` §5.2).
 /// Returns `true` if the combat stalled instead: neither side can attack.
+/// Maximum attack turns in a single combat before declaring a stalled draw (guards against
+/// infinite resummon loops such as `Timewarped Warghoul` + `Stitched Salvager` / `Graverobber`).
+const MAX_COMBAT_ATTACK_TURNS: usize = 500;
+
 fn run_attack_turns(
     mut current: Side,
     side_a: &mut SideCombatState,
@@ -361,7 +365,12 @@ fn run_attack_turns(
     events: &mut Vec<Event>,
 ) -> bool {
     combat_checkpoint(side_a, side_b, next_id, rng, events);
+    let mut turns = 0usize;
     while !side_a.is_empty() && !side_b.is_empty() {
+        if turns >= MAX_COMBAT_ATTACK_TURNS {
+            return true;
+        }
+        turns += 1;
         let (atk_side, def_side) = sides_mut(current, side_a, side_b);
         if atk_side.can_attack() {
             perform_attack_turn(current, atk_side, def_side, next_id, rng, events);

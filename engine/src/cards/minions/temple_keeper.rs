@@ -35,6 +35,9 @@ pub fn on_activate(
     }
     let count = 2 * state.board[source_pos].golden_mult();
     for _ in 0..count {
+        if t_pos >= state.board.len() {
+            break;
+        }
         let missing: Vec<Keyword> = BONUS_KEYWORDS
             .into_iter()
             .filter(|&kw| !state.board[t_pos].has_keyword(kw))

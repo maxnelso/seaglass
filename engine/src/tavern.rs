@@ -941,49 +941,57 @@ impl TavernState {
         if board_pos >= self.board.len() {
             return;
         }
-        let dying = self.board.remove(board_pos);
-        pool.return_unit(&dying);
-
+        let orig_dying_id = self.board[board_pos].id;
         let old_tavern_all = (self.auras.tavern_all_atk, self.auras.tavern_all_hp);
-        let mut hand_summoned: Vec<bool> = self.hand.iter().map(|u| u.is_locked()).collect();
-        let mut hand_given_by = vec![None; self.hand.len()];
-        let mut beast_bonus_atk = 0;
-        let mut pending_attacks = Vec::new();
-        let mut next_id = 1000u32;
-        let mut events = Vec::new();
-        let mut dr_ctx = BoardCtx {
-            side: Side::A,
-            in_combat: false,
-            board: &mut self.board,
-            start_board: &[],
-            teammate_board: &[],
-            cursor: board_pos,
-            reserved_slots: usize::from(self.play_slot.is_some()),
-            auras: &mut self.auras,
-            hand: &mut self.hand,
-            hand_summoned: &mut hand_summoned,
-            hand_given_by: &mut hand_given_by,
-            dead_aberrations: &[],
-            dead: &mut Vec::new(),
-            beast_bonus_atk: &mut beast_bonus_atk,
-            hero_tier: self.tavern_tier,
-            pending_attacks: &mut pending_attacks,
-            destroys: Vec::new(),
-            waiting: Vec::new(),
-            deity_return_to_sleep: false,
-            highest_hp_enemy_damage: Vec::new(),
-            next_id: &mut next_id,
-            rng,
-            events: &mut events,
-        };
-        cards::on_friendly_death(&mut dr_ctx, &dying);
-        let dr_repeats = 1 + cards::board_passive(dr_ctx.board, Passive::ExtraDeathrattles);
-        for _ in 0..dr_repeats {
-            cards::on_deathrattle(&dying, &mut dr_ctx);
-        }
-        let reborn = dying.reborn && cards::reborn(&mut dr_ctx, &dying);
-        let summoned_in_place = dr_ctx.cursor.saturating_sub(board_pos);
-        let waiting = std::mem::take(&mut dr_ctx.waiting);
+        let (mut dying, reborn, summoned_in_place, waiting) =
+            cards::with_distinct_board_ids(self, |state| {
+                let dying = state.board.remove(board_pos);
+                pool.return_unit(&dying);
+
+                let mut hand_summoned: Vec<bool> =
+                    state.hand.iter().map(|u| u.is_locked()).collect();
+                let mut hand_given_by = vec![None; state.hand.len()];
+                let mut beast_bonus_atk = 0;
+                let mut pending_attacks = Vec::new();
+                let mut next_id = cards::TAVERN_SUMMON_IDS;
+                let mut events = Vec::new();
+                let mut dr_ctx = BoardCtx {
+                    side: Side::A,
+                    in_combat: false,
+                    board: &mut state.board,
+                    start_board: &[],
+                    teammate_board: &[],
+                    cursor: board_pos,
+                    reserved_slots: usize::from(state.play_slot.is_some()),
+                    auras: &mut state.auras,
+                    hand: &mut state.hand,
+                    hand_summoned: &mut hand_summoned,
+                    hand_given_by: &mut hand_given_by,
+                    dead_aberrations: &[],
+                    dead: &mut Vec::new(),
+                    beast_bonus_atk: &mut beast_bonus_atk,
+                    hero_tier: state.tavern_tier,
+                    pending_attacks: &mut pending_attacks,
+                    destroys: Vec::new(),
+                    waiting: Vec::new(),
+                    deity_return_to_sleep: false,
+                    highest_hp_enemy_damage: Vec::new(),
+                    next_id: &mut next_id,
+                    rng,
+                    events: &mut events,
+                };
+                cards::on_friendly_death(&mut dr_ctx, &dying);
+                let dr_repeats =
+                    1 + cards::board_passive(dr_ctx.board, Passive::ExtraDeathrattles);
+                for _ in 0..dr_repeats {
+                    cards::on_deathrattle(&dying, &mut dr_ctx);
+                }
+                let reborn = dying.reborn && cards::reborn(&mut dr_ctx, &dying);
+                let summoned_in_place = dr_ctx.cursor.saturating_sub(board_pos);
+                let waiting = std::mem::take(&mut dr_ctx.waiting);
+                (dying, reborn, summoned_in_place, waiting)
+            });
+        dying.id = orig_dying_id;
         for card in waiting {
             self.add_to_hand_or_wait(card);
         }
